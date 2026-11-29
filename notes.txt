@@ -43,7 +43,7 @@ Partly done
 - [~] A shared client portal for couples to review plans, upload details, and approve decisions.
       Done: client role, decisions to approve, and file uploads (editors and clients).
 - [x] Role-based collaboration for planners, assistants, couples, and vendors.
-      Owner, editor (assistant), client, viewer, and now vendor: invited by the owner from the vendor's page, sees only their own page (contract, payments, files, proposals), the event-day schedule (details only on their own items), the venue layout and appointments linked to them. Never guests, money, tasks or other vendors. (PR to come, branch vendor-role)
+      Owner, editor (assistant), client, viewer, and now vendor: invited by the owner from the vendor's page, sees only their own page (contract, payments, files, proposals), the event-day schedule (details only on their own items), the venue layout and appointments linked to them. Never guests, money, tasks or other vendors. (PR #26)
 - [x] Configurable reminders for meetings, deadlines, payments, and unanswered questions.
       Email summary of payments, tasks, decisions and appointments. In Settings each person picks every morning or Monday mornings, 1 to 30 days ahead, and which kinds. My defaults, as the question wasn't answered. (PR #25)
 
