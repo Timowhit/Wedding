@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <p class="back-link"><a href="/guests"><span aria-hidden="true">←</span> <%= t('guestImport.back') %></a></p>
+    <%- include('partials/page-header', { heading: 'guestImport.previewHeading' }) %>
+
+    <section class="card" aria-labelledby="import-summary-heading">
+        <h2 class="card-title" id="import-summary-heading"><%= t(newCount === 1 ? 'guestImport.willAddOne' : 'guestImport.willAdd', { count: newCount }) %></h2>
+        <% if (newCount > 0) { %>
+            <form method="post" action="/guests/import/confirm" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <%# The same text goes back and is checked again on the server; the preview is never trusted. %>
+                <input type="hidden" name="text" value="<%= text %>">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><%= t(newCount === 1 ? 'guestImport.confirmOne' : 'guestImport.confirm', { count: newCount }) %></button>
+                    <a class="btn btn-ghost" href="/guests"><%= t('action.cancel') %></a>
+                </div>
+            </form>
+        <% } else { %>
+            <p class="hint"><%= t('guestImport.nothingNew') %></p>
+        <% } %>
+    </section>
+
+    <section aria-labelledby="import-rows-heading">
+        <h2 class="section-heading" id="import-rows-heading"><%= t('guestImport.rows') %></h2>
+        <ul class="item-list">
+            <% rows.forEach((row) => { %>
+                <li class="item-card import-row import-row--<%= row.status %>">
+                    <div class="item-info">
+                        <p class="item-name"><%= row.data.name || t('guestImport.noName') %> <span class="tag"><%= t(`guestImport.status.${row.status}`) %></span></p>
+                        <p class="item-meta">
+                            <span><%= t('guestImport.line', { line: row.line }) %></span>
+                            <% if (row.data.groupName) { %><span><%= row.data.groupName %></span><% } %>
+                            <% if (row.data.meal) { %><span><%= t('guests.mealLabel', { meal: row.data.meal }) %></span><% } %>
+                            <% if (row.data.plusOne) { %><span><%= t('guests.plusOneLabel', { name: row.data.plusOne }) %></span><% } %>
+                            <% if (row.data.rsvp !== 'Pending') { %><span><%= t(`rsvp.${row.data.rsvp}`) %></span><% } %>
+                        </p>
+                        <% if (row.reason) { %><p class="hint"><%= t(`guestImport.why.${row.reason}`) %></p><% } %>
+                        <% row.errors.forEach((error) => { %>
+                            <p class="hint text-danger"><%= t(`field.${error.field}`) %>: <%= t(error.key, error.vars) %></p>
+                        <% }); %>
+                    </div>
+                </li>
+            <% }); %>
+        </ul>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

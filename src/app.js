@@ -25,7 +25,8 @@ const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far be
 // Library forms hold long text: a 10,000-character message or a 30-question builder, and accented
 // text is up to 9 bytes per character once form-encoded.
 const LIBRARY_BODY_LIMIT = '256kb';
-const LIBRARY_PATHS = /^\/(library|questionnaires)(\/|$)/;
+// Forms that carry long text: the library (message bodies, questionnaires) and pasted guest lists.
+const LIBRARY_PATHS = /^\/(library|questionnaires|guests\/import)(\/|$)/;
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /**

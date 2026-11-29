@@ -31,6 +31,23 @@
         <%- include('partials/add-panel-end') %>
     <% } %>
 
+    <% if (canEdit) { %>
+        <details class="card disclosure guest-import" <%= importForm.errors.length > 0 ? 'open' : '' %>>
+            <summary><%= t('guestImport.heading') %></summary>
+            <p class="hint" id="guest-import-hint"><%= t('guestImport.hint') %></p>
+            <%- include('partials/form-errors', { errors: importForm.errors, id: 'guest-import-errors' }) %>
+            <form method="post" action="/guests/import" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="guest-import-text"><%= t('guestImport.textLabel') %></label>
+                    <textarea id="guest-import-text" name="text" rows="6" class="guest-import__text" placeholder="<%= t('guestImport.placeholder') %>"
+                              <%- fieldState(importForm.errors, 'text', 'guest-import-errors', 'guest-import-hint') %>><%= importForm.values.text %></textarea>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('guestImport.preview') %></button></div>
+            </form>
+        </details>
+    <% } %>
+
     <section aria-labelledby="guest-list-heading">
         <h2 class="section-heading" id="guest-list-heading"><%= t('guests.list') %></h2>
         <% if (mealSummary.meals.length > 0) { %>
