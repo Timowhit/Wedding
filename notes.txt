@@ -73,7 +73,7 @@ Small follow-ups (from the review of PR #26)
 Not started
 
 New ideas for you to review (mine, 2026-11-28; say which to build, change or drop)
-- [x] Guest RSVP page: each guest gets a private link to answer coming or not, meal, diet and needs (and name their plus-one if they have one), with an optional closing date; links can be replaced. Per guest for now, not per household. (PR to come, branch rsvp)
+- [x] Guest RSVP page: each guest gets a private link to answer coming or not, meal, diet and needs (and name their plus-one if they have one), with an optional closing date; links can be replaced. Per guest for now, not per household. (PR #28)
 - [ ] Guest import from a spreadsheet (CSV): paste or upload a list instead of adding guests one by one; duplicates are flagged.
 - [ ] Wedding website: a simple public page per wedding (date, place, schedule, travel and hotel notes, RSVP link), using the wedding's colours.
 - [ ] Gift and thank-you tracker: who gave what, and whether the thank-you card went out, with a count on the wrap-up card.
