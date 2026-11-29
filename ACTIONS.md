@@ -24,7 +24,7 @@ Cron Jobs are a paid Render instance type.
 #21, #22 and #23 are merged. Merge these next, in this order, each once its checks have passed. If GitHub says the second has a conflict after you merge the first, tell me and I'll fix it.
 
 1. [Timowhit/Wedding#25](https://github.com/Timowhit/Wedding/pull/25): appointments, reminder choices, vendor availability and proposals
-2. [Timowhit/Wedding#26](https://github.com/Timowhit/Wedding/pull/26): the vendor role. It is a draft while it is being reviewed; merge it once it is no longer marked as a draft.
+2. [Timowhit/Wedding#26](https://github.com/Timowhit/Wedding/pull/26): the vendor role
 
 Then, straight away (some pages show an error until this has run), on your computer, in the project folder, with `.env` pointing at Render:
 
