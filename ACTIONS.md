@@ -19,14 +19,9 @@ Without this nothing is sent, and nothing breaks.
 
 Cron Jobs are a paid Render instance type.
 
-## 2. Merge the two open pull requests, then update the Render database
+## 2. Update the Render database (do this now)
 
-#21, #22 and #23 are merged. Merge these next, in this order, each once its checks have passed. If GitHub says the second has a conflict after you merge the first, tell me and I'll fix it.
-
-1. [Timowhit/Wedding#25](https://github.com/Timowhit/Wedding/pull/25): appointments, reminder choices, vendor availability and proposals
-2. [Timowhit/Wedding#26](https://github.com/Timowhit/Wedding/pull/26): the vendor role
-
-Then, straight away (some pages show an error until this has run), on your computer, in the project folder, with `.env` pointing at Render:
+Everything up to the vendor role (#26) is merged. Some pages show an error until this has run. On your computer, in the project folder, with `.env` pointing at Render:
 
 ```bash
 git checkout main
