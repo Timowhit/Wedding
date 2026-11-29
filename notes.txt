@@ -37,15 +37,15 @@ Partly done
 - [x] Wedding-specific templates for timelines, task lists, budgets, and vendor coordination.
       Checklist and timeline templates, and whole-wedding templates with the budget plan and vendors. (PR #23)
 - [x] A dashboard showing each wedding's next deadlines, appointments, outstanding decisions, and budget status.
-      Appointments (/appointments: date, times, place, who is coming, notes) on each wedding's dashboard, the calendar, search and the reminder email (not yet on the planner's all-weddings page). My defaults, as the question wasn't answered. (PR #24)
+      Appointments (/appointments: date, times, place, who is coming, notes) on each wedding's dashboard, the calendar, search and the reminder email (not yet on the planner's all-weddings page). My defaults, as the question wasn't answered. (PR #25)
 - [x] Vendor contacts, availability, proposals, notes, and key documents together.
-      Contacts, notes, contract, files, ratings, and now availability on your date (free, holding it until a day, not free) and proposals (amount, valid until, a file, accepted or declined; never counted as money spent). Entered by whoever edits the wedding; my defaults. (PR #24)
+      Contacts, notes, contract, files, ratings, and now availability on your date (free, holding it until a day, not free) and proposals (amount, valid until, a file, accepted or declined; never counted as money spent). Entered by whoever edits the wedding; my defaults. (PR #25)
 - [~] A shared client portal for couples to review plans, upload details, and approve decisions.
       Done: client role, decisions to approve, and file uploads (editors and clients).
 - [~] Role-based collaboration for planners, assistants, couples, and vendors.
       Done: owner, editor (assistant), client and viewer. Missing: a vendor role.
 - [x] Configurable reminders for meetings, deadlines, payments, and unanswered questions.
-      Email summary of payments, tasks, decisions and appointments. In Settings each person picks every morning or Monday mornings, 1 to 30 days ahead, and which kinds. My defaults, as the question wasn't answered. (PR #24)
+      Email summary of payments, tasks, decisions and appointments. In Settings each person picks every morning or Monday mornings, 1 to 30 days ahead, and which kinds. My defaults, as the question wasn't answered. (PR #25)
 
 Small follow-ups (from the reviews of PRs #11 to #15)
 - [x] Planner dashboard date filters use APP_TIME_ZONE like the rest. (PR #20)

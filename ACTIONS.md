@@ -26,7 +26,7 @@ Cron Jobs are a paid Render instance type.
 1. [Timowhit/Wedding#21](https://github.com/Timowhit/Wedding/pull/21): budget categories and the printable schedule
 2. [Timowhit/Wedding#22](https://github.com/Timowhit/Wedding/pull/22): venue rooms and the inventory
 3. [Timowhit/Wedding#23](https://github.com/Timowhit/Wedding/pull/23): the playground, the DJ page, custom fields, whole-wedding templates, French and Portuguese
-4. [Timowhit/Wedding#24](https://github.com/Timowhit/Wedding/pull/24): appointments, reminder choices, vendor availability and proposals.
+4. [Timowhit/Wedding#25](https://github.com/Timowhit/Wedding/pull/25): appointments, reminder choices, vendor availability and proposals.
 
 Then, straight away (some pages show an error until this has run), on your computer, in the project folder, with `.env` pointing at Render:
 
