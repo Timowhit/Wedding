@@ -5,6 +5,7 @@ import {
     findAppointments,
     updateAppointment
 } from '../models/appointments.js';
+import { findVendors } from '../models/vendors.js';
 import { setFlash } from '../utils/flash.js';
 import { todayIso } from '../utils/today.js';
 import { validateAppointment } from '../validators/appointments.js';
@@ -17,27 +18,44 @@ const EMPTY_APPOINTMENT = {
     ends_at: '',
     location: '',
     attendees: '',
-    notes: ''
+    notes: '',
+    vendor_id: ''
 };
 
 /** Turns an appointment row into form values (nulls become empty strings). */
 const toFormValues = (row) =>
     Object.fromEntries(Object.keys(EMPTY_APPOINTMENT).map((field) => [field, row[field] ?? '']));
 
+/** A vendor member sees only the appointments linked to their vendor. */
+const ownVendor = (req) => (req.wedding.role === 'vendor' ? req.wedding.vendor_id : null);
+
+/** Validates against this wedding's own vendors, so a forged vendor id is refused. */
+const validateForWedding = async (req) =>
+    validateAppointment(
+        req.body,
+        (await findVendors(req.wedding.id)).map((vendor) => vendor.id)
+    );
+
 const renderAppointments = async (req, res, { status = 200, form } = {}) => {
-    const { upcoming, past } = await findAppointments(req.wedding.id, todayIso());
+    const vendorId = ownVendor(req);
+    const [{ upcoming, past }, vendors] = await Promise.all([
+        findAppointments(req.wedding.id, todayIso(), vendorId),
+        vendorId ? [] : findVendors(req.wedding.id)
+    ]);
     res.status(status).render('appointments', {
         title: req.t('appointments.title'),
         upcoming,
         past,
+        vendors,
         form: form ?? { values: EMPTY_APPOINTMENT, errors: [] }
     });
 };
 
-const renderEdit = (req, res, { status = 200, id, values, errors = [] }) =>
+const renderEdit = async (req, res, { status = 200, id, values, errors = [] }) =>
     res.status(status).render('edit-appointment', {
         title: req.t('appointments.editTitle'),
         formAction: `/appointments/${id}/edit`,
+        vendors: await findVendors(req.wedding.id),
         values,
         errors
     });
@@ -45,7 +63,7 @@ const renderEdit = (req, res, { status = 200, id, values, errors = [] }) =>
 const showAppointments = (req, res) => renderAppointments(req, res);
 
 const processNewAppointment = async (req, res) => {
-    const { values, data, errors } = validateAppointment(req.body);
+    const { values, data, errors } = await validateForWedding(req);
     if (errors.length > 0) return renderAppointments(req, res, { status: 400, form: { values, errors } });
     const appointment = await createAppointment(req.wedding.id, data);
     setFlash(req, 'success', 'appointments.added', { title: appointment.title });
@@ -60,7 +78,7 @@ const showEditAppointment = async (req, res, next) => {
 
 const processEditAppointment = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
-    const { values, data, errors } = validateAppointment(req.body);
+    const { values, data, errors } = await validateForWedding(req);
     if (errors.length > 0) return renderEdit(req, res, { status: 400, id: req.params.id, values, errors });
     const updated = await updateAppointment(req.params.id, req.wedding.id, data);
     if (!updated) return next();

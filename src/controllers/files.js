@@ -81,6 +81,11 @@ const afterUpload = (req, vendorId) => {
 
 /** POST /files (multipart): stores one file. */
 const processUpload = async (req, res) => {
+    // A vendor member uploads to their own vendor page only, whatever the form says.
+    if (req.wedding.role === 'vendor') {
+        req.body.vendor_id = req.wedding.vendor_id;
+        req.body.return_to = `/vendors/${req.wedding.vendor_id}`;
+    }
     const vendorIds = (await findVendors(req.wedding.id)).map((vendor) => vendor.id);
     const { values, data, errors } = validateFileUpload(req.body, req.file, vendorIds);
     if (req.uploadError === 'tooBig')
@@ -116,6 +121,8 @@ const processUpload = async (req, res) => {
 const downloadFile = async (req, res, next) => {
     const file = isUuid(req.params.id) ? await findFileForDownload(req.params.id, req.wedding.id) : null;
     if (!file) return next();
+    // A vendor member only gets the files of their own vendor.
+    if (req.wedding.role === 'vendor' && file.vendor_id !== req.wedding.vendor_id) return next();
     res.set({
         'Content-Type': file.content_type,
         'Content-Length': String(file.size),

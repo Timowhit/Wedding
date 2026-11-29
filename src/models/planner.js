@@ -36,7 +36,7 @@ const findPlannerOverview = async (userId, { q = '', when = 'upcoming' } = {}, t
                 (SELECT COUNT(*) FROM guests g WHERE g.wedding_id = w.id)::int AS guests_total,
                 (SELECT COUNT(*) FROM guests g WHERE g.wedding_id = w.id AND g.rsvp = 'Confirmed')::int AS guests_confirmed
          FROM weddings w
-         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $1
+         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $1 AND wm.role <> 'vendor'
          WHERE ${whenSql} AND ($2 = '' OR w.name ILIKE $3)
          ORDER BY w.wedding_date ASC NULLS LAST, LOWER(w.name) ASC, w.id ASC;`,
         [userId, q, likePattern(q), today]
@@ -78,7 +78,7 @@ const findPlannerOverview = async (userId, { q = '', when = 'upcoming' } = {}, t
 const findPlannerWorkload = async (userId, today = todayIso()) => {
     const result = await db.query(
         `WITH mine AS (SELECT wm.wedding_id FROM wedding_members wm JOIN weddings aw ON aw.id = wm.wedding_id
-                       WHERE wm.user_id = $1 AND aw.archived_at IS NULL)
+                       WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND aw.archived_at IS NULL)
          SELECT
            (SELECT COUNT(*) FROM weddings w JOIN mine ON mine.wedding_id = w.id
              WHERE date_trunc('month', w.wedding_date) = date_trunc('month', $2::date))::int AS weddings_this_month,

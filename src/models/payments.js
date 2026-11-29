@@ -257,7 +257,7 @@ const findPlannerPaymentsDue = async (userId, { filter = 'month', today = todayI
     const limit = PLANNER_DUE_LIMITS[filter] ?? PLANNER_DUE_LIMITS.month;
     const result = await db.query(
         `${DUE_SELECT} AND ${limit}
-           AND p.wedding_id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $3)
+           AND p.wedding_id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $3 AND role <> 'vendor')
            AND w.archived_at IS NULL
          ORDER BY p.due_date ASC, w.name ASC, v.name ASC, p.id ASC;`,
         [COUNTED_STATUS, today, userId]
@@ -274,7 +274,7 @@ const findPlannerPaymentsDue = async (userId, { filter = 'month', today = todayI
 const countPlannerOverdue = async (userId, today = todayIso()) => {
     const result = await db.query(
         `SELECT COUNT(*)::int AS count FROM (${DUE_SELECT} AND ${PLANNER_DUE_LIMITS.overdue}
-           AND p.wedding_id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $3)
+           AND p.wedding_id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $3 AND role <> 'vendor')
            AND w.archived_at IS NULL) due;`,
         [COUNTED_STATUS, today, userId]
     );

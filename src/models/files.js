@@ -43,11 +43,11 @@ const countFiles = async (weddingId, { kind = null } = {}) => {
  * A file's details for download, without its contents (read in chunks with readFileChunk).
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<{id: string, name: string, content_type: string, size: number}|null>}
+ * @returns {Promise<{id: string, name: string, content_type: string, size: number, vendor_id: string|null}|null>}
  */
 const findFileForDownload = async (id, weddingId) => {
     const result = await db.query(
-        `SELECT id, name, content_type, size FROM wedding_files WHERE id = $1 AND wedding_id = $2;`,
+        `SELECT id, name, content_type, size, vendor_id FROM wedding_files WHERE id = $1 AND wedding_id = $2;`,
         [id, weddingId]
     );
     return result.rows[0] ?? null;

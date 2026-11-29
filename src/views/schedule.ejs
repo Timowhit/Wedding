@@ -55,7 +55,9 @@
         <% } else { %>
             <ol class="timeline">
                 <% items.forEach((item) => { %>
-                    <% const phone = item.contact || item.vendor_phone; %>
+                    <%# A vendor sees every item's time, title and place, but details only on their own. %>
+                    <% const details = !isVendor || item.vendor_id === ownVendorId; %>
+                    <% const phone = details ? item.contact || item.vendor_phone : null; %>
                     <li class="timeline__item">
                         <p class="timeline__time">
                             <%= formatTime(item.starts_at) %><% if (item.ends_at) { %><span class="timeline__end">–<%= formatTime(item.ends_at) %></span><% } %>
@@ -64,12 +66,12 @@
                             <p class="item-name"><%= item.title %></p>
                             <p class="item-meta">
                                 <% if (item.location) { %><span><%= item.location %></span><% } %>
-                                <% if (item.vendor_name) { %><a href="/vendors/<%= item.vendor_id %>" data-offline-page><%= item.vendor_name %></a><% } %>
+                                <% if (item.vendor_name && details) { %><a href="/vendors/<%= item.vendor_id %>" data-offline-page><%= item.vendor_name %></a><% } %>
                                 <% if (phone) { %><a href="tel:<%= phone.replace(/[^\d+]/g, '') %>"><%= phone %></a><% } %>
                             </p>
-                            <% if (item.notes) { %><p class="item-notes"><%= item.notes %></p><% } %>
-                            <% if (item.contingency) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
-                            <% if (item.vendor_includes) { %>
+                            <% if (item.notes && details) { %><p class="item-notes"><%= item.notes %></p><% } %>
+                            <% if (item.contingency && details) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
+                            <% if (item.vendor_includes && details) { %>
                                 <details class="timeline__includes"<%= print ? ' open' : '' %>>
                                     <summary><%= t('contract.includes') %></summary>
                                     <p class="preserve-lines"><%= item.vendor_includes %></p>

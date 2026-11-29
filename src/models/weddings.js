@@ -25,11 +25,11 @@ const DEFAULT_WEDDING_NAME = 'Our Wedding';
 /**
  * Every wedding the user belongs to, owned weddings first, then by join date.
  * @param {string} userId
- * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, owner_brand_palette: string|null}>>}
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, owner_brand_palette: string|null}>>}
  */
 const findWeddingsForUser = async (userId) => {
     const result = await db.query(
-        `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role,
+        `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
                 ${OWNER_BRAND_PALETTE} AS owner_brand_palette
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
@@ -45,11 +45,11 @@ const findWeddingsForUser = async (userId) => {
  * This is the access check every wedding page relies on.
  * @param {string} weddingId
  * @param {string} userId
- * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, owner_brand_palette: string|null}|null>}
+ * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, owner_brand_palette: string|null}|null>}
  */
 const findWeddingForMember = async (weddingId, userId) => {
     const result = await db.query(
-        `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role,
+        `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
                 ${OWNER_BRAND_PALETTE} AS owner_brand_palette
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
@@ -114,9 +114,11 @@ const updateWeddingDate = async (id, weddingDate) => {
  */
 const findMembers = async (weddingId) => {
     const result = await db.query(
-        `SELECT u.id AS user_id, u.email, u.display_name, u.avatar_url, wm.role, wm.joined_at
+        `SELECT u.id AS user_id, u.email, u.display_name, u.avatar_url, wm.role, wm.joined_at,
+                wm.vendor_id, v.name AS vendor_name
          FROM wedding_members wm
          JOIN users u ON u.id = wm.user_id
+         LEFT JOIN vendors v ON v.id = wm.vendor_id AND v.wedding_id = wm.wedding_id
          WHERE wm.wedding_id = $1
          ORDER BY (wm.role = 'owner') DESC, wm.joined_at ASC;`,
         [weddingId]
@@ -138,31 +140,33 @@ const countMembers = async (weddingId) => {
  * changes, and in particular never downgrades, a role the user already has).
  * @param {string} weddingId
  * @param {string} userId
- * @param {'editor'|'client'|'viewer'} role
+ * @param {'editor'|'client'|'viewer'|'vendor'} role
  * @param {import('pg').PoolClient|typeof db} [client]
+ * @param {string|null} [vendorId] - For 'vendor': the vendor entry (of this wedding) they are.
  * @returns {Promise<boolean>} True when a new membership was created.
  */
-const addMember = async (weddingId, userId, role, client = db) => {
+const addMember = async (weddingId, userId, role, client = db, vendorId = null) => {
     const result = await client.query(
-        `INSERT INTO wedding_members (wedding_id, user_id, role)
-         VALUES ($1, $2, $3)
+        `INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id)
+         VALUES ($1, $2, $3, $4)
          ON CONFLICT (wedding_id, user_id) DO NOTHING;`,
-        [weddingId, userId, role]
+        [weddingId, userId, role, role === 'vendor' ? vendorId : null]
     );
     return result.rowCount > 0;
 };
 
 /**
- * Changes a non-owner member's role. The owner row can never be changed here.
+ * Changes a non-owner member's role. The owner row can never be changed here, and neither can a
+ * vendor's: a vendor stays linked to their vendor entry (remove them and invite again instead).
  * @param {string} weddingId
  * @param {string} userId
  * @param {'editor'|'client'|'viewer'} role
- * @returns {Promise<boolean>} False when there is no such non-owner member.
+ * @returns {Promise<boolean>} False when there is no such member (or it is the owner or a vendor).
  */
 const updateMemberRole = async (weddingId, userId, role) => {
     const result = await db.query(
         `UPDATE wedding_members SET role = $3
-         WHERE wedding_id = $1 AND user_id = $2 AND role <> 'owner';`,
+         WHERE wedding_id = $1 AND user_id = $2 AND role NOT IN ('owner', 'vendor');`,
         [weddingId, userId, role]
     );
     return result.rowCount > 0;

@@ -1,4 +1,4 @@
-<%# Fields shared by the add and edit appointment forms. Expects values, errors, errorsId. %>
+<%# Fields shared by the add and edit appointment forms. Expects values, errors, errorsId, vendors. %>
 <div class="field field--wide">
     <label for="title"><%= t('field.appointmentTitle') %></label>
     <input type="text" id="title" name="title" required maxlength="200" value="<%= values.title %>"
@@ -19,6 +19,16 @@
 <div class="field">
     <label for="location"><%= t('field.location') %> <span class="optional"><%= t('form.optional') %></span></label>
     <input type="text" id="location" name="location" maxlength="200" value="<%= values.location %>" <%- fieldState(errors, 'location', errorsId) %>>
+</div>
+<div class="field">
+    <label for="vendor_id"><%= t('field.vendor') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <select id="vendor_id" name="vendor_id" aria-describedby="appointment-vendor-hint" <%- fieldState(errors, 'vendor_id', errorsId) %>>
+        <option value=""><%= t('appointments.noVendor') %></option>
+        <% vendors.forEach((vendor) => { %>
+            <option value="<%= vendor.id %>" <%= vendor.id === values.vendor_id ? 'selected' : '' %>><%= vendor.name %></option>
+        <% }); %>
+    </select>
+    <p class="hint" id="appointment-vendor-hint"><%= t('appointments.vendorHint') %></p>
 </div>
 <div class="field field--wide">
     <label for="attendees"><%= t('field.attendees') %> <span class="optional"><%= t('form.optional') %></span></label>

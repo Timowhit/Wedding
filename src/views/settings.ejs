@@ -16,7 +16,8 @@
         </section>
     <% } %>
 
-    <% if (wedding) { %>
+    <%# A vendor sees only their own account here, never the wedding's members. %>
+    <% if (wedding && !isVendor) { %>
     <section class="card" aria-labelledby="details-heading">
         <h2 class="card-title" id="details-heading"><%= t('settings.weddingDetails') %></h2>
         <% if (isOwner) { %>
@@ -58,7 +59,15 @@
                         <p class="item-name"><%= label %><% if (isMe) { %> <span class="tag"><%= t('settings.you') %></span><% } %></p>
                         <p class="item-meta"><%= member.email %></p>
                     </div>
-                    <% if (member.role === 'owner' || !isOwner) { %>
+                    <% if (member.role === 'vendor') { %>
+                        <span class="role role--vendor"><%= t('role.vendorOf', { name: member.vendor_name }) %></span>
+                        <% if (isOwner) { %>
+                            <form method="post" action="/settings/members/<%= member.user_id %>/delete" data-confirm="<%= t('confirm.removeMember', { name: label }) %>">
+                                <%- include('partials/csrf-field') %>
+                                <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.removeNamed', { name: label }) %>"><%= t('action.remove') %></button>
+                            </form>
+                        <% } %>
+                    <% } else if (member.role === 'owner' || !isOwner) { %>
                         <span class="role role--<%= member.role %>"><%= t(`role.${member.role}`) %></span>
                     <% } else { %>
                         <div class="item-actions">

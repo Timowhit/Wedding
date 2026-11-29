@@ -2,7 +2,7 @@ Wedding-planner UX and feature ideas
 Status checked against the code on 2026-11-27. [x] done, [~] partly done (what's missing is listed), [ ] not started.
 
 Next up
-- Building the rest of "Partly done" with my own defaults (the questions weren't answered): a vendor role is next.
+- Nothing queued: the ideas at the bottom are waiting for you to pick.
 
 Done
 - [x] Navigation grouped into dropdowns (Planning, Money, Guests & venue, Event day, Planner), a styled wedding menu, the task badge just under the header, a −/+ pill on each question in the questionnaire builder (− removes it, + adds one under it), a header on one line on wide screens, and stylesheets that always match the page (fixes the badge looking different between pages). (PR #17, merged; pill and one-line header in PR #19)
@@ -42,8 +42,8 @@ Partly done
       Contacts, notes, contract, files, ratings, and now availability on your date (free, holding it until a day, not free) and proposals (amount, valid until, a file, accepted or declined; never counted as money spent). Entered by whoever edits the wedding; my defaults. (PR #25)
 - [~] A shared client portal for couples to review plans, upload details, and approve decisions.
       Done: client role, decisions to approve, and file uploads (editors and clients).
-- [~] Role-based collaboration for planners, assistants, couples, and vendors.
-      Done: owner, editor (assistant), client and viewer. Missing: a vendor role.
+- [x] Role-based collaboration for planners, assistants, couples, and vendors.
+      Owner, editor (assistant), client, viewer, and now vendor: invited by the owner from the vendor's page, sees only their own page (contract, payments, files, proposals), the event-day schedule (details only on their own items), the venue layout and appointments linked to them. Never guests, money, tasks or other vendors. (PR to come, branch vendor-role)
 - [x] Configurable reminders for meetings, deadlines, payments, and unanswered questions.
       Email summary of payments, tasks, decisions and appointments. In Settings each person picks every morning or Monday mornings, 1 to 30 days ahead, and which kinds. My defaults, as the question wasn't answered. (PR #25)
 

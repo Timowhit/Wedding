@@ -6,6 +6,7 @@
             <p class="item-meta">
                 <span><%= formatDate(appointment.starts_on) %><% if (appointment.starts_at) { %>, <%= formatTime(appointment.starts_at) %><% if (appointment.ends_at) { %> – <%= formatTime(appointment.ends_at) %><% } %><% } %></span>
                 <% if (appointment.location) { %><span><%= appointment.location %></span><% } %>
+                <% if (appointment.vendor_name && !isVendor) { %><a href="/vendors/<%= appointment.vendor_id %>"><%= appointment.vendor_name %></a><% } %>
             </p>
             <% if (appointment.attendees) { %><p class="item-meta"><%= t('appointments.with', { names: appointment.attendees }) %></p><% } %>
             <% if (appointment.notes) { %><p class="item-notes preserve-lines"><%= appointment.notes %></p><% } %>

@@ -34,9 +34,11 @@ const EMPTY_TASK = {
 // ?who=me shows the signed-in person's tasks.
 const WHO_FILTERS = Object.freeze(['me']);
 
-/** The wedding's members as owner options: { id, name }. */
+/** The wedding's members as owner options: { id, name }. Vendors never own tasks (they can't see them). */
 const ownerOptions = async (weddingId) =>
-    (await findMembers(weddingId)).map((member) => ({ id: member.user_id, name: member.display_name || member.email }));
+    (await findMembers(weddingId))
+        .filter((member) => member.role !== 'vendor')
+        .map((member) => ({ id: member.user_id, name: member.display_name || member.email }));
 const DUPLICATE_ERROR = { field: 'text', key: 'checklist.duplicate' };
 
 const renderChecklist = async (req, res, { status = 200, taskForm, templateForm } = {}) => {
