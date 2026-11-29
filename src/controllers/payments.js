@@ -58,7 +58,7 @@ const renderVendorPage = async (
     req,
     res,
     vendor,
-    { status = 200, paymentForm, ratingForm, uploadForm, availabilityForm, proposalForm } = {}
+    { status = 200, paymentForm, ratingForm, uploadForm, availabilityForm, proposalForm, inviteForm } = {}
 ) => {
     const today = todayIso();
     const [payments, money, vendorFiles, proposals] = await Promise.all([
@@ -88,6 +88,7 @@ const renderVendorPage = async (
         proposals,
         proposalStatuses: PROPOSAL_STATUSES,
         proposalForm: proposalForm ?? { values: EMPTY_PROPOSAL, errors: [] },
+        inviteForm: inviteForm ?? { values: { email: vendor.email ?? '' }, errors: [] },
         vendorFiles,
         uploadForm: uploadForm ?? { values: { kind: 'contract', note: '', vendor_id: vendor.id }, errors: [] },
         fileKinds: FILE_KINDS,

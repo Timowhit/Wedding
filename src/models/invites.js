@@ -11,21 +11,22 @@ import { addMember } from './weddings.js';
  * Tokens and expiry (7 days) come from column defaults in the migrations.
  */
 
-const INVITE_COLUMNS = `wi.id, wi.wedding_id, wi.invited_by, wi.invited_email, wi.token, wi.role,
+const INVITE_COLUMNS = `wi.id, wi.wedding_id, wi.invited_by, wi.invited_email, wi.token, wi.role, wi.vendor_id,
                         wi.expires_at, wi.accepted_at, wi.created_at`;
 
 /**
  * @param {string} weddingId
  * @param {string} invitedBy - The owner's user id.
- * @param {{email: string|null, role: 'editor'|'viewer'}} values - email null creates a share link.
+ * @param {{email: string|null, role: string, vendorId?: string|null}} values - email null creates a share link;
+ *        a 'vendor' invite always has an email and the vendor (of this wedding) it links to.
  * @returns {Promise<{id: string, token: string, invited_email: string|null, role: string, expires_at: Date}>}
  */
-const createInvite = async (weddingId, invitedBy, { email, role }) => {
+const createInvite = async (weddingId, invitedBy, { email, role, vendorId = null }) => {
     const result = await db.query(
-        `INSERT INTO wedding_invites (wedding_id, invited_by, invited_email, role)
-         VALUES ($1, $2, $3, $4)
-         RETURNING id, token, invited_email, role, expires_at;`,
-        [weddingId, invitedBy, email, role]
+        `INSERT INTO wedding_invites (wedding_id, invited_by, invited_email, role, vendor_id)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, token, invited_email, role, vendor_id, expires_at;`,
+        [weddingId, invitedBy, email, role, role === 'vendor' ? vendorId : null]
     );
     return result.rows[0];
 };
@@ -106,7 +107,7 @@ const acceptInvite = async (invite, userId) =>
             );
             if (used.rowCount === 0) return 'unavailable';
         }
-        const added = await addMember(invite.wedding_id, userId, invite.role, client);
+        const added = await addMember(invite.wedding_id, userId, invite.role, client, invite.vendor_id);
         return added ? 'joined' : 'already-member';
     });
 
@@ -163,7 +164,7 @@ const acceptHandover = async (invite, plannerId) =>
         await client.query(
             `INSERT INTO wedding_members (wedding_id, user_id, role)
              VALUES ($1, $2, 'owner')
-             ON CONFLICT (wedding_id, user_id) DO UPDATE SET role = 'owner';`,
+             ON CONFLICT (wedding_id, user_id) DO UPDATE SET role = 'owner', vendor_id = NULL;`,
             [invite.wedding_id, plannerId]
         );
         await client.query('UPDATE weddings SET planner_managed = TRUE WHERE id = $1;', [invite.wedding_id]);

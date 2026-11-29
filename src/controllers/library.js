@@ -128,7 +128,8 @@ const showUseMessage = async (req, res, next) => {
     const subject = fillPlaceholders(message.subject ?? '', fields);
     const body = fillPlaceholders(message.body, fields);
     const recipients = (await findMembers(req.wedding.id))
-        .filter((member) => member.user_id !== req.session.user.id)
+        // Messages are for the couple and the planning side, never the wedding's vendors.
+        .filter((member) => member.user_id !== req.session.user.id && member.role !== 'vendor')
         // Encoded, so an unusual address can never add mailto fields of its own.
         .map((member) => encodeURIComponent(member.email).replace(/%40/g, '@'));
     const mailto = `mailto:${recipients.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

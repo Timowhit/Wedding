@@ -141,7 +141,9 @@ const createApp = (env = process.env) => {
             if (!res.headersSent) res.set('X-FP-Wedding', res.locals.wedding?.id ?? 'none');
             const weddingId = res.locals.wedding?.id;
             // Error pages skip both, so a failing database can't turn one error into a loop.
-            if (!weddingId || view.startsWith('errors/')) return render(view, options, callback);
+            // Vendors see no tasks, so their pages get neither.
+            if (!weddingId || view.startsWith('errors/') || res.locals.wedding.role === 'vendor')
+                return render(view, options, callback);
             res.locals.celebration = takeCelebration(req, weddingId);
             findTaskBadge(weddingId)
                 .then((badge) => {

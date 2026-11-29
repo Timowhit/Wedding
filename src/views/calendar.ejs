@@ -16,13 +16,15 @@
             <h2 class="calendar-nav__month" id="month-heading"><%= monthLabel %></h2>
             <a class="btn btn-ghost btn-small" href="<%= monthUrl(next) %>" rel="next"><%= t('calendar.next') %> <span aria-hidden="true">›</span></a>
         </nav>
-        <% if (weddings.length > 1) { %>
+        <%# Weddings where the person is only a vendor have nothing on the calendar. %>
+        <% const calendarWeddings = weddings.filter((w) => w.role !== 'vendor'); %>
+        <% if (calendarWeddings.length > 1) { %>
             <form method="get" action="/calendar" class="filter-select">
                 <input type="hidden" name="month" value="<%= month %>">
                 <label for="calendar-wedding"><%= t('calendar.wedding') %></label>
                 <select id="calendar-wedding" name="wedding" data-autosubmit>
                     <option value=""><%= t('calendar.allWeddings') %></option>
-                    <% weddings.forEach((w) => { %><option value="<%= w.id %>" <%= w.id === weddingFilter ? 'selected' : '' %>><%= w.name %></option><% }); %>
+                    <% calendarWeddings.forEach((w) => { %><option value="<%= w.id %>" <%= w.id === weddingFilter ? 'selected' : '' %>><%= w.name %></option><% }); %>
                 </select>
                 <button type="submit" class="btn btn-ghost btn-small" data-hide-with-js><%= t('filter.apply') %></button>
             </form>

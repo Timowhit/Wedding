@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <header class="page-header">
+        <h1><%= wedding.name %></h1>
+        <p class="subtitle"><%= t('vendorHome.subtitle', { vendor: vendor.name }) %></p>
+    </header>
+    <%- include('partials/flash') %>
+
+    <section class="card" aria-labelledby="vendor-day-heading">
+        <h2 class="card-title" id="vendor-day-heading"><%= t('vendorHome.theDay') %></h2>
+        <% if (wedding.wedding_date) { %>
+            <p><%= formatDate(wedding.wedding_date) %><% if (daysLeft !== null && daysLeft >= 0) { %> · <%= t(daysLeft === 1 ? 'vendorHome.daysLeftOne' : 'vendorHome.daysLeft', { days: daysLeft }) %><% } %></p>
+        <% } else { %>
+            <p><%= t('vendorHome.noDate') %></p>
+        <% } %>
+        <% if (hosts.length > 0) { %><p class="item-meta"><%= t('vendorHome.hosts', { names: hosts.join(', ') }) %></p><% } %>
+    </section>
+
+    <section class="card" aria-labelledby="vendor-links-heading">
+        <h2 class="card-title" id="vendor-links-heading"><%= t('vendorHome.yourPages') %></h2>
+        <ul class="link-list">
+            <li><a href="/vendors/<%= vendor.id %>"><%= t('vendorHome.yourPage', { vendor: vendor.name }) %></a> <span class="hint"><%= t('vendorHome.yourPageHint') %></span></li>
+            <li><a href="/schedule"><%= t('nav.schedule') %></a> <span class="hint"><%= t('vendorHome.scheduleHint') %></span></li>
+            <li><a href="/layout"><%= t('nav.layout') %></a> <span class="hint"><%= t('vendorHome.layoutHint') %></span></li>
+        </ul>
+    </section>
+
+    <section class="card" aria-labelledby="vendor-appointments-heading">
+        <h2 class="card-title" id="vendor-appointments-heading"><%= t('vendorHome.appointments') %></h2>
+        <% if (appointments.length === 0) { %>
+            <p class="hint"><%= t('vendorHome.noAppointments') %></p>
+        <% } else { %>
+            <ul class="due-list">
+                <% appointments.forEach((a) => { %>
+                    <li class="due">
+                        <a class="due__vendor" href="/appointments"><%= a.title %></a>
+                        <span class="due__when"><%= formatDate(a.starts_on) %><% if (a.starts_at) { %>, <%= formatTime(a.starts_at) %><% } %></span>
+                        <% if (a.location) { %><span class="due__label"><%= a.location %></span><% } %>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

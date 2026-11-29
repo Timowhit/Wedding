@@ -2,7 +2,7 @@ Wedding-planner UX and feature ideas
 Status checked against the code on 2026-11-27. [x] done, [~] partly done (what's missing is listed), [ ] not started.
 
 Next up
-- Building the rest of "Partly done" with my own defaults (the questions weren't answered): a vendor role is next.
+- Nothing queued: the ideas at the bottom are waiting for you to pick.
 
 Done
 - [x] Navigation grouped into dropdowns (Planning, Money, Guests & venue, Event day, Planner), a styled wedding menu, the task badge just under the header, a −/+ pill on each question in the questionnaire builder (− removes it, + adds one under it), a header on one line on wide screens, and stylesheets that always match the page (fixes the badge looking different between pages). (PR #17, merged; pill and one-line header in PR #19)
@@ -42,8 +42,8 @@ Partly done
       Contacts, notes, contract, files, ratings, and now availability on your date (free, holding it until a day, not free) and proposals (amount, valid until, a file, accepted or declined; never counted as money spent). Entered by whoever edits the wedding; my defaults. (PR #25)
 - [~] A shared client portal for couples to review plans, upload details, and approve decisions.
       Done: client role, decisions to approve, and file uploads (editors and clients).
-- [~] Role-based collaboration for planners, assistants, couples, and vendors.
-      Done: owner, editor (assistant), client and viewer. Missing: a vendor role.
+- [x] Role-based collaboration for planners, assistants, couples, and vendors.
+      Owner, editor (assistant), client, viewer, and now vendor: invited by the owner from the vendor's page, sees only their own page (contract, payments, files, proposals), the event-day schedule (details only on their own items), the venue layout and appointments linked to them. Never guests, money, tasks or other vendors. (PR #26)
 - [x] Configurable reminders for meetings, deadlines, payments, and unanswered questions.
       Email summary of payments, tasks, decisions and appointments. In Settings each person picks every morning or Monday mornings, 1 to 30 days ahead, and which kinds. My defaults, as the question wasn't answered. (PR #25)
 
@@ -64,6 +64,11 @@ Small follow-ups (from the review of PR #24)
 - [ ] A weekly email looking 7 days ahead lists next Monday's items in both emails.
 - [ ] A proposal whose file is deleted while the form is being sent gives an error page instead of a message.
 - [ ] Accepting a proposal could decline the vendor's others and offer to mark the vendor Booked; an ended hold could go into reminders.
+
+Small follow-ups (from the review of PR #26)
+- [ ] Database checks that a member's, invite's or appointment's linked vendor belongs to the same wedding (the app already checks; this would make the database refuse it too).
+- [ ] A vendor's uploads and proposals count toward the wedding's shared limits; a per-vendor limit would stop one vendor using them up.
+- [ ] Your call: vendors see seating table names and how many sit at each on the venue layout (as agreed, never who). Table names like "Smith family" are visible to them; say if tables should show as "Table 1" for vendors instead.
 
 Not started
 

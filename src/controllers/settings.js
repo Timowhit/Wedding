@@ -25,9 +25,16 @@ import { toIsoDate } from '../utils/format.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { validateAppearance, validateBusiness, validatePasswordChange, validateProfile } from '../validators/auth.js';
 import { isUuid, readText } from '../validators/common.js';
+import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
 import { isLocalPath } from '../utils/session.js';
-import { readAssignableRole, validateHandover, validateInvite, validateWedding } from '../validators/weddings.js';
+import {
+    readAssignableRole,
+    validateHandover,
+    validateInvite,
+    validateVendorInvite,
+    validateWedding
+} from '../validators/weddings.js';
 
 /**
  * Public base URL used in invite links. server.js requires APP_URL in production, so links
@@ -73,7 +80,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     const wedding = req.wedding;
     const isOwner = wedding?.role === 'owner';
     const [members, invites, passwordHash] = await Promise.all([
-        wedding ? findMembers(wedding.id) : [],
+        wedding && wedding.role !== 'vendor' ? findMembers(wedding.id) : [],
         isOwner ? findInvitesForWedding(wedding.id) : [],
         findPasswordHash(req.session.user.id)
     ]);
@@ -178,6 +185,49 @@ const processReminders = async (req, res) => {
     if (!updated) throw new Error('Current user disappeared during update');
     req.session.user = toSessionUser(updated);
     setFlash(req, 'success', updated.reminder_emails ? 'settings.remindersOn' : 'settings.remindersOff');
+    res.redirect('/settings');
+};
+
+/**
+ * POST /vendors/:id/invite (owner): gives a vendor their own access, linked to this vendor entry.
+ * Always a personal, one-use invite (never a share link): the email is required.
+ */
+const processVendorInvite = async (req, res, next) => {
+    const vendor = await routeVendor(req);
+    if (!vendor) return next();
+    const members = await findMembers(req.wedding.id);
+    const { values, data, errors } = validateVendorInvite(req.body, {
+        ownEmail: req.session.user.email,
+        memberEmails: members.map((member) => member.email)
+    });
+    if (errors.length > 0) return renderVendorPage(req, res, vendor, { status: 400, inviteForm: { values, errors } });
+
+    const invite = await createInvite(req.wedding.id, req.session.user.id, {
+        email: data.email,
+        role: 'vendor',
+        vendorId: vendor.id
+    });
+    const url = inviteUrlFor(req, invite.token);
+    let sent = false;
+    try {
+        sent = await sendInviteEmail({
+            to: invite.invited_email,
+            inviteUrl: url,
+            subject: req.t('email.inviteSubject', { inviter: req.session.user.name, wedding: req.wedding.name }),
+            lines: [
+                req.t('email.inviteIntro', { inviter: req.session.user.name, wedding: req.wedding.name }),
+                req.t('email.inviteVendor', { vendor: vendor.name }),
+                req.t('email.inviteExpiry')
+            ],
+            buttonLabel: req.t('email.inviteButton')
+        });
+    } catch (err) {
+        console.error('Invite email failed:', err.message);
+    }
+    if (!sent) req.session.createdInviteUrl = url;
+    setFlash(req, sent ? 'success' : 'info', sent ? 'settings.inviteSent' : 'settings.inviteCreatedCopyLink', {
+        email: invite.invited_email
+    });
     res.redirect('/settings');
 };
 
@@ -351,6 +401,7 @@ const processLeaveWedding = async (req, res) => {
 };
 
 export {
+    processVendorInvite,
     processHandover,
     processBecomePlanner,
     processAppearance,

@@ -11,7 +11,7 @@
             <%- include('partials/form-errors', { errors: form.errors, id: 'appointment-errors' }) %>
             <form method="post" action="/appointments" class="form-grid">
                 <%- include('partials/csrf-field') %>
-                <%- include('partials/appointment-fields', { values: form.values, errors: form.errors, errorsId: 'appointment-errors' }) %>
+                <%- include('partials/appointment-fields', { values: form.values, errors: form.errors, errorsId: 'appointment-errors', vendors }) %>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary"><%= t('appointments.addSubmit') %></button>
                 </div>

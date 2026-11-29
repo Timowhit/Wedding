@@ -2,8 +2,9 @@ import { findWeddingForMember, findWeddingsForUser } from '../models/weddings.js
 import { setFlash } from '../utils/flash.js';
 
 // Clients (couples in a planner wedding) can change plans like editors; only the owner manages
-// members and settings.
-const ROLE_RANK = { viewer: 1, client: 2, editor: 2, owner: 3 };
+// members and settings. Vendors rank below viewers: they only reach the few routes that let them
+// in explicitly (see refuseVendor).
+const ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 };
 
 /**
  * Who asks and who answers decisions. In a planner wedding the planner side asks and the couple
@@ -43,6 +44,8 @@ const exposeWedding = (req, res, wedding, weddings) => {
     res.locals.weddings = weddings;
     res.locals.canEdit = Boolean(wedding) && ROLE_RANK[wedding.role] >= ROLE_RANK.editor;
     res.locals.isOwner = wedding?.role === 'owner';
+    res.locals.isVendor = wedding?.role === 'vendor';
+    res.locals.ownVendorId = wedding?.role === 'vendor' ? wedding.vendor_id : null;
     res.locals.isPlannerWedding = wedding?.planner_managed === true;
     res.locals.canAskDecisions = decisions.canAsk;
     res.locals.canAnswerDecisions = decisions.canAnswer;
@@ -124,6 +127,37 @@ const requireDecisionRight = (action) => {
 const requireEditor = requireWeddingRole('editor');
 const requireOwner = requireWeddingRole('owner');
 
+/**
+ * Deny by default: every route that loads a wedding refuses vendors with a 404 (as if the page
+ * did not exist) unless the route is one of the few written for them. Must run after
+ * loadActiveWedding. Its name is checked by the tests, so keep it.
+ * @type {import('express').RequestHandler}
+ */
+function refuseVendor(req, res, next) {
+    if (req.wedding?.role === 'vendor') return next('router');
+    next();
+}
+
+/**
+ * For routes about one vendor (`:id`): a vendor member only reaches their own vendor; everyone
+ * else carries on to the route's own checks.
+ * @type {import('express').RequestHandler}
+ */
+const ownVendorOnly = (req, res, next) => {
+    if (req.wedding?.role === 'vendor' && req.params.id !== req.wedding.vendor_id) return next('router');
+    next();
+};
+
+/**
+ * Lets an editor (or above) or a vendor member through; anyone else gets the editor message.
+ * Vendors must still be limited to their own vendor by the route (ownVendorOnly or the controller).
+ * @type {import('express').RequestHandler}
+ */
+const requireEditorOrVendor = (req, res, next) => {
+    if (req.wedding?.role === 'vendor') return next();
+    return requireEditor(req, res, next);
+};
+
 export {
     ROLE_RANK,
     decisionPermissions,
@@ -132,6 +166,9 @@ export {
     requireWeddingRole,
     requireDecisionRight,
     requireEditor,
+    requireEditorOrVendor,
     requireOwner,
+    refuseVendor,
+    ownVendorOnly,
     switchActiveWedding
 };

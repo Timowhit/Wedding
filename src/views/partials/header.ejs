@@ -3,7 +3,25 @@
     const hasWedding = Boolean(locals.wedding);
     // Pages grouped into dropdowns (<details>, so they work without JavaScript). Hidden items are
     // left out; a group with nothing left is not shown. The current page is always listed.
-    const groups = [
+    // A vendor gets one short menu of the pages written for them (everything else is refused).
+    const vendorGroups = [
+        { key: 'nav.group.vendor', items: [
+            { href: '/', key: 'nav.vendorHome' },
+            { href: `/vendors/${locals.ownVendorId}`, key: 'nav.vendorPage' },
+            { href: '/schedule', key: 'nav.schedule' },
+            { href: '/layout', key: 'nav.layout' },
+            { href: '/appointments', key: 'nav.appointments' }
+        ] },
+        // A planner who is a vendor here keeps their own planner pages.
+        ...(isPlanner
+            ? [{ key: 'nav.group.planner', items: [
+                { href: '/planner', key: 'nav.allWeddings' },
+                { href: '/templates', key: 'nav.templates' },
+                { href: '/library', key: 'nav.library' }
+            ] }]
+            : [])
+    ];
+    const groups = locals.isVendor ? vendorGroups : [
         { key: 'nav.group.planning', items: [
             { href: '/', key: 'nav.dashboard', hidden: !hasWedding },
             { href: '/calendar', key: 'nav.calendar', hidden: !hasWedding && !isPlanner },
@@ -111,6 +129,6 @@
         <p class="trial-banner"><%= t('trial.banner') %> <a href="/register"><%= t('trial.bannerLink') %></a></p>
     <% } %>
     <%- include('offline-banner') %>
-    <% if (hasNav && hasWedding) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
+    <% if (hasNav && hasWedding && !locals.isVendor) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
 </header>
 <%- include('celebrate') %>

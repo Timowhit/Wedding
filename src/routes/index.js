@@ -65,6 +65,7 @@ import {
     processBecomePlanner,
     processAppearance,
     processReminders,
+    processVendorInvite,
     processBusiness,
     processInvite,
     processLeaveWedding,
@@ -107,7 +108,10 @@ import {
     loadActiveWedding,
     loadOptionalWedding,
     requireDecisionRight,
+    ownVendorOnly,
+    refuseVendor,
     requireEditor,
+    requireEditorOrVendor,
     requireOwner
 } from '../middleware/wedding.js';
 import { showLanding } from '../controllers/home.js';
@@ -216,8 +220,11 @@ import {
 
 const router = Router();
 
-// Every page of the planner works on the active wedding of a logged-in member.
-const member = [requireLogin, loadActiveWedding];
+// Every page of the planner works on the active wedding of a logged-in member. Vendor members are
+// refused everywhere (404) except on the few `team` routes written for them, so a new page is
+// closed to vendors unless it says otherwise.
+const team = [requireLogin, loadActiveWedding];
+const member = [...team, refuseVendor];
 const editor = [...member, requireEditor];
 const owner = [...member, requireOwner];
 // Account pages work with or without an active wedding (a new planner has none yet).
@@ -257,7 +264,7 @@ router.post('/planner/weddings/:id/open', planner, processOpenWedding);
 /* Dashboard ----------------------------------------------------------------------------------- */
 // Visitors who are not signed in get the public landing page; members fall through to their dashboard.
 router.get('/', showLanding);
-router.get('/', member, showDashboard);
+router.get('/', team, showDashboard);
 router.post('/wedding/date', owner, processWeddingDate);
 router.post('/wedding/archive', owner, processArchive(true));
 router.post('/wedding/unarchive', owner, processArchive(false));
@@ -281,7 +288,7 @@ router.post('/colors/app/off', editor, processAppColorsOff);
 router.post('/colors/:id/delete', editor, processDeleteColor);
 
 /* Venue layout (member reads, editor changes) ---------------------------------------------------- */
-router.get('/layout', member, showLayout);
+router.get('/layout', team, showLayout);
 router.post('/layout/room', editor, processRoom);
 router.post('/layout/items', editor, processNewFixture);
 router.post('/layout/tables', editor, processPlaceTable);
@@ -295,12 +302,21 @@ router.post('/layout/items/:id/delete', editor, processDeletePiece);
 
 /* Files (member downloads, editor uploads; uploads are multipart, see middleware/upload.js) ----- */
 router.get('/files', member, showFiles);
-router.post('/files', editor, requireRealAccount, uploadLimiter, parseUpload, verifyUploadCsrf, processUpload);
-router.get('/files/:id', member, downloadFile);
+router.post(
+    '/files',
+    team,
+    requireEditorOrVendor,
+    requireRealAccount,
+    uploadLimiter,
+    parseUpload,
+    verifyUploadCsrf,
+    processUpload
+);
+router.get('/files/:id', team, downloadFile);
 router.post('/files/:id/delete', editor, processDeleteFile);
 
 /* Event-day schedule ---------------------------------------------------------------------------- */
-router.get('/schedule', member, showSchedule);
+router.get('/schedule', team, showSchedule);
 router.post('/schedule', editor, processNewItem);
 router.post('/schedule/template', editor, processSaveTemplate('schedule'));
 router.post('/schedule/from-template', editor, processApplyTemplate('schedule'));
@@ -309,7 +325,7 @@ router.post('/schedule/:id/edit', editor, processEditItem);
 router.post('/schedule/:id/delete', editor, processDeleteItem);
 
 /* Appointments -------------------------------------------------------------------------------- */
-router.get('/appointments', member, showAppointments);
+router.get('/appointments', team, showAppointments);
 router.post('/appointments', editor, processNewAppointment);
 router.get('/appointments/:id/edit', editor, showEditAppointment);
 router.post('/appointments/:id/edit', editor, processEditAppointment);
@@ -359,14 +375,15 @@ router.get('/vendors/:id/edit', editor, showEditVendor);
 router.post('/vendors/:id/edit', editor, processEditVendor);
 router.post('/vendors/:id/status', editor, processSetStatus);
 router.post('/vendors/:id/delete', editor, processDeleteVendor);
-router.get('/vendors/:id', member, showVendor);
+router.get('/vendors/:id', team, ownVendorOnly, showVendor);
 router.get('/vendors/:id/contract', editor, showEditContract);
 router.post('/vendors/:id/contract', editor, processContract);
 router.post('/vendors/:id/payments', editor, processNewPayment);
 router.post('/vendors/:id/rating', editor, processRating);
 router.post('/vendors/:id/rating/clear', editor, processClearRating);
 router.post('/vendors/:id/availability', editor, processAvailability);
-router.post('/vendors/:id/proposals', editor, processNewProposal);
+router.post('/vendors/:id/proposals', team, requireEditorOrVendor, ownVendorOnly, processNewProposal);
+router.post('/vendors/:id/invite', owner, requireRealAccount, inviteLimiter, processVendorInvite);
 router.post('/proposals/:id/status', editor, processProposalStatus);
 router.post('/proposals/:id/delete', editor, processDeleteProposal);
 
@@ -435,7 +452,7 @@ router.post('/reminders/unsubscribe', processUnsubscribe);
 router.post('/settings/business', account, processBusiness);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
-router.post('/settings/leave', member, processLeaveWedding);
+router.post('/settings/leave', team, processLeaveWedding);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/invites', owner, requireRealAccount, inviteLimiter, processInvite);
 router.post('/settings/handover', owner, requireRealAccount, inviteLimiter, processHandover);

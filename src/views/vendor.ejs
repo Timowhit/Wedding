@@ -4,7 +4,11 @@
 <% const hasContract = vendor.contract_total !== null || vendor.contract_signed_on || vendor.contract_url || vendor.contract_includes || vendor.contract_cancellation; %>
 <% const website = vendor.website && /^https?:\/\//i.test(vendor.website) ? vendor.website : null; %>
 <main id="main-content" class="narrow">
-    <p class="back-link"><a href="/vendors"><span aria-hidden="true">←</span> <%= t('vendor.back') %></a></p>
+    <% if (isVendor) { %>
+        <p class="back-link"><a href="/"><span aria-hidden="true">←</span> <%= t('vendorHome.back') %></a></p>
+    <% } else { %>
+        <p class="back-link"><a href="/vendors"><span aria-hidden="true">←</span> <%= t('vendor.back') %></a></p>
+    <% } %>
     <header class="page-header page-header--left">
         <h1><%= vendor.name %></h1>
         <p class="item-meta">
@@ -74,7 +78,7 @@
         <% } %>
     </section>
 
-<% if (vendor.status === 'Booked' || vendor.rating) { %>
+<% if (!isVendor && (vendor.status === 'Booked' || vendor.rating)) { %>
     <section class="card" aria-labelledby="rating-heading">
         <h2 class="card-title" id="rating-heading"><%= t('wrapup.ratingHeading') %></h2>
         <% if (vendor.rating) { %>
@@ -149,7 +153,7 @@
                 <% }); %>
             </ul>
         <% } %>
-        <% if (canEdit) { %>
+        <% if (canEdit || isVendor) { %>
             <%- include('partials/add-panel-start', { id: 'add-proposal', labelKey: 'proposals.add', open: proposalForm.errors.length > 0 }) %>
                 <%- include('partials/form-errors', { errors: proposalForm.errors, id: 'proposal-errors' }) %>
                 <form method="post" action="/vendors/<%= vendor.id %>/proposals" class="form-grid">
@@ -193,13 +197,30 @@
         <% } else { %>
             <%- include('partials/file-list', { files: vendorFiles }) %>
         <% } %>
-        <% if (canEdit) { %>
+        <% if (canEdit || isVendor) { %>
             <details class="disclosure" <%= uploadForm.errors.length > 0 ? 'open' : '' %>>
                 <summary><%= t('files.add') %></summary>
                 <%- include('partials/file-upload-form', { form: uploadForm, vendor, kinds: fileKinds, fileMaxMb, noteMax }) %>
             </details>
         <% } %>
     </section>
+
+    <% if (isOwner) { %>
+        <section class="card" aria-labelledby="vendor-access-heading">
+            <h2 class="card-title" id="vendor-access-heading"><%= t('vendorAccess.heading') %></h2>
+            <p class="hint" id="vendor-access-hint"><%= t('vendorAccess.hint', { name: vendor.name }) %></p>
+            <%- include('partials/form-errors', { errors: inviteForm.errors, id: 'vendor-access-errors' }) %>
+            <form method="post" action="/vendors/<%= vendor.id %>/invite" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field field--wide">
+                    <label for="invite_email"><%= t('field.invite_email') %></label>
+                    <input type="email" id="invite_email" name="email" required maxlength="254" value="<%= inviteForm.values.email %>"
+                           <%- fieldState(inviteForm.errors, 'invite_email', 'vendor-access-errors', 'vendor-access-hint') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('vendorAccess.submit') %></button></div>
+            </form>
+        </section>
+    <% } %>
 
     <section class="card" aria-labelledby="payments-heading">
         <div class="card-header">
@@ -227,7 +248,8 @@
                                 <% } else if (p.due_date) { %><%= t('payments.dueOn', { date: formatDate(p.due_date) }) %><% if (overdue) { %> · <strong><%= t('payments.overdue') %></strong><% } %>
                                 <% } else { %><%= t('payments.noDueDate') %><% } %>
                             </p>
-                            <% if (p.note) { %><p class="item-notes"><%= p.note %></p><% } %>
+                            <%# The couple's own notes on a payment stay private from the vendor. %>
+                            <% if (p.note && !isVendor) { %><p class="item-notes"><%= p.note %></p><% } %>
                         </div>
                         <% if (canEdit) { %>
                             <form method="post" action="/payments/<%= p.id %>/paid" class="payment__toggle">

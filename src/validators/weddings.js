@@ -94,7 +94,26 @@ const extractInviteToken = (value) => {
     return match && isUuid(match[0]) ? match[0].toLowerCase() : null;
 };
 
+/**
+ * The owner's "give this vendor access" form: a personal invite, so the email is required, and it
+ * must not be the owner's own or belong to someone already in the wedding (accepting would change
+ * nothing and use the invite up).
+ * @param {object} [body] - req.body
+ * @param {{ownEmail: string, memberEmails: string[]}} people - Emails, any case.
+ * @returns {{values: {email: string}, data: {email: string}, errors: Array}}
+ */
+const validateVendorInvite = (body = {}, { ownEmail, memberEmails }) => {
+    const values = { email: readText(body.email).toLowerCase() };
+    const { errors, fail } = collectErrors();
+    if (!isEmail(values.email)) fail('invite_email', 'validation.email');
+    else if (values.email === ownEmail.toLowerCase()) fail('invite_email', 'settings.inviteSelf');
+    else if (memberEmails.some((email) => email.toLowerCase() === values.email))
+        fail('invite_email', 'vendorAccess.alreadyMember', { email: values.email });
+    return { values, data: { email: values.email }, errors };
+};
+
 export {
+    validateVendorInvite,
     validateHandover,
     WEDDING_NAME_MAX,
     validateWedding,

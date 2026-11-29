@@ -1,3 +1,4 @@
+import { showVendorHome } from './vendor-home.js';
 import { findUpcomingAppointments } from '../models/appointments.js';
 import { countOpenDecisions } from '../models/decisions.js';
 import { findMoneySummary, findPaymentsDue } from '../models/payments.js';
@@ -40,7 +41,8 @@ const gettingStartedSteps = (wedding, stats, memberCount) => {
         .map(({ ownerOnly: _owner, ...step }) => step);
 };
 
-const showDashboard = async (req, res) => {
+const showDashboard = async (req, res, next) => {
+    if (req.wedding.role === 'vendor') return showVendorHome(req, res, next);
     const weddingId = req.wedding.id;
     const today = todayIso();
     const [
@@ -142,6 +144,8 @@ const processSwitchWedding = async (req, res) => {
     if (wedding) setFlash(req, 'info', 'wedding.switched', { name: wedding.name });
     else setFlash(req, 'error', 'wedding.notMember');
 
+    // A vendor reaches only a few pages, so they start from the wedding's home.
+    if (wedding?.role === 'vendor') return res.redirect('/');
     const returnTo = readText(req.body?.return_to);
     res.redirect(isLocalPath(returnTo) ? returnTo : '/');
 };

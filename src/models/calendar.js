@@ -1,10 +1,11 @@
 import { COUNTED_STATUS } from '../constants.js';
 import db from './db.js';
 
-// Every query below starts from the person's memberships, so another wedding never appears.
+// Every query below starts from the person's memberships, so another wedding never appears. A
+// wedding where they are only a vendor is left out: vendors see no tasks, money or guests.
 const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date
                      FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
-                     WHERE wm.user_id = $1 AND ($4::uuid IS NULL OR w.id = $4)`;
+                     WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND ($4::uuid IS NULL OR w.id = $4)`;
 // The calendar leaves archived weddings out unless one is picked; search still finds them.
 const ACTIVE = `AND (w.archived_at IS NULL OR w.id = $4)`;
 
