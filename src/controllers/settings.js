@@ -1,3 +1,4 @@
+import { appUrl } from '../utils/app-url.js';
 import { createHandoverInvite, createInvite, deleteInvite, findInvitesForWedding } from '../models/invites.js';
 import {
     findPasswordHash,
@@ -42,7 +43,6 @@ import {
  * @param {import('express').Request} req
  * @returns {string}
  */
-const appUrl = (req) => process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
 
 /** @returns {string} The full invite URL for a token. */
 const inviteUrlFor = (req, token) => new URL(`/invite/${token}`, appUrl(req)).href;

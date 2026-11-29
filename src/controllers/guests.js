@@ -1,3 +1,4 @@
+import { appUrl } from '../utils/app-url.js';
 import { RSVP_STATUSES } from '../constants.js';
 import {
     createGuest,
@@ -47,6 +48,7 @@ const renderGuests = async (req, res, { status = 200, guestForm } = {}) => {
         mealSummary,
         mealOptions,
         customFields,
+        rsvpBase: appUrl(req),
         guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] }
     });
 };

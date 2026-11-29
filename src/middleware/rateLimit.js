@@ -46,6 +46,8 @@ const passwordLimiter = createLimiter({
 
 /** Invites can send email: 20 per address per hour. */
 const inviteLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 20, messageKey: 'errors.tooManyInvites' });
+/** Guests answering through their RSVP links: plenty for a household, too few to hammer tokens. */
+const rsvpLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 30, messageKey: 'errors.tooManyRsvps' });
 
 /** Music and photo searches call third-party APIs with quotas: 60 per address per 15 minutes. */
 const searchLimiter = createLimiter({
@@ -63,4 +65,13 @@ const uploadLimiter = createLimiter({
     messageKey: 'files.tooMany'
 });
 
-export { uploadLimiter, loginLimiter, registerLimiter, trialLimiter, passwordLimiter, inviteLimiter, searchLimiter };
+export {
+    uploadLimiter,
+    loginLimiter,
+    registerLimiter,
+    trialLimiter,
+    passwordLimiter,
+    inviteLimiter,
+    rsvpLimiter,
+    searchLimiter
+};

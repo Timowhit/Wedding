@@ -1,0 +1,90 @@
+import {
+    createMissingRsvpTokens,
+    findRsvpGuest,
+    replaceRsvpToken,
+    saveRsvpAnswer,
+    setRsvpClosesOn
+} from '../models/rsvp.js';
+import { setFlash } from '../utils/flash.js';
+import { toIsoDate } from '../utils/format.js';
+import { todayIso } from '../utils/today.js';
+import { isUuid } from '../validators/common.js';
+import { isRsvpToken, validateRsvpAnswer, validateRsvpSettings } from '../validators/rsvp.js';
+
+/** Answers close after the closing day, and for weddings that are archived. */
+const isClosed = (guest) =>
+    Boolean(guest.archived_at) || (guest.rsvp_closes_on !== null && guest.rsvp_closes_on < todayIso());
+
+/** The guest's saved answer as form values. */
+const savedValues = (guest) => ({
+    attending: { Confirmed: 'yes', Declined: 'no' }[guest.rsvp] ?? '',
+    meal: guest.meal ?? '',
+    diet: guest.diet ?? '',
+    accessibility: guest.accessibility ?? '',
+    plus_one: guest.plus_one ?? ''
+});
+
+const renderRsvp = (req, res, guest, { status = 200, values, errors = [] } = {}) => {
+    // A private page: never in search results, never cached by a shared proxy.
+    res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' });
+    res.status(status).render('rsvp', {
+        title: req.t('rsvpPage.title', { wedding: guest.wedding_name }),
+        guest,
+        token: req.params.token,
+        closed: isClosed(guest),
+        weddingDate: guest.wedding_date ? toIsoDate(guest.wedding_date) : null,
+        values: values ?? savedValues(guest),
+        errors
+    });
+};
+
+/** The guest for the link in the URL, or null (malformed tokens are never looked up). */
+const routeGuest = (req) => (isRsvpToken(req.params.token) ? findRsvpGuest(req.params.token) : null);
+
+/** GET /rsvp/:token (public): the guest's own invitation and answer form. */
+const showRsvp = async (req, res, next) => {
+    const guest = await routeGuest(req);
+    if (!guest) return next();
+    renderRsvp(req, res, guest);
+};
+
+/** POST /rsvp/:token (public): saves the guest's answer, unless answers are closed. */
+const processRsvp = async (req, res, next) => {
+    const guest = await routeGuest(req);
+    if (!guest) return next();
+    const { values, data, errors } = validateRsvpAnswer(req.body, { plusOneAllowed: guest.plus_one !== null });
+    if (isClosed(guest)) errors.unshift({ field: 'attending', key: 'rsvpPage.closedError' });
+    if (errors.length > 0) return renderRsvp(req, res, guest, { status: 400, values, errors });
+    if (!(await saveRsvpAnswer(req.params.token, data))) return next();
+    setFlash(req, 'success', data.rsvp === 'Confirmed' ? 'rsvpPage.thanksComing' : 'rsvpPage.thanksNotComing');
+    res.redirect(`/rsvp/${req.params.token}`);
+};
+
+/** POST /guests/rsvp-links (editor): a link for every guest who has none. */
+const processRsvpLinks = async (req, res) => {
+    const made = await createMissingRsvpTokens(req.wedding.id);
+    setFlash(req, 'success', made === 1 ? 'rsvpLinks.madeOne' : 'rsvpLinks.made', { count: made });
+    res.redirect('/guests');
+};
+
+/** POST /guests/:id/rsvp-link (editor): a new link for one guest; the old one stops working. */
+const processReplaceRsvpLink = async (req, res, next) => {
+    const guest = isUuid(req.params.id) ? await replaceRsvpToken(req.params.id, req.wedding.id) : null;
+    if (!guest) return next();
+    setFlash(req, 'success', 'rsvpLinks.replaced', { name: guest.name });
+    res.redirect('/guests');
+};
+
+/** POST /guests/rsvp-settings (editor): the closing date for answers. */
+const processRsvpSettings = async (req, res) => {
+    const { data, errors } = validateRsvpSettings(req.body);
+    if (errors.length > 0) {
+        setFlash(req, 'error', 'validation.date');
+        return res.redirect('/guests');
+    }
+    await setRsvpClosesOn(req.wedding.id, data.closesOn);
+    setFlash(req, 'success', data.closesOn ? 'rsvpLinks.closesSaved' : 'rsvpLinks.closesCleared');
+    res.redirect('/guests');
+};
+
+export { showRsvp, processRsvp, processRsvpLinks, processReplaceRsvpLink, processRsvpSettings };

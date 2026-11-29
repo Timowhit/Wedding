@@ -97,6 +97,7 @@ import { processDeleteField, processNewField, showFields } from '../controllers/
 import { processNewClientWedding, processOpenWedding, showPlannerDashboard } from '../controllers/planner.js';
 import {
     inviteLimiter,
+    rsvpLimiter,
     loginLimiter,
     passwordLimiter,
     registerLimiter,
@@ -130,6 +131,13 @@ import {
     showSchedule
 } from '../controllers/schedule.js';
 import { showCustomCss } from '../controllers/themes.js';
+import {
+    processReplaceRsvpLink,
+    processRsvp,
+    processRsvpLinks,
+    processRsvpSettings,
+    showRsvp
+} from '../controllers/rsvp.js';
 import {
     processAvailability,
     processDeleteProposal,
@@ -247,6 +255,9 @@ router.get('/auth/google', startGoogleLogin);
 router.get('/auth/google/callback', finishGoogleLogin);
 router.post('/language', processLanguage);
 router.get('/invite/:token', showInvite);
+// A guest's own RSVP page: the unguessable link is the only key, so no sign-in.
+router.get('/rsvp/:token', showRsvp);
+router.post('/rsvp/:token', rsvpLimiter, processRsvp);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
@@ -363,6 +374,9 @@ router.post('/checklist/:id/delete', editor, processDeleteTask);
 /* Guests -------------------------------------------------------------------------------------- */
 router.get('/guests', member, showGuests);
 router.post('/guests', editor, processNewGuest);
+router.post('/guests/rsvp-links', editor, processRsvpLinks);
+router.post('/guests/rsvp-settings', editor, processRsvpSettings);
+router.post('/guests/:id/rsvp-link', editor, processReplaceRsvpLink);
 router.get('/guests/:id/edit', editor, showEditGuest);
 router.post('/guests/:id/edit', editor, processEditGuest);
 router.post('/guests/:id/rsvp', editor, processSetRsvp);
