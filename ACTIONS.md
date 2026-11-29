@@ -1,6 +1,6 @@
 # Your to-do list
 
-Things only you can do. I remove each one once it's done, so everything here is still open. Follow this file, not older instructions in the chat.
+Things only you can do. I remove each one once it's done, so everything in the list is still open; the chores at the end stay. Follow this file, not older instructions in the chat.
 
 Nothing here stops me building.
 
@@ -19,38 +19,15 @@ Without this nothing is sent, and nothing breaks.
 
 Cron Jobs are a paid Render instance type.
 
-## 2. Merge the two open pull requests, then update the Render database
-
-#21, #22 and #23 are merged. Merge these next, in this order, each once its checks have passed. If GitHub says the second has a conflict after you merge the first, tell me and I'll fix it.
-
-1. [Timowhit/Wedding#25](https://github.com/Timowhit/Wedding/pull/25): appointments, reminder choices, vendor availability and proposals
-2. [Timowhit/Wedding#26](https://github.com/Timowhit/Wedding/pull/26): the vendor role
-
-Then, straight away (some pages show an error until this has run), on your computer, in the project folder, with `.env` pointing at Render:
-
-```bash
-git checkout main
-```
-
-```bash
-git pull origin main
-```
-
-```bash
-npm run migrate
-```
-
-This adds migrations `017` to `025`. Then delete the branches `follow-ups`, `budget-print`, `layout-rooms`, `appointments` and `vendor-role` on GitHub (`next-features` is already gone).
-
-## 3. Have the French and Portuguese checked
-
-I wrote the French and Brazilian Portuguese translations. Before you advertise them, ask a native speaker of each to click through the app (choose the language at the bottom of any page) and send me anything that reads oddly. The text lives in `src/i18n/fr.js` and `src/i18n/pt.js`.
-
-## 4. Check that PDFs open in your browsers
+## 2. Check that PDFs open in your browsers
 
 Files are downloaded in a locked-down mode so nothing in them can run on the site. Open a PDF from **Event day → Files** in each browser you use (Chrome, Firefox, Safari, and on your phone). It should either show the PDF or download it. If one shows an empty or blocked page instead, tell me which browser.
 
-## 5. Keep an eye on file storage
+# Ongoing chores
+
+Not tasks to finish: things to check from time to time.
+
+## Keep an eye on file storage
 
 Uploaded files are stored in your Render database. Each wedding can use up to 250 MB, and each person can upload up to 1 GB in total. Render shows the database size on the database's page. If you get close to your plan's limit, tell me and I'll move files to cheaper storage.
 

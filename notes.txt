@@ -25,7 +25,7 @@ Done
 - [x] Make essential schedules and contacts easy to access on mobile, including offline on event day.
 - [x] Let users choose a color theme for the app, and let planners set a brand palette their clients see.
 - [x] Playground: a private trial wedding with examples, without signing up; a banner says nothing is kept unless you sign up, and signing up keeps it. Trials idle for a day are deleted. (PR #23)
-- [x] French and Brazilian Portuguese, alongside English and Spanish. A native speaker should check them before they're advertised. (PR #23)
+- [x] French and Brazilian Portuguese, alongside English and Spanish, checked by native speakers. (PR #23)
 - [x] DJ page: songs added from Spotify links (no keys needed), put in order, and each section played in order with Spotify's ad-free player (whole songs for Premium listeners, previews otherwise). (PR #23)
 - [x] Let planners customize fields and workflows: custom fields on guests, vendors and tasks, and whole-wedding templates (tasks, schedule, budget plan, vendors, fields) to start new weddings from. (PR #23)
 - [x] Venue layout inventory: a sidebar with seating tables not on a plan yet (tables made on the seating page appear there automatically) and pieces kept off the plan for later; place one, or all tables at once. (PR #22)
