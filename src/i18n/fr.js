@@ -345,6 +345,7 @@ export default {
     'vendorAccess.hint':
         'Invitez {name} à voir sa propre page, le déroulé du jour J, le plan du lieu et les rendez-vous qui lui sont liés. Jamais les invités, le budget ni les autres prestataires.',
     'vendorAccess.submit': 'Envoyer l’invitation',
+    'vendorAccess.alreadyMember': '{email} fait déjà partie de ce mariage.',
     'field.invite_email': 'Son e-mail',
     'appointments.noVendor': 'Aucun prestataire',
     'appointments.vendorHint': 'Un prestataire ayant accès à ce mariage voit les rendez-vous qui lui sont liés.',

@@ -128,10 +128,13 @@ const findMembers = async (weddingId) => {
 
 /**
  * @param {string} weddingId
- * @returns {Promise<number>} How many people (owner included) belong to the wedding.
+ * @returns {Promise<number>} How many people (owner included) plan the wedding; vendors are not counted.
  */
 const countMembers = async (weddingId) => {
-    const result = await db.query('SELECT COUNT(*) AS total FROM wedding_members WHERE wedding_id = $1;', [weddingId]);
+    const result = await db.query(
+        "SELECT COUNT(*) AS total FROM wedding_members WHERE wedding_id = $1 AND role <> 'vendor';",
+        [weddingId]
+    );
     return Number(result.rows[0].total);
 };
 

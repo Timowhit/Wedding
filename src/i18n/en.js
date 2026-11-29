@@ -372,6 +372,7 @@ export default {
     'vendorAccess.hint':
         'Invite {name} to see their own page, the event-day schedule, the venue layout and appointments linked to them. Never guests, the budget or other vendors.',
     'vendorAccess.submit': 'Send invite',
+    'vendorAccess.alreadyMember': '{email} is already part of this wedding.',
     'field.invite_email': 'Their email',
     'appointments.noVendor': 'No vendor',
     'appointments.vendorHint': 'A vendor with access to this wedding sees the appointments linked to them.',

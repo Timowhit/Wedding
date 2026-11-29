@@ -65,6 +65,11 @@ Small follow-ups (from the review of PR #24)
 - [ ] A proposal whose file is deleted while the form is being sent gives an error page instead of a message.
 - [ ] Accepting a proposal could decline the vendor's others and offer to mark the vendor Booked; an ended hold could go into reminders.
 
+Small follow-ups (from the review of PR #26)
+- [ ] Database checks that a member's, invite's or appointment's linked vendor belongs to the same wedding (the app already checks; this would make the database refuse it too).
+- [ ] A vendor's uploads and proposals count toward the wedding's shared limits; a per-vendor limit would stop one vendor using them up.
+- [ ] Your call: vendors see seating table names and how many sit at each on the venue layout (as agreed, never who). Table names like "Smith family" are visible to them; say if tables should show as "Table 1" for vendors instead.
+
 Not started
 
 New ideas for you to review (mine, 2026-11-28; say which to build, change or drop)

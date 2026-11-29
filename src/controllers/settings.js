@@ -24,11 +24,17 @@ import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { validateAppearance, validateBusiness, validatePasswordChange, validateProfile } from '../validators/auth.js';
-import { isEmail, isUuid, readText } from '../validators/common.js';
+import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
 import { isLocalPath } from '../utils/session.js';
-import { readAssignableRole, validateHandover, validateInvite, validateWedding } from '../validators/weddings.js';
+import {
+    readAssignableRole,
+    validateHandover,
+    validateInvite,
+    validateVendorInvite,
+    validateWedding
+} from '../validators/weddings.js';
 
 /**
  * Public base URL used in invite links. server.js requires APP_URL in production, so links
@@ -189,15 +195,15 @@ const processReminders = async (req, res) => {
 const processVendorInvite = async (req, res, next) => {
     const vendor = await routeVendor(req);
     if (!vendor) return next();
-    const values = { email: readText(req.body?.email).toLowerCase() };
-    const errors = [];
-    if (!isEmail(values.email)) errors.push({ field: 'invite_email', key: 'validation.email' });
-    else if (values.email === req.session.user.email.toLowerCase())
-        errors.push({ field: 'invite_email', key: 'settings.inviteSelf' });
+    const members = await findMembers(req.wedding.id);
+    const { values, data, errors } = validateVendorInvite(req.body, {
+        ownEmail: req.session.user.email,
+        memberEmails: members.map((member) => member.email)
+    });
     if (errors.length > 0) return renderVendorPage(req, res, vendor, { status: 400, inviteForm: { values, errors } });
 
     const invite = await createInvite(req.wedding.id, req.session.user.id, {
-        email: values.email,
+        email: data.email,
         role: 'vendor',
         vendorId: vendor.id
     });

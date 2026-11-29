@@ -248,7 +248,8 @@
                                 <% } else if (p.due_date) { %><%= t('payments.dueOn', { date: formatDate(p.due_date) }) %><% if (overdue) { %> · <strong><%= t('payments.overdue') %></strong><% } %>
                                 <% } else { %><%= t('payments.noDueDate') %><% } %>
                             </p>
-                            <% if (p.note) { %><p class="item-notes"><%= p.note %></p><% } %>
+                            <%# The couple's own notes on a payment stay private from the vendor. %>
+                            <% if (p.note && !isVendor) { %><p class="item-notes"><%= p.note %></p><% } %>
                         </div>
                         <% if (canEdit) { %>
                             <form method="post" action="/payments/<%= p.id %>/paid" class="payment__toggle">

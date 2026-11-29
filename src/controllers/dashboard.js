@@ -144,6 +144,8 @@ const processSwitchWedding = async (req, res) => {
     if (wedding) setFlash(req, 'info', 'wedding.switched', { name: wedding.name });
     else setFlash(req, 'error', 'wedding.notMember');
 
+    // A vendor reaches only a few pages, so they start from the wedding's home.
+    if (wedding?.role === 'vendor') return res.redirect('/');
     const returnTo = readText(req.body?.return_to);
     res.redirect(isLocalPath(returnTo) ? returnTo : '/');
 };

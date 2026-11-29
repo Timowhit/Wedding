@@ -164,7 +164,7 @@ const acceptHandover = async (invite, plannerId) =>
         await client.query(
             `INSERT INTO wedding_members (wedding_id, user_id, role)
              VALUES ($1, $2, 'owner')
-             ON CONFLICT (wedding_id, user_id) DO UPDATE SET role = 'owner';`,
+             ON CONFLICT (wedding_id, user_id) DO UPDATE SET role = 'owner', vendor_id = NULL;`,
             [invite.wedding_id, plannerId]
         );
         await client.query('UPDATE weddings SET planner_managed = TRUE WHERE id = $1;', [invite.wedding_id]);

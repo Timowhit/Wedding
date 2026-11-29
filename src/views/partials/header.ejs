@@ -11,7 +11,15 @@
             { href: '/schedule', key: 'nav.schedule' },
             { href: '/layout', key: 'nav.layout' },
             { href: '/appointments', key: 'nav.appointments' }
-        ] }
+        ] },
+        // A planner who is a vendor here keeps their own planner pages.
+        ...(isPlanner
+            ? [{ key: 'nav.group.planner', items: [
+                { href: '/planner', key: 'nav.allWeddings' },
+                { href: '/templates', key: 'nav.templates' },
+                { href: '/library', key: 'nav.library' }
+            ] }]
+            : [])
     ];
     const groups = locals.isVendor ? vendorGroups : [
         { key: 'nav.group.planning', items: [

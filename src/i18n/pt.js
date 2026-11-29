@@ -344,6 +344,7 @@ export default {
     'vendorAccess.hint':
         'Convide {name} para ver a própria página, o cronograma do grande dia, a planta do local e os compromissos ligados a ele. Nunca os convidados, o orçamento nem outros fornecedores.',
     'vendorAccess.submit': 'Enviar convite',
+    'vendorAccess.alreadyMember': '{email} já faz parte deste casamento.',
     'field.invite_email': 'E-mail dele',
     'appointments.noVendor': 'Sem fornecedor',
     'appointments.vendorHint': 'Um fornecedor com acesso a este casamento vê os compromissos ligados a ele.',

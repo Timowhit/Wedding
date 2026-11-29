@@ -371,6 +371,7 @@ export default {
     'vendorAccess.hint':
         'Invita a {name} a ver su propia página, el programa del gran día, el plano del lugar y las citas vinculadas a él. Nunca los invitados, el presupuesto ni otros proveedores.',
     'vendorAccess.submit': 'Enviar invitación',
+    'vendorAccess.alreadyMember': '{email} ya forma parte de esta boda.',
     'field.invite_email': 'Su correo',
     'appointments.noVendor': 'Sin proveedor',
     'appointments.vendorHint': 'Un proveedor con acceso a esta boda ve las citas vinculadas a él.',

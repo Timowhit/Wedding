@@ -108,6 +108,52 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
         assert.equal((await flo.post(`/vendors/${bloom}/invite`, { email: 'x@example.com' })).status, 404);
     });
 
+    it('a vendor invite is refused for someone already in the wedding', async () => {
+        await registeredClient(app.baseUrl, 'Ed', 'ed@example.com');
+        await q(
+            `INSERT INTO wedding_members (wedding_id, user_id, role) SELECT $1, id, 'editor' FROM users WHERE email = 'ed@example.com';`,
+            [weddingId]
+        );
+        await ana.get(`/vendors/${band}`);
+        const refused = await ana.post(`/vendors/${band}/invite`, { email: 'ed@example.com' });
+        assert.equal(refused.status, 400);
+        assert.match(refused.body, /already part of this wedding/);
+        assert.equal(
+            (await one(`SELECT COUNT(*)::int AS n FROM wedding_invites WHERE invited_email = 'ed@example.com';`)).n,
+            0
+        );
+    });
+
+    it('a vendor is not counted as a partner who plans', async () => {
+        const { countMembers } = await import('../../src/models/weddings.js');
+        const planners = (
+            await one(`SELECT COUNT(*)::int AS n FROM wedding_members WHERE wedding_id = $1 AND role <> 'vendor';`, [
+                weddingId
+            ])
+        ).n;
+        assert.equal(await countMembers(weddingId), planners);
+    });
+
+    it('switching into a wedding where you are a vendor lands on its home, not a refused page', async () => {
+        const own = (
+            await one(
+                `SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id WHERE u.email = 'flo@example.com' AND wm.role = 'owner';`
+            )
+        ).wedding_id;
+        await flo.post('/wedding/switch', { wedding_id: own, return_to: '/' });
+        await flo.get('/guests');
+        const switched = await flo.post('/wedding/switch', { wedding_id: weddingId, return_to: '/guests' });
+        assert.equal(switched.location, '/');
+    });
+
+    it('a planner keeps the planner menu while working as a vendor', async () => {
+        await q(`UPDATE users SET account_type = 'planner' WHERE email = 'flo@example.com';`);
+        const home = await flo.get('/');
+        assert.match(home.body, /href="\/planner"/);
+        assert.doesNotMatch(home.body, /href="\/(guests|budget)"/);
+        await q(`UPDATE users SET account_type = 'couple' WHERE email = 'flo@example.com';`);
+    });
+
     it('home shows the wedding and the vendor’s own page, nothing about guests, money or tasks', async () => {
         const home = await flo.get('/');
         assert.equal(home.status, 200);
@@ -121,7 +167,9 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
     });
 
     it('their own vendor page: contract, payments and files; never another vendor’s', async () => {
+        await q(`UPDATE vendor_payments SET note = 'Negotiate them down to 500' WHERE vendor_id = $1;`, [bloom]);
         const own = await flo.get(`/vendors/${bloom}`);
+        assert.doesNotMatch(own.body, /Negotiate them down/, 'the couple’s own payment notes stay private');
         assert.equal(own.status, 200);
         const text = textOf(own.body);
         assert.match(text, /Arch and bouquets/);
@@ -219,6 +267,41 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'routes that load a wedding refuse vendors unless allowed'
         );
 
+        // Account pages load the wedding optionally and must hide wedding data from vendors by
+        // themselves, so the list is fixed: a new one fails here until it has been checked.
+        const ACCOUNT_ROUTES = [
+            'GET /calendar',
+            'GET /library',
+            'GET /library/messages/:id/edit',
+            'GET /library/questionnaires/:id/edit',
+            'GET /library/questionnaires/new',
+            'GET /planner',
+            'GET /search',
+            'GET /settings',
+            'GET /templates',
+            'POST /library/messages',
+            'POST /library/messages/:id/delete',
+            'POST /library/messages/:id/edit',
+            'POST /library/questionnaires',
+            'POST /library/questionnaires/:id/delete',
+            'POST /library/questionnaires/:id/edit',
+            'POST /planner/weddings',
+            'POST /planner/weddings/:id/open',
+            'POST /settings/appearance',
+            'POST /settings/become-planner',
+            'POST /settings/business',
+            'POST /settings/password',
+            'POST /settings/profile',
+            'POST /settings/reminders',
+            'POST /templates/:id/delete',
+            'POST /templates/:id/rename'
+        ];
+        const optional = routes
+            .filter((r) => r.layer.route.stack.some((s) => s.name === 'loadOptionalWedding'))
+            .map((r) => r.key)
+            .sort();
+        assert.deepEqual(optional, [...ACCOUNT_ROUTES].sort(), 'account pages were checked for vendors');
+
         const guestsBefore = (await one(`SELECT COUNT(*)::int AS n FROM guests WHERE wedding_id = $1;`, [weddingId])).n;
         await flo.get('/');
         for (const route of routes.filter((r) => refuses(r.layer) && !r.path.includes(':'))) {
@@ -275,5 +358,26 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             ).n,
             0
         );
+    });
+
+    it('a planner who is a vendor member can still take the wedding over (handover)', async () => {
+        const pia = await registeredClient(app.baseUrl, 'Pia', 'pia@example.com');
+        await q(`UPDATE users SET account_type = 'planner' WHERE email = 'pia@example.com';`);
+        await q(
+            `INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id) SELECT $1, id, 'vendor', $2 FROM users WHERE email = 'pia@example.com';`,
+            [weddingId, band]
+        );
+        await ana.get('/settings');
+        const handover = await ana.post('/settings/handover', { email: 'pia@example.com', confirm: 'yes' });
+        assert.equal(handover.status, 302, `handover form: ${handover.status}`);
+        const token = (await one(`SELECT token FROM wedding_invites WHERE role = 'planner';`)).token;
+        await pia.get(`/invite/${token}`);
+        const accepted = await pia.post(`/invite/${token}/accept`);
+        assert.ok(accepted.status < 500, 'no server error');
+        const member = await one(
+            `SELECT wm.role, wm.vendor_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id WHERE u.email = 'pia@example.com' AND wm.wedding_id = $1;`,
+            [weddingId]
+        );
+        assert.deepEqual(member, { role: 'owner', vendor_id: null });
     });
 });
