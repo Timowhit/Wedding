@@ -11,6 +11,7 @@ Merge each once its checks have passed and it is no longer marked as a draft. Th
 - [Timowhit/Wedding#28](https://github.com/Timowhit/Wedding/pull/28): guest RSVP links
 - [Timowhit/Wedding#29](https://github.com/Timowhit/Wedding/pull/29): import guests from a spreadsheet
 - [Timowhit/Wedding#30](https://github.com/Timowhit/Wedding/pull/30): a simple wedding website
+- [Timowhit/Wedding#31](https://github.com/Timowhit/Wedding/pull/31): gifts and thank-you notes
 
 Then, on your computer, in the project folder, with `.env` pointing at Render:
 
@@ -26,7 +27,7 @@ git pull origin main
 npm run migrate
 ```
 
-This adds migrations `026` and `027`. Then delete the branches `rsvp`, `guest-import` and `website` on GitHub.
+This adds migrations `026` to `028`. Then delete the branches `rsvp`, `guest-import`, `website` and `gifts` on GitHub.
 
 ## 2. (Optional) Turn on reminder emails
 
