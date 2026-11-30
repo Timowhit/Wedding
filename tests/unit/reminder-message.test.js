@@ -15,7 +15,8 @@ describe('reminder email: appointments', () => {
         payments: [],
         tasks: [],
         decisions: [],
-        appointments
+        appointments,
+        hotels: []
     });
 
     it('lists each appointment with its day, time and place, under its own heading', () => {

@@ -45,7 +45,7 @@ const findReminderCandidates = async (today) => {
  * @param {string} today - YYYY-MM-DD in APP_TIME_ZONE.
  * @param {{days?: number, kinds?: string[]}} [prefs] - The person's choices: days ahead (the
  *        window) and which kinds to list; kinds left out come back as empty lists.
- * @returns {Promise<Array<{id: string, name: string, payments: Array<{vendor_name: string, label: string|null, amount: number, due_date: Date, overdue: boolean}>, tasks: Array<{text: string, due_date: Date, overdue: boolean}>, decisions: Array<{title: string, status: string}>, appointments: Array<{title: string, starts_on: Date, starts_at: string|null, location: string|null}>}>>}
+ * @returns {Promise<Array<{id: string, name: string, payments: Array<{vendor_name: string, label: string|null, amount: number, due_date: Date, overdue: boolean}>, tasks: Array<{text: string, due_date: Date, overdue: boolean}>, decisions: Array<{title: string, status: string}>, appointments: Array<{title: string, starts_on: Date, starts_at: string|null, location: string|null}>, hotels: Array<{name: string, book_by: Date}>}>>}
  *   Only weddings with at least one item, by name.
  */
 const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, kinds = REMINDER_KINDS } = {}) => {
@@ -63,7 +63,7 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
     if (weddings.length === 0) return [];
     const ids = weddings.map((w) => w.id);
 
-    const [payments, tasks, decisions, appointments] = await Promise.all([
+    const [payments, tasks, decisions, appointments, hotels] = await Promise.all([
         db.query(
             `SELECT p.wedding_id, v.name AS vendor_name, p.label, p.amount::float AS amount, p.due_date,
                     p.due_date < $2::date AS overdue
@@ -93,6 +93,13 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
              WHERE wedding_id = ANY($1) AND starts_on BETWEEN $2::date AND $2::date + $3::int
              ORDER BY starts_on ASC, starts_at ASC NULLS LAST, title ASC;`,
             [ids, today, days]
+        ),
+        // A booking deadline still to come within the window: guests can still be told.
+        db.query(
+            `SELECT wedding_id, name, book_by FROM hotel_blocks
+             WHERE wedding_id = ANY($1) AND book_by BETWEEN $2::date AND $2::date + $3::int
+             ORDER BY book_by ASC, name ASC;`,
+            [ids, today, days]
         )
     ]);
 
@@ -120,10 +127,16 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
                 appointments: chosen(
                     'appointments',
                     mine(appointments.rows).map(({ wedding_id: _id, ...row }) => row)
+                ),
+                hotels: chosen(
+                    'hotels',
+                    mine(hotels.rows).map(({ wedding_id: _id, ...row }) => row)
                 )
             };
         })
-        .filter((w) => w.payments.length + w.tasks.length + w.decisions.length + w.appointments.length > 0);
+        .filter(
+            (w) => w.payments.length + w.tasks.length + w.decisions.length + w.appointments.length + w.hotels.length > 0
+        );
 };
 
 /**

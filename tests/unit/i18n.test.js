@@ -87,7 +87,7 @@ const dynamicKeys = () => [
     ...FILE_KINDS.flatMap((k) => [`fileKind.${k}`, `fileKindPlural.${k}`]),
     ...MILESTONES.map((m) => `celebrate.milestone${m}`),
     ...WRAPUP_TASKS.map((task) => task.key),
-    ...['wedding', 'task', 'payment', 'decision', 'appointment'].map((k) => `calendar.kind.${k}`),
+    ...['wedding', 'task', 'payment', 'decision', 'appointment', 'hotel'].map((k) => `calendar.kind.${k}`),
     ...['guest', 'vendor', 'task', 'decision', 'schedule', 'appointment'].map((k) => `search.kind.${k}`),
     ...['daily', 'weekly'].map((k) => `reminderFrequency.${k}`),
     ...['new', 'duplicate', 'invalid'].map((k) => `guestImport.status.${k}`),

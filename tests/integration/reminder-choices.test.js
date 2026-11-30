@@ -48,7 +48,7 @@ describe('reminder choices: how far ahead, how often, and what', { skip: skipWit
             reminder_emails: true,
             reminder_days: 7,
             reminder_frequency: 'daily',
-            reminder_kinds: ['payments', 'tasks', 'decisions', 'appointments']
+            reminder_kinds: ['payments', 'tasks', 'decisions', 'appointments', 'hotels']
         });
         const page = (await rae.get('/settings')).body;
         assert.match(page, /<option value="7" selected/);

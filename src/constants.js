@@ -56,10 +56,10 @@ const TASK_PRIORITIES = Object.freeze(['high', 'normal', 'low']);
 const DEFAULT_TASK_PRIORITY = 'normal';
 
 const RSVP_STATUSES = Object.freeze(['Pending', 'Confirmed', 'Declined']);
-/** Guests added by one paste (a big wedding's whole list fits). */
-const MAX_GUEST_IMPORT_ROWS = 500;
 /** Random bytes in a guest's RSVP link: a link nobody can guess or count through. */
 const RSVP_TOKEN_BYTES = 32;
+/** Guests added by one paste (a big wedding's whole list fits). */
+const MAX_GUEST_IMPORT_ROWS = 500;
 
 const VENDOR_CATEGORIES = Object.freeze([
     'Photographer',
@@ -232,15 +232,15 @@ const REMINDER_FREQUENCIES = Object.freeze(['daily', 'weekly']);
 /** Weekly summaries go out on this ISO weekday (1 = Monday), in APP_TIME_ZONE. */
 const REMINDER_WEEKLY_DAY = 1;
 /** What a summary can include, in the order the email lists them. */
-const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments']);
+const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments', 'hotels']);
 /** A wedding that ended longer ago than this stops appearing in summaries (unticked leftovers would repeat forever). */
 const REMINDER_PAST_WEDDING_DAYS = 30;
 /** Roles that get the daily summary for a wedding (a viewer can't act on anything). */
 const REMINDER_ROLES = Object.freeze(['owner', 'editor', 'client']);
 
 export {
-    MAX_GUEST_IMPORT_ROWS,
     RSVP_TOKEN_BYTES,
+    MAX_GUEST_IMPORT_ROWS,
     VENDOR_AVAILABILITY,
     PROPOSAL_STATUSES,
     MAX_PROPOSALS_PER_VENDOR,

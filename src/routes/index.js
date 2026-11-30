@@ -134,7 +134,6 @@ import {
     showSchedule
 } from '../controllers/schedule.js';
 import { showCustomCss } from '../controllers/themes.js';
-import { processDeleteGift, processNewGift, processThanked, showGifts } from '../controllers/gifts.js';
 import { processWebsite, showPublicSite, showWebsite } from '../controllers/websites.js';
 import {
     processReplaceRsvpLink,
@@ -143,6 +142,16 @@ import {
     processRsvpSettings,
     showRsvp
 } from '../controllers/rsvp.js';
+import { processDeleteGift, processNewGift, processThanked, showGifts } from '../controllers/gifts.js';
+import {
+    processAddGuest,
+    processDeleteHotel,
+    processEditHotel,
+    processNewHotel,
+    processRemoveGuest,
+    showEditHotel,
+    showHotels
+} from '../controllers/hotels.js';
 import {
     processAvailability,
     processDeleteProposal,
@@ -260,11 +269,11 @@ router.get('/auth/google', startGoogleLogin);
 router.get('/auth/google/callback', finishGoogleLogin);
 router.post('/language', processLanguage);
 router.get('/invite/:token', showInvite);
-// A wedding's public website (only once published).
-router.get('/w/:slug', showPublicSite);
 // A guest's own RSVP page: the unguessable link is the only key, so no sign-in.
 router.get('/rsvp/:token', rsvpViewLimiter, showRsvp);
 router.post('/rsvp/:token', rsvpLimiter, processRsvp);
+// A wedding's public website (only once published).
+router.get('/w/:slug', showPublicSite);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
@@ -353,6 +362,14 @@ router.get('/appointments/:id/edit', editor, showEditAppointment);
 router.post('/appointments/:id/edit', editor, processEditAppointment);
 router.post('/appointments/:id/delete', editor, processDeleteAppointment);
 
+/* Hotel room blocks --------------------------------------------------------------------------- */
+router.get('/hotels', member, showHotels);
+router.post('/hotels', editor, processNewHotel);
+router.get('/hotels/:id/edit', editor, showEditHotel);
+router.post('/hotels/:id/edit', editor, processEditHotel);
+router.post('/hotels/:id/delete', editor, processDeleteHotel);
+router.post('/hotels/:id/guests', editor, processAddGuest);
+router.post('/hotels/:id/guests/:guestId/remove', editor, processRemoveGuest);
 /* Gifts and thank-you notes ------------------------------------------------------------------- */
 router.get('/gifts', member, showGifts);
 router.post('/gifts', editor, processNewGift);
@@ -391,11 +408,11 @@ router.post('/checklist/:id/delete', editor, processDeleteTask);
 /* Guests -------------------------------------------------------------------------------------- */
 router.get('/guests', member, showGuests);
 router.post('/guests', editor, processNewGuest);
-router.post('/guests/import', editor, processImportPreview);
-router.post('/guests/import/confirm', editor, processImportConfirm);
 router.post('/guests/rsvp-links', editor, processRsvpLinks);
 router.post('/guests/rsvp-settings', editor, processRsvpSettings);
 router.post('/guests/:id/rsvp-link', editor, processReplaceRsvpLink);
+router.post('/guests/import', editor, processImportPreview);
+router.post('/guests/import/confirm', editor, processImportConfirm);
 router.get('/guests/:id/edit', editor, showEditGuest);
 router.post('/guests/:id/edit', editor, processEditGuest);
 router.post('/guests/:id/rsvp', editor, processSetRsvp);

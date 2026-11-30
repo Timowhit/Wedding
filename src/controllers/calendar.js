@@ -12,7 +12,8 @@ const ENTRY_PAGES = Object.freeze({
     guest: '/guests',
     vendor: '/vendors',
     schedule: '/schedule',
-    appointment: '/appointments'
+    appointment: '/appointments',
+    hotel: '/hotels'
 });
 const SEARCH_KINDS = Object.freeze(['guest', 'vendor', 'task', 'decision', 'schedule', 'appointment']);
 const SEARCH_MIN = 2;

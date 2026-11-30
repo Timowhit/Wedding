@@ -70,14 +70,18 @@ Small follow-ups (from the review of PR #26)
 - [ ] A vendor's uploads and proposals count toward the wedding's shared limits; a per-vendor limit would stop one vendor using them up.
 - [x] Vendors see real seating table names on the venue layout (your call: keep real names).
 
+Small follow-ups (from the review of PR #32)
+- [ ] Hotels: say when more guests are placed in a block than rooms are held.
+- [ ] Hotels: a database check that a guest's hotel block belongs to the same wedding (the app already checks).
+
 Not started
 
 New ideas for you to review (mine, 2026-11-28; say which to build, change or drop)
-- [x] Guest RSVP page: each guest (or household) gets a private link to answer yes/no, meal and needs themselves, instead of you typing replies in.
-- [x] Guest import from a spreadsheet (CSV): paste or upload a list instead of adding guests one by one; duplicates are flagged.
-- [x] Wedding website: a simple public page per wedding (date, place, schedule, travel and hotel notes, RSVP link), using the wedding's colours.
+- [x] Guest RSVP page: each guest gets a private link to answer coming or not, meal, diet and needs (and name their plus-one if they have one), with an optional closing date; links can be replaced. Per guest for now, not per household. (PR #28)
+- [x] Guest import from a spreadsheet: paste rows (tab, comma or semicolon separated; a header row in any of the four languages), see a preview with duplicates and problems flagged, then add. Paste only for now, no file upload. (PR #29)
+- [x] Wedding website: a public page per wedding at /w/<address> (headline, welcome, date, venue, the day's schedule with times and places only, travel and hotel notes), in the wedding's colours, kept out of search engines. Guests answer through their own RSVP links (PR #28) rather than one shared link. (PR #30)
 - [x] Gift and thank-you tracker: /gifts (who gave what, a guest or a name; when it arrived; thank-you sent), with the count of notes to send on the gift page and the after-the-wedding wrap-up card. No amounts. (PR #31)
-- [ ] Hotel room blocks and travel: rooms held, booking deadline, which guests are staying where; deadlines go into reminders.
+- [x] Hotel room blocks: /hotels (rooms held, address, booking code and link, book-by date, notes, which guests stay where); book-by dates on the calendar and in the reminder email (a new "Hotel deadlines" choice, on for everyone who had every kind on). Travel notes are on the wedding website (PR #30). (PR #32)
 - [ ] Vendor comparison view: proposals of the same category side by side (amount, valid until, availability), to pick one quickly.
 - [ ] Accepting a proposal can fill the vendor's contract total (with a confirm), so the budget picks it up without retyping.
 - [ ] Appointment invites: an .ics calendar file for each appointment, so it can be added to phone calendars.

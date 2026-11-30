@@ -32,19 +32,6 @@
     <% } %>
 
     <% if (canEdit) { %>
-        <details class="card disclosure guest-import" <%= importForm.errors.length > 0 ? 'open' : '' %>>
-            <summary><%= t('guestImport.heading') %></summary>
-            <p class="hint" id="guest-import-hint"><%= t('guestImport.hint') %></p>
-            <%- include('partials/form-errors', { errors: importForm.errors, id: 'guest-import-errors' }) %>
-            <form method="post" action="/guests/import" class="form-stack">
-                <%- include('partials/csrf-field') %>
-                <%- include('partials/return-to') %>
-                <div class="field">
-                    <label for="guest-import-text"><%= t('guestImport.textLabel') %></label>
-                    <textarea id="guest-import-text" name="text" rows="6" maxlength="<%= importTextMax %>" class="guest-import__text" placeholder="<%= t('guestImport.placeholder') %>"
-                              <%- fieldState(importForm.errors, 'text', 'guest-import-errors', 'guest-import-hint') %>><%= importForm.values.text %></textarea>
-                </div>
-                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('guestImport.preview') %></button></div>
         <%# Open while some guest has no link yet (also those added after the first batch), or to show an error. %>
         <details class="card disclosure rsvp-links" <%= (stats.total > 0 && guests.some((g) => !g.rsvp_token)) || rsvpSettingsForm.errors.length > 0 ? 'open' : '' %>>
             <summary><%= t('rsvpLinks.heading') %></summary>
@@ -62,6 +49,19 @@
                     <p class="hint" id="rsvp-closes-hint"><%= t('rsvpLinks.closesHint') %></p>
                 </div>
                 <div class="form-actions"><button type="submit" class="btn btn-ghost btn-small"><%= t('action.save') %></button></div>
+        <details class="card disclosure guest-import" <%= importForm.errors.length > 0 ? 'open' : '' %>>
+            <summary><%= t('guestImport.heading') %></summary>
+            <p class="hint" id="guest-import-hint"><%= t('guestImport.hint') %></p>
+            <%- include('partials/form-errors', { errors: importForm.errors, id: 'guest-import-errors' }) %>
+            <form method="post" action="/guests/import" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/return-to') %>
+                <div class="field">
+                    <label for="guest-import-text"><%= t('guestImport.textLabel') %></label>
+                    <textarea id="guest-import-text" name="text" rows="6" maxlength="<%= importTextMax %>" class="guest-import__text" placeholder="<%= t('guestImport.placeholder') %>"
+                              <%- fieldState(importForm.errors, 'text', 'guest-import-errors', 'guest-import-hint') %>><%= importForm.values.text %></textarea>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('guestImport.preview') %></button></div>
             </form>
         </details>
     <% } %>
