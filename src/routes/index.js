@@ -134,6 +134,7 @@ import {
     showSchedule
 } from '../controllers/schedule.js';
 import { showCustomCss } from '../controllers/themes.js';
+import { processDeleteGift, processNewGift, processThanked, showGifts } from '../controllers/gifts.js';
 import { processWebsite, showPublicSite, showWebsite } from '../controllers/websites.js';
 import {
     processReplaceRsvpLink,
@@ -351,6 +352,12 @@ router.post('/appointments', editor, processNewAppointment);
 router.get('/appointments/:id/edit', editor, showEditAppointment);
 router.post('/appointments/:id/edit', editor, processEditAppointment);
 router.post('/appointments/:id/delete', editor, processDeleteAppointment);
+
+/* Gifts and thank-you notes ------------------------------------------------------------------- */
+router.get('/gifts', member, showGifts);
+router.post('/gifts', editor, processNewGift);
+router.post('/gifts/:id/thanked', editor, processThanked);
+router.post('/gifts/:id/delete', editor, processDeleteGift);
 
 /* Seating chart ------------------------------------------------------------------------------- */
 router.get('/seating', member, showSeating);
