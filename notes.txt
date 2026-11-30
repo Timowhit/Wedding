@@ -70,6 +70,10 @@ Small follow-ups (from the review of PR #26)
 - [ ] A vendor's uploads and proposals count toward the wedding's shared limits; a per-vendor limit would stop one vendor using them up.
 - [x] Vendors see real seating table names on the venue layout (your call: keep real names).
 
+Small follow-ups (from the review of PR #32)
+- [ ] Hotels: say when more guests are placed in a block than rooms are held.
+- [ ] Hotels: a database check that a guest's hotel block belongs to the same wedding (the app already checks).
+
 Not started
 
 New ideas for you to review (mine, 2026-11-28; say which to build, change or drop)

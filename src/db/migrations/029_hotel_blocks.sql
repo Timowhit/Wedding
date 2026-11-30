@@ -29,5 +29,6 @@ ALTER TABLE users ALTER COLUMN reminder_kinds
   SET DEFAULT ARRAY['payments', 'tasks', 'decisions', 'appointments', 'hotels']::text[];
 -- People who kept every kind on get the new one too; anyone who chose fewer keeps their choice.
 UPDATE users SET reminder_kinds = reminder_kinds || ARRAY['hotels']::text[]
- WHERE reminder_kinds @> ARRAY['payments', 'tasks', 'decisions', 'appointments']::text[]
+ WHERE array_ndims(reminder_kinds) = 1
+   AND reminder_kinds @> ARRAY['payments', 'tasks', 'decisions', 'appointments']::text[]
    AND NOT reminder_kinds @> ARRAY['hotels']::text[];

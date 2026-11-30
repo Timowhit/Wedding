@@ -11,34 +11,7 @@
             <%- include('partials/form-errors', { errors: form.errors, id: 'hotel-errors' }) %>
             <form method="post" action="/hotels" class="form-grid">
                 <%- include('partials/csrf-field') %>
-                <div class="field field--wide">
-                    <label for="hotel-name"><%= t('field.hotelName') %></label>
-                    <input type="text" id="hotel-name" name="name" required maxlength="200" value="<%= form.values.name %>" <%- fieldState(form.errors, 'name', 'hotel-errors') %>>
-                </div>
-                <div class="field field--wide">
-                    <label for="hotel-address"><%= t('field.address') %> <span class="optional"><%= t('form.optional') %></span></label>
-                    <input type="text" id="hotel-address" name="address" maxlength="300" value="<%= form.values.address %>" <%- fieldState(form.errors, 'address', 'hotel-errors') %>>
-                </div>
-                <div class="field">
-                    <label for="hotel-rooms"><%= t('field.rooms') %> <span class="optional"><%= t('form.optional') %></span></label>
-                    <input type="text" inputmode="numeric" id="hotel-rooms" name="rooms" value="<%= form.values.rooms %>" <%- fieldState(form.errors, 'rooms', 'hotel-errors') %>>
-                </div>
-                <div class="field">
-                    <label for="hotel-book-by"><%= t('field.book_by') %> <span class="optional"><%= t('form.optional') %></span></label>
-                    <input type="date" id="hotel-book-by" name="book_by" value="<%= form.values.book_by %>" <%- fieldState(form.errors, 'book_by', 'hotel-errors') %>>
-                </div>
-                <div class="field">
-                    <label for="hotel-code"><%= t('field.booking_code') %> <span class="optional"><%= t('form.optional') %></span></label>
-                    <input type="text" id="hotel-code" name="booking_code" maxlength="100" value="<%= form.values.booking_code %>" <%- fieldState(form.errors, 'booking_code', 'hotel-errors') %>>
-                </div>
-                <div class="field">
-                    <label for="hotel-url"><%= t('field.booking_url') %> <span class="optional"><%= t('form.optional') %></span></label>
-                    <input type="url" id="hotel-url" name="booking_url" maxlength="2000" value="<%= form.values.booking_url %>" <%- fieldState(form.errors, 'booking_url', 'hotel-errors') %>>
-                </div>
-                <div class="field field--wide">
-                    <label for="hotel-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
-                    <textarea id="hotel-notes" name="notes" rows="2" maxlength="2000" <%- fieldState(form.errors, 'notes', 'hotel-errors') %>><%= form.values.notes %></textarea>
-                </div>
+                <%- include('partials/hotel-fields', { values: form.values, errors: form.errors, errorsId: 'hotel-errors' }) %>
                 <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('hotels.addSubmit') %></button></div>
             </form>
         <%- include('partials/add-panel-end') %>
@@ -55,7 +28,7 @@
                 <p class="item-meta">
                     <% if (block.address) { %><span><%= block.address %></span><% } %>
                     <% if (block.rooms !== null) { %><span><%= t(block.rooms === 1 ? 'hotels.roomsHeldOne' : 'hotels.roomsHeld', { count: block.rooms }) %></span><% } %>
-                    <% if (block.book_by) { %><span class="<%= block.book_by < today ? 'text-danger' : '' %>"><%= t('hotels.bookBy', { date: formatDate(block.book_by) }) %></span><% } %>
+                    <% if (block.book_by && block.book_by < today) { %><span class="text-danger"><%= t('hotels.bookByPassed', { date: formatDate(block.book_by) }) %></span><% } else if (block.book_by) { %><span><%= t('hotels.bookBy', { date: formatDate(block.book_by) }) %></span><% } %>
                 </p>
                 <% if (block.booking_code || block.booking_url) { %>
                     <p class="item-meta">
@@ -92,7 +65,7 @@
                     </form>
                 <% } %>
                 <% if (canEdit) { %>
-                    <%- include('partials/row-actions', { deleteAction: `/hotels/${block.id}/delete`, name: block.name, confirm: t('hotels.confirmDelete', { name: block.name }) }) %>
+                    <%- include('partials/row-actions', { editHref: `/hotels/${block.id}/edit`, deleteAction: `/hotels/${block.id}/delete`, name: block.name, confirm: t('hotels.confirmDelete', { name: block.name }) }) %>
                 <% } %>
             </article>
         <% }); %>

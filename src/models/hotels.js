@@ -51,6 +51,48 @@ const createHotelBlock = async (weddingId, block) => {
 };
 
 /**
+ * One block of the wedding, as stored.
+ * @param {string} id
+ * @param {string} weddingId
+ * @returns {Promise<Object|null>}
+ */
+const findHotelBlock = async (id, weddingId) => {
+    const result = await db.query(
+        `SELECT id, name, address, rooms, booking_code, booking_url, to_char(book_by, 'YYYY-MM-DD') AS book_by, notes
+         FROM hotel_blocks WHERE id = $1 AND wedding_id = $2;`,
+        [id, weddingId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Replaces a block's details, if it belongs to the wedding; its guests stay in it.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {Object} block - As for createHotelBlock.
+ * @returns {Promise<{id: string, name: string}|null>}
+ */
+const updateHotelBlock = async (id, weddingId, block) => {
+    const result = await db.query(
+        `UPDATE hotel_blocks
+         SET name = $3, address = $4, rooms = $5, booking_code = $6, booking_url = $7, book_by = $8, notes = $9
+         WHERE id = $1 AND wedding_id = $2 RETURNING id, name;`,
+        [
+            id,
+            weddingId,
+            block.name,
+            block.address,
+            block.rooms,
+            block.bookingCode,
+            block.bookingUrl,
+            block.bookBy,
+            block.notes
+        ]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
  * Deletes a block, if it belongs to the wedding; its guests stay on the list with no hotel.
  * @param {string} id
  * @param {string} weddingId
@@ -62,9 +104,9 @@ const deleteHotelBlock = async (id, weddingId) => {
 };
 
 /**
- * Puts a guest in a block, or takes them out (blockId null). Both must belong to the wedding.
+ * Puts a guest in a block. Both must belong to the wedding.
  * @param {string} guestId
- * @param {string|null} blockId
+ * @param {string} blockId
  * @param {string} weddingId
  * @returns {Promise<{id: string, name: string}|null>} The guest, or null when either is not in the wedding.
  */
@@ -72,8 +114,24 @@ const setGuestHotel = async (guestId, blockId, weddingId) => {
     const result = await db.query(
         `UPDATE guests SET hotel_block_id = $2
          WHERE id = $1 AND wedding_id = $3
-           AND ($2::uuid IS NULL OR EXISTS (SELECT 1 FROM hotel_blocks WHERE id = $2 AND wedding_id = $3))
+           AND EXISTS (SELECT 1 FROM hotel_blocks WHERE id = $2 AND wedding_id = $3)
          RETURNING id, name;`,
+        [guestId, blockId, weddingId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Takes a guest out of a block, only if they are in that one (an old page can't undo a move).
+ * @param {string} guestId
+ * @param {string} blockId
+ * @param {string} weddingId
+ * @returns {Promise<{id: string, name: string}|null>}
+ */
+const removeGuestFromHotel = async (guestId, blockId, weddingId) => {
+    const result = await db.query(
+        `UPDATE guests SET hotel_block_id = NULL
+         WHERE id = $1 AND hotel_block_id = $2 AND wedding_id = $3 RETURNING id, name;`,
         [guestId, blockId, weddingId]
     );
     return result.rows[0] ?? null;
@@ -92,4 +150,13 @@ const findGuestsWithoutHotel = async (weddingId) => {
     return result.rows;
 };
 
-export { findHotelBlocks, createHotelBlock, deleteHotelBlock, setGuestHotel, findGuestsWithoutHotel };
+export {
+    findHotelBlocks,
+    findHotelBlock,
+    createHotelBlock,
+    updateHotelBlock,
+    deleteHotelBlock,
+    setGuestHotel,
+    removeGuestFromHotel,
+    findGuestsWithoutHotel
+};

@@ -40,7 +40,7 @@ const linesFor = (wedding, t, lang) => [
                 : t('reminders.appointmentLine', { title: a.title, when })
         };
     }),
-    ...(wedding.hotels ?? []).map((hotel) => ({
+    ...wedding.hotels.map((hotel) => ({
         group: 'hotels',
         overdue: false,
         text: t('reminders.hotelLine', { name: hotel.name, date: formatDate(hotel.book_by, lang) })

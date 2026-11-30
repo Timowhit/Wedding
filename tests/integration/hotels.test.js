@@ -115,6 +115,70 @@ describe('hotel room blocks', { skip: skipWithoutDb }, () => {
         assert.equal(quiet.length, 0, 'not when hotel deadlines are switched off');
     });
 
+    it('a block can be edited, keeping its guests', async () => {
+        const inn = await block('Orchard Inn');
+        await ana.get(`/hotels/${inn.id}/edit`);
+        const form = await ana.get(`/hotels/${inn.id}/edit`);
+        assert.match(form.body, /value="LOPEZ27"/);
+        const saved = await ana.post(`/hotels/${inn.id}/edit`, { ...INN, booking_code: 'LOPEZ28', rooms: '12' });
+        assert.equal(saved.location, '/hotels');
+        const row = await block('Orchard Inn');
+        assert.equal(row.booking_code, 'LOPEZ28');
+        assert.equal(row.rooms, 12);
+        assert.equal(await stayingAt(maria), inn.id, 'guests stay in the block');
+        assert.equal((await ana.post(`/hotels/${inn.id}/edit`, { ...INN, name: '' })).status, 400);
+        await outsider.get('/hotels');
+        assert.equal((await outsider.get(`/hotels/${inn.id}/edit`)).status, 404);
+    });
+
+    it('taking a guest out only works from the hotel they are in', async () => {
+        const inn = await block('Orchard Inn');
+        await ana.get('/hotels');
+        const wrong = await ana.post(`/hotels/00000000-0000-4000-8000-000000000000/guests/${maria}/remove`, {});
+        assert.equal(wrong.status, 404);
+        assert.equal(await stayingAt(maria), inn.id);
+    });
+
+    it('a passed deadline says so in words, not only in red', async () => {
+        const inn = await block('Orchard Inn');
+        await q(`UPDATE hotel_blocks SET book_by = '2020-01-01' WHERE id = $1;`, [inn.id]);
+        assert.match(textOf((await ana.get('/hotels')).body), /passed/i);
+        await q(`UPDATE hotel_blocks SET book_by = $2 WHERE id = $1;`, [inn.id, INN.book_by]);
+    });
+
+    it('the reminder email has a hotel line', async () => {
+        const { buildReminderMessage } = await import('../../src/services/reminders.js');
+        const message = buildReminderMessage(
+            { id: 'x', email: 'a@example.com', language: 'en', account_type: 'couple' },
+            [
+                {
+                    id: 'w',
+                    name: 'Ana',
+                    payments: [],
+                    tasks: [],
+                    decisions: [],
+                    appointments: [],
+                    hotels: [{ name: 'Orchard Inn', book_by: new Date('2027-05-01T00:00:00Z') }]
+                }
+            ]
+        );
+        assert.match(message.text, /Hotel deadlines/);
+        assert.match(message.text, /Orchard Inn: guests book by Saturday, May 1, 2027/);
+    });
+
+    it('vendors never see the hotels page', async () => {
+        const vendorId = (
+            await q(`INSERT INTO vendors (wedding_id, name) VALUES ($1, 'Inn shuttle') RETURNING id;`, [weddingId])
+        ).rows[0].id;
+        const van = await registeredClient(app.baseUrl, 'Van', 'van@example.com');
+        await q(
+            `INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id) SELECT $1, id, 'vendor', $2 FROM users WHERE email = 'van@example.com';`,
+            [weddingId, vendorId]
+        );
+        await van.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        assert.equal((await van.get('/hotels')).status, 404);
+    });
+
     it('viewers only read; other weddings get 404; deleting a block frees its guests', async () => {
         const inn = await block('Orchard Inn');
         const asViewer = await viewer.get('/hotels');

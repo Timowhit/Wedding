@@ -1,0 +1,29 @@
+<%# Fields shared by the add and edit hotel block forms. Expects values, errors, errorsId. %>
+<div class="field field--wide">
+    <label for="hotel-name"><%= t('field.hotelName') %></label>
+    <input type="text" id="hotel-name" name="name" required maxlength="200" value="<%= values.name %>" <%- fieldState(errors, 'name', errorsId) %>>
+</div>
+<div class="field field--wide">
+    <label for="hotel-address"><%= t('field.address') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" id="hotel-address" name="address" maxlength="300" value="<%= values.address %>" <%- fieldState(errors, 'address', errorsId) %>>
+</div>
+<div class="field">
+    <label for="hotel-rooms"><%= t('field.rooms') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" inputmode="numeric" id="hotel-rooms" name="rooms" value="<%= values.rooms %>" <%- fieldState(errors, 'rooms', errorsId) %>>
+</div>
+<div class="field">
+    <label for="hotel-book-by"><%= t('field.book_by') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="date" id="hotel-book-by" name="book_by" value="<%= values.book_by %>" <%- fieldState(errors, 'book_by', errorsId) %>>
+</div>
+<div class="field">
+    <label for="hotel-code"><%= t('field.booking_code') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" id="hotel-code" name="booking_code" maxlength="100" value="<%= values.booking_code %>" <%- fieldState(errors, 'booking_code', errorsId) %>>
+</div>
+<div class="field">
+    <label for="hotel-url"><%= t('field.booking_url') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="url" id="hotel-url" name="booking_url" maxlength="2000" value="<%= values.booking_url %>" <%- fieldState(errors, 'booking_url', errorsId) %>>
+</div>
+<div class="field field--wide">
+    <label for="hotel-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <textarea id="hotel-notes" name="notes" rows="2" maxlength="2000" <%- fieldState(errors, 'notes', errorsId) %>><%= values.notes %></textarea>
+</div>

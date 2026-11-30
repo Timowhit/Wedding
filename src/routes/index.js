@@ -146,8 +146,10 @@ import { processDeleteGift, processNewGift, processThanked, showGifts } from '..
 import {
     processAddGuest,
     processDeleteHotel,
+    processEditHotel,
     processNewHotel,
     processRemoveGuest,
+    showEditHotel,
     showHotels
 } from '../controllers/hotels.js';
 import {
@@ -363,6 +365,8 @@ router.post('/appointments/:id/delete', editor, processDeleteAppointment);
 /* Hotel room blocks --------------------------------------------------------------------------- */
 router.get('/hotels', member, showHotels);
 router.post('/hotels', editor, processNewHotel);
+router.get('/hotels/:id/edit', editor, showEditHotel);
+router.post('/hotels/:id/edit', editor, processEditHotel);
 router.post('/hotels/:id/delete', editor, processDeleteHotel);
 router.post('/hotels/:id/guests', editor, processAddGuest);
 router.post('/hotels/:id/guests/:guestId/remove', editor, processRemoveGuest);
