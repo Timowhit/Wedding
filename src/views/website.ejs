@@ -1,0 +1,65 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'website.heading', subtitle: 'website.subtitle' }) %>
+    <%- include('partials/flash') %>
+    <%- include('partials/read-only-notice') %>
+
+    <section class="card" aria-labelledby="site-status-heading">
+        <h2 class="card-title" id="site-status-heading"><%= t('website.status') %></h2>
+        <% if (site && site.published) { %>
+            <p><%= t('website.live') %></p>
+            <p><a href="/w/<%= site.slug %>" target="_blank" rel="noopener"><%= siteBase %><%= site.slug %><span class="visually-hidden"> (<%= t('action.opensNewTab') %>)</span></a></p>
+        <% } else if (site) { %>
+            <p><%= t('website.hidden', { address: siteBase + site.slug }) %></p>
+        <% } else { %>
+            <p><%= t('website.none') %></p>
+        <% } %>
+    </section>
+
+    <% if (canEdit) { %>
+        <section class="card" aria-labelledby="site-settings-heading">
+            <h2 class="card-title" id="site-settings-heading"><%= t('website.settings') %></h2>
+            <%- include('partials/form-errors', { errors, id: 'site-errors' }) %>
+            <form method="post" action="/website" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="slug"><%= t('field.slug') %></label>
+                    <p class="hint" id="slug-hint"><%= t('website.slugHint', { base: siteBase }) %></p>
+                    <input type="text" id="slug" name="slug" required maxlength="60" autocapitalize="none" spellcheck="false" value="<%= values.slug %>" <%- fieldState(errors, 'slug', 'site-errors', 'slug-hint') %>>
+                </div>
+                <div class="field">
+                    <label for="headline"><%= t('field.headline') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="headline" name="headline" maxlength="200" value="<%= values.headline %>" placeholder="<%= wedding.name %>" <%- fieldState(errors, 'headline', 'site-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="welcome"><%= t('field.welcome') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <textarea id="welcome" name="welcome" rows="4" maxlength="2000" <%- fieldState(errors, 'welcome', 'site-errors') %>><%= values.welcome %></textarea>
+                </div>
+                <div class="field">
+                    <label for="venue_name"><%= t('field.venue_name') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="venue_name" name="venue_name" maxlength="200" value="<%= values.venue_name %>" <%- fieldState(errors, 'venue_name', 'site-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="venue_address"><%= t('field.venue_address') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="venue_address" name="venue_address" maxlength="300" value="<%= values.venue_address %>" <%- fieldState(errors, 'venue_address', 'site-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="travel"><%= t('field.travel') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <textarea id="travel" name="travel" rows="3" maxlength="2000" <%- fieldState(errors, 'travel', 'site-errors') %>><%= values.travel %></textarea>
+                </div>
+                <div class="field">
+                    <label for="stay"><%= t('field.stay') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <textarea id="stay" name="stay" rows="3" maxlength="2000" <%- fieldState(errors, 'stay', 'site-errors') %>><%= values.stay %></textarea>
+                </div>
+                <label class="choice"><input type="checkbox" name="show_schedule" value="on" <%= values.show_schedule ? 'checked' : '' %>> <%= t('website.showSchedule') %></label>
+                <label class="choice"><input type="checkbox" name="published" value="on" aria-describedby="published-hint" <%= values.published ? 'checked' : '' %>> <%= t('website.publish') %></label>
+                <p class="hint" id="published-hint"><%= t('website.publishHint') %></p>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('action.save') %></button></div>
+            </form>
+        </section>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

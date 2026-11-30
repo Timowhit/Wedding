@@ -130,6 +130,7 @@ import {
     showSchedule
 } from '../controllers/schedule.js';
 import { showCustomCss } from '../controllers/themes.js';
+import { processWebsite, showPublicSite, showWebsite } from '../controllers/websites.js';
 import {
     processAvailability,
     processDeleteProposal,
@@ -247,6 +248,8 @@ router.get('/auth/google', startGoogleLogin);
 router.get('/auth/google/callback', finishGoogleLogin);
 router.post('/language', processLanguage);
 router.get('/invite/:token', showInvite);
+// A wedding's public website (only once published).
+router.get('/w/:slug', showPublicSite);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
@@ -314,6 +317,10 @@ router.post(
 );
 router.get('/files/:id', team, downloadFile);
 router.post('/files/:id/delete', editor, processDeleteFile);
+
+/* Wedding website ------------------------------------------------------------------------------ */
+router.get('/website', member, showWebsite);
+router.post('/website', editor, processWebsite);
 
 /* Event-day schedule ---------------------------------------------------------------------------- */
 router.get('/schedule', team, showSchedule);
