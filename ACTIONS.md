@@ -4,16 +4,9 @@ Things only you can do. I remove each one once it's done, so everything in the l
 
 Nothing here stops me building.
 
-## 1. Merge the new pull requests, then update the Render database
+## 1. Update the Render database (do this now)
 
-Merge each once its checks have passed and it is no longer marked as a draft. They are independent, so the order doesn't matter; if one shows a conflict after another is merged, tell me and I'll fix it.
-
-- [Timowhit/Wedding#28](https://github.com/Timowhit/Wedding/pull/28): guest RSVP links
-- [Timowhit/Wedding#29](https://github.com/Timowhit/Wedding/pull/29): import guests from a spreadsheet
-- [Timowhit/Wedding#30](https://github.com/Timowhit/Wedding/pull/30): a simple wedding website
-- [Timowhit/Wedding#31](https://github.com/Timowhit/Wedding/pull/31): gifts and thank-you notes
-
-Then, on your computer, in the project folder, with `.env` pointing at Render:
+#28 to #32 are merged. Some pages show an error until this has run. On your computer, in the project folder, with `.env` pointing at Render:
 
 ```bash
 git checkout main
@@ -27,7 +20,7 @@ git pull origin main
 npm run migrate
 ```
 
-This adds migrations `026` to `028`. Then delete the branches `rsvp`, `guest-import`, `website` and `gifts` on GitHub.
+This adds migrations `026` to `029`. Then delete the branches `rsvp`, `guest-import`, `website`, `gifts`, `hotels` and `fix-main` on GitHub, and close [Timowhit/Wedding#33](https://github.com/Timowhit/Wedding/pull/33): its repair already reached main inside #32.
 
 ## 2. (Optional) Turn on reminder emails
 
