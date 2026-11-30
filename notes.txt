@@ -2,7 +2,7 @@ Wedding-planner UX and feature ideas
 Status checked against the code on 2026-11-27. [x] done, [~] partly done (what's missing is listed), [ ] not started.
 
 Next up
-- Nothing queued: the ideas at the bottom are waiting for you to pick.
+- Building the new ideas at the bottom in order, one pull request each.
 
 Done
 - [x] Navigation grouped into dropdowns (Planning, Money, Guests & venue, Event day, Planner), a styled wedding menu, the task badge just under the header, a −/+ pill on each question in the questionnaire builder (− removes it, + adds one under it), a header on one line on wide screens, and stylesheets that always match the page (fixes the badge looking different between pages). (PR #17, merged; pill and one-line header in PR #19)
@@ -68,13 +68,13 @@ Small follow-ups (from the review of PR #24)
 Small follow-ups (from the review of PR #26)
 - [ ] Database checks that a member's, invite's or appointment's linked vendor belongs to the same wedding (the app already checks; this would make the database refuse it too).
 - [ ] A vendor's uploads and proposals count toward the wedding's shared limits; a per-vendor limit would stop one vendor using them up.
-- [ ] Your call: vendors see seating table names and how many sit at each on the venue layout (as agreed, never who). Table names like "Smith family" are visible to them; say if tables should show as "Table 1" for vendors instead.
+- [x] Vendors see real seating table names on the venue layout (your call: keep real names).
 
 Not started
 
 New ideas for you to review (mine, 2026-11-28; say which to build, change or drop)
-- [ ] Guest RSVP page: each guest (or household) gets a private link to answer yes/no, meal and needs themselves, instead of you typing replies in.
-- [ ] Guest import from a spreadsheet (CSV): paste or upload a list instead of adding guests one by one; duplicates are flagged.
+- [x] Guest RSVP page: each guest (or household) gets a private link to answer yes/no, meal and needs themselves, instead of you typing replies in.
+- [x] Guest import from a spreadsheet (CSV): paste or upload a list instead of adding guests one by one; duplicates are flagged.
 - [x] Wedding website: a public page per wedding at /w/<address> (headline, welcome, date, venue, the day's schedule with times and places only, travel and hotel notes), in the wedding's colours, kept out of search engines. Guests answer through their own RSVP links (PR #28) rather than one shared link. (PR #30)
 - [ ] Gift and thank-you tracker: who gave what, and whether the thank-you card went out, with a count on the wrap-up card.
 - [ ] Hotel room blocks and travel: rooms held, booking deadline, which guests are staying where; deadlines go into reminders.
