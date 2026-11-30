@@ -1,6 +1,6 @@
-import { GUEST_IMPORT_TEXT_MAX, validateGuestImport } from '../validators/guest-import.js';
 import { appUrl } from '../utils/app-url.js';
 import { dayIso } from '../utils/today.js';
+import { GUEST_IMPORT_TEXT_MAX, validateGuestImport } from '../validators/guest-import.js';
 import { RSVP_STATUSES } from '../constants.js';
 import {
     createGuest,
@@ -33,8 +33,7 @@ const EMPTY_GUEST = {
     accessibility: ''
 };
 
-const renderGuests = async (req, res, { status = 200, guestForm, importForm } = {}) => {
-const renderGuests = async (req, res, { status = 200, guestForm, rsvpSettingsForm } = {}) => {
+const renderGuests = async (req, res, { status = 200, guestForm, importForm, rsvpSettingsForm } = {}) => {
     const rsvp = readChoice(req.query.rsvp, RSVP_STATUSES);
     const [guests, stats, mealSummary, mealOptions, customFields] = await Promise.all([
         findGuests(req.wedding.id, rsvp),
@@ -57,15 +56,14 @@ const renderGuests = async (req, res, { status = 200, guestForm, rsvpSettingsFor
         mealSummary,
         mealOptions,
         customFields,
-        guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] },
-        importForm: importForm ?? { values: { text: '' }, errors: [] },
-        importTextMax: GUEST_IMPORT_TEXT_MAX
         rsvpBase: appUrl(req),
         rsvpSettingsForm: rsvpSettingsForm ?? {
             values: { rsvp_closes_on: req.wedding.rsvp_closes_on ?? '' },
             errors: []
         },
-        guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] }
+        guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] },
+        importForm: importForm ?? { values: { text: '' }, errors: [] },
+        importTextMax: GUEST_IMPORT_TEXT_MAX
     });
 };
 
@@ -192,5 +190,4 @@ export {
     processDeleteGuest,
     processImportPreview,
     processImportConfirm
-    processDeleteGuest
 };
