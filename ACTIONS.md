@@ -4,7 +4,31 @@ Things only you can do. I remove each one once it's done, so everything in the l
 
 Nothing here stops me building.
 
-## 1. (Optional) Turn on reminder emails
+## 1. Merge the new pull requests, then update the Render database
+
+Merge each once its checks have passed and it is no longer marked as a draft. They are independent, so the order doesn't matter; if one shows a conflict after another is merged, tell me and I'll fix it.
+
+- [Timowhit/Wedding#28](https://github.com/Timowhit/Wedding/pull/28): guest RSVP links
+- [Timowhit/Wedding#29](https://github.com/Timowhit/Wedding/pull/29): import guests from a spreadsheet
+- [Timowhit/Wedding#30](https://github.com/Timowhit/Wedding/pull/30): a simple wedding website
+
+Then, on your computer, in the project folder, with `.env` pointing at Render:
+
+```bash
+git checkout main
+```
+
+```bash
+git pull origin main
+```
+
+```bash
+npm run migrate
+```
+
+This adds migrations `026` and `027`. Then delete the branches `rsvp`, `guest-import` and `website` on GitHub.
+
+## 2. (Optional) Turn on reminder emails
 
 Without this nothing is sent, and nothing breaks.
 
@@ -19,7 +43,7 @@ Without this nothing is sent, and nothing breaks.
 
 Cron Jobs are a paid Render instance type.
 
-## 2. Check that PDFs open in your browsers
+## 3. Check that PDFs open in your browsers
 
 Files are downloaded in a locked-down mode so nothing in them can run on the site. Open a PDF from **Event day → Files** in each browser you use (Chrome, Firefox, Safari, and on your phone). It should either show the PDF or download it. If one shows an empty or blocked page instead, tell me which browser.
 
