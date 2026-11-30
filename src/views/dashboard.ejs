@@ -88,6 +88,9 @@
                         <%= t('wrapup.allPaid') %>
                     <% } %>
                 </li>
+                <% if (wrapUp.toThank > 0) { %>
+                    <li><a href="/gifts"><%= t(wrapUp.toThank === 1 ? 'gifts.toThankOne' : 'gifts.toThank', { count: wrapUp.toThank }) %></a></li>
+                <% } %>
                 <% wrapUp.unrated.forEach((vendor) => { %>
                     <li><a href="/vendors/<%= vendor.id %>#rating-heading"><%= t('wrapup.rate', { name: vendor.name }) %></a></li>
                 <% }); %>

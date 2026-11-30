@@ -1,0 +1,56 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <p class="back-link"><a href="<%= returnTo %>"><span aria-hidden="true">←</span> <%= t('guestImport.back') %></a></p>
+    <%- include('partials/page-header', { heading: 'guestImport.previewHeading' }) %>
+
+    <section class="card" aria-labelledby="import-summary-heading">
+        <h2 class="card-title" id="import-summary-heading"><%= t(newCount === 1 ? 'guestImport.willAddOne' : 'guestImport.willAdd', { count: newCount }) %></h2>
+        <%# The text stays editable: fix a flagged row and preview again, or add what is ready. It is
+            always checked again on the server; the preview itself is never trusted. %>
+        <form method="post" action="/guests/import/confirm" class="form-stack">
+            <%- include('partials/csrf-field') %>
+            <input type="hidden" name="return_to" value="<%= returnTo %>">
+            <div class="field">
+                <label for="guest-import-text"><%= t('guestImport.textLabel') %></label>
+                <p class="hint" id="guest-import-edit-hint"><%= t('guestImport.editHint') %></p>
+                <textarea id="guest-import-text" name="text" rows="8" maxlength="<%= textMax %>" class="guest-import__text" aria-describedby="guest-import-edit-hint"><%= text %></textarea>
+            </div>
+            <div class="form-actions">
+                <% if (newCount > 0) { %>
+                    <button type="submit" class="btn btn-primary"><%= t(newCount === 1 ? 'guestImport.confirmOne' : 'guestImport.confirm', { count: newCount }) %></button>
+                <% } %>
+                <button type="submit" class="btn btn-secondary" formaction="/guests/import"><%= t('guestImport.previewAgain') %></button>
+                <a class="btn btn-ghost" href="<%= returnTo %>"><%= t('action.cancel') %></a>
+            </div>
+            <% if (newCount === 0) { %><p class="hint"><%= t('guestImport.nothingNew') %></p><% } %>
+        </form>
+    </section>
+
+    <section aria-labelledby="import-rows-heading">
+        <h2 class="section-heading" id="import-rows-heading"><%= t('guestImport.rows') %></h2>
+        <ul class="item-list">
+            <% rows.forEach((row) => { %>
+                <li class="item-card import-row import-row--<%= row.status %>">
+                    <div class="item-info">
+                        <p class="item-name"><%= row.data.name || t('guestImport.noName') %> <span class="tag"><%= t(`guestImport.status.${row.status}`) %></span></p>
+                        <p class="item-meta">
+                            <span><%= t('guestImport.line', { line: row.line }) %></span>
+                            <% if (row.data.groupName) { %><span><%= row.data.groupName %></span><% } %>
+                            <% if (row.data.meal) { %><span><%= t('guests.mealLabel', { meal: row.data.meal }) %></span><% } %>
+                            <% if (row.data.plusOne) { %><span><%= t('guests.plusOneLabel', { name: row.data.plusOne }) %></span><% } %>
+                            <% if (row.data.rsvp !== 'Pending') { %><span><%= t(`rsvp.${row.data.rsvp}`) %></span><% } %>
+                        </p>
+                        <% if (row.reason) { %><p class="hint"><%= t(`guestImport.why.${row.reason}`) %></p><% } %>
+                        <% row.errors.forEach((error) => { %>
+                            <p class="hint text-danger"><%= t(`field.${error.field}`) %>: <%= t(error.key, error.vars) %></p>
+                        <% }); %>
+                    </div>
+                </li>
+            <% }); %>
+        </ul>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

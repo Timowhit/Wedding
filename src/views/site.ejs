@@ -1,0 +1,55 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow wedding-site">
+    <% if (preview) { %><p class="notice" role="note"><%= t('site.previewNotice') %></p><% } %>
+    <header class="page-header">
+        <h1><%= site.headline || site.wedding_name %></h1>
+        <% if (weddingDate) { %><p class="subtitle"><%= formatDate(weddingDate) %></p><% } %>
+    </header>
+
+    <% if (site.welcome) { %>
+        <section class="card"><p class="preserve-lines"><%= site.welcome %></p></section>
+    <% } %>
+
+    <% if (site.venue_name || site.venue_address) { %>
+        <section class="card" aria-labelledby="site-where-heading">
+            <h2 class="card-title" id="site-where-heading"><%= t('site.where') %></h2>
+            <% if (site.venue_name) { %><p><strong><%= site.venue_name %></strong></p><% } %>
+            <% if (site.venue_address) { %><p><%= site.venue_address %></p><% } %>
+        </section>
+    <% } %>
+
+    <% if (schedule.length > 0) { %>
+        <section class="card" aria-labelledby="site-schedule-heading">
+            <h2 class="card-title" id="site-schedule-heading"><%= t('site.schedule') %></h2>
+            <ol class="timeline">
+                <% schedule.forEach((item) => { %>
+                    <li class="timeline__item">
+                        <p class="timeline__time"><%= formatTime(item.starts_at) %></p>
+                        <div class="timeline__body">
+                            <p class="item-name"><%= item.title %></p>
+                            <% if (item.location) { %><p class="item-meta"><%= item.location %></p><% } %>
+                        </div>
+                    </li>
+                <% }); %>
+            </ol>
+        </section>
+    <% } %>
+
+    <% if (site.travel) { %>
+        <section class="card" aria-labelledby="site-travel-heading">
+            <h2 class="card-title" id="site-travel-heading"><%= t('site.travel') %></h2>
+            <p class="preserve-lines"><%= site.travel %></p>
+        </section>
+    <% } %>
+
+    <% if (site.stay) { %>
+        <section class="card" aria-labelledby="site-stay-heading">
+            <h2 class="card-title" id="site-stay-heading"><%= t('site.stay') %></h2>
+            <p class="preserve-lines"><%= site.stay %></p>
+        </section>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

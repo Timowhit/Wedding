@@ -90,6 +90,8 @@ const dynamicKeys = () => [
     ...['wedding', 'task', 'payment', 'decision', 'appointment', 'hotel'].map((k) => `calendar.kind.${k}`),
     ...['guest', 'vendor', 'task', 'decision', 'schedule', 'appointment'].map((k) => `search.kind.${k}`),
     ...['daily', 'weekly'].map((k) => `reminderFrequency.${k}`),
+    ...['new', 'duplicate', 'invalid'].map((k) => `guestImport.status.${k}`),
+    ...['existing', 'repeated'].map((k) => `guestImport.why.${k}`),
     ...VENDOR_AVAILABILITY.map((k) => `availability.${k}`),
     ...PROPOSAL_STATUSES.flatMap((k) => [
         `proposalStatus.${k}`,

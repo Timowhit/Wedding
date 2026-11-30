@@ -1,3 +1,4 @@
+import { countThanksToSend } from '../models/gifts.js';
 import { showVendorHome } from './vendor-home.js';
 import { findUpcomingAppointments } from '../models/appointments.js';
 import { countOpenDecisions } from '../models/decisions.js';
@@ -84,7 +85,11 @@ const showDashboard = async (req, res, next) => {
     const weddingIso = toIsoDate(req.wedding.wedding_date);
     const wrapUp =
         weddingIso && weddingIso < today
-            ? { owed: money.owed, unrated: await findUnratedBookedVendors(weddingId, COUNTED_STATUS) }
+            ? {
+                  owed: money.owed,
+                  unrated: await findUnratedBookedVendors(weddingId, COUNTED_STATUS),
+                  toThank: await countThanksToSend(weddingId)
+              }
             : null;
 
     res.render('dashboard', {
