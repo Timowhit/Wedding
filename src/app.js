@@ -138,7 +138,8 @@ const createApp = (env = process.env) => {
         // redirects, JSON and stylesheets never pay for them.
         const render = res.render.bind(res);
         res.render = (view, options, callback) => {
-            if (!res.headersSent) res.set('X-FP-Wedding', res.locals.wedding?.id ?? 'none');
+            // Public pages (a wedding's website) say nothing, so a signed-in visitor's offline copies stay.
+            if (!res.headersSent && !res.locals.publicPage) res.set('X-FP-Wedding', res.locals.wedding?.id ?? 'none');
             const weddingId = res.locals.wedding?.id;
             // Error pages skip both, so a failing database can't turn one error into a loop.
             // Vendors see no tasks, so their pages get neither.

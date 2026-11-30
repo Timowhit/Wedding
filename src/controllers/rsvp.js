@@ -28,6 +28,8 @@ const savedValues = (guest) => ({
 const renderRsvp = (req, res, guest, { status = 200, values, errors = [] } = {}) => {
     // A private page: never in search results, never cached by a shared proxy.
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' });
+    // A public page: it must not tell a signed-in visitor's offline copies that the wedding changed.
+    res.locals.publicPage = true;
     res.status(status).render('rsvp', {
         title: req.t('rsvpPage.title', { wedding: guest.wedding_name }),
         guest,

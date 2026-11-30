@@ -187,6 +187,13 @@ describe('guest RSVP links: guests answer for themselves', { skip: skipWithoutDb
         const page = await new TestClient(app.baseUrl).get(await linkFor('Secret Cousin'));
         assert.match(page.body, /<input type="radio" name="attending" value="yes"[^>]*required/);
     });
+    it('a signed-in planner opening a guest link keeps their saved offline pages', async () => {
+        const page = await ana.get(await linkFor('Tom Reed'));
+        assert.equal(page.status, 200);
+        assert.equal(page.headers.get('x-fp-wedding'), null);
+        assert.doesNotMatch(page.body, /<body[^>]*data-offline/);
+    });
+
     it('opening links is rate-limited too, so link scanners cannot pile up sessions', async () => {
         const visitor = new TestClient(app.baseUrl);
         const link = await linkFor('Tom Reed');
