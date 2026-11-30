@@ -134,6 +134,7 @@ import {
     showSchedule
 } from '../controllers/schedule.js';
 import { showCustomCss } from '../controllers/themes.js';
+import { processWebsite, showPublicSite, showWebsite } from '../controllers/websites.js';
 import {
     processReplaceRsvpLink,
     processRsvp,
@@ -258,6 +259,8 @@ router.get('/auth/google', startGoogleLogin);
 router.get('/auth/google/callback', finishGoogleLogin);
 router.post('/language', processLanguage);
 router.get('/invite/:token', showInvite);
+// A wedding's public website (only once published).
+router.get('/w/:slug', showPublicSite);
 // A guest's own RSVP page: the unguessable link is the only key, so no sign-in.
 router.get('/rsvp/:token', rsvpViewLimiter, showRsvp);
 router.post('/rsvp/:token', rsvpLimiter, processRsvp);
@@ -328,6 +331,10 @@ router.post(
 );
 router.get('/files/:id', team, downloadFile);
 router.post('/files/:id/delete', editor, processDeleteFile);
+
+/* Wedding website ------------------------------------------------------------------------------ */
+router.get('/website', member, showWebsite);
+router.post('/website', editor, processWebsite);
 
 /* Event-day schedule ---------------------------------------------------------------------------- */
 router.get('/schedule', team, showSchedule);

@@ -73,9 +73,9 @@ Small follow-ups (from the review of PR #26)
 Not started
 
 New ideas for you to review (mine, 2026-11-28; say which to build, change or drop)
-- [ ] Guest RSVP page: each guest (or household) gets a private link to answer yes/no, meal and needs themselves, instead of you typing replies in.
-- [x] Guest import from a spreadsheet: paste rows (tab, comma or semicolon separated; a header row in any of the four languages), see a preview with duplicates and problems flagged, then add. Paste only for now, no file upload. (PR #29)
-- [ ] Wedding website: a simple public page per wedding (date, place, schedule, travel and hotel notes, RSVP link), using the wedding's colours.
+- [x] Guest RSVP page: each guest (or household) gets a private link to answer yes/no, meal and needs themselves, instead of you typing replies in.
+- [x] Guest import from a spreadsheet (CSV): paste or upload a list instead of adding guests one by one; duplicates are flagged.
+- [x] Wedding website: a public page per wedding at /w/<address> (headline, welcome, date, venue, the day's schedule with times and places only, travel and hotel notes), in the wedding's colours, kept out of search engines. Guests answer through their own RSVP links (PR #28) rather than one shared link. (PR #30)
 - [ ] Gift and thank-you tracker: who gave what, and whether the thank-you card went out, with a count on the wrap-up card.
 - [ ] Hotel room blocks and travel: rooms held, booking deadline, which guests are staying where; deadlines go into reminders.
 - [ ] Vendor comparison view: proposals of the same category side by side (amount, valid until, availability), to pick one quickly.

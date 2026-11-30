@@ -165,6 +165,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/auth/google`, `/auth/google/callback`                        | Public                            | Google sign-in round trip                                                                       |
 | POST   | `/language`                                                    | Public                            | Change the page language                                                                        |
 | GET    | `/invite/:token`                                               | Public                            | Invite page (offers sign-in when needed)                                                        |
+| GET    | `/w/:slug`                                                     | Public                            | A wedding's published website (404 until published)                                             |
 | GET    | `/rsvp/:token`                                                 | Public (private link)             | A guest's own RSVP page: the wedding, their name and their answer                               |
 | POST   | `/rsvp/:token`                                                 | Public (private link)             | Save the guest's answer (rate-limited; refused after the closing date)                          |
 | POST   | `/invite/:token/accept`, `/decline`                            | Login                             | Accept or decline an invite                                                                     |
@@ -217,6 +218,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/decisions`                                                   | Member                            | Decisions and their answers                                                                     |
 | POST   | `/decisions`, `/decisions/:id/edit`, `/reopen`, `/delete`      | Asker                             | Ask, edit, reopen or delete a decision                                                          |
 | POST   | `/decisions/:id/answer`                                        | Answerer                          | Approve, or request changes with a note                                                         |
+| GET    | `/website`                                                     | Member                            | The wedding website's address and settings                                                      |
+| POST   | `/website`                                                     | Editor                            | Save the website (address, text, schedule on or off, published)                                 |
 | GET    | `/schedule`                                                    | Member                            | Event-day timeline (`?print=1` for the printable version)                                       |
 | POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                            | Add, change or remove a schedule item                                                           |
 | GET    | `/seating`                                                     | Member                            | Tables and seated guests (`?group=` filters the not-seated list)                                |
