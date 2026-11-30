@@ -1,4 +1,5 @@
 import express from 'express';
+import { GUEST_IMPORT_TEXT_MAX } from './validators/guest-import.js';
 import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import helmet from 'helmet';
@@ -26,6 +27,9 @@ const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far be
 // text is up to 9 bytes per character once form-encoded.
 const LIBRARY_BODY_LIMIT = '256kb';
 const LIBRARY_PATHS = /^\/(library|questionnaires)(\/|$)/;
+// A pasted guest list: up to GUEST_IMPORT_TEXT_MAX characters, each up to 9 bytes once form-encoded.
+const GUEST_IMPORT_PATHS = /^\/guests\/import(\/confirm)?$/;
+const GUEST_IMPORT_BODY_LIMIT = GUEST_IMPORT_TEXT_MAX * 9;
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
@@ -93,7 +97,11 @@ const createApp = (env = process.env) => {
     // HTML form bodies only; the library's long-text forms get a larger limit.
     const formParser = express.urlencoded({ extended: false, limit: BODY_LIMIT });
     const libraryFormParser = express.urlencoded({ extended: false, limit: LIBRARY_BODY_LIMIT });
-    app.use((req, res, next) => (LIBRARY_PATHS.test(req.path) ? libraryFormParser : formParser)(req, res, next));
+    const guestImportParser = express.urlencoded({ extended: false, limit: GUEST_IMPORT_BODY_LIMIT });
+    app.use((req, res, next) => {
+        if (GUEST_IMPORT_PATHS.test(req.path)) return guestImportParser(req, res, next);
+        return (LIBRARY_PATHS.test(req.path) ? libraryFormParser : formParser)(req, res, next);
+    });
 
     // Only the session id lives in the cookie; the data stays in the `session` table
     // (migration 007). The default in-memory store leaks memory and loses logins on restart.

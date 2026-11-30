@@ -1,10 +1,13 @@
+import { GUEST_IMPORT_TEXT_MAX, validateGuestImport } from '../validators/guest-import.js';
 import { appUrl } from '../utils/app-url.js';
 import { dayIso } from '../utils/today.js';
 import { RSVP_STATUSES } from '../constants.js';
 import {
     createGuest,
+    addGuestsIfMissing,
     deleteGuest,
     findGuest,
+    findGuestNames,
     findGuestStats,
     findGuests,
     findMealOptions,
@@ -30,6 +33,7 @@ const EMPTY_GUEST = {
     accessibility: ''
 };
 
+const renderGuests = async (req, res, { status = 200, guestForm, importForm } = {}) => {
 const renderGuests = async (req, res, { status = 200, guestForm, rsvpSettingsForm } = {}) => {
     const rsvp = readChoice(req.query.rsvp, RSVP_STATUSES);
     const [guests, stats, mealSummary, mealOptions, customFields] = await Promise.all([
@@ -53,6 +57,9 @@ const renderGuests = async (req, res, { status = 200, guestForm, rsvpSettingsFor
         mealSummary,
         mealOptions,
         customFields,
+        guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] },
+        importForm: importForm ?? { values: { text: '' }, errors: [] },
+        importTextMax: GUEST_IMPORT_TEXT_MAX
         rsvpBase: appUrl(req),
         rsvpSettingsForm: rsvpSettingsForm ?? {
             values: { rsvp_closes_on: req.wedding.rsvp_closes_on ?? '' },
@@ -60,6 +67,32 @@ const renderGuests = async (req, res, { status = 200, guestForm, rsvpSettingsFor
         },
         guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] }
     });
+};
+
+/** POST /guests/import: a preview of what a pasted list would add; nothing is saved yet. */
+const processImportPreview = async (req, res) => {
+    const { values, rows, errors } = validateGuestImport(req.body?.text, await findGuestNames(req.wedding.id));
+    if (errors.length > 0) return renderGuests(req, res, { status: 400, importForm: { values, errors } });
+    res.render('guest-import', {
+        title: req.t('guestImport.title'),
+        text: values.text,
+        textMax: GUEST_IMPORT_TEXT_MAX,
+        returnTo: backTo(req, '/guests'),
+        rows,
+        newCount: rows.filter((row) => row.status === 'new').length
+    });
+};
+
+/** POST /guests/import/confirm: checks the same text again on the server and adds the new guests. */
+const processImportConfirm = async (req, res) => {
+    const { values, rows, errors } = validateGuestImport(req.body?.text, await findGuestNames(req.wedding.id));
+    if (errors.length > 0) return renderGuests(req, res, { status: 400, importForm: { values, errors } });
+    const added = await addGuestsIfMissing(
+        req.wedding.id,
+        rows.filter((row) => row.status === 'new').map((row) => row.data)
+    );
+    setFlash(req, 'success', added === 1 ? 'guestImport.addedOne' : 'guestImport.added', { count: added });
+    res.redirect(backTo(req, '/guests'));
 };
 
 const renderEditGuest = async (req, res, { status = 200, id, values, errors = [] }) =>
@@ -156,5 +189,8 @@ export {
     showEditGuest,
     processEditGuest,
     processSetRsvp,
+    processDeleteGuest,
+    processImportPreview,
+    processImportConfirm
     processDeleteGuest
 };

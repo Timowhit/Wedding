@@ -185,6 +185,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/checklist/:id/edit`, `/toggle`, `/delete`                    | Editor                            | Save / mark done or not / delete                                                                |
 | GET    | `/guests`                                                      | Member                            | Guest list (`?rsvp=` filter)                                                                    |
 | POST   | `/guests`                                                      | Editor                            | Add a guest                                                                                     |
+| POST   | `/guests/import`, `/guests/import/confirm`                     | Editor                            | Preview a pasted guest list / add its new guests (checked again on the server)                  |
 | POST   | `/guests/rsvp-links`, `/guests/:id/rsvp-link`                  | Editor                            | Create RSVP links for guests without one / replace one guest's link                             |
 | POST   | `/guests/rsvp-settings`                                        | Editor                            | The date RSVP answers close                                                                     |
 | GET    | `/guests/:id/edit`                                             | Editor                            | Edit form                                                                                       |

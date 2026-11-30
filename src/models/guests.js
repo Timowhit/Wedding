@@ -1,4 +1,4 @@
-import db from './db.js';
+import db, { withTransaction } from './db.js';
 
 const GUEST_COLUMNS =
     'id, name, rsvp, diet, plus_one, group_name, table_id, meal, accessibility, custom, created_at, rsvp_token, rsvp_answered_at';
@@ -112,6 +112,44 @@ const createGuest = async (
 };
 
 /**
+ * Adds imported guests whose names are not on the list yet, compared as nameKey() in
+ * validators/guest-import.js does: composed accents, single spaces, any case.
+ * The check and the inserts run under one lock per wedding, so two imports at once can't add the
+ * same person twice.
+ * @param {string} weddingId
+ * @param {Array<Object>} guests - Already validated, as for createGuest.
+ * @returns {Promise<number>} How many were added.
+ */
+const addGuestsIfMissing = (weddingId, guests) =>
+    withTransaction(async (client) => {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext('guests:' || $1));`, [weddingId]);
+        let added = 0;
+        for (const { name, rsvp, diet, plusOne, groupName, meal, accessibility } of guests) {
+            const result = await client.query(
+                `INSERT INTO guests (wedding_id, name, rsvp, diet, plus_one, group_name, meal, accessibility)
+                 SELECT $1, $2, $3, $4, $5, $6, $7, $8
+                 WHERE NOT EXISTS (
+                   SELECT 1 FROM guests WHERE wedding_id = $1
+                     AND LOWER(BTRIM(regexp_replace(normalize(name, NFC), '\\s+', ' ', 'g')))
+                       = LOWER(BTRIM(regexp_replace(normalize($2, NFC), '\\s+', ' ', 'g'))));`,
+                [weddingId, name, rsvp, diet, plusOne, groupName, meal, accessibility]
+            );
+            added += result.rowCount;
+        }
+        return added;
+    });
+
+/**
+ * Every guest name of the wedding, for spotting duplicates before an import.
+ * @param {string} weddingId
+ * @returns {Promise<string[]>}
+ */
+const findGuestNames = async (weddingId) => {
+    const result = await db.query('SELECT name FROM guests WHERE wedding_id = $1;', [weddingId]);
+    return result.rows.map((row) => row.name);
+};
+
+/**
  * @param {string} id
  * @param {string} weddingId
  * @param {{name: string, rsvp: string, diet: string|null, plusOne: string|null, groupName: string|null, meal?: string|null, accessibility?: string|null}} values - Already validated.
@@ -162,6 +200,8 @@ const deleteGuest = async (id, weddingId) => {
 };
 
 export {
+    addGuestsIfMissing,
+    findGuestNames,
     findGuests,
     findGuestStats,
     findGuest,

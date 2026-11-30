@@ -41,6 +41,8 @@ import {
     processSetRsvp,
     processDeleteGuest,
     processEditGuest,
+    processImportConfirm,
+    processImportPreview,
     processNewGuest,
     showEditGuest,
     showGuests
@@ -375,6 +377,8 @@ router.post('/checklist/:id/delete', editor, processDeleteTask);
 /* Guests -------------------------------------------------------------------------------------- */
 router.get('/guests', member, showGuests);
 router.post('/guests', editor, processNewGuest);
+router.post('/guests/import', editor, processImportPreview);
+router.post('/guests/import/confirm', editor, processImportConfirm);
 router.post('/guests/rsvp-links', editor, processRsvpLinks);
 router.post('/guests/rsvp-settings', editor, processRsvpSettings);
 router.post('/guests/:id/rsvp-link', editor, processReplaceRsvpLink);
