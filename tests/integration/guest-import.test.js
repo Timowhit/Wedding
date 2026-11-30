@@ -83,4 +83,54 @@ describe('guest import from a spreadsheet', { skip: skipWithoutDb }, () => {
         assert.equal(preview.status, 200);
         assert.match(textOf(preview.body), /300 guests will be added/);
     });
+
+    it('the preview can be corrected and previewed again, and keeps the list’s filter', async () => {
+        await ana.get('/guests?rsvp=Pending');
+        const preview = await ana.post('/guests/import', {
+            text: 'Name\nFixed Later',
+            return_to: '/guests?rsvp=Pending'
+        });
+        assert.match(preview.body, /<textarea[^>]*name="text"[^>]*>Name\nFixed Later<\/textarea>/);
+        assert.match(preview.body, /name="return_to" value="\/guests\?rsvp=Pending"/);
+        const done = await ana.post('/guests/import/confirm', {
+            text: 'Name\nFixed Later',
+            return_to: '/guests?rsvp=Pending'
+        });
+        assert.equal(done.location, '/guests?rsvp=Pending');
+    });
+
+    it('viewers cannot preview either', async () => {
+        await viewer.get('/guests');
+        const refused = await viewer.post('/guests/import', { text: 'Someone' });
+        assert.notEqual(refused.status, 200);
+    });
+
+    it('a paste near the size limit is read, not refused by the server', async () => {
+        await ana.get('/guests');
+        const row = 'Émilie Àçcentuée Ñúñez\tFamília Ünïcode\tPeixe grelhado\n';
+        const text = row
+            .repeat(Math.floor(95_000 / row.length))
+            .split('\n')
+            .slice(0, 450)
+            .join('\n');
+        const preview = await ana.post('/guests/import', { text });
+        assert.equal(preview.status, 200);
+    });
+
+    it('the database check at the moment of adding uses the same name comparison', async () => {
+        const { addGuestsIfMissing } = await import('../../src/models/guests.js');
+        await q(`INSERT INTO guests (wedding_id, name) VALUES ($1, 'José Ruiz');`, [weddingId]);
+        const added = await addGuestsIfMissing(weddingId, [
+            {
+                name: 'Jose\u0301  ruiz',
+                rsvp: 'Pending',
+                diet: null,
+                plusOne: null,
+                groupName: null,
+                meal: null,
+                accessibility: null
+            }
+        ]);
+        assert.equal(added, 0);
+    });
 });

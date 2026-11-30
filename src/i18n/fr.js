@@ -299,10 +299,13 @@ export default {
     'guestImport.title': 'Importer des invités',
     'guestImport.heading': 'Importer des invités depuis un tableur',
     'guestImport.hint':
-        'Copiez les lignes de votre tableur (ou d’un fichier CSV) et collez-les ici. Une première ligne avec les noms des colonnes (Nom, Groupe, Accompagnant, Repas, Régime, Besoins, RSVP) est reconnue ; sans elle, les colonnes sont lues dans cet ordre.',
+        'Copiez les lignes de votre tableur (ou d’un fichier CSV) et collez-les ici. Une première ligne avec les noms des colonnes (Nom, Groupe, Accompagnant, Repas, Régime, Besoins, RSVP) est reconnue ; sans elle, les colonnes sont lues dans cet ordre. Sans tabulations ni points-virgules, chaque ligne est un nom.',
     'guestImport.placeholder': 'Nom, Groupe, Repas…',
     'guestImport.textLabel': 'Lignes à importer',
     'guestImport.preview': 'Aperçu',
+    'guestImport.editHint':
+        'Corrigez une ligne ici et prévisualisez à nouveau, ou ajoutez dès maintenant les nouveaux invités.',
+    'guestImport.previewAgain': 'Prévisualiser à nouveau',
     'guestImport.previewHeading': 'Vérifiez l’*import*',
     'guestImport.back': 'Retour à la liste des invités',
     'guestImport.willAdd': '{count} invités seront ajoutés',

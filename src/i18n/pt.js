@@ -298,10 +298,12 @@ export default {
     'guestImport.title': 'Importar convidados',
     'guestImport.heading': 'Importar convidados de uma planilha',
     'guestImport.hint':
-        'Copie as linhas da sua planilha (ou de um arquivo CSV) e cole aqui. Uma primeira linha com os nomes das colunas (Nome, Grupo, Acompanhante, Refeição, Dieta, Necessidades, RSVP) é reconhecida; sem ela, as colunas são lidas nessa ordem.',
+        'Copie as linhas da sua planilha (ou de um arquivo CSV) e cole aqui. Uma primeira linha com os nomes das colunas (Nome, Grupo, Acompanhante, Refeição, Dieta, Necessidades, RSVP) é reconhecida; sem ela, as colunas são lidas nessa ordem. Sem tabulações nem ponto e vírgula, cada linha é um nome.',
     'guestImport.placeholder': 'Nome, Grupo, Refeição…',
     'guestImport.textLabel': 'Linhas para importar',
     'guestImport.preview': 'Pré-visualizar',
+    'guestImport.editHint': 'Corrija uma linha aqui e pré-visualize de novo, ou adicione já os convidados novos.',
+    'guestImport.previewAgain': 'Pré-visualizar de novo',
     'guestImport.previewHeading': 'Confira a *importação*',
     'guestImport.back': 'Voltar à lista de convidados',
     'guestImport.willAdd': '{count} convidados serão adicionados',

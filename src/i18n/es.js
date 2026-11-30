@@ -323,10 +323,12 @@ export default {
     'guestImport.title': 'Importar invitados',
     'guestImport.heading': 'Importar invitados desde una hoja de cálculo',
     'guestImport.hint':
-        'Copia las filas de tu hoja de cálculo (o de un archivo CSV) y pégalas aquí. Se reconoce una primera fila con los nombres de las columnas (Nombre, Grupo, Acompañante, Menú, Dieta, Necesidades, RSVP); sin ella, las columnas se leen en ese orden.',
+        'Copia las filas de tu hoja de cálculo (o de un archivo CSV) y pégalas aquí. Se reconoce una primera fila con los nombres de las columnas (Nombre, Grupo, Acompañante, Menú, Dieta, Necesidades, RSVP); sin ella, las columnas se leen en ese orden. Sin tabuladores ni punto y coma, cada línea es un nombre.',
     'guestImport.placeholder': 'Nombre, Grupo, Menú…',
     'guestImport.textLabel': 'Filas para importar',
     'guestImport.preview': 'Vista previa',
+    'guestImport.editHint': 'Corrige una fila aquí y vuelve a previsualizar, o añade ya los invitados nuevos.',
+    'guestImport.previewAgain': 'Previsualizar de nuevo',
     'guestImport.previewHeading': 'Revisa la *importación*',
     'guestImport.back': 'Volver a la lista de invitados',
     'guestImport.willAdd': 'Se añadirán {count} invitados',

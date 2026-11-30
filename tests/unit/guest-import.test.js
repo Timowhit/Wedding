@@ -71,4 +71,73 @@ describe('guest import: reading a pasted spreadsheet', () => {
         const many = Array.from({ length: MAX_GUEST_IMPORT_ROWS + 1 }, (_, i) => `Guest ${i}`).join('\n');
         assert.equal(validateGuestImport(many, []).errors[0].key, 'guestImport.tooMany');
     });
+
+    it('a first row of guests is not mistaken for a header, even with "Guest" or "Invité" in it', () => {
+        const english = validateGuestImport('Maria Lopez\tFamily\tGuest\nTom Reed\tWork\tJane', []).rows;
+        assert.deepEqual(
+            english.map((r) => [r.data.name, r.data.plusOne]),
+            [
+                ['Maria Lopez', 'Guest'],
+                ['Tom Reed', 'Jane']
+            ]
+        );
+        const french = validateGuestImport('Léa;Famille;Invité\nJean;Travail;', []).rows;
+        assert.deepEqual(
+            french.map((r) => r.data.name),
+            ['Léa', 'Jean']
+        );
+    });
+
+    it('without a header the RSVP column is read too', () => {
+        const [row] = validateGuestImport('Maria\tFam\t\t\t\t\tyes', []).rows;
+        assert.equal(row.data.rsvp, 'Confirmed');
+    });
+
+    it('one column copied from a spreadsheet keeps "Last, First" names whole', () => {
+        const { rows } = validateGuestImport('Lopez, Maria\nReed, Tom', []);
+        assert.deepEqual(
+            rows.map((r) => r.data.name),
+            ['Lopez, Maria', 'Reed, Tom']
+        );
+    });
+
+    it('an unmatched quote is read as an ordinary character, not swallowing the rest', () => {
+        const { rows } = validateGuestImport('"Mimi Lopez\tFam\nTom\tWork', []);
+        assert.deepEqual(
+            rows.map((r) => r.data.name),
+            ['"Mimi Lopez', 'Tom']
+        );
+    });
+
+    it('line breaks and runs of spaces inside a cell become single spaces', () => {
+        const [row] = validateGuestImport('Name,Group\n"Maria\r\n  Lopez",Fam', []).rows;
+        assert.equal(row.data.name, 'Maria Lopez');
+    });
+
+    it('the same name with a different accent encoding or spacing is a duplicate', () => {
+        const decomposed = 'Jose\u0301 Ruiz';
+        const { rows } = validateGuestImport(`${decomposed}\nAna  Lopez`, ['José Ruiz', 'ana lopez']);
+        assert.deepEqual(
+            rows.map((r) => r.status),
+            ['duplicate', 'duplicate']
+        );
+    });
+
+    it('CRLF line numbers and a byte-order mark before a Portuguese semicolon header', () => {
+        const { rows } = validateGuestImport('\uFEFFNome;Grupo\r\nAna;Família\r\n\r\nBia;Amigos', []);
+        assert.deepEqual(
+            rows.map((r) => [r.line, r.data.name, r.data.groupName]),
+            [
+                [2, 'Ana', 'Família'],
+                [4, 'Bia', 'Amigos']
+            ]
+        );
+    });
+
+    it('stays fast on a large paste full of spaces and quotes', () => {
+        const text = `${' '.repeat(10)}"a"`.repeat(7000).slice(0, 90_000);
+        const started = Date.now();
+        validateGuestImport(text, []);
+        assert.ok(Date.now() - started < 300, `took ${Date.now() - started} ms`);
+    });
 });

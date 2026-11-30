@@ -1,4 +1,4 @@
-import { validateGuestImport } from '../validators/guest-import.js';
+import { GUEST_IMPORT_TEXT_MAX, validateGuestImport } from '../validators/guest-import.js';
 import { RSVP_STATUSES } from '../constants.js';
 import {
     createGuest,
@@ -51,7 +51,8 @@ const renderGuests = async (req, res, { status = 200, guestForm, importForm } = 
         mealOptions,
         customFields,
         guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] },
-        importForm: importForm ?? { values: { text: '' }, errors: [] }
+        importForm: importForm ?? { values: { text: '' }, errors: [] },
+        importTextMax: GUEST_IMPORT_TEXT_MAX
     });
 };
 
@@ -62,6 +63,8 @@ const processImportPreview = async (req, res) => {
     res.render('guest-import', {
         title: req.t('guestImport.title'),
         text: values.text,
+        textMax: GUEST_IMPORT_TEXT_MAX,
+        returnTo: backTo(req, '/guests'),
         rows,
         newCount: rows.filter((row) => row.status === 'new').length
     });
@@ -76,7 +79,7 @@ const processImportConfirm = async (req, res) => {
         rows.filter((row) => row.status === 'new').map((row) => row.data)
     );
     setFlash(req, 'success', added === 1 ? 'guestImport.addedOne' : 'guestImport.added', { count: added });
-    res.redirect('/guests');
+    res.redirect(backTo(req, '/guests'));
 };
 
 const renderEditGuest = async (req, res, { status = 200, id, values, errors = [] }) =>

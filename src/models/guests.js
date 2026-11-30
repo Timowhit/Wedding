@@ -111,7 +111,8 @@ const createGuest = async (
 };
 
 /**
- * Adds imported guests whose names (ignoring case and surrounding spaces) are not on the list yet.
+ * Adds imported guests whose names are not on the list yet, compared as nameKey() in
+ * validators/guest-import.js does: composed accents, single spaces, any case.
  * The check and the inserts run under one lock per wedding, so two imports at once can't add the
  * same person twice.
  * @param {string} weddingId
@@ -126,7 +127,10 @@ const addGuestsIfMissing = (weddingId, guests) =>
             const result = await client.query(
                 `INSERT INTO guests (wedding_id, name, rsvp, diet, plus_one, group_name, meal, accessibility)
                  SELECT $1, $2, $3, $4, $5, $6, $7, $8
-                 WHERE NOT EXISTS (SELECT 1 FROM guests WHERE wedding_id = $1 AND LOWER(TRIM(name)) = LOWER(TRIM($2)));`,
+                 WHERE NOT EXISTS (
+                   SELECT 1 FROM guests WHERE wedding_id = $1
+                     AND LOWER(BTRIM(regexp_replace(normalize(name, NFC), '\\s+', ' ', 'g')))
+                       = LOWER(BTRIM(regexp_replace(normalize($2, NFC), '\\s+', ' ', 'g'))));`,
                 [weddingId, name, rsvp, diet, plusOne, groupName, meal, accessibility]
             );
             added += result.rowCount;

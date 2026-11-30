@@ -1,8 +1,16 @@
 import { MAX_GUEST_IMPORT_ROWS } from '../constants.js';
 import { validateGuest } from './planning.js';
 
-/** Text pasted in one import, in characters: room for MAX_GUEST_IMPORT_ROWS long rows. */
-const GUEST_IMPORT_TEXT_MAX = 200_000;
+/**
+ * Text pasted in one import, in characters: room for MAX_GUEST_IMPORT_ROWS rows of 200 characters.
+ * Sent as a form, an accented character takes up to 9 bytes, so this path gets a body limit of
+ * GUEST_IMPORT_TEXT_MAX * 9 (see src/app.js).
+ */
+const GUEST_IMPORT_TEXT_MAX = 100_000;
+/** A separator that never occurs, for reading the paste as one column. */
+const ONE_COLUMN = '\u0000';
+/** Columns read per row; more are ignored (no real guest list has this many). */
+const MAX_COLUMNS = 50;
 
 /** Lower case, accents and punctuation removed, so "Menú", "menu" and "MENU:" all match. */
 const normalise = (text) =>
@@ -33,7 +41,7 @@ const HEADER_WORDS = Object.freeze({
     rsvp: ['rsvp', 'status', 'attending', 'estado', 'statut', 'confirmation', 'confirmacion', 'confirmacao']
 });
 /** Without a header row, columns are read in this order. */
-const DEFAULT_COLUMNS = Object.freeze(['name', 'group_name', 'plus_one', 'meal', 'diet', 'accessibility']);
+const DEFAULT_COLUMNS = Object.freeze(['name', 'group_name', 'plus_one', 'meal', 'diet', 'accessibility', 'rsvp']);
 const RSVP_WORDS = Object.freeze({
     Confirmed: ['confirmed', 'yes', 'y', 'si', 'confirmado', 'oui', 'confirme', 'sim'],
     Declined: ['declined', 'no', 'n', 'rechazado', 'non', 'decline', 'refuse', 'nao', 'recusado']
@@ -46,27 +54,31 @@ const detectDelimiter = (firstLine) => {
     return count(';') > count(',') ? ';' : ',';
 };
 
+/** Line breaks and runs of spaces inside a cell become one space. */
+const tidyCell = (cell) => cell.replace(/\s+/g, ' ').trim();
+
 /**
- * Splits pasted text into rows of cells, with the line each row starts on. Quotes work as in
- * CSV: a quoted cell may hold the separator, a line break or a doubled quote. Blank rows are
- * dropped.
- * @param {string} text
- * @returns {Array<{line: number, cells: string[]}>}
+ * One pass over the text. With `quotes`, a quoted cell may hold the separator, a line break or a
+ * doubled quote (as in CSV); without, quotes are ordinary characters.
+ * @returns {{rows: Array<{line: number, cells: string[]}>, open: boolean}} open: a quote never closed.
  */
-const parseLines = (text) => {
-    const firstLine = text.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
-    const delimiter = detectDelimiter(firstLine);
+const scan = (text, delimiter, quotes) => {
     const rows = [];
     let cells = [];
     let cell = '';
+    let blank = true; // only spaces so far in this cell (cheaper than trimming a long cell again and again)
     let quoted = false;
     let line = 1;
     let rowLine = 1;
+    const endCell = () => {
+        if (cells.length < MAX_COLUMNS) cells.push(tidyCell(cell));
+        cell = '';
+        blank = true;
+    };
     const endRow = () => {
-        cells.push(cell.trim());
+        endCell();
         if (cells.some((value) => value !== '')) rows.push({ line: rowLine, cells });
         cells = [];
-        cell = '';
     };
     for (let i = 0; i < text.length; i += 1) {
         const char = text[i];
@@ -79,21 +91,38 @@ const parseLines = (text) => {
                 if (char === '\n') line += 1;
                 cell += char;
             }
-        } else if (char === '"' && cell.trim() === '') {
+        } else if (quotes && char === '"' && blank) {
             quoted = true;
             cell = '';
-        } else if (char === delimiter) {
-            cells.push(cell.trim());
-            cell = '';
-        } else if (char === '\n' || char === '\r') {
+            blank = false;
+        } else if (char === delimiter) endCell();
+        else if (char === '\n' || char === '\r') {
             if (char === '\r' && text[i + 1] === '\n') i += 1;
             endRow();
             line += 1;
             rowLine = line;
-        } else cell += char;
+        } else {
+            cell += char;
+            if (blank && char !== ' ') blank = false;
+        }
     }
     endRow();
-    return rows;
+    return { rows, open: quoted };
+};
+
+/**
+ * Splits pasted text into rows of cells, with the line each row starts on. Blank rows are dropped.
+ * A quote left open is read again as an ordinary character, so it can't swallow the rest.
+ * @param {string} text
+ * @param {string} [delimiter] - Detected from the first line when not given.
+ * @returns {Array<{line: number, cells: string[]}>}
+ */
+const parseLines = (text, delimiter) => {
+    const clean = text.replace(/^\uFEFF/, '');
+    const firstLine = clean.split(/\r?\n/).find((line) => line.trim() !== '') ?? '';
+    const separator = delimiter ?? detectDelimiter(firstLine);
+    const quoted = scan(clean, separator, true);
+    return quoted.open ? scan(clean, separator, false).rows : quoted.rows;
 };
 
 /**
@@ -107,6 +136,14 @@ const fieldForHeader = (cell) => {
     const word = normalise(cell);
     return Object.keys(HEADER_WORDS).find((field) => HEADER_WORDS[field].includes(word)) ?? null;
 };
+
+/**
+ * The form two names are compared in: composed accents (NFC), one space between words, lower case.
+ * src/models/guests.js compares the same way in SQL.
+ * @param {string} name
+ * @returns {string}
+ */
+const nameKey = (name) => name.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 
 const readRsvp = (cell) => {
     const word = normalise(cell ?? '');
@@ -128,9 +165,15 @@ const validateGuestImport = (text, existingNames) => {
         return { values, rows: [], errors: [{ field: 'text', key: 'guestImport.tooLong' }] };
     let lines = parseLines(values.text);
     let columns = DEFAULT_COLUMNS;
-    if (lines.length > 0 && lines[0].cells.some((cell) => fieldForHeader(cell) === 'name')) {
+    // A header names a "name" column and nothing but known columns, so a first row of guests
+    // ("Maria Lopez, Family, Guest") is never taken for one.
+    const header = lines[0]?.cells.filter((cell) => cell !== '').map(fieldForHeader) ?? [];
+    if (header.includes('name') && header.every(Boolean)) {
         columns = lines[0].cells.map(fieldForHeader);
         lines = lines.slice(1);
+    } else if (lines.length > 0 && !/[\t;]/.test(values.text)) {
+        // No header and no tabs or semicolons: one name per line, so "Lopez, Maria" stays whole.
+        lines = parseLines(values.text, ONE_COLUMN);
     }
     if (lines.length === 0) return { values, rows: [], errors: [{ field: 'text', key: 'guestImport.empty' }] };
     if (lines.length > MAX_GUEST_IMPORT_ROWS)
@@ -140,7 +183,7 @@ const validateGuestImport = (text, existingNames) => {
             errors: [{ field: 'text', key: 'guestImport.tooMany', vars: { max: MAX_GUEST_IMPORT_ROWS } }]
         };
 
-    const existing = new Set(existingNames.map((name) => name.trim().toLowerCase()));
+    const existing = new Set(existingNames.map(nameKey));
     const seen = new Set();
     const rows = lines.map(({ line, cells }) => {
         const body = { rsvp: 'Pending' };
@@ -148,8 +191,9 @@ const validateGuestImport = (text, existingNames) => {
             if (field === 'rsvp') body.rsvp = readRsvp(cells[index]);
             else if (field && cells[index] !== undefined) body[field] = cells[index];
         });
+        if (body.name !== undefined) body.name = body.name.normalize('NFC');
         const guest = validateGuest(body);
-        const key = guest.data.name.toLowerCase();
+        const key = nameKey(guest.data.name);
         let status = 'new';
         let reason = null;
         if (guest.errors.length > 0) status = 'invalid';
@@ -161,4 +205,4 @@ const validateGuestImport = (text, existingNames) => {
     return { values, rows, errors };
 };
 
-export { parseTable, validateGuestImport, GUEST_IMPORT_TEXT_MAX };
+export { parseTable, validateGuestImport, nameKey, GUEST_IMPORT_TEXT_MAX };

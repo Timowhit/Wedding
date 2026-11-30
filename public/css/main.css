@@ -4055,3 +4055,18 @@ input[type='color'] {
 #proposals-heading ~ .add-panel {
     margin-top: var(--space-3);
 }
+
+/* ---------- Guest import ---------- */
+.guest-import__text {
+    font-family: monospace;
+    font-size: 0.875rem;
+}
+
+.import-row--duplicate,
+.import-row--invalid {
+    border-left: 4px solid var(--border);
+}
+
+.import-row--invalid {
+    border-left-color: var(--danger);
+}

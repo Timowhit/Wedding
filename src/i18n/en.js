@@ -324,10 +324,12 @@ export default {
     'guestImport.title': 'Import guests',
     'guestImport.heading': 'Import guests from a spreadsheet',
     'guestImport.hint':
-        'Copy the rows from your spreadsheet (or a CSV file) and paste them here. A first row naming the columns (Name, Group, Plus-one, Meal, Diet, Needs, RSVP) is recognised; without one, columns are read in that order.',
+        'Copy the rows from your spreadsheet (or a CSV file) and paste them here. A first row naming the columns (Name, Group, Plus-one, Meal, Diet, Needs, RSVP) is recognised; without one, columns are read in that order. Without tabs or semicolons, each line is one name.',
     'guestImport.placeholder': 'Name, Group, Meal…',
     'guestImport.textLabel': 'Rows to import',
     'guestImport.preview': 'Preview',
+    'guestImport.editHint': 'Fix a row here and preview again, or add the new guests now.',
+    'guestImport.previewAgain': 'Preview again',
     'guestImport.previewHeading': 'Check the *import*',
     'guestImport.back': 'Back to the guest list',
     'guestImport.willAdd': '{count} guests will be added',
