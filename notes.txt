@@ -77,7 +77,7 @@ New ideas for you to review (mine, 2026-11-28; say which to build, change or dro
 - [ ] Guest import from a spreadsheet (CSV): paste or upload a list instead of adding guests one by one; duplicates are flagged.
 - [ ] Wedding website: a simple public page per wedding (date, place, schedule, travel and hotel notes, RSVP link), using the wedding's colours.
 - [ ] Gift and thank-you tracker: who gave what, and whether the thank-you card went out, with a count on the wrap-up card.
-- [x] Hotel room blocks: /hotels (rooms held, address, booking code and link, book-by date, notes, which guests stay where); book-by dates on the calendar and in the reminder email (a new "Hotel deadlines" choice, on for everyone who had every kind on). Travel notes are on the wedding website (PR #30). (PR to come, branch hotels)
+- [x] Hotel room blocks: /hotels (rooms held, address, booking code and link, book-by date, notes, which guests stay where); book-by dates on the calendar and in the reminder email (a new "Hotel deadlines" choice, on for everyone who had every kind on). Travel notes are on the wedding website (PR #30). (PR #32)
 - [ ] Vendor comparison view: proposals of the same category side by side (amount, valid until, availability), to pick one quickly.
 - [ ] Accepting a proposal can fill the vendor's contract total (with a confirm), so the budget picks it up without retyping.
 - [ ] Appointment invites: an .ics calendar file for each appointment, so it can be added to phone calendars.
