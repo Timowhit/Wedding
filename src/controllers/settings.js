@@ -37,13 +37,6 @@ import {
     validateWedding
 } from '../validators/weddings.js';
 
-/**
- * Public base URL used in invite links. server.js requires APP_URL in production, so links
- * there never depend on the request's Host header (which a client controls).
- * @param {import('express').Request} req
- * @returns {string}
- */
-
 /** @returns {string} The full invite URL for a token. */
 const inviteUrlFor = (req, token) => new URL(`/invite/${token}`, appUrl(req)).href;
 

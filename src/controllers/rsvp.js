@@ -6,8 +6,9 @@ import {
     setRsvpClosesOn
 } from '../models/rsvp.js';
 import { setFlash } from '../utils/flash.js';
+import { renderGuests } from './guests.js';
 import { toIsoDate } from '../utils/format.js';
-import { todayIso } from '../utils/today.js';
+import { dayIso, todayIso } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { isRsvpToken, validateRsvpAnswer, validateRsvpSettings } from '../validators/rsvp.js';
 
@@ -33,6 +34,7 @@ const renderRsvp = (req, res, guest, { status = 200, values, errors = [] } = {})
         token: req.params.token,
         closed: isClosed(guest),
         weddingDate: guest.wedding_date ? toIsoDate(guest.wedding_date) : null,
+        answeredOn: guest.rsvp_answered_at ? dayIso(guest.rsvp_answered_at) : null,
         values: values ?? savedValues(guest),
         errors
     });
@@ -55,7 +57,16 @@ const processRsvp = async (req, res, next) => {
     const { values, data, errors } = validateRsvpAnswer(req.body, { plusOneAllowed: guest.plus_one !== null });
     if (isClosed(guest)) errors.unshift({ field: 'attending', key: 'rsvpPage.closedError' });
     if (errors.length > 0) return renderRsvp(req, res, guest, { status: 400, values, errors });
-    if (!(await saveRsvpAnswer(req.params.token, data))) return next();
+    if (!(await saveRsvpAnswer(req.params.token, guest.wedding_id, todayIso(), data))) {
+        // Answers closed (or the wedding was archived) between loading the guest and saving.
+        const errors = [{ field: 'attending', key: 'rsvpPage.closedError' }];
+        return renderRsvp(
+            req,
+            res,
+            { ...guest, archived_at: guest.archived_at ?? new Date() },
+            { status: 400, values, errors }
+        );
+    }
     setFlash(req, 'success', data.rsvp === 'Confirmed' ? 'rsvpPage.thanksComing' : 'rsvpPage.thanksNotComing');
     res.redirect(`/rsvp/${req.params.token}`);
 };
@@ -77,11 +88,8 @@ const processReplaceRsvpLink = async (req, res, next) => {
 
 /** POST /guests/rsvp-settings (editor): the closing date for answers. */
 const processRsvpSettings = async (req, res) => {
-    const { data, errors } = validateRsvpSettings(req.body);
-    if (errors.length > 0) {
-        setFlash(req, 'error', 'validation.date');
-        return res.redirect('/guests');
-    }
+    const { values, data, errors } = validateRsvpSettings(req.body);
+    if (errors.length > 0) return renderGuests(req, res, { status: 400, rsvpSettingsForm: { values, errors } });
     await setRsvpClosesOn(req.wedding.id, data.closesOn);
     setFlash(req, 'success', data.closesOn ? 'rsvpLinks.closesSaved' : 'rsvpLinks.closesCleared');
     res.redirect('/guests');

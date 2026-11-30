@@ -98,6 +98,7 @@ import { processNewClientWedding, processOpenWedding, showPlannerDashboard } fro
 import {
     inviteLimiter,
     rsvpLimiter,
+    rsvpViewLimiter,
     loginLimiter,
     passwordLimiter,
     registerLimiter,
@@ -256,7 +257,7 @@ router.get('/auth/google/callback', finishGoogleLogin);
 router.post('/language', processLanguage);
 router.get('/invite/:token', showInvite);
 // A guest's own RSVP page: the unguessable link is the only key, so no sign-in.
-router.get('/rsvp/:token', showRsvp);
+router.get('/rsvp/:token', rsvpViewLimiter, showRsvp);
 router.post('/rsvp/:token', rsvpLimiter, processRsvp);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */

@@ -4055,3 +4055,23 @@ input[type='color'] {
 #proposals-heading ~ .add-panel {
     margin-top: var(--space-3);
 }
+
+/* ---------- Guest RSVP links ---------- */
+.rsvp-links__closes {
+    margin-top: var(--space-4);
+}
+
+.rsvp-link__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-top: var(--space-2);
+}
+
+.rsvp-link__url {
+    flex: 1 1 16rem;
+    min-width: 0;
+    font-family: monospace;
+    font-size: 0.8125rem;
+}

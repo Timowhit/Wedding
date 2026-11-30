@@ -48,6 +48,8 @@ const passwordLimiter = createLimiter({
 const inviteLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 20, messageKey: 'errors.tooManyInvites' });
 /** Guests answering through their RSVP links: plenty for a household, too few to hammer tokens. */
 const rsvpLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 30, messageKey: 'errors.tooManyRsvps' });
+/** Opening RSVP links: looser, but stops link scanners piling up sessions. */
+const rsvpViewLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60, messageKey: 'errors.tooManyRsvps' });
 
 /** Music and photo searches call third-party APIs with quotas: 60 per address per 15 minutes. */
 const searchLimiter = createLimiter({
@@ -73,5 +75,6 @@ export {
     passwordLimiter,
     inviteLimiter,
     rsvpLimiter,
+    rsvpViewLimiter,
     searchLimiter
 };

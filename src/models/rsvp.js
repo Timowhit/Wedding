@@ -1,8 +1,7 @@
 import { randomBytes } from 'node:crypto';
+import { RSVP_TOKEN_BYTES } from '../constants.js';
 import db, { withTransaction } from './db.js';
 
-/** 32 random bytes: a link nobody can guess or count through. */
-const RSVP_TOKEN_BYTES = 32;
 const newToken = () => randomBytes(RSVP_TOKEN_BYTES).toString('base64url');
 
 /**
@@ -60,22 +59,27 @@ const findRsvpGuest = async (token) => {
 };
 
 /**
- * Saves a guest's own answer. Matched by the link itself, so a link replaced meanwhile saves
- * nothing. A plus-one's name is only kept for a guest who already has a plus-one; an empty
- * name keeps the one on file.
+ * Saves a guest's own answer. Matched by the link itself (so a link replaced meanwhile saves
+ * nothing) and checked again against the wedding, so an answer racing the closing date or an
+ * archive is refused. A plus-one is only for a guest who already has one; an empty name keeps
+ * the plus-one allowed with nobody named.
  * @param {string} token
+ * @param {string} weddingId - The wedding the link was found in.
+ * @param {string} today - YYYY-MM-DD, from todayIso().
  * @param {{rsvp: string, meal: string|null, diet: string|null, accessibility: string|null, plusOne: string|null}} answer
  *        Already validated.
- * @returns {Promise<boolean>} False when the link no longer exists.
+ * @returns {Promise<boolean>} False when the link is gone or answers are closed.
  */
-const saveRsvpAnswer = async (token, answer) => {
+const saveRsvpAnswer = async (token, weddingId, today, answer) => {
     const result = await db.query(
-        `UPDATE guests
+        `UPDATE guests g
          SET rsvp = $2, meal = $3, diet = $4, accessibility = $5,
-             plus_one = CASE WHEN plus_one IS NULL THEN NULL ELSE COALESCE($6, plus_one) END,
+             plus_one = CASE WHEN g.plus_one IS NULL THEN NULL ELSE COALESCE($6, '') END,
              rsvp_answered_at = NOW()
-         WHERE rsvp_token = $1;`,
-        [token, answer.rsvp, answer.meal, answer.diet, answer.accessibility, answer.plusOne]
+         FROM weddings w
+         WHERE g.rsvp_token = $1 AND g.wedding_id = $7 AND w.id = g.wedding_id
+           AND w.archived_at IS NULL AND (w.rsvp_closes_on IS NULL OR w.rsvp_closes_on >= $8::date);`,
+        [token, answer.rsvp, answer.meal, answer.diet, answer.accessibility, answer.plusOne, weddingId, today]
     );
     return result.rowCount > 0;
 };

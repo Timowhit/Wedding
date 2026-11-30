@@ -1,3 +1,4 @@
+import { RSVP_TOKEN_BYTES } from '../constants.js';
 import { checkText, collectErrors, isValidDate, readText } from './common.js';
 import { LIMITS as PLANNING_LIMITS } from './planning.js';
 
@@ -47,8 +48,8 @@ const validateRsvpSettings = (body = {}) => {
     return { values, data: { closesOn: values.rsvp_closes_on || null }, errors };
 };
 
-/** Tokens are 43 base64url characters; anything else is not looked up at all. */
-const RSVP_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+// base64url of RSVP_TOKEN_BYTES, without padding; anything else is never looked up.
+const RSVP_TOKEN_PATTERN = new RegExp(`^[A-Za-z0-9_-]{${Math.ceil((RSVP_TOKEN_BYTES * 4) / 3)}}$`);
 
 /**
  * @param {unknown} value - The token from the URL.

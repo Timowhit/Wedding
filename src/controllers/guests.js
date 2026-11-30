@@ -1,4 +1,5 @@
 import { appUrl } from '../utils/app-url.js';
+import { dayIso } from '../utils/today.js';
 import { RSVP_STATUSES } from '../constants.js';
 import {
     createGuest,
@@ -29,7 +30,7 @@ const EMPTY_GUEST = {
     accessibility: ''
 };
 
-const renderGuests = async (req, res, { status = 200, guestForm } = {}) => {
+const renderGuests = async (req, res, { status = 200, guestForm, rsvpSettingsForm } = {}) => {
     const rsvp = readChoice(req.query.rsvp, RSVP_STATUSES);
     const [guests, stats, mealSummary, mealOptions, customFields] = await Promise.all([
         findGuests(req.wedding.id, rsvp),
@@ -41,7 +42,11 @@ const renderGuests = async (req, res, { status = 200, guestForm } = {}) => {
 
     res.status(status).render('guests', {
         title: req.t('guests.title'),
-        guests,
+        // The day each guest answered online, in the wedding's time zone.
+        guests: guests.map((guest) => ({
+            ...guest,
+            rsvp_answered_on: guest.rsvp_answered_at ? dayIso(guest.rsvp_answered_at) : null
+        })),
         stats,
         statuses: RSVP_STATUSES,
         activeRsvp: rsvp,
@@ -49,6 +54,10 @@ const renderGuests = async (req, res, { status = 200, guestForm } = {}) => {
         mealOptions,
         customFields,
         rsvpBase: appUrl(req),
+        rsvpSettingsForm: rsvpSettingsForm ?? {
+            values: { rsvp_closes_on: req.wedding.rsvp_closes_on ?? '' },
+            errors: []
+        },
         guestForm: guestForm ?? { values: EMPTY_GUEST, errors: [] }
     });
 };
@@ -140,4 +149,12 @@ const processDeleteGuest = async (req, res, next) => {
     res.redirect(backTo(req, '/guests'));
 };
 
-export { showGuests, processNewGuest, showEditGuest, processEditGuest, processSetRsvp, processDeleteGuest };
+export {
+    renderGuests,
+    showGuests,
+    processNewGuest,
+    showEditGuest,
+    processEditGuest,
+    processSetRsvp,
+    processDeleteGuest
+};

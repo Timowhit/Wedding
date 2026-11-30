@@ -19,7 +19,7 @@ describe('guest RSVP links: guests answer for themselves', { skip: skipWithoutDb
     const linkFor = async (name) => `/rsvp/${(await guest(name)).rsvp_token}`;
 
     before(async () => {
-        app = await startTestApp();
+        app = await startTestApp({ APP_TIME_ZONE: 'America/Los_Angeles' });
         ana = await registeredClient(app.baseUrl, 'Ana', 'ana@example.com');
         viewer = await registeredClient(app.baseUrl, 'Vik', 'vik@example.com');
         weddingId = (
@@ -144,5 +144,54 @@ describe('guest RSVP links: guests answer for themselves', { skip: skipWithoutDb
         const visitor = new TestClient(app.baseUrl);
         assert.equal((await visitor.get(`/rsvp/${maria.rsvp_token}`)).status, 404);
         assert.equal((await visitor.get(`/rsvp/${fresh.rsvp_token}`)).status, 200);
+    });
+
+    it('the couple changing a status afterwards clears the online answer', async () => {
+        const maria = await guest('Maria Lopez');
+        assert.ok(maria.rsvp_answered_at);
+        await ana.get('/guests');
+        await ana.post(`/guests/${maria.id}/rsvp`, { rsvp: 'Pending', return_to: '/guests' });
+        assert.equal((await guest('Maria Lopez')).rsvp_answered_at, null);
+        const page = textOf((await new TestClient(app.baseUrl).get(await linkFor('Maria Lopez'))).body);
+        assert.doesNotMatch(page, /You told us/);
+    });
+
+    it('the day of an online answer is the wedding’s day, not the server’s', async () => {
+        await q(
+            `UPDATE guests SET rsvp = 'Confirmed', rsvp_answered_at = '2027-06-02T03:00:00Z' WHERE name = 'Tom Reed';`
+        );
+        const page = textOf((await new TestClient(app.baseUrl).get(await linkFor('Tom Reed'))).body);
+        assert.match(page, /Tuesday, June 1, 2027/, '8 pm in Los Angeles is still June 1');
+        assert.match(textOf((await ana.get('/guests')).body), /Answered online Tuesday, June 1, 2027/);
+    });
+
+    it('a guest can say their plus-one is not coming after all', async () => {
+        await q(`UPDATE guests SET plus_one = 'Guest' WHERE name = 'Secret Cousin';`);
+        const visitor = new TestClient(app.baseUrl);
+        const link = await linkFor('Secret Cousin');
+        await visitor.get(link);
+        await visitor.post(link, { attending: 'yes', plus_one: '' });
+        assert.equal((await guest('Secret Cousin')).plus_one, '', 'still allowed, but nobody named');
+        const page = await visitor.get(link);
+        assert.match(page.body, /name="plus_one"/, 'they can still name one later');
+    });
+
+    it('a wrong closing date is shown on the guest list with the error', async () => {
+        await ana.get('/guests');
+        const bad = await ana.post('/guests/rsvp-settings', { rsvp_closes_on: '2027-02-30' });
+        assert.equal(bad.status, 400);
+        assert.match(bad.body, /id="rsvp_closes_on"[^>]*value="2027-02-30"[^>]*aria-invalid="true"/);
+    });
+
+    it('the answer buttons are required and point at the error', async () => {
+        const page = await new TestClient(app.baseUrl).get(await linkFor('Secret Cousin'));
+        assert.match(page.body, /<input type="radio" name="attending" value="yes"[^>]*required/);
+    });
+    it('opening links is rate-limited too, so link scanners cannot pile up sessions', async () => {
+        const visitor = new TestClient(app.baseUrl);
+        const link = await linkFor('Tom Reed');
+        let last;
+        for (let i = 0; i < 61; i += 1) last = await visitor.get(link);
+        assert.equal(last.status, 429);
     });
 });

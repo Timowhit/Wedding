@@ -11,8 +11,9 @@
     <section class="card invite-card" aria-labelledby="rsvp-heading">
         <p class="invite-card__icon" aria-hidden="true">💌</p>
         <h2 class="card-title" id="rsvp-heading"><%= t('rsvpPage.greeting', { name: guest.name }) %></h2>
-        <% if (guest.rsvp_answered_at) { %>
-            <p><%= t(guest.rsvp === 'Confirmed' ? 'rsvpPage.answeredComing' : 'rsvpPage.answeredNotComing', { date: formatDate(guest.rsvp_answered_at) }) %></p>
+        <%# Only an answer the guest gave themselves (the couple changing it clears answeredOn). %>
+        <% if (answeredOn && (guest.rsvp === 'Confirmed' || guest.rsvp === 'Declined')) { %>
+            <p><%= t(guest.rsvp === 'Confirmed' ? 'rsvpPage.answeredComing' : 'rsvpPage.answeredNotComing', { date: formatDate(answeredOn) }) %></p>
         <% } %>
 
         <% if (closed) { %>
@@ -22,10 +23,11 @@
             <%- include('partials/form-errors', { errors, id: 'rsvp-errors' }) %>
             <form method="post" action="/rsvp/<%= locals.token || '' %>" class="form-stack">
                 <%- include('partials/csrf-field') %>
-                <fieldset class="choice-group" <%- fieldState(errors, 'attending', 'rsvp-errors') %>>
+                <fieldset class="choice-group">
                     <legend><%= t('rsvpPage.question') %></legend>
-                    <label class="choice"><input type="radio" name="attending" value="yes" <%= values.attending === 'yes' ? 'checked' : '' %>> <%= t('rsvpPage.yes') %></label>
-                    <label class="choice"><input type="radio" name="attending" value="no" <%= values.attending === 'no' ? 'checked' : '' %>> <%= t('rsvpPage.no') %></label>
+                    <%# The error state goes on the radios themselves: screen readers ignore it on a fieldset. %>
+                    <label class="choice"><input type="radio" name="attending" value="yes" id="attending-yes" required <%= values.attending === 'yes' ? 'checked' : '' %> <%- fieldState(errors, 'attending', 'rsvp-errors') %>> <%= t('rsvpPage.yes') %></label>
+                    <label class="choice"><input type="radio" name="attending" value="no" id="attending-no" required <%= values.attending === 'no' ? 'checked' : '' %> <%- fieldState(errors, 'attending', 'rsvp-errors') %>> <%= t('rsvpPage.no') %></label>
                 </fieldset>
                 <% if (guest.plus_one !== null) { %>
                     <div class="field">

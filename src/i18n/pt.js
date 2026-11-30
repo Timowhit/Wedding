@@ -322,6 +322,7 @@ export default {
     'rsvpLinks.confirmReplace': 'Criar um novo link para {name}? O anterior vai parar de funcionar.',
     'rsvpLinks.replaceNamed': 'Novo link de confirmação para {name}',
     'rsvpLinks.replace': 'Novo link',
+    'rsvpLinks.copyNamed': 'Copiar o link de confirmação de {name}',
     'rsvpLinks.made': '{count} links criados.',
     'rsvpLinks.madeOne': '1 link criado.',
     'rsvpLinks.replaced': 'Novo link para {name}; o anterior não funciona mais.',
