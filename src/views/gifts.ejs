@@ -1,0 +1,80 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'gifts.heading', subtitle: 'gifts.subtitle' }) %>
+    <%- include('partials/flash') %>
+    <%- include('partials/read-only-notice') %>
+
+    <% if (canEdit) { %>
+        <%- include('partials/add-panel-start', { id: 'add-gift', labelKey: 'gifts.add', open: gifts.length === 0 || form.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: form.errors, id: 'gift-errors' }) %>
+            <form method="post" action="/gifts" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field field--wide">
+                    <label for="description"><%= t('field.giftDescription') %></label>
+                    <input type="text" id="description" name="description" required maxlength="200" value="<%= form.values.description %>"
+                           placeholder="<%= t('gifts.descriptionPlaceholder') %>" <%- fieldState(form.errors, 'description', 'gift-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="guest_id"><%= t('field.guest') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <select id="guest_id" name="guest_id" <%- fieldState(form.errors, 'guest_id', 'gift-errors') %>>
+                        <option value=""><%= t('gifts.notOnList') %></option>
+                        <% guests.forEach((guest) => { %>
+                            <option value="<%= guest.id %>" <%= guest.id === form.values.guest_id ? 'selected' : '' %>><%= guest.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="from_name"><%= t('field.from_name') %> <span class="optional"><%= t('gifts.ifNotOnList') %></span></label>
+                    <input type="text" id="from_name" name="from_name" maxlength="200" value="<%= form.values.from_name %>" <%- fieldState(form.errors, 'from_name', 'gift-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="received_on"><%= t('field.received_on') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="date" id="received_on" name="received_on" value="<%= form.values.received_on %>" <%- fieldState(form.errors, 'received_on', 'gift-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('gifts.addSubmit') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+    <% } %>
+
+    <section aria-labelledby="gift-list-heading">
+        <h2 class="section-heading" id="gift-list-heading"><%= t('gifts.list') %></h2>
+        <% if (gifts.length > 0) { %>
+            <p class="hint"><%= toThank === 0 ? t('gifts.allThanked') : t(toThank === 1 ? 'gifts.toThankOne' : 'gifts.toThank', { count: toThank }) %></p>
+        <% } %>
+        <% if (gifts.length === 0) { %>
+            <p class="empty-state"><span aria-hidden="true">🎁</span> <%= t('gifts.empty') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% gifts.forEach((gift) => { %>
+                    <li class="item-card <%= gift.thanked_on ? 'item-card--done' : '' %>">
+                        <div class="item-info">
+                            <p class="item-name"><%= gift.description %></p>
+                            <p class="item-meta">
+                                <span><%= t('gifts.from', { name: gift.giver || t('gifts.unknownGiver') }) %></span>
+                                <% if (gift.received_on) { %><span><%= t('gifts.receivedOn', { date: formatDate(gift.received_on) }) %></span><% } %>
+                                <span class="tag"><%= gift.thanked_on ? t('gifts.thankedOn', { date: formatDate(gift.thanked_on) }) : t('gifts.notThankedYet') %></span>
+                            </p>
+                            <% if (canEdit) { %>
+                                <div class="row-actions">
+                                    <form method="post" action="/gifts/<%= gift.id %>/thanked">
+                                        <%- include('partials/csrf-field') %>
+                                        <input type="hidden" name="thanked" value="<%= gift.thanked_on ? '0' : '1' %>">
+                                        <button type="submit" class="link-action" aria-label="<%= t(gift.thanked_on ? 'gifts.markNotThankedNamed' : 'gifts.markThankedNamed', { name: gift.description }) %>"><%= t(gift.thanked_on ? 'gifts.markNotThanked' : 'gifts.markThanked') %></button>
+                                    </form>
+                                    <form method="post" action="/gifts/<%= gift.id %>/delete" data-confirm="<%= t('gifts.confirmDelete', { name: gift.description }) %>">
+                                        <%- include('partials/csrf-field') %>
+                                        <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: gift.description }) %>"><%= t('action.delete') %></button>
+                                    </form>
+                                </div>
+                            <% } %>
+                        </div>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>
