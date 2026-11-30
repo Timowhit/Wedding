@@ -10,6 +10,7 @@ import { escapeHtml, isEmailConfigured, sendReminderEmail } from './email.js';
 const GROUP_HEADINGS = Object.freeze({
     payments: 'reminders.payments',
     appointments: 'reminders.appointments',
+    hotels: 'reminders.hotels',
     tasks: 'reminders.tasks',
     decisions: 'reminders.decisions'
 });
@@ -39,6 +40,11 @@ const linesFor = (wedding, t, lang) => [
                 : t('reminders.appointmentLine', { title: a.title, when })
         };
     }),
+    ...(wedding.hotels ?? []).map((hotel) => ({
+        group: 'hotels',
+        overdue: false,
+        text: t('reminders.hotelLine', { name: hotel.name, date: formatDate(hotel.book_by, lang) })
+    })),
     ...wedding.tasks.map((task) => ({
         group: 'tasks',
         overdue: task.overdue,

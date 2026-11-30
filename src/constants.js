@@ -228,7 +228,7 @@ const REMINDER_FREQUENCIES = Object.freeze(['daily', 'weekly']);
 /** Weekly summaries go out on this ISO weekday (1 = Monday), in APP_TIME_ZONE. */
 const REMINDER_WEEKLY_DAY = 1;
 /** What a summary can include, in the order the email lists them. */
-const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments']);
+const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments', 'hotels']);
 /** A wedding that ended longer ago than this stops appearing in summaries (unticked leftovers would repeat forever). */
 const REMINDER_PAST_WEDDING_DAYS = 30;
 /** Roles that get the daily summary for a wedding (a viewer can't act on anything). */

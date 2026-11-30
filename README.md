@@ -214,6 +214,9 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/decisions/:id/answer`                                        | Answerer                          | Approve, or request changes with a note                                                         |
 | GET    | `/schedule`                                                    | Member                            | Event-day timeline (`?print=1` for the printable version)                                       |
 | POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                            | Add, change or remove a schedule item                                                           |
+| GET    | `/hotels`                                                      | Member                            | Hotel room blocks and who stays where                                                           |
+| POST   | `/hotels`, `/hotels/:id/delete`                                | Editor                            | Add / delete a room block (its guests stay on the list)                                         |
+| POST   | `/hotels/:id/guests`, `/hotels/:id/guests/:guestId/remove`     | Editor                            | Put a guest of this wedding in a block / take them out                                          |
 | GET    | `/seating`                                                     | Member                            | Tables and seated guests (`?group=` filters the not-seated list)                                |
 | POST   | `/seating/tables`, `/seating/tables/:id/edit`, `/delete`       | Editor                            | Add, rename/resize or delete a table                                                            |
 | POST   | `/seating/guests/:id`                                          | Editor                            | Seat a guest at a table (`table_id` empty = unseat)                                             |

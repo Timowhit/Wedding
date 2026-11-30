@@ -11,12 +11,12 @@ const ACTIVE = `AND (w.archived_at IS NULL OR w.id = $4)`;
 
 /**
  * Everything dated between two days (inclusive) across the person's weddings: wedding days, open
- * tasks, unpaid payments of booked vendors (the Payments due rule), open decisions and appointments.
+ * tasks, unpaid payments of booked vendors (the Payments due rule), open decisions, appointments and hotel booking deadlines.
  * @param {string} userId
  * @param {string} from - YYYY-MM-DD.
  * @param {string} to - YYYY-MM-DD.
  * @param {string|null} [weddingId] - Only this wedding (ignored unless the person belongs to it).
- * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment', day: string, title: string, wedding_id: string, wedding_name: string, amount: string|null, time: string|null}>>}
+ * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment'|'hotel', day: string, title: string, wedding_id: string, wedding_name: string, amount: string|null, time: string|null}>>}
  */
 const findCalendarEntries = async (userId, from, to, weddingId = null) => {
     const result = await db.query(
@@ -43,6 +43,10 @@ const findCalendarEntries = async (userId, from, to, weddingId = null) => {
          SELECT 'appointment', to_char(a.starts_on, 'YYYY-MM-DD'), a.title, m.id, m.name, NULL, 4, to_char(a.starts_at, 'HH24:MI')
          FROM appointments a JOIN mine m ON m.id = a.wedding_id
          WHERE a.starts_on BETWEEN $2 AND $3
+         UNION ALL
+         SELECT 'hotel', to_char(h.book_by, 'YYYY-MM-DD'), h.name, m.id, m.name, NULL, 5, NULL
+         FROM hotel_blocks h JOIN mine m ON m.id = h.wedding_id
+         WHERE h.book_by BETWEEN $2 AND $3
          ORDER BY day, ord, time NULLS LAST, wedding_name, title;`,
         [userId, from, to, weddingId, COUNTED_STATUS]
     );

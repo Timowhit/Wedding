@@ -1,0 +1,102 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'hotels.heading', subtitle: 'hotels.subtitle' }) %>
+    <%- include('partials/flash') %>
+    <%- include('partials/read-only-notice') %>
+
+    <% if (canEdit) { %>
+        <%- include('partials/add-panel-start', { id: 'add-hotel', labelKey: 'hotels.add', open: blocks.length === 0 || form.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: form.errors, id: 'hotel-errors' }) %>
+            <form method="post" action="/hotels" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field field--wide">
+                    <label for="hotel-name"><%= t('field.hotelName') %></label>
+                    <input type="text" id="hotel-name" name="name" required maxlength="200" value="<%= form.values.name %>" <%- fieldState(form.errors, 'name', 'hotel-errors') %>>
+                </div>
+                <div class="field field--wide">
+                    <label for="hotel-address"><%= t('field.address') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="hotel-address" name="address" maxlength="300" value="<%= form.values.address %>" <%- fieldState(form.errors, 'address', 'hotel-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="hotel-rooms"><%= t('field.rooms') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" inputmode="numeric" id="hotel-rooms" name="rooms" value="<%= form.values.rooms %>" <%- fieldState(form.errors, 'rooms', 'hotel-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="hotel-book-by"><%= t('field.book_by') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="date" id="hotel-book-by" name="book_by" value="<%= form.values.book_by %>" <%- fieldState(form.errors, 'book_by', 'hotel-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="hotel-code"><%= t('field.booking_code') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="hotel-code" name="booking_code" maxlength="100" value="<%= form.values.booking_code %>" <%- fieldState(form.errors, 'booking_code', 'hotel-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="hotel-url"><%= t('field.booking_url') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="url" id="hotel-url" name="booking_url" maxlength="2000" value="<%= form.values.booking_url %>" <%- fieldState(form.errors, 'booking_url', 'hotel-errors') %>>
+                </div>
+                <div class="field field--wide">
+                    <label for="hotel-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <textarea id="hotel-notes" name="notes" rows="2" maxlength="2000" <%- fieldState(form.errors, 'notes', 'hotel-errors') %>><%= form.values.notes %></textarea>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('hotels.addSubmit') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+    <% } %>
+
+    <section aria-labelledby="hotel-list-heading">
+        <h2 class="section-heading" id="hotel-list-heading"><%= t('hotels.list') %></h2>
+        <% if (blocks.length === 0) { %>
+            <p class="empty-state"><span aria-hidden="true">🏨</span> <%= t('hotels.empty') %></p>
+        <% } %>
+        <% blocks.forEach((block) => { %>
+            <article class="card hotel-block" aria-labelledby="hotel-<%= block.id %>">
+                <h3 class="card-title" id="hotel-<%= block.id %>"><%= block.name %></h3>
+                <p class="item-meta">
+                    <% if (block.address) { %><span><%= block.address %></span><% } %>
+                    <% if (block.rooms !== null) { %><span><%= t(block.rooms === 1 ? 'hotels.roomsHeldOne' : 'hotels.roomsHeld', { count: block.rooms }) %></span><% } %>
+                    <% if (block.book_by) { %><span class="<%= block.book_by < today ? 'text-danger' : '' %>"><%= t('hotels.bookBy', { date: formatDate(block.book_by) }) %></span><% } %>
+                </p>
+                <% if (block.booking_code || block.booking_url) { %>
+                    <p class="item-meta">
+                        <% if (block.booking_code) { %><span><%= t('hotels.code', { code: block.booking_code }) %></span><% } %>
+                        <% if (block.booking_url) { %><a href="<%= block.booking_url %>" target="_blank" rel="noopener noreferrer"><%= t('hotels.bookingLink') %><span class="visually-hidden"> (<%= t('action.opensNewTab') %>)</span></a><% } %>
+                    </p>
+                <% } %>
+                <% if (block.notes) { %><p class="item-notes preserve-lines"><%= block.notes %></p><% } %>
+
+                <h4 class="subheading"><%= t(block.guests.length === 1 ? 'hotels.guestsStayingOne' : 'hotels.guestsStaying', { count: block.guests.length }) %></h4>
+                <% if (block.guests.length > 0) { %>
+                    <ul class="hotel-block__guests">
+                        <% block.guests.forEach((guest) => { %>
+                            <li>
+                                <%= guest.name %>
+                                <% if (canEdit) { %>
+                                    <form method="post" action="/hotels/<%= block.id %>/guests/<%= guest.id %>/remove" class="inline-form">
+                                        <%- include('partials/csrf-field') %>
+                                        <button type="submit" class="link-action" aria-label="<%= t('hotels.removeGuestNamed', { name: guest.name, hotel: block.name }) %>"><%= t('action.remove') %></button>
+                                    </form>
+                                <% } %>
+                            </li>
+                        <% }); %>
+                    </ul>
+                <% } %>
+                <% if (canEdit && unplaced.length > 0) { %>
+                    <form method="post" action="/hotels/<%= block.id %>/guests" class="inline-form hotel-block__add">
+                        <%- include('partials/csrf-field') %>
+                        <label for="add-guest-<%= block.id %>" class="visually-hidden"><%= t('hotels.addGuestTo', { hotel: block.name }) %></label>
+                        <select id="add-guest-<%= block.id %>" name="guest_id">
+                            <% unplaced.forEach((guest) => { %><option value="<%= guest.id %>"><%= guest.name %></option><% }); %>
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-small" aria-label="<%= t('hotels.addGuestTo', { hotel: block.name }) %>"><%= t('hotels.addGuest') %></button>
+                    </form>
+                <% } %>
+                <% if (canEdit) { %>
+                    <%- include('partials/row-actions', { deleteAction: `/hotels/${block.id}/delete`, name: block.name, confirm: t('hotels.confirmDelete', { name: block.name }) }) %>
+                <% } %>
+            </article>
+        <% }); %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

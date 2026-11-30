@@ -131,6 +131,13 @@ import {
 } from '../controllers/schedule.js';
 import { showCustomCss } from '../controllers/themes.js';
 import {
+    processAddGuest,
+    processDeleteHotel,
+    processNewHotel,
+    processRemoveGuest,
+    showHotels
+} from '../controllers/hotels.js';
+import {
     processAvailability,
     processDeleteProposal,
     processNewProposal,
@@ -330,6 +337,13 @@ router.post('/appointments', editor, processNewAppointment);
 router.get('/appointments/:id/edit', editor, showEditAppointment);
 router.post('/appointments/:id/edit', editor, processEditAppointment);
 router.post('/appointments/:id/delete', editor, processDeleteAppointment);
+
+/* Hotel room blocks --------------------------------------------------------------------------- */
+router.get('/hotels', member, showHotels);
+router.post('/hotels', editor, processNewHotel);
+router.post('/hotels/:id/delete', editor, processDeleteHotel);
+router.post('/hotels/:id/guests', editor, processAddGuest);
+router.post('/hotels/:id/guests/:guestId/remove', editor, processRemoveGuest);
 
 /* Seating chart ------------------------------------------------------------------------------- */
 router.get('/seating', member, showSeating);
