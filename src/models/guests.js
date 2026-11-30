@@ -1,6 +1,7 @@
 import db from './db.js';
 
-const GUEST_COLUMNS = 'id, name, rsvp, diet, plus_one, group_name, table_id, meal, accessibility, custom, created_at';
+const GUEST_COLUMNS =
+    'id, name, rsvp, diet, plus_one, group_name, table_id, meal, accessibility, custom, created_at, rsvp_token, rsvp_answered_at';
 
 /**
  * Guests alphabetically, optionally only one RSVP status.
@@ -122,7 +123,8 @@ const updateGuest = async (
     { name, rsvp, diet, plusOne, groupName = null, meal = null, accessibility = null }
 ) => {
     const result = await db.query(
-        `UPDATE guests SET name = $3, rsvp = $4, diet = $5, plus_one = $6, group_name = $7, meal = $8, accessibility = $9
+        `UPDATE guests SET name = $3, rsvp = $4, diet = $5, plus_one = $6, group_name = $7, meal = $8, accessibility = $9,
+             rsvp_answered_at = CASE WHEN rsvp = $4 THEN rsvp_answered_at END
          WHERE id = $1 AND wedding_id = $2
          RETURNING id, name;`,
         [id, weddingId, name, rsvp, diet, plusOne, groupName, meal, accessibility]
@@ -139,7 +141,11 @@ const updateGuest = async (
  */
 const updateGuestRsvp = async (id, weddingId, rsvp) => {
     const result = await db.query(
-        'UPDATE guests SET rsvp = $3 WHERE id = $1 AND wedding_id = $2 RETURNING id, name, rsvp;',
+        `UPDATE guests
+         SET rsvp = $3,
+             -- A status the couple changes is no longer the guest's own online answer.
+             rsvp_answered_at = CASE WHEN rsvp = $3 THEN rsvp_answered_at END
+         WHERE id = $1 AND wedding_id = $2 RETURNING id, name, rsvp;`,
         [id, weddingId, rsvp]
     );
     return result.rows[0] ?? null;

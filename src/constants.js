@@ -56,6 +56,8 @@ const TASK_PRIORITIES = Object.freeze(['high', 'normal', 'low']);
 const DEFAULT_TASK_PRIORITY = 'normal';
 
 const RSVP_STATUSES = Object.freeze(['Pending', 'Confirmed', 'Declined']);
+/** Random bytes in a guest's RSVP link: a link nobody can guess or count through. */
+const RSVP_TOKEN_BYTES = 32;
 
 const VENDOR_CATEGORIES = Object.freeze([
     'Photographer',
@@ -235,6 +237,7 @@ const REMINDER_PAST_WEDDING_DAYS = 30;
 const REMINDER_ROLES = Object.freeze(['owner', 'editor', 'client']);
 
 export {
+    RSVP_TOKEN_BYTES,
     VENDOR_AVAILABILITY,
     PROPOSAL_STATUSES,
     MAX_PROPOSALS_PER_VENDOR,
