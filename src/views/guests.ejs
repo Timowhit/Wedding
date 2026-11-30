@@ -31,6 +31,41 @@
         <%- include('partials/add-panel-end') %>
     <% } %>
 
+    <% if (canEdit) { %>
+        <details class="card disclosure guest-import" <%= importForm.errors.length > 0 ? 'open' : '' %>>
+            <summary><%= t('guestImport.heading') %></summary>
+            <p class="hint" id="guest-import-hint"><%= t('guestImport.hint') %></p>
+            <%- include('partials/form-errors', { errors: importForm.errors, id: 'guest-import-errors' }) %>
+            <form method="post" action="/guests/import" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/return-to') %>
+                <div class="field">
+                    <label for="guest-import-text"><%= t('guestImport.textLabel') %></label>
+                    <textarea id="guest-import-text" name="text" rows="6" maxlength="<%= importTextMax %>" class="guest-import__text" placeholder="<%= t('guestImport.placeholder') %>"
+                              <%- fieldState(importForm.errors, 'text', 'guest-import-errors', 'guest-import-hint') %>><%= importForm.values.text %></textarea>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('guestImport.preview') %></button></div>
+        <%# Open while some guest has no link yet (also those added after the first batch), or to show an error. %>
+        <details class="card disclosure rsvp-links" <%= (stats.total > 0 && guests.some((g) => !g.rsvp_token)) || rsvpSettingsForm.errors.length > 0 ? 'open' : '' %>>
+            <summary><%= t('rsvpLinks.heading') %></summary>
+            <p class="hint"><%= t('rsvpLinks.hint') %></p>
+            <form method="post" action="/guests/rsvp-links" class="inline-form">
+                <%- include('partials/csrf-field') %>
+                <button type="submit" class="btn btn-secondary btn-small"><%= t('rsvpLinks.create') %></button>
+            </form>
+            <%- include('partials/form-errors', { errors: rsvpSettingsForm.errors, id: 'rsvp-settings-errors' }) %>
+            <form method="post" action="/guests/rsvp-settings" class="form-grid rsvp-links__closes">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="rsvp_closes_on"><%= t('field.rsvp_closes_on') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="date" id="rsvp_closes_on" name="rsvp_closes_on" value="<%= rsvpSettingsForm.values.rsvp_closes_on %>" <%- fieldState(rsvpSettingsForm.errors, 'rsvp_closes_on', 'rsvp-settings-errors', 'rsvp-closes-hint') %>>
+                    <p class="hint" id="rsvp-closes-hint"><%= t('rsvpLinks.closesHint') %></p>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-ghost btn-small"><%= t('action.save') %></button></div>
+            </form>
+        </details>
+    <% } %>
+
     <section aria-labelledby="guest-list-heading">
         <h2 class="section-heading" id="guest-list-heading"><%= t('guests.list') %></h2>
         <% if (mealSummary.meals.length > 0) { %>
@@ -62,6 +97,21 @@
                                 </p>
                             <% } %>
                             <%- include('partials/custom-field-values', { fields: customFields, custom: guest.custom }) %>
+                            <% if (guest.rsvp_answered_on) { %><p class="item-meta"><span class="tag"><%= t('rsvpLinks.answeredOnline', { date: formatDate(guest.rsvp_answered_on) }) %></span></p><% } %>
+                            <% if (canEdit && guest.rsvp_token) { %>
+                                <details class="disclosure rsvp-link">
+                                    <summary><%= t('rsvpLinks.linkFor', { name: guest.name }) %></summary>
+                                    <label class="visually-hidden" for="rsvp-link-<%= guest.id %>"><%= t('rsvpLinks.linkFor', { name: guest.name }) %></label>
+                                    <div class="rsvp-link__row">
+                                        <input type="text" id="rsvp-link-<%= guest.id %>" class="rsvp-link__url" readonly value="<%= rsvpBase %>/rsvp/<%= guest.rsvp_token %>">
+                                        <button type="button" class="btn btn-secondary btn-small" data-copy="rsvp-link-<%= guest.id %>" data-copied-label="<%= t('action.copied') %>" aria-label="<%= t('rsvpLinks.copyNamed', { name: guest.name }) %>" hidden><%= t('action.copy') %></button>
+                                    </div>
+                                    <form method="post" action="/guests/<%= guest.id %>/rsvp-link" class="inline-form" data-confirm="<%= t('rsvpLinks.confirmReplace', { name: guest.name }) %>">
+                                        <%- include('partials/csrf-field') %>
+                                        <button type="submit" class="link-action" aria-label="<%= t('rsvpLinks.replaceNamed', { name: guest.name }) %>"><%= t('rsvpLinks.replace') %></button>
+                                    </form>
+                                </details>
+                            <% } %>
                         </div>
                         <div class="item-side">
                             <%- include('partials/status-form', { action: `/guests/${guest.id}/rsvp`, field: 'rsvp', value: guest.rsvp, options: statuses, prefix: 'rsvp', label: t('guests.rsvpFor', { name: guest.name }), id: `rsvp-${guest.id}` }) %>

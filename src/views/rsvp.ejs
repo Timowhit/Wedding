@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <header class="page-header">
+        <h1><%= guest.wedding_name %></h1>
+        <% if (weddingDate) { %><p class="subtitle"><%= formatDate(weddingDate) %></p><% } %>
+    </header>
+    <%- include('partials/flash') %>
+
+    <section class="card invite-card" aria-labelledby="rsvp-heading">
+        <p class="invite-card__icon" aria-hidden="true">💌</p>
+        <h2 class="card-title" id="rsvp-heading"><%= t('rsvpPage.greeting', { name: guest.name }) %></h2>
+        <%# Only an answer the guest gave themselves (the couple changing it clears answeredOn). %>
+        <% if (answeredOn && (guest.rsvp === 'Confirmed' || guest.rsvp === 'Declined')) { %>
+            <p><%= t(guest.rsvp === 'Confirmed' ? 'rsvpPage.answeredComing' : 'rsvpPage.answeredNotComing', { date: formatDate(answeredOn) }) %></p>
+        <% } %>
+
+        <% if (closed) { %>
+            <p class="notice"><%= t('rsvpPage.closed') %></p>
+        <% } else { %>
+            <p><%= guest.rsvp_closes_on ? t('rsvpPage.introBy', { date: formatDate(guest.rsvp_closes_on) }) : t('rsvpPage.intro') %></p>
+            <%- include('partials/form-errors', { errors, id: 'rsvp-errors' }) %>
+            <form method="post" action="/rsvp/<%= locals.token || '' %>" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <fieldset class="choice-group">
+                    <legend><%= t('rsvpPage.question') %></legend>
+                    <%# The error state goes on the radios themselves: screen readers ignore it on a fieldset. %>
+                    <label class="choice"><input type="radio" name="attending" value="yes" id="attending-yes" required <%= values.attending === 'yes' ? 'checked' : '' %> <%- fieldState(errors, 'attending', 'rsvp-errors') %>> <%= t('rsvpPage.yes') %></label>
+                    <label class="choice"><input type="radio" name="attending" value="no" id="attending-no" required <%= values.attending === 'no' ? 'checked' : '' %> <%- fieldState(errors, 'attending', 'rsvp-errors') %>> <%= t('rsvpPage.no') %></label>
+                </fieldset>
+                <% if (guest.plus_one !== null) { %>
+                    <div class="field">
+                        <label for="plus_one"><%= t('rsvpPage.plusOne') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="plus_one" name="plus_one" maxlength="200" value="<%= values.plus_one %>" <%- fieldState(errors, 'plus_one', 'rsvp-errors') %>>
+                    </div>
+                <% } %>
+                <div class="field">
+                    <label for="meal"><%= t('field.meal') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="meal" name="meal" maxlength="60" value="<%= values.meal %>" <%- fieldState(errors, 'meal', 'rsvp-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="diet"><%= t('field.diet') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="diet" name="diet" maxlength="300" value="<%= values.diet %>" <%- fieldState(errors, 'diet', 'rsvp-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="accessibility"><%= t('field.accessibility') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="accessibility" name="accessibility" maxlength="300" value="<%= values.accessibility %>" <%- fieldState(errors, 'accessibility', 'rsvp-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('rsvpPage.send') %></button></div>
+            </form>
+        <% } %>
+        <p class="hint"><%= t('rsvpPage.private') %></p>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

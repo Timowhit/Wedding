@@ -30,4 +30,19 @@ const todayIso = (timeZone = process.env.APP_TIME_ZONE) =>
         day: '2-digit'
     }).format(new Date());
 
-export { isValidTimeZone, todayIso };
+/**
+ * The calendar day (YYYY-MM-DD) a moment falls on in APP_TIME_ZONE, so a timestamp shows the
+ * day the people planning see, not the server's.
+ * @param {Date|string} moment
+ * @param {string} [timeZone]
+ * @returns {string}
+ */
+const dayIso = (moment, timeZone = process.env.APP_TIME_ZONE) =>
+    new Intl.DateTimeFormat('en-CA', {
+        timeZone: isValidTimeZone(timeZone) ? timeZone : FALLBACK_TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).format(new Date(moment));
+
+export { isValidTimeZone, todayIso, dayIso };
