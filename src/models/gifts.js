@@ -2,19 +2,23 @@ import db from './db.js';
 
 // The guest join is scoped to the wedding, so a gift never names another wedding's guest.
 const GIFT_SELECT = `SELECT g.id, g.description, g.guest_id, g.from_name, g.received_on, g.thanked_on,
-                            COALESCE(gu.name, g.from_name) AS giver
+                            COALESCE(g.from_name, gu.name) AS giver
                      FROM gifts g
                      LEFT JOIN guests gu ON gu.id = g.guest_id AND gu.wedding_id = g.wedding_id`;
 
 /**
- * The wedding's gifts: thank-you notes still to send first, then by when they arrived.
+ * The wedding's gifts: thank-you notes still to send first, oldest first (the most overdue at the
+ * top), then those already thanked, newest first.
  * @param {string} weddingId
  * @returns {Promise<Array<Object>>}
  */
 const findGifts = async (weddingId) => {
     const result = await db.query(
         `${GIFT_SELECT} WHERE g.wedding_id = $1
-         ORDER BY (g.thanked_on IS NOT NULL), g.received_on DESC NULLS LAST, g.created_at DESC, g.id;`,
+         ORDER BY (g.thanked_on IS NOT NULL),
+                  CASE WHEN g.thanked_on IS NULL THEN g.received_on END ASC NULLS LAST,
+                  CASE WHEN g.thanked_on IS NOT NULL THEN g.thanked_on END DESC,
+                  g.created_at, g.id;`,
         [weddingId]
     );
     return result.rows;
@@ -36,8 +40,9 @@ const countThanksToSend = async (weddingId) => {
 /**
  * Records a gift.
  * @param {string} weddingId
- * @param {{description: string, guestId: string|null, fromName: string|null, receivedOn: string|null}} gift
- *        Already validated; guestId is one of this wedding's guests.
+ * @param {{description: string, guestId: string|null, fromName: string, receivedOn: string|null}} gift
+ *        Already validated; guestId is one of this wedding's guests, and fromName is always kept, so
+ *        the gift still says who gave it if that guest is deleted later.
  * @returns {Promise<{id: string, description: string}>}
  */
 const createGift = async (weddingId, { description, guestId, fromName, receivedOn }) => {
@@ -58,7 +63,9 @@ const createGift = async (weddingId, { description, guestId, fromName, receivedO
  */
 const setGiftThanked = async (id, weddingId, thankedOn) => {
     const result = await db.query(
-        'UPDATE gifts SET thanked_on = $3 WHERE id = $1 AND wedding_id = $2 RETURNING id, description;',
+        // Marking a note sent again (a double click, an old tab) keeps the day it was first sent.
+        `UPDATE gifts SET thanked_on = CASE WHEN $3::date IS NULL THEN NULL ELSE COALESCE(thanked_on, $3::date) END
+         WHERE id = $1 AND wedding_id = $2 RETURNING id, description;`,
         [id, weddingId, thankedOn]
     );
     return result.rows[0] ?? null;

@@ -104,4 +104,35 @@ describe('gifts and thank-you notes', { skip: skipWithoutDb }, () => {
         await ana.post(`/gifts/${frame.id}/delete`, {});
         assert.equal(await gift('Picture frame'), undefined);
     });
+
+    it('a gift keeps who gave it after their guest is deleted, and a typed card name wins', async () => {
+        const jo = (await q(`INSERT INTO guests (wedding_id, name) VALUES ($1, 'Jo Park') RETURNING id;`, [weddingId]))
+            .rows[0].id;
+        await ana.get('/gifts');
+        await ana.post('/gifts', { guest_id: jo, from_name: '', description: 'Vase' });
+        await ana.post('/gifts', { guest_id: jo, from_name: 'Jo & Sam', description: 'Teapot' });
+        await q(`DELETE FROM guests WHERE id = $1;`, [jo]);
+        const text = textOf((await ana.get('/gifts')).body);
+        assert.match(text, /Vase From Jo Park/);
+        assert.match(text, /Teapot From Jo &amp; Sam|Teapot From Jo & Sam/);
+    });
+
+    it('marking a note sent again keeps the day it was first sent', async () => {
+        const vase = await gift('Vase');
+        await q(`UPDATE gifts SET thanked_on = '2026-01-01' WHERE id = $1;`, [vase.id]);
+        await ana.get('/gifts');
+        await ana.post(`/gifts/${vase.id}/thanked`, { thanked: '1' });
+        const row = (await q(`SELECT to_char(thanked_on, 'YYYY-MM-DD') AS d FROM gifts WHERE id = $1;`, [vase.id]))
+            .rows[0];
+        assert.equal(row.d, '2026-01-01');
+    });
+
+    it('the notes still to send are listed oldest first', async () => {
+        await q(
+            `INSERT INTO gifts (wedding_id, description, from_name, received_on) VALUES ($1, 'Late gift', 'A', '2027-07-01'), ($1, 'Early gift', 'B', '2027-06-01');`,
+            [weddingId]
+        );
+        const text = textOf((await ana.get('/gifts')).body);
+        assert.ok(text.indexOf('Early gift') < text.indexOf('Late gift'));
+    });
 });

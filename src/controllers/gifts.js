@@ -28,10 +28,7 @@ const showGifts = (req, res) => renderGifts(req, res);
 /** POST /gifts (editor): a gift from one of this wedding's guests, or from a name. */
 const processNewGift = async (req, res) => {
     const guests = await findGuests(req.wedding.id);
-    const { values, data, errors } = validateGift(
-        req.body,
-        guests.map((guest) => guest.id)
-    );
+    const { values, data, errors } = validateGift(req.body, guests);
     if (errors.length > 0) return renderGifts(req, res, { status: 400, form: { values, errors } });
     const gift = await createGift(req.wedding.id, data);
     setFlash(req, 'success', 'gifts.added', { name: gift.description });
