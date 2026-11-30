@@ -810,6 +810,11 @@ export default {
     'website.slugTaken': 'That address is already taken. Choose another.',
     'website.savedPublished': 'Saved. Your page is live.',
     'website.savedHidden': 'Saved. Your page is not published.',
+    'site.previewNotice': 'Only you can see this: the page is not published yet.',
+    'website.slugChangeHint':
+        'If you change it later, the old address stops working and could be taken by someone else.',
+    'website.archiveHint': 'Archiving the wedding takes the page down.',
+    'website.preview': 'Preview the page',
     'field.slug': 'Address',
     'field.headline': 'Headline',
     'field.welcome': 'Welcome message',

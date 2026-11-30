@@ -1,14 +1,23 @@
 import { PG_ERRORS } from '../models/db.js';
-import { findPublicSchedule, findPublishedWebsite, findWebsite, saveWebsite } from '../models/websites.js';
+import { randomBytes } from 'node:crypto';
+import { findWeddingForMember } from '../models/weddings.js';
+import { findPublicSchedule, findWebsite, findWebsiteBySlug, saveWebsite } from '../models/websites.js';
 import { resolveTheme } from '../themes.js';
 import { appUrl } from '../utils/app-url.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { isSlug, suggestSlug, validateWebsite } from '../validators/websites.js';
 
+// A suggested address gets a random ending, so nobody finds a page (with its date and venue) by guessing.
+const SUFFIX_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+const SUFFIX_LENGTH = 4;
+const randomSuffix = () =>
+    Array.from(randomBytes(SUFFIX_LENGTH), (byte) => SUFFIX_ALPHABET[byte % SUFFIX_ALPHABET.length]).join('');
+const suggestedSlug = (name) => [suggestSlug(name), randomSuffix()].filter(Boolean).join('-');
+
 /** A website's settings as form values (a new one starts unpublished, with the schedule shown). */
 const formValues = (site, wedding) => ({
-    slug: site?.slug ?? suggestSlug(wedding.name),
+    slug: site?.slug ?? suggestedSlug(wedding.name),
     headline: site?.headline ?? '',
     welcome: site?.welcome ?? '',
     venue_name: site?.venue_name ?? '',
@@ -48,19 +57,32 @@ const processWebsite = async (req, res) => {
     res.redirect('/website');
 };
 
-/** GET /w/:slug (public): the published website, in the wedding's colours. */
+/**
+ * GET /w/:slug (public): the published website, in the wedding's colours. Members of the wedding
+ * also see it before it is published, with a notice. An archived wedding's site is gone.
+ */
 const showPublicSite = async (req, res, next) => {
-    const site = isSlug(req.params.slug) ? await findPublishedWebsite(req.params.slug) : null;
-    if (!site) return next();
+    const { slug } = req.params;
+    if (!isSlug(slug)) return next();
+    if (slug !== slug.toLowerCase()) return res.redirect(301, `/w/${slug.toLowerCase()}`);
+    const site = await findWebsiteBySlug(slug);
+    if (!site || site.archived_at) return next();
+    const preview =
+        !site.published &&
+        Boolean(req.session?.user && (await findWeddingForMember(site.wedding_id, req.session.user.id)));
+    if (!site.published && !preview) return next();
     const schedule = site.show_schedule ? await findPublicSchedule(site.wedding_id) : [];
-    // Shared on purpose, but kept out of search engines: guests get the address from the couple.
-    res.set('X-Robots-Tag', 'noindex, nofollow');
+    // Shared on purpose, but kept out of search engines (guests get the address from the couple),
+    // and never cached, so unpublishing takes effect at once.
+    res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-cache' });
+    res.locals.publicPage = true;
     // The page wears the wedding's colours, whoever is looking (the visitor's own theme doesn't apply).
     res.locals.currentTheme = () => resolveTheme({ wedding: site });
     res.render('site', {
         title: site.headline || site.wedding_name,
         site,
         weddingDate: site.wedding_date ? toIsoDate(site.wedding_date) : null,
+        preview,
         schedule
     });
 };

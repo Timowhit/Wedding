@@ -767,6 +767,11 @@ export default {
     'website.slugTaken': 'Esse endereço já está em uso. Escolha outro.',
     'website.savedPublished': 'Salvo. Sua página está no ar.',
     'website.savedHidden': 'Salvo. Sua página não está publicada.',
+    'site.previewNotice': 'Só você pode ver: a página ainda não foi publicada.',
+    'website.slugChangeHint':
+        'Se você mudar depois, o endereço antigo para de funcionar e pode ser usado por outra pessoa.',
+    'website.archiveHint': 'Arquivar o casamento tira a página do ar.',
+    'website.preview': 'Pré-visualizar a página',
     'field.slug': 'Endereço',
     'field.headline': 'Título',
     'field.welcome': 'Mensagem de boas-vindas',

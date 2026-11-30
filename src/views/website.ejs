@@ -11,8 +11,10 @@
         <% if (site && site.published) { %>
             <p><%= t('website.live') %></p>
             <p><a href="/w/<%= site.slug %>" target="_blank" rel="noopener"><%= siteBase %><%= site.slug %><span class="visually-hidden"> (<%= t('action.opensNewTab') %>)</span></a></p>
+            <p class="hint"><%= t('website.archiveHint') %></p>
         <% } else if (site) { %>
             <p><%= t('website.hidden', { address: siteBase + site.slug }) %></p>
+            <p><a href="/w/<%= site.slug %>" target="_blank" rel="noopener"><%= t('website.preview') %><span class="visually-hidden"> (<%= t('action.opensNewTab') %>)</span></a></p>
         <% } else { %>
             <p><%= t('website.none') %></p>
         <% } %>
@@ -26,7 +28,7 @@
                 <%- include('partials/csrf-field') %>
                 <div class="field">
                     <label for="slug"><%= t('field.slug') %></label>
-                    <p class="hint" id="slug-hint"><%= t('website.slugHint', { base: siteBase }) %></p>
+                    <p class="hint" id="slug-hint"><%= t('website.slugHint', { base: siteBase }) %> <%= t('website.slugChangeHint') %></p>
                     <input type="text" id="slug" name="slug" required maxlength="60" autocapitalize="none" spellcheck="false" value="<%= values.slug %>" <%- fieldState(errors, 'slug', 'site-errors', 'slug-hint') %>>
                 </div>
                 <div class="field">

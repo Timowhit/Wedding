@@ -775,6 +775,11 @@ export default {
     'website.slugTaken': 'Cette adresse est déjà prise. Choisissez-en une autre.',
     'website.savedPublished': 'Enregistré. Votre page est en ligne.',
     'website.savedHidden': 'Enregistré. Votre page n’est pas publiée.',
+    'site.previewNotice': 'Vous seul pouvez la voir : la page n’est pas encore publiée.',
+    'website.slugChangeHint':
+        'Si vous la changez plus tard, l’ancienne adresse cesse de fonctionner et pourrait être prise par quelqu’un d’autre.',
+    'website.archiveHint': 'Archiver le mariage retire la page.',
+    'website.preview': 'Prévisualiser la page',
     'field.slug': 'Adresse web',
     'field.headline': 'Titre',
     'field.welcome': 'Message d’accueil',

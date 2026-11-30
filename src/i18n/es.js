@@ -817,6 +817,11 @@ export default {
     'website.slugTaken': 'Esa dirección ya está ocupada. Elige otra.',
     'website.savedPublished': 'Guardado. Tu página está publicada.',
     'website.savedHidden': 'Guardado. Tu página no está publicada.',
+    'site.previewNotice': 'Solo tú puedes verla: la página aún no está publicada.',
+    'website.slugChangeHint':
+        'Si la cambias más tarde, la dirección anterior deja de funcionar y otra persona podría usarla.',
+    'website.archiveHint': 'Archivar la boda retira la página.',
+    'website.preview': 'Ver la página',
     'field.slug': 'Dirección web',
     'field.headline': 'Titular',
     'field.welcome': 'Mensaje de bienvenida',

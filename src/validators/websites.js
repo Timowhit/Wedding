@@ -26,6 +26,8 @@ const validateWebsite = (body = {}) => {
             readText(body[field])
         ])
     );
+    // Addresses are lower-case; one typed with capitals (from a printed card) is the same address.
+    values.slug = values.slug.toLowerCase();
     values.published = body.published === 'on';
     values.show_schedule = body.show_schedule === 'on';
     const { errors, fail } = collectErrors();
@@ -58,11 +60,15 @@ const validateWebsite = (body = {}) => {
 };
 
 /**
+ * Whether a value from the URL has the shape of a website address, in any case (never looked up otherwise).
  * @param {unknown} value - The address from the URL.
  * @returns {boolean} True when it has the shape of a website address (never looked up otherwise).
  */
 const isSlug = (value) =>
-    typeof value === 'string' && value.length >= SLUG_MIN && value.length <= SLUG_MAX && SLUG_PATTERN.test(value);
+    typeof value === 'string' &&
+    value.length >= SLUG_MIN &&
+    value.length <= SLUG_MAX &&
+    SLUG_PATTERN.test(value.toLowerCase());
 
 /**
  * A first suggestion for the address, from the wedding's name ("Ana & Luis" -> "ana-luis").

@@ -107,7 +107,7 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
             assert.equal((await other.post('/website', { ...SITE, slug })).status, 400, slug);
         }
         const kept = await other.post('/website', { ...SITE, slug: 'Bad Slug!' });
-        assert.match(kept.body, /value="Bad Slug!"/);
+        assert.match(kept.body, /value="bad slug!"/, 'what was typed is kept, in lower case');
     });
 
     it('viewers see the address but cannot change the site', async () => {
@@ -123,5 +123,45 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
         await q(`UPDATE weddings SET theme_colors = 'a85a73-3d3535-c9a227-n' WHERE id = $1;`, [weddingId]);
         const site = await new TestClient(app.baseUrl).get('/w/ana-and-luis');
         assert.match(site.body, /href="\/css\/custom\/a85a73-3d3535-c9a227-n\.css"/);
+    });
+
+    it('a signed-in visitor’s saved offline pages are left alone by the public page', async () => {
+        const site = await ana.get('/w/ana-and-luis');
+        assert.equal(site.status, 200);
+        assert.equal(site.headers.get('x-fp-wedding'), null, 'no "wedding changed" signal to the offline worker');
+        assert.doesNotMatch(site.body, /<body[^>]*data-offline/);
+        assert.match(site.headers.get('cache-control') ?? '', /private/);
+    });
+
+    it('a new site’s suggested address is hard to guess', async () => {
+        const fresh = await registeredClient(app.baseUrl, 'Fay', 'fay@example.com');
+        const suggested = async () => /id="slug"[^>]*value="([^"]*)"/.exec((await fresh.get('/website')).body)?.[1];
+        const first = await suggested();
+        assert.match(first, /^fay-s-wedding-[a-z0-9]{4}$/, first);
+        assert.notEqual(await suggested(), first, 'a random ending each time');
+    });
+
+    it('capitals in an address are lower-cased, when saved and when visited', async () => {
+        await ana.get('/website');
+        await ana.post('/website', { ...SITE, slug: 'Ana-And-Luis' });
+        const visit = await new TestClient(app.baseUrl).get('/w/Ana-And-Luis');
+        assert.equal(visit.status, 301);
+        assert.equal(visit.location, '/w/ana-and-luis');
+    });
+
+    it('members can preview an unpublished site; everyone else gets not found', async () => {
+        await ana.get('/website');
+        await ana.post('/website', { ...SITE, published: '' });
+        const preview = await ana.get('/w/ana-and-luis');
+        assert.equal(preview.status, 200);
+        assert.match(textOf(preview.body), /not published yet/);
+        assert.equal((await other.get('/w/ana-and-luis')).status, 404);
+        await ana.post('/website', SITE);
+    });
+
+    it('an archived wedding’s site is no longer public', async () => {
+        await q(`UPDATE weddings SET archived_at = NOW() WHERE id = $1;`, [weddingId]);
+        assert.equal((await new TestClient(app.baseUrl).get('/w/ana-and-luis')).status, 404);
+        await q(`UPDATE weddings SET archived_at = NULL WHERE id = $1;`, [weddingId]);
     });
 });

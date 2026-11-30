@@ -2,6 +2,7 @@
 <%- include('partials/header') %>
 
 <main id="main-content" class="narrow wedding-site">
+    <% if (preview) { %><p class="notice" role="note"><%= t('site.previewNotice') %></p><% } %>
     <header class="page-header">
         <h1><%= site.headline || site.wedding_name %></h1>
         <% if (weddingDate) { %><p class="subtitle"><%= formatDate(weddingDate) %></p><% } %>

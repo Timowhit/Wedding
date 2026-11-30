@@ -13,21 +13,21 @@ const findWebsite = async (weddingId) => {
 };
 
 /**
- * A published website by its address, with what the public page shows of its wedding: name,
- * date and colours. Unpublished sites are never returned.
+ * A website by its address, with what the public page shows of its wedding (name, date, colours)
+ * and whether it is published or its wedding archived; the caller decides who may see it.
  * @param {string} slug - Already checked for shape.
  * @returns {Promise<Object|null>}
  */
-const findPublishedWebsite = async (slug) => {
+const findWebsiteBySlug = async (slug) => {
     const result = await db.query(
         `SELECT ${SITE_COLUMNS.split(', ')
             .map((column) => `s.${column}`)
             .join(', ')},
-                w.id AS wedding_id, w.name AS wedding_name, w.wedding_date, w.theme_colors, w.planner_managed,
+                w.id AS wedding_id, w.name AS wedding_name, w.wedding_date, w.theme_colors, w.planner_managed, w.archived_at,
                 (SELECT ou.brand_palette FROM wedding_members om JOIN users ou ON ou.id = om.user_id
                  WHERE om.wedding_id = w.id AND om.role = 'owner' AND ou.account_type = 'planner') AS owner_brand_palette
          FROM wedding_sites s JOIN weddings w ON w.id = s.wedding_id
-         WHERE s.slug = $1 AND s.published;`,
+         WHERE s.slug = $1;`,
         [slug]
     );
     return result.rows[0] ?? null;
@@ -78,4 +78,4 @@ const findPublicSchedule = async (weddingId) => {
     return result.rows;
 };
 
-export { findWebsite, findPublishedWebsite, saveWebsite, findPublicSchedule };
+export { findWebsite, findWebsiteBySlug, saveWebsite, findPublicSchedule };
