@@ -123,6 +123,22 @@ const updateContract = async (id, weddingId, { total, signedOn, url, includes, c
 };
 
 /**
+ * Sets only the contract total, e.g. from an accepted proposal; the other contract details stay.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {number} total - Already validated (a proposal's amount).
+ * @returns {Promise<boolean>} False when the vendor is not in this wedding.
+ */
+const setContractTotal = async (id, weddingId, total) => {
+    const result = await db.query('UPDATE vendors SET contract_total = $3 WHERE id = $1 AND wedding_id = $2;', [
+        id,
+        weddingId,
+        total
+    ]);
+    return result.rowCount > 0;
+};
+
+/**
  * Number of payments per vendor, for the delete confirmation on the vendor list.
  * @param {string} weddingId
  * @returns {Promise<Map<string, number>>}
@@ -211,5 +227,6 @@ export {
     updateVendorStatus,
     deleteVendor,
     updateContract,
+    setContractTotal,
     countVendorPayments
 };

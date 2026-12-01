@@ -156,7 +156,8 @@ import {
     processAvailability,
     processDeleteProposal,
     processNewProposal,
-    processProposalStatus
+    processProposalStatus,
+    showComparison
 } from '../controllers/proposals.js';
 import {
     processDeleteAppointment,
@@ -421,6 +422,7 @@ router.post('/guests/:id/delete', editor, processDeleteGuest);
 /* Vendors ------------------------------------------------------------------------------------- */
 router.get('/vendors', member, showVendors);
 router.post('/vendors', editor, processNewVendor);
+router.get('/vendors/compare', member, showComparison);
 router.get('/vendors/:id/edit', editor, showEditVendor);
 router.post('/vendors/:id/edit', editor, processEditVendor);
 router.post('/vendors/:id/status', editor, processSetStatus);

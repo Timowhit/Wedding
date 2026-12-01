@@ -139,6 +139,9 @@
                                         <form method="post" action="/proposals/<%= p.id %>/status">
                                             <%- include('partials/csrf-field') %>
                                             <input type="hidden" name="status" value="<%= status %>">
+                                            <% if (status === 'accepted' && p.amount !== null) { %>
+                                                <label class="inline-check"><input type="checkbox" name="use_amount" <%= vendor.contract_total === null ? 'checked' : '' %>> <%= t('proposals.useAmount', { amount: formatCurrency(p.amount) }) %></label>
+                                            <% } %>
                                             <button type="submit" class="link-action" aria-label="<%= t(`proposals.markNamed.${status}`, { name: p.title }) %>"><%= t(`proposals.mark.${status}`) %></button>
                                         </form>
                                     <% }); %>

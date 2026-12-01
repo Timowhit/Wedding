@@ -1,4 +1,4 @@
-import { MAX_PROPOSALS_PER_VENDOR } from '../constants.js';
+import { MAX_PROPOSALS_PER_VENDOR, MIN_VENDORS_TO_COMPARE } from '../constants.js';
 import db, { withTransaction } from './db.js';
 
 // The file join is scoped to the same wedding and vendor, so a link never shows someone else's file.
@@ -110,4 +110,54 @@ const deleteProposal = async (id, weddingId) => {
     return result.rows[0] ?? null;
 };
 
-export { findProposals, findProposal, countProposalsByVendor, createProposal, setProposalStatus, deleteProposal };
+/**
+ * Vendors of one category side by side, each with its proposals (newest first). Nothing is summed:
+ * amounts are shown for comparing, and money still comes from models/payments.js.
+ * @param {string} weddingId
+ * @param {string} category - Already validated against VENDOR_CATEGORIES.
+ * @returns {Promise<Array<Object>>} Vendors alphabetically, each with a `proposals` array.
+ */
+const findVendorComparison = async (weddingId, category) => {
+    const result = await db.query(
+        `SELECT v.id, v.name, v.status, v.availability, v.hold_until, v.rating,
+                v.contract_total::float AS contract_total,
+                COALESCE(
+                    (SELECT json_agg(json_build_object('id', p.id, 'title', p.title, 'amount', p.amount::float,
+                                                       'valid_until', to_char(p.valid_until, 'YYYY-MM-DD'),
+                                                       'status', p.status)
+                                     ORDER BY p.created_at DESC, p.id)
+                     FROM vendor_proposals p
+                     WHERE p.vendor_id = v.id AND p.wedding_id = v.wedding_id),
+                    '[]'::json) AS proposals
+         FROM vendors v
+         WHERE v.wedding_id = $1 AND v.category = $2
+         ORDER BY LOWER(v.name) ASC, v.id ASC;`,
+        [weddingId, category]
+    );
+    return result.rows;
+};
+
+/**
+ * Categories with at least two vendors, the ones worth comparing.
+ * @param {string} weddingId
+ * @returns {Promise<Array<string>>}
+ */
+const findComparableCategories = async (weddingId) => {
+    const result = await db.query(
+        `SELECT category FROM vendors WHERE wedding_id = $1 AND category IS NOT NULL
+         GROUP BY category HAVING COUNT(*) >= $2 ORDER BY category;`,
+        [weddingId, MIN_VENDORS_TO_COMPARE]
+    );
+    return result.rows.map((row) => row.category);
+};
+
+export {
+    findVendorComparison,
+    findComparableCategories,
+    findProposals,
+    findProposal,
+    countProposalsByVendor,
+    createProposal,
+    setProposalStatus,
+    deleteProposal
+};

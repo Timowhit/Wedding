@@ -82,8 +82,8 @@ New ideas for you to review (mine, 2026-11-28; say which to build, change or dro
 - [x] Wedding website: a public page per wedding at /w/<address> (headline, welcome, date, venue, the day's schedule with times and places only, travel and hotel notes), in the wedding's colours, kept out of search engines. Guests answer through their own RSVP links (PR #28) rather than one shared link. (PR #30)
 - [x] Gift and thank-you tracker: /gifts (who gave what, a guest or a name; when it arrived; thank-you sent), with the count of notes to send on the gift page and the after-the-wedding wrap-up card. No amounts. (PR #31)
 - [x] Hotel room blocks: /hotels (rooms held, address, booking code and link, book-by date, notes, which guests stay where); book-by dates on the calendar and in the reminder email (a new "Hotel deadlines" choice, on for everyone who had every kind on). Travel notes are on the wedding website (PR #30). (PR #32)
-- [ ] Vendor comparison view: proposals of the same category side by side (amount, valid until, availability), to pick one quickly.
-- [ ] Accepting a proposal can fill the vendor's contract total (with a confirm), so the budget picks it up without retyping.
+- [x] Vendor comparison view: proposals of the same category side by side (amount, valid until, availability), to pick one quickly.
+- [x] Accepting a proposal can fill the vendor's contract total (with a confirm), so the budget picks it up without retyping.
 - [ ] Appointment invites: an .ics calendar file for each appointment, so it can be added to phone calendars.
 - [ ] Day-of checklist mode: a big-button, phone-first view of the event-day schedule that ticks items off as they happen, working offline.
 - [ ] Budget "what if": try a different guest count or category plan and see the total before saving.
