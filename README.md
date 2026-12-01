@@ -244,6 +244,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/proposals/:id/status`, `/proposals/:id/delete`               | Editor                            | Mark received / accepted / declined, or delete                                                  |
 | POST   | `/vendors/:id/invite`                                          | Owner                             | Invite someone as this vendor (personal, email required)                                        |
 | GET    | `/appointments`                                                | Member, or a vendor (only theirs) | Appointments, coming up and past                                                                |
+| GET    | `/appointments/:id/calendar.ics`                               | Member (vendors: their own)       | The appointment as an .ics file for phone and desktop calendars                                 |
 | POST   | `/appointments`, `/appointments/:id/edit`, `/delete`           | Editor                            | Add / save / delete an appointment                                                              |
 | GET    | `/appointments/:id/edit`                                       | Editor                            | Edit form                                                                                       |
 | POST   | `/wedding/archive`, `/wedding/unarchive`                       | Owner                             | Archive the wedding or bring it back                                                            |

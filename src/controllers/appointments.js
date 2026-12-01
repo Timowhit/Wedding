@@ -6,6 +6,8 @@ import {
     updateAppointment
 } from '../models/appointments.js';
 import { findVendors } from '../models/vendors.js';
+import { contentDisposition } from '../utils/file-types.js';
+import { buildIcs } from '../utils/ics.js';
 import { setFlash } from '../utils/flash.js';
 import { todayIso } from '../utils/today.js';
 import { validateAppointment } from '../validators/appointments.js';
@@ -92,8 +94,28 @@ const processDeleteAppointment = async (req, res, next) => {
     res.redirect('/appointments');
 };
 
+/** GET /appointments/:id/calendar.ics: the appointment as a file for a phone or desktop calendar. */
+const downloadAppointmentIcs = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const appointment = await findAppointment(req.params.id, req.wedding.id);
+    const vendorId = ownVendor(req);
+    if (!appointment || (vendorId && appointment.vendor_id !== vendorId)) return next();
+    const description = [
+        appointment.attendees ? req.t('appointments.with', { names: appointment.attendees }) : null,
+        appointment.notes
+    ]
+        .filter(Boolean)
+        .join('\n\n');
+    res.set({
+        'Content-Type': 'text/calendar; charset=utf-8',
+        'Content-Disposition': contentDisposition(`${appointment.title}.ics`, false)
+    });
+    res.send(buildIcs(appointment, { description: description || null }));
+};
+
 export {
     showAppointments,
+    downloadAppointmentIcs,
     processNewAppointment,
     showEditAppointment,
     processEditAppointment,

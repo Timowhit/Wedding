@@ -972,6 +972,8 @@ export default {
     'appointments.empty': 'No appointments coming up. Add a tasting, a fitting or a venue visit.',
     'appointments.past': 'Past appointments ({count})',
     'appointments.with': 'With {names}',
+    'appointments.addToCalendar': 'Add to calendar',
+    'appointments.addToCalendarNamed': 'Add {name} to your calendar',
     'appointments.confirmDelete': 'Delete {name}?',
     'appointments.editTitle': 'Edit appointment',
     'appointments.editHeading': 'Edit *appointment*',

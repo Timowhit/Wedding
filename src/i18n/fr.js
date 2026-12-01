@@ -939,6 +939,8 @@ export default {
     'appointments.empty': 'Aucun rendez-vous à venir. Ajoutez une dégustation, un essayage ou une visite du lieu.',
     'appointments.past': 'Rendez-vous passés ({count})',
     'appointments.with': 'Avec {names}',
+    'appointments.addToCalendar': 'Ajouter au calendrier',
+    'appointments.addToCalendarNamed': 'Ajouter {name} à votre calendrier',
     'appointments.confirmDelete': 'Supprimer {name} ?',
     'appointments.editTitle': 'Modifier le rendez-vous',
     'appointments.editHeading': 'Modifier le *rendez-vous*',
