@@ -79,25 +79,66 @@ describe('comparing vendors, and accepting a proposal', { skip: skipWithoutDb },
         assert.equal((await viewer.get('/vendors/compare?category=Florist')).status, 200);
     });
 
-    it('accepting a proposal can set the vendor’s contract total', async () => {
-        await ana.get(`/vendors/${bloom}`);
+    it('accepting a proposal can book the vendor at its amount, so the budget counts it', async () => {
         const page = await ana.get(`/vendors/${bloom}`);
-        assert.match(page.body, /name="use_amount"/, 'offered when the proposal has an amount');
+        assert.match(page.body, /class="proposal-accept"/, 'the box and Accept wrap together');
+        assert.match(
+            textOf(page.body),
+            /Book this vendor at \$2,400\.00 for Full package/,
+            'the box names the proposal'
+        );
         await ana.post(`/proposals/${bloomQuote}/status`, { status: 'accepted', use_amount: 'on' });
         assert.equal(await total(bloom), 2400);
-        assert.match(textOf((await ana.get(`/vendors/${bloom}`)).body), /contract total/i);
+        assert.equal((await one(`SELECT status FROM vendors WHERE id = $1;`, [bloom])).status, 'Booked');
+        assert.match(textOf((await ana.get(`/vendors/${bloom}`)).body), /booked at \$2,400\.00/);
+    });
+
+    it('with a total already set, the box says what it replaces and starts unticked', async () => {
+        await q(`UPDATE vendor_proposals SET status = 'received' WHERE id = $1;`, [bloomQuote]);
+        await q(`UPDATE vendors SET contract_total = 2000 WHERE id = $1;`, [bloom]);
+        const page = await ana.get(`/vendors/${bloom}`);
+        assert.match(textOf(page.body), /replaces \$2,000\.00/);
+        assert.doesNotMatch(page.body, /name="use_amount" checked/);
+    });
+
+    it('a proposal without an amount offers no box and changes no total', async () => {
+        const plain = (
+            await one(
+                `INSERT INTO vendor_proposals (wedding_id, vendor_id, title) VALUES ($1, $2, 'Ideas only') RETURNING id;`,
+                [weddingId, petal]
+            )
+        ).id;
+        await ana.post(`/proposals/${plain}/status`, { status: 'accepted', use_amount: 'on' });
+        const row = await one(`SELECT contract_total, status FROM vendors WHERE id = $1;`, [petal]);
+        assert.equal(row.contract_total, null);
+        assert.notEqual(row.status, 'Booked');
+    });
+
+    it('viewers cannot accept or book; vendors cannot compare; “Other” is not offered', async () => {
+        await q(`UPDATE vendor_proposals SET status = 'received' WHERE id = $1;`, [bloomQuote]);
+        await viewer.post(`/proposals/${bloomQuote}/status`, { status: 'accepted', use_amount: 'on' });
+        assert.equal(await total(bloom), 2000);
+        const van = await registeredClient(app.baseUrl, 'Van', 'van@example.com');
+        await q(
+            `INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id) SELECT $1, id, 'vendor', $2 FROM users WHERE email = 'van@example.com';`,
+            [weddingId, bloom]
+        );
+        await van.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        assert.equal((await van.get('/vendors/compare?category=Florist')).status, 404);
+        await q(`INSERT INTO vendors (wedding_id, name, category) VALUES ($1, 'A', 'Other'), ($1, 'B', 'Other');`, [
+            weddingId
+        ]);
+        assert.doesNotMatch((await ana.get('/vendors')).body, /compare\?category=Other/);
     });
 
     it('accepting without ticking it leaves the contract total alone', async () => {
         await q(`UPDATE vendors SET contract_total = 2000 WHERE id = $1;`, [bloom]);
         await q(`UPDATE vendor_proposals SET status = 'received' WHERE id = $1;`, [bloomQuote]);
-        await ana.get(`/vendors/${bloom}`);
         await ana.post(`/proposals/${bloomQuote}/status`, { status: 'accepted' });
         assert.equal(await total(bloom), 2000);
     });
 
-    it('declining never touches the total; other weddings get 404', async () => {
-        await ana.get(`/vendors/${bloom}`);
+    it('declining never touches the total; other weddings see only their own vendors', async () => {
         await ana.post(`/proposals/${bloomQuote}/status`, { status: 'declined', use_amount: 'on' });
         assert.equal(await total(bloom), 2000);
         await outsider.get('/');

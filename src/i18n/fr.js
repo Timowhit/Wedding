@@ -453,7 +453,7 @@ export default {
     'compare.title': 'Comparer : {category}',
     'compare.heading': 'Comparer : {category}',
     'compare.hint':
-        'Tous les prestataires « {category} » côte à côte, avec leurs devis. Rien ici ne compte dans le budget.',
+        'Vos prestataires de la catégorie « {category} » côte à côte, avec leurs propositions. Rien ici ne compte dans le budget.',
     'compare.back': 'Retour aux prestataires',
     'compare.empty': 'Aucun prestataire de ce type pour l’instant.',
     'compare.navLabel': 'Comparer les prestataires',
@@ -524,8 +524,10 @@ export default {
     'proposals.marked.received': '{title} marqué comme reçu.',
     'proposals.marked.accepted': '{title} accepté.',
     'proposals.marked.declined': '{title} refusé.',
-    'proposals.useAmount': 'Utiliser {amount} comme montant du contrat',
-    'proposals.acceptedAsTotal': '{title} accepté. Le montant du contrat est maintenant de {amount}.',
+    'proposals.bookAt': 'Réserver ce prestataire pour {amount} avec {name}',
+    'proposals.bookAtReplacing': 'Réserver ce prestataire pour {amount} avec {name} (remplace {current})',
+    'proposals.acceptedAndBooked':
+        '{title} accepté : le prestataire est réservé pour {amount}, et le budget en tient compte.',
     'proposals.confirmDelete': 'Supprimer {name} ?',
     'proposals.add': 'Ajouter un devis',
     'field.proposalTitle': 'Devis',

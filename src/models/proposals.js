@@ -1,4 +1,9 @@
-import { MAX_PROPOSALS_PER_VENDOR, MIN_VENDORS_TO_COMPARE } from '../constants.js';
+import {
+    COUNTED_STATUS,
+    MAX_PROPOSALS_PER_VENDOR,
+    MIN_VENDORS_TO_COMPARE,
+    UNCOMPARABLE_CATEGORIES
+} from '../constants.js';
 import db, { withTransaction } from './db.js';
 
 // The file join is scoped to the same wedding and vendor, so a link never shows someone else's file.
@@ -97,6 +102,33 @@ const setProposalStatus = async (id, weddingId, status) => {
 };
 
 /**
+ * Accepts a proposal and, when `book` is set and it has an amount, books its vendor at that amount
+ * (contract total + Booked), so the budget counts it. One transaction: both happen or neither.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {{book: boolean}} options
+ * @returns {Promise<{id: string, vendor_id: string, title: string, booked: boolean}|null>} Null when not in this wedding.
+ */
+const acceptProposal = (id, weddingId, { book }) =>
+    withTransaction(async (client) => {
+        const result = await client.query(
+            `UPDATE vendor_proposals SET status = 'accepted' WHERE id = $1 AND wedding_id = $2
+             RETURNING id, vendor_id, title, amount::float AS amount;`,
+            [id, weddingId]
+        );
+        const proposal = result.rows[0];
+        if (!proposal) return null;
+        const booked = book && proposal.amount !== null;
+        if (booked) {
+            await client.query(
+                'UPDATE vendors SET contract_total = $3, status = $4 WHERE id = $1 AND wedding_id = $2;',
+                [proposal.vendor_id, weddingId, proposal.amount, COUNTED_STATUS]
+            );
+        }
+        return { ...proposal, booked };
+    });
+
+/**
  * Deletes a proposal, if it belongs to the wedding (its file stays).
  * @param {string} id
  * @param {string} weddingId
@@ -119,7 +151,7 @@ const deleteProposal = async (id, weddingId) => {
  */
 const findVendorComparison = async (weddingId, category) => {
     const result = await db.query(
-        `SELECT v.id, v.name, v.status, v.availability, v.hold_until, v.rating,
+        `SELECT v.id, v.name, v.status, v.availability, v.hold_until,
                 v.contract_total::float AS contract_total,
                 COALESCE(
                     (SELECT json_agg(json_build_object('id', p.id, 'title', p.title, 'amount', p.amount::float,
@@ -138,15 +170,16 @@ const findVendorComparison = async (weddingId, category) => {
 };
 
 /**
- * Categories with at least two vendors, the ones worth comparing.
+ * Categories with at least two vendors, the ones worth comparing (not catch-alls like "Other").
  * @param {string} weddingId
  * @returns {Promise<Array<string>>}
  */
 const findComparableCategories = async (weddingId) => {
     const result = await db.query(
-        `SELECT category FROM vendors WHERE wedding_id = $1 AND category IS NOT NULL
+        `SELECT category FROM vendors
+         WHERE wedding_id = $1 AND category IS NOT NULL AND NOT (category = ANY($3::text[]))
          GROUP BY category HAVING COUNT(*) >= $2 ORDER BY category;`,
-        [weddingId, MIN_VENDORS_TO_COMPARE]
+        [weddingId, MIN_VENDORS_TO_COMPARE, UNCOMPARABLE_CATEGORIES]
     );
     return result.rows.map((row) => row.category);
 };
@@ -154,6 +187,7 @@ const findComparableCategories = async (weddingId) => {
 export {
     findVendorComparison,
     findComparableCategories,
+    acceptProposal,
     findProposals,
     findProposal,
     countProposalsByVendor,

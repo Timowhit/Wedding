@@ -477,7 +477,7 @@ export default {
     'compare.title': 'Comparar: {category}',
     'compare.heading': 'Comparar: {category}',
     'compare.hint':
-        'Todos los proveedores de {category}, uno al lado del otro, con sus presupuestos. Nada de esto cuenta en el presupuesto total.',
+        'Tus proveedores de la categoría «{category}», uno al lado del otro, con sus propuestas. Nada de esto cuenta en el presupuesto.',
     'compare.back': 'Volver a proveedores',
     'compare.empty': 'Todavía no hay proveedores de este tipo.',
     'compare.navLabel': 'Comparar proveedores',
@@ -547,8 +547,10 @@ export default {
     'proposals.marked.received': '{title} marcada como recibida.',
     'proposals.marked.accepted': '{title} aceptada.',
     'proposals.marked.declined': '{title} rechazada.',
-    'proposals.useAmount': 'Usar {amount} como total del contrato',
-    'proposals.acceptedAsTotal': '{title} aceptada. El total del contrato ahora es {amount}.',
+    'proposals.bookAt': 'Contratar a este proveedor por {amount} con {name}',
+    'proposals.bookAtReplacing': 'Contratar a este proveedor por {amount} con {name} (reemplaza {current})',
+    'proposals.acceptedAndBooked':
+        '{title} aceptada: el proveedor está contratado por {amount} y el presupuesto lo cuenta.',
     'proposals.confirmDelete': '¿Eliminar {name}?',
     'proposals.add': 'Añadir una propuesta',
     'field.proposalTitle': 'Propuesta',
