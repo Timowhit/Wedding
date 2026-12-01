@@ -49,18 +49,47 @@ describe('appointment calendar files', { skip: skipWithoutDb }, () => {
 
     it('each appointment has an "Add to calendar" link to its .ics file', async () => {
         const page = await ana.get('/appointments');
-        assert.match(page.body, new RegExp(`href="/appointments/${walkthrough}/calendar.ics"`));
+        assert.match(
+            page.body,
+            new RegExp(
+                `<a href="/appointments/${walkthrough}/calendar.ics" aria-label="Add to calendar: Flower walkthrough">`
+            ),
+            'no download attribute, so phones open their calendar; the name starts with the visible text'
+        );
         const file = await ana.get(`/appointments/${walkthrough}/calendar.ics`);
         assert.equal(file.status, 200);
         assert.match(file.headers.get('content-type'), /^text\/calendar/);
-        assert.match(
-            file.headers.get('content-disposition'),
-            /attachment; filename\*=UTF-8''Flower%20walkthrough\.ics/
-        );
+        assert.match(file.headers.get('content-disposition'), /^inline; filename\*=UTF-8''Flower%20walkthrough\.ics$/);
+        assert.match(file.headers.get('cache-control'), /no-store/);
         assert.match(file.body, /SUMMARY:Flower walkthrough/);
-        assert.match(file.body, /DTSTART:20270501T100000/);
+        assert.match(file.body, /DTSTART:20270501T100000Z/);
+        assert.match(file.body, /SEQUENCE:0/);
         assert.match(file.body, /LOCATION:Hill House/);
         assert.match(file.body, /DESCRIPTION:With Ana\\, Luis\\n\\nBring photos/);
+    });
+
+    it('an untimed appointment is all-day; editing one raises its SEQUENCE', async () => {
+        assert.match((await ana.get(`/appointments/${tasting}/calendar.ics`)).body, /DTSTART;VALUE=DATE:20270502/);
+        await ana.get(`/appointments/${tasting}/edit`);
+        await q(
+            `UPDATE appointments SET created_at = NOW() - INTERVAL '1 hour', updated_at = NOW() - INTERVAL '1 hour' WHERE id = $1;`,
+            [tasting]
+        );
+        await ana.post(`/appointments/${tasting}/edit`, {
+            title: 'Cake tasting',
+            starts_on: '2027-05-02',
+            starts_at: '14:00'
+        });
+        const body = (await ana.get(`/appointments/${tasting}/calendar.ics`)).body;
+        assert.match(body, /DTSTART:20270502T140000Z/);
+        assert.ok(Number(/SEQUENCE:(\d+)/.exec(body)[1]) >= 3600);
+    });
+
+    it('a slash in the title does not cut the file name', async () => {
+        await q(`UPDATE appointments SET title = 'Venue A/B visit' WHERE id = $1;`, [walkthrough]);
+        const file = await ana.get(`/appointments/${walkthrough}/calendar.ics`);
+        assert.match(file.headers.get('content-disposition'), /Venue%20A-B%20visit\.ics$/);
+        await q(`UPDATE appointments SET title = 'Flower walkthrough' WHERE id = $1;`, [walkthrough]);
     });
 
     it('a vendor gets only the appointments linked to them', async () => {

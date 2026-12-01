@@ -6,10 +6,10 @@ import {
     updateAppointment
 } from '../models/appointments.js';
 import { findVendors } from '../models/vendors.js';
-import { contentDisposition } from '../utils/file-types.js';
+import { cleanFileName, contentDisposition } from '../utils/file-types.js';
 import { buildIcs } from '../utils/ics.js';
 import { setFlash } from '../utils/flash.js';
-import { todayIso } from '../utils/today.js';
+import { isValidTimeZone, todayIso } from '../utils/today.js';
 import { validateAppointment } from '../validators/appointments.js';
 import { isUuid } from '../validators/common.js';
 
@@ -106,11 +106,23 @@ const downloadAppointmentIcs = async (req, res, next) => {
     ]
         .filter(Boolean)
         .join('\n\n');
+    const zone = process.env.APP_TIME_ZONE;
     res.set({
         'Content-Type': 'text/calendar; charset=utf-8',
-        'Content-Disposition': contentDisposition(`${appointment.title}.ics`, false)
+        // Inline, so a phone hands it straight to its calendar instead of saving a file.
+        'Content-Disposition': contentDisposition(
+            `${cleanFileName(appointment.title.replace(/[\\/]/g, '-'))}.ics`,
+            true
+        ),
+        // Notes and attendees: not to be kept by shared caches, or after someone leaves the wedding.
+        'Cache-Control': 'private, no-store'
     });
-    res.send(buildIcs(appointment, { description: description || null }));
+    res.send(
+        buildIcs(appointment, {
+            description: description || null,
+            timeZone: isValidTimeZone(zone) ? zone : 'UTC'
+        })
+    );
 };
 
 export {

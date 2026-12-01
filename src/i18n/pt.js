@@ -930,7 +930,7 @@ export default {
     'appointments.past': 'Compromissos passados ({count})',
     'appointments.with': 'Com {names}',
     'appointments.addToCalendar': 'Adicionar à agenda',
-    'appointments.addToCalendarNamed': 'Adicionar {name} à sua agenda',
+    'appointments.addToCalendarNamed': 'Adicionar à agenda: {name}',
     'appointments.confirmDelete': 'Excluir {name}?',
     'appointments.editTitle': 'Editar compromisso',
     'appointments.editHeading': 'Editar *compromisso*',

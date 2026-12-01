@@ -89,3 +89,4 @@ New ideas for you to review (mine, 2026-11-28; say which to build, change or dro
 - [ ] Budget "what if": try a different guest count or category plan and see the total before saving.
 - [ ] Planner time tracking: hours per client wedding, for planners who bill by the hour.
 - [ ] Activity log per wedding: who changed what and when (useful once several people edit).
+- [ ] Appointment .ics follow-ups (review of the ics PR): X-WR-TIMEZONE hint, a real host in UIDs; check "Add to calendar" by hand on iOS Safari, Android Chrome and a desktop browser.

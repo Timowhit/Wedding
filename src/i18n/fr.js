@@ -940,7 +940,7 @@ export default {
     'appointments.past': 'Rendez-vous passés ({count})',
     'appointments.with': 'Avec {names}',
     'appointments.addToCalendar': 'Ajouter au calendrier',
-    'appointments.addToCalendarNamed': 'Ajouter {name} à votre calendrier',
+    'appointments.addToCalendarNamed': 'Ajouter au calendrier : {name}',
     'appointments.confirmDelete': 'Supprimer {name} ?',
     'appointments.editTitle': 'Modifier le rendez-vous',
     'appointments.editHeading': 'Modifier le *rendez-vous*',

@@ -980,7 +980,7 @@ export default {
     'appointments.past': 'Citas pasadas ({count})',
     'appointments.with': 'Con {names}',
     'appointments.addToCalendar': 'Añadir al calendario',
-    'appointments.addToCalendarNamed': 'Añadir {name} a tu calendario',
+    'appointments.addToCalendarNamed': 'Añadir al calendario: {name}',
     'appointments.confirmDelete': '¿Eliminar {name}?',
     'appointments.editTitle': 'Editar cita',
     'appointments.editHeading': 'Editar *cita*',

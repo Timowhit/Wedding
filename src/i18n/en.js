@@ -973,7 +973,7 @@ export default {
     'appointments.past': 'Past appointments ({count})',
     'appointments.with': 'With {names}',
     'appointments.addToCalendar': 'Add to calendar',
-    'appointments.addToCalendarNamed': 'Add {name} to your calendar',
+    'appointments.addToCalendarNamed': 'Add to calendar: {name}',
     'appointments.confirmDelete': 'Delete {name}?',
     'appointments.editTitle': 'Edit appointment',
     'appointments.editHeading': 'Edit *appointment*',
