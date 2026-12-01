@@ -6,7 +6,7 @@ Nothing here stops me building.
 
 ## 1. Merge the two ready PRs
 
-Both have been reviewed, fixed and tested. Merge them with the **Merge** button on each page. If GitHub says there are conflicts, tell me instead of using its editor.
+Both have been reviewed, fixed and tested. Merge **#35 first**. After that, #36 briefly shows a conflict in `notes.txt`. I watch for the merge and fix it within minutes, then merge #36 too. If GitHub shows any other conflict, tell me instead of using its editor.
 
 - [Timowhit/Wedding#35](https://github.com/Timowhit/Wedding/pull/35): compare vendors side by side; Accept can book the vendor at the proposal's amount.
 - [Timowhit/Wedding#36](https://github.com/Timowhit/Wedding/pull/36): "Add to calendar" (.ics) on every appointment. It adds migration `030`.
