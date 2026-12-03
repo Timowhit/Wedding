@@ -94,3 +94,362 @@ New ideas for you to review (mine, 2026-11-28; say which to build, change or dro
 - [ ] Compare/proposals follow-ups (review of the compare PR): a past "valid until" date is shown only in red (add words like "expired"), on the vendor page and the compare page.
 - [ ] Budget "what if" follow-ups (review of the what-if PR): an error when a cost per guest has no guest count (today it is ignored); cap huge numbers (10,000 guests × a 10-digit amount loses cents); format the guest count for the language (1.200) with a plural for 1 guest; "What if" as the total's label repeats the heading ("Total with these numbers"); wrap the totals rows and use min(100%, 12rem) columns at 200% zoom; no "saved" message when nothing was saved; es/fr wording ("planes"/"prévisions" vs "previsto"/"prévu"); unit tests for validateWhatIf and whatIfTotals.
 - [ ] Day-of mode follow-ups: queue ticks made offline and send them when the connection is back (today ticking needs a connection; the list itself is saved for offline).
+- [ ] When I log out, the page does not reload until I refreh or click another tab, where it then asks me to login in.
+
+I'd investigate these opportunities if we don't have it yet:
+Potential differentiator	Why it matters
+AI-assisted wedding timelines	Reduce manual planning
+Automatic task generation	Generate tasks based on wedding date and selected services
+Vendor coordination dashboard	Reduce back-and-forth communication
+Automated deadline reminders	Prevent missed deliverables
+Reusable wedding templates	Save time between clients
+Centralized communication	Keep planning discussions organized
+Multiple wedding dashboard	See every client's progress in one place
+Planner-branded client portals	Make the software feel like an extension of their business
+Mobile-friendly wedding-day mode	Access critical information during events
+Automated budget tracking	Make financial changes easier to manage
+
+What I'd change on the homepage
+The homepage currently emphasizes planning features, but I would emphasize the business outcomes more.
+
+I'd test messaging like:
+- Manage every wedding from one dashboard.
+- Stop chasing couples for approvals.
+- Keep vendors, budgets, and timelines synchronized.
+- Walk into wedding day knowing exactly what's happening.
+- Give every couple a professional planning experience.
+I'd also add three things:
+1. A 60–90 second product walkthrough video.
+2. A comparison between managing weddings with spreadsheets and using Forever Planner.
+3. A clear pricing or founding-member section.
+
+
+2. Feature gap analysis
+Based on your reported feature set and the public homepage, here's how I would evaluate your current coverage.
+
+Coverage reflects your reported implementation, not an independent code or workflow audit.
+Category	Assessment	Priority
+Multi-wedding management	Strong foundation	Maintain
+Client collaboration	Strong foundation	Improve
+Vendor management	Core coverage	Improve
+Timelines and tasks	Core coverage	Improve
+Guest management	Core coverage	Improve
+Budget management	Core coverage	Improve
+Contracts/e-signatures	Core coverage	Improve
+Seating and floor plans	Core coverage	Improve
+Wedding websites	Core coverage	Improve
+Team permissions	Strong foundation	Improve
+Automated reminders	Implemented	Improve
+Reporting and analytics	Implemented	Later
+Lead/inquiry CRM	Not confirmed	High
+Proposals and quotes	Not confirmed	High
+Invoicing and payments	Not confirmed	High
+Calendar integrations	Not confirmed	High
+Email integrations	Not confirmed	High
+Reusable templates	Not confirmed	High
+File/document management	Not confirmed	Medium
+Mobile/offline experience	Not confirmed	High
+
+
+The five biggest gaps I'd investigate
+1. Lead management and client acquisition
+
+This is probably the biggest business-management gap.
+
+A professional planner doesn't just manage weddings. They need to acquire clients.
+
+I'd build a CRM pipeline:
+Example planner sales pipeline
+New inquiry
+
+Website submissions and leads
+
+
+Consultation
+
+Scheduled meetings
+
+
+Proposal sent
+
+Services and pricing
+
+
+Contract pending
+
+Awaiting signature
+
+
+
+Booked wedding
+Converted
+
+Automatically creates a wedding project from the lead's information.
+
+
+The last step is particularly important: when a lead converts, the planner shouldn't have to re-enter all the information into their wedding workspace.
+
+2. Invoicing and payment collection
+
+You already have contracts and e-signatures, which is a good starting point.
+
+However, planners also need:
+- Service packages and pricing.
+- Initial deposits.
+- Installment schedules.
+- Outstanding balances.
+- Automatic payment reminders.
+- Receipts.
+- Payment history.
+- Refund and cancellation tracking.
+I'd integrate Stripe rather than attempting to build your own payment infrastructure.
+
+There are two separate payment systems to consider:
+- Your planners pay Forever Planner subscription fees.
+- Planners collect money from their clients.
+Those should be designed separately. Stripe Billing can handle your SaaS subscriptions, while Stripe Connect is worth evaluating if you want to facilitate payments between couples and planners.
+
+3. Reusable wedding templates
+
+This is an underrated feature.
+
+Imagine a planner who specializes in full-service weddings.
+
+They could create a template containing:
+- 150 standard planning tasks.
+- Standard vendor categories.
+- A 12-month timeline.
+- Budget categories.
+- Client questionnaires.
+- Wedding-day schedules.
+- Default email reminders.
+When a new wedding is created, the planner selects the template and everything populates automatically.
+
+This can become a major retention feature.
+
+4. Calendar and email integrations
+
+At a minimum, investigate:
+- Google Calendar.
+- Outlook Calendar.
+- Gmail.
+- Microsoft Outlook.
+Planners don't want to maintain a second calendar or manually copy every client appointment into their personal calendar.
+
+I would also consider email synchronization so client conversations can be associated with the correct wedding.
+
+5. Wedding-day mobile experience
+
+Your public website already mentions a printable event-day schedule and tap-to-call vendor contacts.
+
+I'd take that further.
+
+A dedicated mobile-friendly event-day view should include:
+- Current timeline item.
+- Next upcoming activity.
+- Vendor contact shortcuts.
+- Emergency contacts.
+- Setup and teardown checklists.
+- Last-minute schedule changes.
+- Contingency plans.
+- Quick notes.
+I'd prioritize mobile usability over building a native iOS or Android application initially.
+
+
+My recommended positioning
+Forever Planner
+The wedding management platform built for planners.
+Manage every wedding, coordinate every vendor, and keep every couple on the same page.
+
+Your three core differentiators
+One professional workspace
+
+Every client, wedding, task, vendor, and budget in one dashboard.
+
+
+Better couple collaboration
+
+Approvals, communication, guest lists, and shared decisions.
+
+
+Confident event execution
+
+Timelines, vendor arrivals, contingency plans, and day-of coordination.
+
+
+
+
+Here is what I'd test:
+FREE
+$0
+Couples
+- One personal wedding
+- Guest list and RSVP
+- Budget and timeline
+- Couple collaboration
+- Basic wedding website
+
+
+ENTRY PLAN
+$19
+/month
+
+Solo Planner
+- Multiple active weddings
+- All core planning features
+- Client collaboration
+- Vendor management
+- Basic reporting
+- Standard templates
+
+
+RECOMMENDED PLAN
+Best starting target
+
+$39
+/month
+
+Professional
+- Everything in Solo
+- More team members
+- Advanced automation
+- CRM and lead pipeline
+- Advanced templates
+- Calendar integrations
+- Advanced reports
+
+
+AGENCY
+$79
+/month
+
+Planning Companies
+- Everything in Professional
+- Multiple planner accounts
+- Advanced permissions
+- Team workload management
+- Custom branding
+- Centralized business reporting
+
+Suggested introductory prices in USD, not established market rates. Test willingness to pay before finalizing.
+
+Consider annual billing.
+
+For example:
+- $39 monthly.
+- $390 annually.
+That gives the planner two months free and gives you more predictable revenue.
+
+
+About your 40% founding-member discount
+I'd keep the offer, but change its structure.
+
+For example:
+- First 20 planners: 40% lifetime discount.
+- Next 30 planners: 30% lifetime discount.
+- Next 50 planners: 20% lifetime discount.
+
+This rewards early adopters without permanently discounting a huge portion of your potential customer base.
+
+Also, clearly define what lifetime means, whether the discount applies to future price increases (it does), and what happens if a subscription is canceled (stays with the account, so if they come back it will still be there).
+
+Forever Planner Founding Planner Program
+- 30 days of complimentary professional access.
+- Personal onboarding session.
+- Direct feedback channel.
+- Priority feature requests.
+- Founding-member pricing if they convert.
+- No obligation to continue.
+However, I would ask testers to bring at least one real wedding into the application.
+
+
+Your feature list is impressive, but SaaS introduces some additional requirements.
+Requirement	Importance
+Secure organization-level data isolation	Critical
+Role-based access control	Critical
+Subscription lifecycle management	Critical
+Payment webhook verification	Critical
+Database backups and recovery	Critical
+Account deletion and data export	High
+Audit logs for important changes	High
+Email delivery reliability	High
+Error monitoring and logging	High
+Privacy policy and terms of service	High
+Rate limiting and abuse prevention	High
+Mobile responsiveness	High
+
+One particularly important issue: multi-tenancy.
+
+A planner should never be able to access another planner's clients, wedding budgets, vendor information, documents, or communications.
+
+I would verify this at the database and server authorization levels, not just by hiding information in the interface.
+
+I'd recommend Stripe Checkout and Stripe Billing for your subscription implementation.
+
+A few important implementation details:
+- Store subscription status in your database.
+- Verify webhook signatures.
+- Make webhook processing idempotent.
+- Don't rely on the frontend to determine whether an account is paid.
+- Support upgrades, downgrades, cancellation, and failed payments.
+- Provide a billing management page.
+- Gracefully handle subscription expiration without immediately deleting wedding data.
+
+
+
+Forever Planner roadmap
+1. Phase 1: Monetization
+   Critical
+   
+   - Stripe subscriptions
+   - Pricing tiers and entitlements
+   - Billing dashboard
+   - Subscription lifecycle
+   - Organization-level security audit
+2. Phase 2: Business operations
+   High priority
+   
+   - Lead management
+   - Inquiry forms
+   - Proposals and quotes
+   - Invoicing and payment tracking
+   - Calendar integration
+3. Phase 3: Planner productivity
+   High priority
+   
+   - Reusable wedding templates
+   - Automated task generation
+   - Email integration
+   - Advanced vendor coordination
+   - Mobile event-day experience
+4. Phase 4: Competitive advantages
+   - AI-assisted timeline generation
+   - AI-assisted task generation
+   - Vendor communication automation
+   - Advanced reporting
+   - Agency management tools
+5. Phase 5: Growth
+   - Referral program
+   - Planner directory
+   - Onboarding automation
+   - Customer testimonials
+   - SEO and content marketing
+
+
+
+
+   Signup page assessment
+Good foundation
+What's working:
+- The page clearly separates professional planners from couples.
+- The founding-member offer is immediately visible.
+- Business name is optional, reducing signup friction.
+- Password requirements are explained.
+- Existing users have a sign-in link.
+- Couples have a separate registration path.
+What I'd improve:
+1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved.
+2. Explain what the 40% lifetime discount actually applies to.
+3. Add a short reassurance below the button: "No credit card required."
+4. Consider adding a link to your Terms of Service and Privacy Policy.
+5. Make sure the founding-member count is dynamically calculated and truthful.
