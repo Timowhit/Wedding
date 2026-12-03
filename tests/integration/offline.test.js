@@ -78,6 +78,14 @@ describe('offline event day', { skip: skipWithoutDb }, () => {
         assert.doesNotMatch((await temp.get('/login')).body, /data-signed-out/);
     });
 
+    it("the worker's background saves don't use up the sign-out flag", async () => {
+        const temp = await registeredClient(app.baseUrl, 'Bea', 'bea@example.com');
+        await temp.get('/');
+        await temp.post('/logout');
+        await temp.request('/login', { headers: { 'X-FP-Background': '1' } });
+        assert.match((await temp.get('/login')).body, /<body[^>]* data-signed-out/);
+    });
+
     it('signed-in pages are never kept in the browser cache, so Back after sign-out shows nothing private', async () => {
         assert.match((await couple.get('/schedule')).headers.get('cache-control') ?? '', /no-store/);
         assert.doesNotMatch(

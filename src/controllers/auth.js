@@ -52,8 +52,11 @@ const isJoiningByInvite = (req) =>
 
 const showLoginForm = (req, res) => {
     // Once, right after sign-out: app.js then removes the offline worker and its saved pages.
-    res.locals.signedOut = req.session.signedOut === true;
-    delete req.session.signedOut;
+    // The worker's background saves (X-FP-Background) must not use it up, as with the flash.
+    if (!req.get('x-fp-background')) {
+        res.locals.signedOut = req.session.signedOut === true;
+        delete req.session.signedOut;
+    }
     renderLogin(req, res, 200, { email: '' }, []);
 };
 
