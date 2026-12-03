@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import router from './routes/index.js';
+import { logActivity } from './middleware/activity.js';
 import { pool } from './models/db.js';
 import { refreshSessionUser, setCurrentUser } from './middleware/auth.js';
 import { csrfProtection } from './middleware/csrf.js';
@@ -165,6 +166,7 @@ const createApp = (env = process.env) => {
     });
     app.use(setCurrentUser);
     app.use(csrfProtection);
+    app.use(logActivity);
 
     app.use(router);
 

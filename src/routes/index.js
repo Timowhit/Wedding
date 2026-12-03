@@ -193,6 +193,7 @@ import {
 import { downloadFile, processDeleteFile, processUpload, showFiles } from '../controllers/files.js';
 import { parseUpload, verifyUploadCsrf } from '../middleware/upload.js';
 import { processArchive, processWrapUpTasks } from '../controllers/wrapup.js';
+import { showActivity } from '../controllers/activity.js';
 import { showCalendar, showSearch } from '../controllers/calendar.js';
 import {
     processDeletePiece,
@@ -312,6 +313,8 @@ router.post('/wedding/unarchive', owner, processArchive(false));
 const asker = [...member, requireDecisionRight('ask')];
 const answerer = [...member, requireDecisionRight('answer')];
 router.get('/decisions', member, showDecisions);
+// Activity log: every member but vendors can read who changed what (middleware/activity.js writes it).
+router.get('/activity', member, showActivity);
 router.post('/decisions', asker, processNewDecision);
 router.get('/decisions/:id/edit', asker, showEditDecision);
 router.post('/decisions/:id/edit', asker, processEditDecision);

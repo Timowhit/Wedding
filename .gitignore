@@ -1,4 +1,5 @@
-node_modules/
+# No trailing slash: also matches a node_modules symlink (e.g. in a git worktree).
+node_modules
 coverage/
 *.log
 .DS_Store
