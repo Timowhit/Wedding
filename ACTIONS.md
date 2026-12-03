@@ -6,12 +6,12 @@ Nothing here stops me building.
 
 ## 1. Merge the two ready PRs
 
-Both have been reviewed, fixed and tested. Merge **#35 first**. After that, #36 briefly shows a conflict in `notes.txt`. I watch for the merge and fix it within minutes, then merge #36 too. If GitHub shows any other conflict, tell me instead of using its editor.
+Both have been reviewed, fixed and tested. Merge **#37 first**. After that, #38 briefly shows a conflict in `notes.txt`. I watch for the merge and fix it within minutes, then merge #38 too. If GitHub shows any other conflict, tell me instead of using its editor.
 
-- [Timowhit/Wedding#35](https://github.com/Timowhit/Wedding/pull/35): compare vendors side by side; Accept can book the vendor at the proposal's amount.
-- [Timowhit/Wedding#36](https://github.com/Timowhit/Wedding/pull/36): "Add to calendar" (.ics) on every appointment. It adds migration `030`.
+- [Timowhit/Wedding#37](https://github.com/Timowhit/Wedding/pull/37): day-of mode, the event-day schedule as big "Mark done" buttons on a phone. It adds migration `031`.
+- [Timowhit/Wedding#38](https://github.com/Timowhit/Wedding/pull/38): budget "what if": try other plans, guest counts and a cost per guest, see the total, and keep the plans if you like them.
 
-Then delete the branches `compare` and `ics` on GitHub.
+Then delete the branches `dayof` and `whatif` on GitHub (and `compare` and `ics` if they are still there).
 
 ## 2. Update the Render database
 
@@ -29,7 +29,7 @@ git pull origin main
 npm run migrate
 ```
 
-It adds every migration up to `030` that Render doesn't have yet. Also delete the branches `rsvp`, `guest-import`, `website`, `gifts`, `hotels` and `fix-main` on GitHub if they are still there.
+It adds every migration up to `031` that Render doesn't have yet (`030` from #36 and `031` from #37, if you haven't run it since).
 
 ## 3. (Optional) Turn on reminder emails
 
