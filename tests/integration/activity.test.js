@@ -1,0 +1,95 @@
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+
+const textOf = (html) =>
+    html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ');
+
+describe('activity log: who changed what in a wedding, and when', { skip: skipWithoutDb }, () => {
+    let app;
+    let ana; // owner
+    let vik; // viewer
+    let flo; // vendor
+    let oli; // another wedding
+    let weddingId;
+    const q = (sql, params) => app.pool.query(sql, params);
+    const one = async (sql, params) => (await q(sql, params)).rows[0];
+    const count = async () =>
+        Number((await one(`SELECT COUNT(*) AS n FROM activity_log WHERE wedding_id = $1;`, [weddingId])).n);
+
+    before(async () => {
+        app = await startTestApp();
+        ana = await registeredClient(app.baseUrl, 'Ana', 'ana@example.com');
+        vik = await registeredClient(app.baseUrl, 'Vik', 'vik@example.com');
+        flo = await registeredClient(app.baseUrl, 'Flo', 'flo@example.com');
+        oli = await registeredClient(app.baseUrl, 'Oli', 'oli@example.com');
+        weddingId = (
+            await one(
+                `SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id WHERE u.email = 'ana@example.com';`
+            )
+        ).wedding_id;
+        await q(
+            `INSERT INTO wedding_members (wedding_id, user_id, role) SELECT $1, id, 'viewer' FROM users WHERE email = 'vik@example.com';
+             INSERT INTO vendors (wedding_id, name, category) VALUES ($1, 'Flo Flowers', 'Flowers');
+             INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id)
+             SELECT $1, u.id, 'vendor', v.id FROM users u, vendors v WHERE u.email = 'flo@example.com' AND v.name = 'Flo Flowers';`.replaceAll(
+                '$1',
+                `'${weddingId}'`
+            )
+        );
+        for (const client of [vik, flo])
+            await client.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+    });
+    after(() => app?.close());
+
+    it('changes to the wedding are listed newest first, with who made them', async () => {
+        assert.equal((await ana.post('/guests', { name: 'Bea Lopez', rsvp: 'Pending' })).status, 302);
+        assert.equal(
+            (await ana.post('/budget/expenses', { name: 'Cake tasting', category: 'Catering', amount: '40' })).status,
+            302
+        );
+        const page = await ana.get('/activity');
+        assert.equal(page.status, 200);
+        const text = textOf(page.body);
+        assert.match(text, /Budget Added “Cake tasting”\. Ana/);
+        assert.match(text, /Guests Bea Lopez added\. Ana/);
+        assert.ok(text.indexOf('Cake tasting') < text.indexOf('Bea Lopez'), 'newest first');
+        assert.match((await ana.get('/')).body, /href="\/activity"/, 'linked from the menu');
+    });
+
+    it('a failed form and personal pages are not logged', async () => {
+        const before = await count();
+        assert.equal((await ana.post('/guests', { name: '', rsvp: 'Pending' })).status, 400);
+        await ana.post('/settings/profile', { name: 'Ana María', email: 'ana@example.com', language: 'en' });
+        await ana.post('/checklist/template', { name: 'My list' });
+        assert.equal(await count(), before);
+    });
+
+    it('viewers can read the log; vendors and other weddings cannot', async () => {
+        assert.match(textOf((await vik.get('/activity')).body), /Bea Lopez/);
+        assert.equal((await flo.get('/activity')).status, 404);
+        assert.doesNotMatch(textOf((await oli.get('/activity')).body), /Bea Lopez/);
+    });
+
+    it('long logs are shown a page at a time', async () => {
+        await q(
+            `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars, created_at)
+             SELECT $1, NULL, 'Old helper', 'guests.added', jsonb_build_object('name', 'Guest ' || n),
+                    NOW() - (n || ' days')::interval
+             FROM generate_series(1, 120) AS n;`,
+            [weddingId]
+        );
+        const first = await ana.get('/activity');
+        const older = first.body.match(/href="(\/activity\?before=[^"]+)"/);
+        assert.ok(older, 'an "older" link');
+        assert.doesNotMatch(textOf(first.body), /Guest 120 added/);
+        const second = textOf((await ana.get(older[1].replace(/&amp;/g, '&'))).body);
+        assert.match(second, /Guest 120 added/);
+        assert.match(second, /Old helper/, 'a name kept from when it happened');
+        assert.equal((await ana.get('/activity?before=nonsense')).status, 200);
+    });
+});

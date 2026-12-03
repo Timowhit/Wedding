@@ -215,6 +215,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/planner`                                                     | Planner                           | All weddings with deadlines, decisions and budgets                                              |
 | POST   | `/planner/weddings`                                            | Planner                           | Add a client wedding (first one claims a founding spot)                                         |
 | POST   | `/planner/weddings/:id/open`                                   | Planner                           | Make a wedding active and open its dashboard                                                    |
+| GET    | `/activity`                                                    | Member                            | Who changed what in the wedding, newest first (`?before=` for older)                            |
 | GET    | `/decisions`                                                   | Member                            | Decisions and their answers                                                                     |
 | POST   | `/decisions`, `/decisions/:id/edit`, `/reopen`, `/delete`      | Asker                             | Ask, edit, reopen or delete a decision                                                          |
 | POST   | `/decisions/:id/answer`                                        | Answerer                          | Approve, or request changes with a note                                                         |

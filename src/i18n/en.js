@@ -1731,5 +1731,12 @@ export default {
     'planner.startFrom': 'Start from a template',
     'planner.startEmpty': 'An empty wedding',
     'planner.templateMissing':
-        '“{name}” is ready to plan. The template you chose could not be found, so the wedding starts empty.'
+        '“{name}” is ready to plan. The template you chose could not be found, so the wedding starts empty.',
+    'nav.activity': 'Activity',
+    'activity.title': 'Activity',
+    'activity.heading': '*Activity*',
+    'activity.subtitle': 'Who changed what in this wedding, and when.',
+    'activity.empty': 'No changes yet. Everything people add, change or remove shows up here.',
+    'activity.older': 'Older changes',
+    'activity.newest': 'Back to the newest changes'
 };

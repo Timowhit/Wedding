@@ -242,7 +242,57 @@ const REMINDER_PAST_WEDDING_DAYS = 30;
 /** Roles that get the daily summary for a wedding (a viewer can't act on anything). */
 const REMINDER_ROLES = Object.freeze(['owner', 'editor', 'client']);
 
+/**
+ * Which success messages go into a wedding's activity log, by their i18n key's first part, and
+ * the section each is listed under (a nav or heading key). Anything else (settings, templates,
+ * the library, time tracking, sign-in) is personal and never logged.
+ */
+const ACTIVITY_SECTIONS = Object.freeze({
+    appointments: 'nav.appointments',
+    budget: 'nav.budget',
+    whatIf: 'nav.budget',
+    checklist: 'nav.checklist',
+    colors: 'nav.colors',
+    contract: 'nav.vendors',
+    dashboard: 'nav.dashboard',
+    dayof: 'nav.schedule',
+    decisions: 'nav.decisions',
+    fields: 'nav.fields',
+    files: 'nav.files',
+    gifts: 'nav.gifts',
+    guestImport: 'nav.guests',
+    guests: 'nav.guests',
+    hotels: 'nav.hotels',
+    inspiration: 'nav.inspiration',
+    layout: 'nav.layout',
+    music: 'nav.music',
+    payments: 'nav.vendors',
+    proposals: 'nav.vendors',
+    questionnaires: 'nav.questionnaires',
+    rsvpLinks: 'nav.guests',
+    schedule: 'nav.schedule',
+    seating: 'nav.seating',
+    vendor: 'nav.vendors',
+    vendors: 'nav.vendors',
+    website: 'nav.website',
+    wrapup: 'wrapup.heading'
+});
+/** Success messages from those sections that changed nothing ("no examples left to add"). */
+const ACTIVITY_SKIPPED_KEYS = Object.freeze([
+    'checklist.examplesNone',
+    'wrapup.tasksNone',
+    'colors.limit',
+    'layout.limit',
+    'layout.lastRoom',
+    'questionnaires.limit'
+]);
+/** Entries on one page of the activity log. */
+const ACTIVITY_PAGE_SIZE = 100;
+
 export {
+    ACTIVITY_SECTIONS,
+    ACTIVITY_SKIPPED_KEYS,
+    ACTIVITY_PAGE_SIZE,
     RSVP_TOKEN_BYTES,
     MAX_GUEST_IMPORT_ROWS,
     VENDOR_AVAILABILITY,

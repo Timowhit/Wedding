@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'activity.heading', subtitle: 'activity.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (isOlderPage) { %><p class="back-link"><a href="/activity"><%= t('activity.newest') %></a></p><% } %>
+
+    <% if (days.length === 0) { %>
+        <p class="empty-state"><span aria-hidden="true">📝</span> <%= t('activity.empty') %></p>
+    <% } else { %>
+        <% days.forEach((group) => { %>
+            <section class="activity-day" aria-labelledby="day-<%= group.day %>">
+                <h2 class="section-heading" id="day-<%= group.day %>"><%= formatDate(group.day) %></h2>
+                <ul class="activity-list">
+                    <% group.entries.forEach((entry) => { %>
+                        <li class="activity">
+                            <span class="tag"><%= t(entry.sectionKey) %></span>
+                            <span class="activity__what"><%= t(entry.key, entry.vars) %></span>
+                            <span class="activity__who"><%= entry.actor_name %> · <time datetime="<%= group.day %>T<%= entry.time %>"><%= formatTime(entry.time) %></time></span>
+                        </li>
+                    <% }); %>
+                </ul>
+            </section>
+        <% }); %>
+        <% if (olderHref) { %><p><a class="btn btn-ghost" href="<%= olderHref %>"><%= t('activity.older') %></a></p><% } %>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

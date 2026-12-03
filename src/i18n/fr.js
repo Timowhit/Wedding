@@ -1711,5 +1711,12 @@ export default {
     'planner.startFrom': 'Partir d’un modèle',
     'planner.startEmpty': 'Un mariage vide',
     'planner.templateMissing':
-        '« {name} » est prêt à être organisé. Le modèle choisi est introuvable : le mariage commence donc vide.'
+        '« {name} » est prêt à être organisé. Le modèle choisi est introuvable : le mariage commence donc vide.',
+    'nav.activity': 'Activité',
+    'activity.title': 'Activité',
+    'activity.heading': '*Activité*',
+    'activity.subtitle': 'Qui a changé quoi dans ce mariage, et quand.',
+    'activity.empty': 'Aucun changement pour l’instant. Tout ce qui est ajouté, modifié ou supprimé apparaît ici.',
+    'activity.older': 'Changements plus anciens',
+    'activity.newest': 'Revenir aux derniers changements'
 };
