@@ -4,14 +4,15 @@ Things only you can do. I remove each one once it's done, so everything in the l
 
 Nothing here stops me building.
 
-## 1. Merge the two ready PRs
+## 1. Merge the ready PRs, in this order
 
-Both have been reviewed, fixed and tested. Merge **#37 first**. After that, #38 briefly shows a conflict in `notes.txt`. I watch for the merge and fix it within minutes, then merge #38 too. If GitHub shows any other conflict, tell me instead of using its editor.
+All have been reviewed, fixed and tested. Merge them **one at a time, in the order below**. After each merge, the next one may briefly show a conflict in `notes.txt` or `README.md`: I watch for the merge and fix it within minutes, then merge the next. If GitHub shows any other conflict, tell me instead of using its editor.
 
 - [Timowhit/Wedding#37](https://github.com/Timowhit/Wedding/pull/37): day-of mode, the event-day schedule as big "Mark done" buttons on a phone. It adds migration `031`.
 - [Timowhit/Wedding#38](https://github.com/Timowhit/Wedding/pull/38): budget "what if": try other plans, guest counts and a cost per guest, see the total, and keep the plans if you like them.
+- [Timowhit/Wedding#40](https://github.com/Timowhit/Wedding/pull/40): planner time tracking (Planner → Time): hours per client wedding, with an hourly rate and the amount to bill. It adds migration `032`.
 
-Then delete the branches `dayof` and `whatif` on GitHub (and `compare` and `ics` if they are still there).
+Then delete the branches `dayof`, `whatif` and `time` on GitHub (and `compare` and `ics` if they are still there).
 
 ## 2. Update the Render database
 
@@ -29,7 +30,7 @@ git pull origin main
 npm run migrate
 ```
 
-It adds every migration up to `031` that Render doesn't have yet (`030` from #36 and `031` from #37, if you haven't run it since).
+It adds every migration up to `032` that Render doesn't have yet (`030` from #36, `031` from #37 and `032` from #40).
 
 ## 3. (Optional) Turn on reminder emails
 
