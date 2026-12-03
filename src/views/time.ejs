@@ -1,0 +1,129 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'time.heading', subtitle: 'time.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (weddings.length === 0) { %>
+        <p class="empty-state"><span aria-hidden="true">⏱️</span> <%= t('time.noWeddings') %> <a href="/planner"><%= t('nav.allWeddings') %></a></p>
+    <% } else { %>
+        <%- include('partials/add-panel-start', { id: 'log-time', labelKey: 'time.add', open: entries.length === 0 || entryForm.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: entryForm.errors, id: 'time-errors' }) %>
+            <form method="post" action="/time" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/return-to') %>
+                <div class="field">
+                    <label for="wedding_id"><%= t('field.wedding_id') %></label>
+                    <select id="wedding_id" name="wedding_id" <%- fieldState(entryForm.errors, 'wedding_id', 'time-errors') %>>
+                        <% weddings.forEach((w) => { %>
+                            <option value="<%= w.id %>" <%= w.id === entryForm.values.wedding_id ? 'selected' : '' %>><%= w.name %><%= w.archived ? ` (${t('time.archived')})` : '' %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="worked_on"><%= t('field.worked_on') %></label>
+                    <input type="date" id="worked_on" name="worked_on" required min="1900-01-01" max="2100-12-31" value="<%= entryForm.values.worked_on %>"
+                           <%- fieldState(entryForm.errors, 'worked_on', 'time-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="hours"><%= t('field.hours') %></label>
+                    <input type="text" inputmode="decimal" id="hours" name="hours" required maxlength="5" value="<%= entryForm.values.hours %>"
+                           placeholder="1:30" <%- fieldState(entryForm.errors, 'hours', 'time-errors', 'hours-hint') %>>
+                    <p class="hint" id="hours-hint"><%= t('time.hoursHint') %></p>
+                </div>
+                <div class="field field--wide">
+                    <label for="note"><%= t('field.note') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="note" name="note" maxlength="<%= noteMax %>" value="<%= entryForm.values.note %>"
+                           placeholder="<%= t('time.notePlaceholder') %>" <%- fieldState(entryForm.errors, 'note', 'time-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('time.addSubmit') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+
+        <form method="get" action="/time" class="filter-bar">
+            <div class="filter-select">
+                <label for="filter-wedding"><%= t('field.wedding_id') %></label>
+                <select id="filter-wedding" name="wedding" data-autosubmit>
+                    <option value=""><%= t('time.allWeddings') %></option>
+                    <% weddings.forEach((w) => { %><option value="<%= w.id %>" <%= w.id === filters.wedding ? 'selected' : '' %>><%= w.name %></option><% }); %>
+                </select>
+            </div>
+            <div class="filter-select">
+                <label for="filter-month"><%= t('time.month') %></label>
+                <select id="filter-month" name="month" data-autosubmit>
+                    <% monthOptions.forEach((month) => { %><option value="<%= month %>" <%= month === filters.month ? 'selected' : '' %>><%= formatMonth(month) %></option><% }); %>
+                    <option value="<%= allMonths %>" <%= filters.month === allMonths ? 'selected' : '' %>><%= t('time.allMonths') %></option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-ghost btn-small"><%= t('filter.apply') %></button>
+        </form>
+
+        <section class="card" aria-labelledby="time-totals-heading">
+            <h2 class="card-title" id="time-totals-heading"><%= filters.month === allMonths ? t('time.totalsAll') : t('time.totalsIn', { month: formatMonth(filters.month) }) %></h2>
+            <% if (totals.length === 0) { %>
+                <p class="hint"><%= t('time.empty') %></p>
+            <% } else { %>
+                <div class="table-scroll">
+                    <table class="time-totals">
+                        <thead><tr><th scope="col"><%= t('field.wedding_id') %></th><th scope="col"><%= t('field.hours') %></th><th scope="col"><%= t('field.rate') %></th><th scope="col"><%= t('time.toBill') %></th></tr></thead>
+                        <tbody>
+                            <% totals.forEach((row) => { %>
+                                <tr>
+                                    <th scope="row"><%= row.wedding_name %></th>
+                                    <td><%= formatDuration(row.minutes) %></td>
+                                    <td><%= row.rate === null ? '—' : t('time.perHour', { rate: formatCurrency(row.rate) }) %></td>
+                                    <td><%= row.amount === null ? '—' : formatCurrency(row.amount) %></td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                        <% if (totals.length > 1) { %>
+                            <tfoot><tr><th scope="row"><%= t('time.total') %></th><td><%= formatDuration(totalMinutes) %></td><td></td><td></td></tr></tfoot>
+                        <% } %>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+
+        <% if (entries.length > 0) { %>
+            <section aria-labelledby="time-entries-heading">
+                <h2 class="section-heading" id="time-entries-heading"><%= t('time.entries') %></h2>
+                <ul class="item-list">
+                    <% entries.forEach((entry) => { %>
+                        <li class="item-card">
+                            <div class="item-info">
+                                <p class="item-name"><%= formatDuration(entry.minutes) %> · <%= entry.wedding_name %></p>
+                                <p class="item-meta"><span><%= formatDate(entry.worked_on) %></span><% if (entry.note) { %><span><%= entry.note %></span><% } %></p>
+                            </div>
+                            <%- include('partials/row-actions', { deleteAction: `/time/${entry.id}/delete`, name: t('time.entryName', { duration: formatDuration(entry.minutes), date: formatDate(entry.worked_on) }) }) %>
+                        </li>
+                    <% }); %>
+                </ul>
+            </section>
+        <% } %>
+
+        <details class="disclosure card" <%= rateForm ? 'open' : '' %>>
+            <summary><%= t('time.rates') %></summary>
+            <p class="hint"><%= t('time.ratesHint') %></p>
+            <% if (rateForm) { %><%- include('partials/form-errors', { errors: rateForm.errors, id: 'rate-errors' }) %><% } %>
+            <ul class="category-manage">
+                <% weddings.filter((w) => !filters.wedding || w.id === filters.wedding).forEach((w) => { const failed = rateForm && rateForm.weddingId === w.id; %>
+                    <li class="category-manage__row">
+                        <form method="post" action="/time/rates" class="inline-form category-manage__plan">
+                            <%- include('partials/csrf-field') %>
+                            <%- include('partials/return-to') %>
+                            <input type="hidden" name="wedding_id" value="<%= w.id %>">
+                            <label for="rate-<%= w.id %>" class="category-manage__name"><%= w.name %><span class="visually-hidden"> · <%= t('field.rate') %></span></label>
+                            <input type="text" inputmode="decimal" id="rate-<%= w.id %>" name="rate" maxlength="12"
+                                   value="<%= failed ? rateForm.values.rate : (w.rate ?? '') %>" placeholder="<%= t('time.ratePlaceholder') %>"
+                                   <%- failed ? fieldState(rateForm.errors, 'rate', 'rate-errors') : '' %>>
+                            <button type="submit" class="btn btn-secondary btn-small" aria-label="<%= t('time.saveRateNamed', { name: w.name }) %>"><%= t('time.saveRate') %></button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        </details>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

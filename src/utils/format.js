@@ -94,4 +94,15 @@ const formatTime = (value, lang) => {
     }).format(new Date(Date.UTC(2000, 0, 1, hours, minutes)));
 };
 
-export { formatCurrency, formatDate, formatShortDate, formatTime, toIsoDate, daysUntil };
+/**
+ * A month written as YYYY-MM, as words ("December 2026", "diciembre de 2026").
+ * @param {string} month
+ * @param {string} lang
+ * @returns {string}
+ */
+const formatMonth = (month, lang) =>
+    new Intl.DateTimeFormat(LOCALES[lang] ?? LOCALES.en, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(
+        new Date(`${month}-01T00:00:00Z`)
+    );
+
+export { formatCurrency, formatDate, formatShortDate, formatMonth, formatTime, toIsoDate, daysUntil };

@@ -280,6 +280,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /search',
             'GET /settings',
             'GET /templates',
+            'GET /time',
             'POST /library/messages',
             'POST /library/messages/:id/delete',
             'POST /library/messages/:id/edit',
@@ -295,7 +296,10 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/profile',
             'POST /settings/reminders',
             'POST /templates/:id/delete',
-            'POST /templates/:id/rename'
+            'POST /templates/:id/rename',
+            'POST /time',
+            'POST /time/:id/delete',
+            'POST /time/rates'
         ];
         const optional = routes
             .filter((r) => r.layer.route.stack.some((s) => s.name === 'loadOptionalWedding'))
