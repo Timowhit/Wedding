@@ -1,0 +1,71 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'whatIf.heading', subtitle: 'whatIf.subtitle' }) %>
+    <%- include('partials/flash') %>
+    <p class="back-link"><a href="/budget"><%= t('whatIf.back') %></a></p>
+
+    <% if (totals) { %>
+        <section class="card" aria-labelledby="what-if-result-heading">
+            <h2 class="card-title" id="what-if-result-heading"><%= t('whatIf.result') %></h2>
+            <dl class="what-if__totals">
+                <div><dt><%= t('whatIf.plannedNow') %></dt><dd><%= formatCurrency(totals.plannedNow) %></dd></div>
+                <% if (totals.perGuestTotal > 0) { %>
+                    <div><dt><%= t('whatIf.perGuestLine', { guests: tried.guests, amount: formatCurrency(tried.perGuest) }) %></dt><dd><%= formatCurrency(totals.perGuestTotal) %></dd></div>
+                <% } %>
+                <div class="what-if__total"><dt><%= t('whatIf.total') %></dt><dd><%= formatCurrency(totals.total) %></dd></div>
+                <div><dt><%= t('whatIf.committed') %></dt><dd><%= formatCurrency(committed) %></dd></div>
+            </dl>
+            <p>
+                <% if (totals.difference > 0) { %><%= t('whatIf.more', { amount: formatCurrency(totals.difference) }) %>
+                <% } else if (totals.difference < 0) { %><%= t('whatIf.less', { amount: formatCurrency(-totals.difference) }) %>
+                <% } else { %><%= t('whatIf.same') %><% } %>
+            </p>
+            <% if (limit > 0) { %>
+                <% const left = Math.round((limit - totals.total) * 100) / 100; %>
+                <p class="<%= left < 0 ? 'text-danger' : '' %>"><strong>
+                    <%= left < 0 ? t('whatIf.over', { amount: formatCurrency(-left), limit: formatCurrency(limit) }) : t('whatIf.under', { amount: formatCurrency(left), limit: formatCurrency(limit) }) %>
+                </strong></p>
+            <% } %>
+            <% if (canEdit) { %>
+                <form method="post" action="/budget/what-if" class="what-if__keep">
+                    <%- include('partials/csrf-field') %>
+                    <% categories.forEach((category) => { %><input type="hidden" name="<%= category.field %>" value="<%= values.plans[category.id] %>"><% }); %>
+                    <button type="submit" class="btn btn-secondary"><%= t('whatIf.keep') %></button>
+                    <p class="hint"><%= t('whatIf.keepHint') %></p>
+                </form>
+            <% } %>
+        </section>
+    <% } %>
+
+    <section class="card" aria-labelledby="what-if-form-heading">
+        <h2 class="card-title" id="what-if-form-heading"><%= t('whatIf.try') %></h2>
+        <%- include('partials/form-errors', { errors, id: 'what-if-errors' }) %>
+        <form method="get" action="/budget/what-if" class="form-grid">
+            <div class="form-field">
+                <label for="guests"><%= t('whatIf.guests') %></label>
+                <input type="text" inputmode="numeric" id="guests" name="guests" maxlength="6" value="<%= values.guests %>" <%- fieldState(errors, 'guests', 'what-if-errors') %>>
+            </div>
+            <div class="form-field">
+                <label for="per_guest"><%= t('whatIf.perGuest') %></label>
+                <input type="text" inputmode="decimal" id="per_guest" name="per_guest" maxlength="16" value="<%= values.per_guest %>" <%- fieldState(errors, 'per_guest', 'what-if-errors', 'per-guest-hint') %>>
+                <p class="hint" id="per-guest-hint"><%= t('whatIf.perGuestHint') %></p>
+            </div>
+            <fieldset class="what-if__plans">
+                <legend><%= t('whatIf.plans') %></legend>
+                <% categories.forEach((category) => { %>
+                    <div class="form-field">
+                        <label for="<%= category.field %>"><%= category.label %></label>
+                        <input type="text" inputmode="decimal" id="<%= category.field %>" name="<%= category.field %>" maxlength="16" value="<%= values.plans[category.id] %>" <%- fieldState(errors, category.field, 'what-if-errors') %>>
+                    </div>
+                <% }); %>
+            </fieldset>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><%= t('whatIf.submit') %></button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

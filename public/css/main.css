@@ -4152,3 +4152,52 @@ input[type='color'] {
     width: 1.25rem;
     height: 1.25rem;
 }
+
+/* Budget "what if" ------------------------------------------------------------------------------- */
+
+.budget__what-if {
+    margin: 0 0 var(--space-3);
+}
+
+.what-if__totals {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+}
+
+.what-if__totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.what-if__totals dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.what-if__total {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 1.125rem;
+}
+
+.what-if__plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    grid-column: 1 / -1;
+}
+
+.what-if__plans legend {
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+}
+
+.what-if__keep {
+    margin-top: var(--space-3);
+}

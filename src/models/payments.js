@@ -374,7 +374,29 @@ const deletePayment = async (id, weddingId) => {
     return result.rows[0] ?? null;
 };
 
+const CENTS_PER_UNIT = 100;
+const toCents = (amount) => Math.round((amount ?? 0) * CENTS_PER_UNIT);
+
+/**
+ * The totals of a "what if": the tried category plans plus guests × cost per guest, next to the
+ * saved plans, worked out in whole cents so no fraction of a cent creeps in.
+ * @param {{plans: Array<{planned: number|null}>, savedPlans: Array<number|null>, guests: number|null, perGuest: number|null}} tried
+ * @returns {{perGuestTotal: number, total: number, plannedNow: number, difference: number}}
+ */
+const whatIfTotals = ({ plans, savedPlans, guests, perGuest }) => {
+    const perGuestCents = guests !== null && perGuest !== null ? guests * toCents(perGuest) : 0;
+    const totalCents = plans.reduce((sum, row) => sum + toCents(row.planned), 0) + perGuestCents;
+    const nowCents = savedPlans.reduce((sum, planned) => sum + toCents(planned), 0);
+    return {
+        perGuestTotal: perGuestCents / CENTS_PER_UNIT,
+        total: totalCents / CENTS_PER_UNIT,
+        plannedNow: nowCents / CENTS_PER_UNIT,
+        difference: (totalCents - nowCents) / CENTS_PER_UNIT
+    };
+};
+
 export {
+    whatIfTotals,
     findVendorMoney,
     findMoneySummary,
     findContractRows,
