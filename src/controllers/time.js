@@ -29,6 +29,8 @@ const filtersSentFrom = (req) => Object.fromEntries(new URL(backTo(req, '/time')
 const renderTime = async (req, res, { status = 200, entryForm, rateForm = null, filterSource = req.query } = {}) => {
     const userId = req.session.user.id;
     const weddings = await findTimeWeddings(userId);
+    // A re-rendered form goes back where it came from, not to the bare URL it was posted to.
+    if (req.method === 'POST') res.locals.currentUrl = backTo(req, '/time');
     const filters = {
         wedding: readChoice(
             filterSource.wedding,
@@ -48,10 +50,12 @@ const renderTime = async (req, res, { status = 200, entryForm, rateForm = null, 
         .filter((month) => month !== ALL_MONTHS)
         .sort()
         .reverse();
-    const activeWedding = weddings.find((wedding) => wedding.id === req.wedding?.id);
+    const loggable = weddings.filter((wedding) => wedding.member);
+    const activeWedding = loggable.find((wedding) => wedding.id === req.wedding?.id);
     res.status(status).render('time', {
         title: req.t('time.title'),
         weddings,
+        loggable,
         entries,
         totals,
         totalMinutes: totals.reduce((sum, row) => sum + row.minutes, 0),
@@ -62,7 +66,8 @@ const renderTime = async (req, res, { status = 200, entryForm, rateForm = null, 
         rateForm,
         entryForm: entryForm ?? {
             values: {
-                wedding_id: filters.wedding ?? activeWedding?.id ?? weddings[0]?.id ?? '',
+                wedding_id:
+                    loggable.find((w) => w.id === filters.wedding)?.id ?? activeWedding?.id ?? loggable[0]?.id ?? '',
                 worked_on: todayIso(),
                 hours: '',
                 note: ''
@@ -80,7 +85,7 @@ const processNewTimeEntry = async (req, res) => {
     const weddings = await findTimeWeddings(req.session.user.id);
     const { values, data, errors } = validateTimeEntry(
         req.body,
-        weddings.map((wedding) => wedding.id)
+        weddings.filter((wedding) => wedding.member).map((wedding) => wedding.id)
     );
     if (errors.length === 0 && (await createTimeEntry(req.session.user.id, data))) {
         setFlash(req, 'success', 'time.logged');

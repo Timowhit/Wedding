@@ -6,6 +6,7 @@ const MINUTES_PER_HOUR = 60;
 const NOTE_MAX = 500;
 const DECIMAL_HOURS = /^\d{1,2}(?:[.,]\d{1,2})?$/;
 const CLOCK_HOURS = /^(\d{1,2}):([0-5]\d)$/;
+const DECIMAL_COMMA = /^\d+,\d{1,2}$/;
 
 /**
  * Hours typed as "1.5", "1,5" or "1:30", in minutes; null when it is neither.
@@ -55,7 +56,9 @@ const validateTimeEntry = (body = {}, weddingIds = []) => {
 const validateHourlyRate = (body = {}) => {
     const values = { rate: readText(body.rate) };
     const { errors, fail } = collectErrors();
-    const rate = values.rate === '' ? null : parseMoney(values.rate);
+    // "45,50" is a decimal comma (as the hours field accepts), not a thousands separator.
+    const text = DECIMAL_COMMA.test(values.rate) ? values.rate.replace(',', '.') : values.rate;
+    const rate = text === '' ? null : parseMoney(text);
     if (values.rate !== '' && rate === null) fail('rate', 'validation.amount');
     return { values, data: { rate }, errors };
 };

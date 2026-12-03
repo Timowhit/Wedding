@@ -1707,6 +1707,7 @@ export default {
     'time.noWeddings': 'Primeiro adicione o casamento de um cliente e depois registre suas horas nele.',
     'time.add': 'Registrar tempo',
     'time.addSubmit': 'Registrar tempo',
+    'time.leftWedding': 'você não é mais membro',
     'time.archived': 'arquivado',
     'time.hoursHint': 'Como 1,5 ou 1:30 (até 24 horas).',
     'time.notePlaceholder': 'Visita ao local, ligações, e-mails…',

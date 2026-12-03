@@ -152,6 +152,49 @@ describe('planner time tracking: hours per client wedding', { skip: skipWithoutD
     it('the planner dashboard shows this month’s hours on each wedding card', async () => {
         const text = textOf((await pia.get('/planner')).body);
         assert.match(text, /Time this month 1h 30m/);
-        assert.match((await pia.get('/planner')).body, /href="\/time"/);
+        assert.match((await pia.get('/planner')).body, new RegExp(`href="/time\\?wedding=${rivera}"`));
+    });
+
+    it('a rate can be large, or written with a decimal comma', async () => {
+        assert.equal((await pia.post('/time/rates', { wedding_id: chen, rate: '100000000' })).status, 302);
+        assert.equal((await pia.post('/time/rates', { wedding_id: chen, rate: '45,50' })).status, 302);
+        const rate = await one(`SELECT rate::float AS r FROM time_rates WHERE wedding_id = $1;`, [chen]);
+        assert.equal(rate.r, 45.5);
+    });
+
+    it('filters survive a form that failed and was sent again', async () => {
+        const filtered = `/time?wedding=${chen}&month=${lastMonth}`;
+        const bad = await pia.post('/time', {
+            wedding_id: chen,
+            worked_on: `${lastMonth}-10`,
+            hours: '1:75',
+            return_to: filtered
+        });
+        assert.equal(bad.status, 400);
+        const returnTo = bad.body.match(/name="return_to" value="([^"]+)"/)[1].replace(/&amp;/g, '&');
+        assert.equal(returnTo, filtered);
+        const good = await pia.post('/time', {
+            wedding_id: chen,
+            worked_on: `${lastMonth}-10`,
+            hours: '1:15',
+            return_to: returnTo
+        });
+        assert.equal(good.location, filtered);
+    });
+
+    it('hours stay visible, with their rate, after the planner leaves a wedding; no new time can be logged there', async () => {
+        await pia.post('/time/rates', { wedding_id: chen, rate: '60' });
+        await q(
+            `DELETE FROM wedding_members WHERE wedding_id = $1 AND user_id = (SELECT id FROM users WHERE email = 'pia@example.com');`,
+            [chen]
+        );
+        const text = textOf((await pia.get('/time?month=all')).body);
+        assert.match(text, /Kick-off/);
+        assert.match(text, /Chen wedding \(no longer a member\) 2h 15m \$60\.00 \/ hour \$135\.00/);
+        const page = await pia.get('/time');
+        assert.doesNotMatch(page.body.match(/<select id="wedding_id"[\s\S]*?<\/select>/)[0], new RegExp(chen));
+        const refused = await pia.post('/time', { wedding_id: chen, worked_on: `${month}-03`, hours: '1' });
+        assert.equal(refused.status, 400);
+        assert.equal((await pete.post('/time/rates', { wedding_id: chen, rate: '1' })).status, 404, 'not someone else');
     });
 });

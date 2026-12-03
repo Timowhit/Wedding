@@ -8,6 +8,7 @@
     <% if (weddings.length === 0) { %>
         <p class="empty-state"><span aria-hidden="true">⏱️</span> <%= t('time.noWeddings') %> <a href="/planner"><%= t('nav.allWeddings') %></a></p>
     <% } else { %>
+        <% if (loggable.length > 0) { %>
         <%- include('partials/add-panel-start', { id: 'log-time', labelKey: 'time.add', open: entries.length === 0 || entryForm.errors.length > 0 }) %>
             <%- include('partials/form-errors', { errors: entryForm.errors, id: 'time-errors' }) %>
             <form method="post" action="/time" class="form-grid">
@@ -16,7 +17,7 @@
                 <div class="field">
                     <label for="wedding_id"><%= t('field.wedding_id') %></label>
                     <select id="wedding_id" name="wedding_id" <%- fieldState(entryForm.errors, 'wedding_id', 'time-errors') %>>
-                        <% weddings.forEach((w) => { %>
+                        <% loggable.forEach((w) => { %>
                             <option value="<%= w.id %>" <%= w.id === entryForm.values.wedding_id ? 'selected' : '' %>><%= w.name %><%= w.archived ? ` (${t('time.archived')})` : '' %></option>
                         <% }); %>
                     </select>
@@ -40,13 +41,14 @@
                 <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('time.addSubmit') %></button></div>
             </form>
         <%- include('partials/add-panel-end') %>
+        <% } %>
 
         <form method="get" action="/time" class="filter-bar">
             <div class="filter-select">
                 <label for="filter-wedding"><%= t('field.wedding_id') %></label>
                 <select id="filter-wedding" name="wedding" data-autosubmit>
                     <option value=""><%= t('time.allWeddings') %></option>
-                    <% weddings.forEach((w) => { %><option value="<%= w.id %>" <%= w.id === filters.wedding ? 'selected' : '' %>><%= w.name %></option><% }); %>
+                    <% weddings.forEach((w) => { %><option value="<%= w.id %>" <%= w.id === filters.wedding ? 'selected' : '' %>><%= w.name %><%= w.member ? '' : ` (${t('time.leftWedding')})` %></option><% }); %>
                 </select>
             </div>
             <div class="filter-select">
@@ -70,7 +72,7 @@
                         <tbody>
                             <% totals.forEach((row) => { %>
                                 <tr>
-                                    <th scope="row"><%= row.wedding_name %></th>
+                                    <th scope="row"><%= row.wedding_name %><% if (!row.member) { %> <span class="hint">(<%= t('time.leftWedding') %>)</span><% } %></th>
                                     <td><%= formatDuration(row.minutes) %></td>
                                     <td><%= row.rate === null ? '—' : t('time.perHour', { rate: formatCurrency(row.rate) }) %></td>
                                     <td><%= row.amount === null ? '—' : formatCurrency(row.amount) %></td>

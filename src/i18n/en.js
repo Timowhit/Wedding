@@ -1744,6 +1744,7 @@ export default {
     'time.noWeddings': 'Add a client wedding first, then log your hours on it.',
     'time.add': 'Log time',
     'time.addSubmit': 'Log time',
+    'time.leftWedding': 'no longer a member',
     'time.archived': 'archived',
     'time.hoursHint': 'Like 1.5 or 1:30 (up to 24 hours).',
     'time.notePlaceholder': 'Venue visit, calls, emails…',

@@ -1,22 +1,26 @@
 import db from './db.js';
 
-// The weddings a planner can log time on: their memberships, never one where they are a vendor.
-const MY_WEDDINGS = `SELECT w.id, w.name, w.archived_at, wm.hourly_rate
-                     FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
-                     WHERE wm.user_id = $1 AND wm.role <> 'vendor'`;
+// New time goes only on weddings the planner is a member of, never one where they are a vendor.
+const IS_MEMBER = `EXISTS (SELECT 1 FROM wedding_members wm
+                           WHERE wm.wedding_id = w.id AND wm.user_id = $1 AND wm.role <> 'vendor')`;
+// Weddings they have logged time on stay listed after they leave, so the work can still be billed.
+const HAS_ENTRIES = `EXISTS (SELECT 1 FROM time_entries te WHERE te.wedding_id = w.id AND te.user_id = $1)`;
 // Filters shared by the list and the totals: $2 one wedding or null, $3 a month (YYYY-MM) or null.
 const FILTERS = `($2::uuid IS NULL OR t.wedding_id = $2)
                  AND ($3::text IS NULL OR to_char(t.worked_on, 'YYYY-MM') = $3)`;
 
 /**
- * The weddings a person can log time on, active ones first, with their hourly rate there.
+ * The weddings a person can log time on (member: true), and those they have left but logged
+ * time on, with their hourly rate on each; current ones first.
  * @param {string} userId
- * @returns {Promise<Array<{id: string, name: string, archived: boolean, rate: number|null}>>}
+ * @returns {Promise<Array<{id: string, name: string, archived: boolean, member: boolean, rate: number|null}>>}
  */
 const findTimeWeddings = async (userId) => {
     const result = await db.query(
-        `SELECT id, name, archived_at IS NOT NULL AS archived, hourly_rate::float AS rate
-         FROM (${MY_WEDDINGS}) mine ORDER BY archived_at IS NOT NULL, lower(name);`,
+        `SELECT w.id, w.name, w.archived_at IS NOT NULL AS archived, ${IS_MEMBER} AS member, r.rate::float AS rate
+         FROM weddings w LEFT JOIN time_rates r ON r.wedding_id = w.id AND r.user_id = $1
+         WHERE ${IS_MEMBER} OR ${HAS_ENTRIES}
+         ORDER BY ${IS_MEMBER} DESC, w.archived_at IS NOT NULL, lower(w.name);`,
         [userId]
     );
     return result.rows;
@@ -30,9 +34,9 @@ const findTimeWeddings = async (userId) => {
  */
 const findTimeEntries = async (userId, { weddingId = null, month = null } = {}) => {
     const result = await db.query(
-        `SELECT t.id, t.wedding_id, mine.name AS wedding_name, to_char(t.worked_on, 'YYYY-MM-DD') AS worked_on,
+        `SELECT t.id, t.wedding_id, w.name AS wedding_name, to_char(t.worked_on, 'YYYY-MM-DD') AS worked_on,
                 t.minutes, t.note
-         FROM time_entries t JOIN (${MY_WEDDINGS}) mine ON mine.id = t.wedding_id
+         FROM time_entries t JOIN weddings w ON w.id = t.wedding_id
          WHERE t.user_id = $1 AND ${FILTERS}
          ORDER BY t.worked_on DESC, t.created_at DESC;`,
         [userId, weddingId, month]
@@ -45,17 +49,17 @@ const findTimeEntries = async (userId, { weddingId = null, month = null } = {}) 
  * (worked out in the database, rounded to the cent).
  * @param {string} userId
  * @param {{weddingId?: string|null, month?: string|null}} [filters]
- * @returns {Promise<Array<{wedding_id: string, wedding_name: string, minutes: number, rate: number|null, amount: number|null}>>}
+ * @returns {Promise<Array<{wedding_id: string, wedding_name: string, member: boolean, minutes: number, rate: number|null, amount: number|null}>>}
  */
 const findTimeTotals = async (userId, { weddingId = null, month = null } = {}) => {
     const result = await db.query(
-        `SELECT t.wedding_id, mine.name AS wedding_name, SUM(t.minutes)::int AS minutes,
-                mine.hourly_rate::float AS rate,
-                ROUND(SUM(t.minutes) * mine.hourly_rate / 60, 2)::float AS amount
-         FROM time_entries t JOIN (${MY_WEDDINGS}) mine ON mine.id = t.wedding_id
+        `SELECT t.wedding_id, w.name AS wedding_name, ${IS_MEMBER} AS member, SUM(t.minutes)::int AS minutes,
+                r.rate::float AS rate, ROUND(SUM(t.minutes) * r.rate / 60, 2)::float AS amount
+         FROM time_entries t JOIN weddings w ON w.id = t.wedding_id
+              LEFT JOIN time_rates r ON r.wedding_id = t.wedding_id AND r.user_id = $1
          WHERE t.user_id = $1 AND ${FILTERS}
-         GROUP BY t.wedding_id, mine.name, mine.hourly_rate
-         ORDER BY lower(mine.name);`,
+         GROUP BY t.wedding_id, w.id, w.name, r.rate
+         ORDER BY lower(w.name);`,
         [userId, weddingId, month]
     );
     return result.rows;
@@ -105,15 +109,19 @@ const deleteTimeEntry = async (id, userId) => {
 };
 
 /**
- * Sets or clears (null) the person's hourly rate for a wedding they are a non-vendor member of.
+ * Sets or clears (null) the person's hourly rate for a wedding they are a non-vendor member of,
+ * or have logged time on.
  * @param {string} userId
  * @param {string} weddingId
  * @param {number|null} rate
  * @returns {Promise<boolean>} false when the wedding is not one of theirs.
+ * @throws {Error} 22003 (numeric_value_out_of_range) above NUMERIC(12,2) (the validator prevents it).
  */
 const setHourlyRate = async (userId, weddingId, rate) => {
     const result = await db.query(
-        `UPDATE wedding_members SET hourly_rate = $3 WHERE user_id = $1 AND wedding_id = $2 AND role <> 'vendor';`,
+        `INSERT INTO time_rates (user_id, wedding_id, rate)
+         SELECT $1, w.id, $3 FROM weddings w WHERE w.id = $2 AND (${IS_MEMBER} OR ${HAS_ENTRIES})
+         ON CONFLICT (user_id, wedding_id) DO UPDATE SET rate = EXCLUDED.rate;`,
         [userId, weddingId, rate]
     );
     return result.rowCount > 0;

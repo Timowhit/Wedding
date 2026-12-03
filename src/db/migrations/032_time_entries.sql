@@ -1,7 +1,8 @@
 -- ============================================================
 --  032: planner time tracking
 --  Hours a planner works on a client wedding, private to that planner, and an optional
---  hourly rate per wedding (on their membership) to turn the hours into an amount to bill.
+--  hourly rate per wedding to turn the hours into an amount to bill. Both are the planner's own:
+--  they stay (read-only for new time) after the planner leaves the wedding, to bill for work done.
 --  Only adds things. Safe to run more than once.
 -- ============================================================
 
@@ -15,5 +16,11 @@ CREATE TABLE IF NOT EXISTS time_entries (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS time_entries_user_idx ON time_entries (user_id, worked_on DESC);
+CREATE INDEX IF NOT EXISTS time_entries_wedding_idx ON time_entries (wedding_id);
 
-ALTER TABLE wedding_members ADD COLUMN IF NOT EXISTS hourly_rate NUMERIC(10,2) CHECK (hourly_rate >= 0);
+CREATE TABLE IF NOT EXISTS time_rates (
+  user_id     UUID          NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  wedding_id  UUID          NOT NULL REFERENCES weddings(id) ON DELETE CASCADE,
+  rate        NUMERIC(12,2) CHECK (rate >= 0),
+  PRIMARY KEY (user_id, wedding_id)
+);
