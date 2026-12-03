@@ -1787,7 +1787,7 @@ export default {
     'activity.subtitle': 'Who changed what in this wedding, and when.',
     'activity.empty': 'No changes yet. Everything people add, change or remove shows up here.',
     'activity.older': 'Older changes',
-    'activity.newest': 'Back to the newest changes'
+    'activity.newest': 'Back to the newest changes',
     'nav.time': 'Time',
     'planner.timeThisMonth': 'Time this month',
     'field.wedding_id': 'Wedding',

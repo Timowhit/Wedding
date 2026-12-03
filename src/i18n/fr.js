@@ -1771,7 +1771,7 @@ export default {
     'activity.subtitle': 'Qui a changé quoi dans ce mariage, et quand.',
     'activity.empty': 'Aucun changement pour l’instant. Tout ce qui est ajouté, modifié ou supprimé apparaît ici.',
     'activity.older': 'Changements plus anciens',
-    'activity.newest': 'Revenir aux derniers changements'
+    'activity.newest': 'Revenir aux derniers changements',
     'nav.time': 'Temps',
     'planner.timeThisMonth': 'Temps ce mois-ci',
     'field.wedding_id': 'Mariage',

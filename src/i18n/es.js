@@ -1802,7 +1802,7 @@ export default {
     'activity.subtitle': 'Quién cambió qué en esta boda, y cuándo.',
     'activity.empty': 'Todavía no hay cambios. Aquí aparece todo lo que se agrega, cambia o elimina.',
     'activity.older': 'Cambios anteriores',
-    'activity.newest': 'Volver a los cambios más recientes'
+    'activity.newest': 'Volver a los cambios más recientes',
     'nav.time': 'Tiempo',
     'planner.timeThisMonth': 'Tiempo este mes',
     'field.wedding_id': 'Boda',
