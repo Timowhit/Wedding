@@ -156,6 +156,25 @@ const setCategoryPlanned = async (id, weddingId, planned) => {
 };
 
 /**
+ * Saves several categories' plans at once (from "what if"): all of them or none.
+ * @param {string} weddingId
+ * @param {Array<{id: string, planned: number|null}>} plans - Already validated; ids not in this wedding are skipped.
+ * @returns {Promise<number>} How many categories were updated.
+ */
+const setCategoryPlans = (weddingId, plans) =>
+    withTransaction(async (client) => {
+        let updated = 0;
+        for (const { id, planned } of plans) {
+            const result = await client.query(
+                'UPDATE budget_categories SET planned = $3 WHERE id = $1 AND wedding_id = $2;',
+                [id, weddingId, planned]
+            );
+            updated += result.rowCount;
+        }
+        return updated;
+    });
+
+/**
  * Deletes a category and moves its expenses to Other (which can't be deleted).
  * @param {string} id
  * @param {string} weddingId
@@ -214,5 +233,6 @@ export {
     addBudgetCategory,
     addSuggestedCategories,
     setCategoryPlanned,
+    setCategoryPlans,
     deleteBudgetCategory
 };

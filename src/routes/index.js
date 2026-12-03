@@ -20,6 +20,7 @@ import {
     processSuggestedCategories,
     showBudget
 } from '../controllers/budget.js';
+import { processWhatIf, showWhatIf } from '../controllers/what-if.js';
 import {
     processDeleteTask,
     processEditTask,
@@ -128,6 +129,9 @@ import {
     showSeating
 } from '../controllers/seating.js';
 import {
+    processItemDone,
+    processResetDone,
+    showDayOf,
     processDeleteItem,
     processEditItem,
     processNewItem,
@@ -357,6 +361,9 @@ router.post('/website', editor, processWebsite);
 /* Event-day schedule ---------------------------------------------------------------------------- */
 router.get('/schedule', team, showSchedule);
 router.post('/schedule', editor, processNewItem);
+router.get('/schedule/day', team, showDayOf);
+router.post('/schedule/day/reset', editor, processResetDone);
+router.post('/schedule/:id/done', editor, processItemDone);
 router.post('/schedule/template', editor, processSaveTemplate('schedule'));
 router.post('/schedule/from-template', editor, processApplyTemplate('schedule'));
 router.get('/schedule/:id/edit', editor, showEditItem);
@@ -394,6 +401,8 @@ router.post('/seating/guests/:id', editor, processAssignGuest);
 
 /* Budget -------------------------------------------------------------------------------------- */
 router.get('/budget', member, showBudget);
+router.get('/budget/what-if', member, showWhatIf);
+router.post('/budget/what-if', editor, processWhatIf);
 router.post('/budget/limit', editor, processBudgetLimit);
 router.post('/budget/expenses', editor, processNewExpense);
 router.post('/budget/expenses/:id/delete', editor, processDeleteExpense);

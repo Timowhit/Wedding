@@ -374,7 +374,44 @@ const deletePayment = async (id, weddingId) => {
     return result.rows[0] ?? null;
 };
 
+const CENTS_PER_UNIT = 100;
+const toCents = (amount) => Math.round((amount ?? 0) * CENTS_PER_UNIT);
+
+/**
+ * The totals of a "what if": the tried category plans plus guests × cost per guest (either on top,
+ * or standing in for one category's plan), next to the saved plans and the budget limit, worked
+ * out in whole cents so no fraction of a cent creeps in.
+ * @param {{plans: Array<{id: string, planned: number|null}>, savedPlans: Array<number|null>, guests: number|null, perGuest: number|null, perGuestFor?: string|null, limit?: number}} tried
+ *   savedPlans lines up with plans; a limit of 0 means none is set.
+ * @returns {{perGuestTotal: number, total: number, plannedNow: number, difference: number, left: number|null, changed: Array<{id: string, planned: number|null, fromGuests: boolean}>}}
+ *   left: what the limit leaves (negative when over), null without a limit. changed: the plans
+ *   that differ from the saved ones, which are all that "keep" should save.
+ */
+const whatIfTotals = ({ plans, savedPlans, guests, perGuest, perGuestFor = null, limit = 0 }) => {
+    const perGuestCents = guests !== null && perGuest !== null ? guests * toCents(perGuest) : 0;
+    const replaces = perGuestCents > 0 && plans.some((row) => row.id === perGuestFor);
+    const tried = plans.map((row) => {
+        const fromGuests = replaces && row.id === perGuestFor;
+        const cents = fromGuests ? perGuestCents : row.planned === null ? null : toCents(row.planned);
+        return { id: row.id, cents, fromGuests };
+    });
+    const totalCents = tried.reduce((sum, row) => sum + (row.cents ?? 0), 0) + (replaces ? 0 : perGuestCents);
+    const nowCents = savedPlans.reduce((sum, planned) => sum + toCents(planned), 0);
+    const toAmount = (cents) => (cents === null ? null : cents / CENTS_PER_UNIT);
+    return {
+        perGuestTotal: toAmount(perGuestCents),
+        total: toAmount(totalCents),
+        plannedNow: toAmount(nowCents),
+        difference: toAmount(totalCents - nowCents),
+        left: limit > 0 ? toAmount(toCents(limit) - totalCents) : null,
+        changed: tried
+            .filter((row, index) => row.cents !== (savedPlans[index] === null ? null : toCents(savedPlans[index])))
+            .map((row) => ({ id: row.id, planned: toAmount(row.cents), fromGuests: row.fromGuests }))
+    };
+};
+
 export {
+    whatIfTotals,
     findVendorMoney,
     findMoneySummary,
     findContractRows,
