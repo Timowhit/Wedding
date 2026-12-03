@@ -121,6 +121,9 @@
                             <div><dt><%= t('nav.decisions') %></dt><dd>
                                 <%= t(w.open_decisions === 1 ? 'planner.openDecision' : 'planner.openDecisions', { count: w.open_decisions }) %><% if (w.changes_requested > 0) { %> · <%= t('planner.changesRequested', { count: w.changes_requested }) %><% } %>
                             </dd></div>
+                            <% if (timeThisMonth.has(w.id)) { %>
+                                <div><dt><%= t('planner.timeThisMonth') %></dt><dd><a href="/time?wedding=<%= w.id %>"><%= formatDuration(timeThisMonth.get(w.id)) %></a></dd></div>
+                            <% } %>
                             <% if (w.overdue_tasks > 0) { %>
                                 <div><dt><%= t('nav.checklist') %></dt><dd class="text-danger"><%= t(w.overdue_tasks === 1 ? 'planner.overdueTask' : 'planner.overdueTasks', { count: w.overdue_tasks }) %></dd></div>
                             <% } %>

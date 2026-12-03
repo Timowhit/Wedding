@@ -575,6 +575,24 @@
     window.addEventListener('online', showBanner);
     window.addEventListener('offline', showBanner);
 
+    // A form on a saved copy would act on an old page (and offline it cannot be sent at all).
+    const connectionForms = document.querySelectorAll('[data-needs-connection]');
+    const connectionHint = document.querySelector('[data-connection-hint]');
+    const updateConnectionForms = () => {
+        const blocked = isSavedCopy || !navigator.onLine;
+        connectionForms.forEach((form) => {
+            form.querySelectorAll('button, input').forEach((control) => {
+                if (control.type !== 'hidden') control.disabled = blocked;
+            });
+        });
+        if (connectionHint) connectionHint.classList.toggle('notice', blocked);
+    };
+    if (connectionForms.length > 0) {
+        updateConnectionForms();
+        window.addEventListener('online', updateConnectionForms);
+        window.addEventListener('offline', updateConnectionForms);
+    }
+
     if (body.hasAttribute('data-offline') && 'serviceWorker' in navigator) {
         /** Sends a message to the active worker; resolves with its reply, or null on timeout. */
         const ask = (message) =>

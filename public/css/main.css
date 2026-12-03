@@ -4158,6 +4158,90 @@ input[type='color'] {
     display: grid;
     gap: var(--space-2);
     margin: 0 0 var(--space-5);
+/* ---------- Time tracking ---------- */
+.table-scroll {
+    overflow-x: auto;
+}
+
+.time-totals {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.time-totals th,
+.time-totals td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.time-totals td {
+    white-space: nowrap;
+}
+
+.time-totals tfoot th,
+.time-totals tfoot td {
+    border-bottom: 0;
+    font-weight: 700;
+/* Budget "what if" ------------------------------------------------------------------------------- */
+
+.budget__what-if {
+    margin: 0 0 var(--space-3);
+}
+
+.what-if__totals {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+}
+
+.what-if__totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.what-if__totals dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.what-if__total {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 1.125rem;
+}
+
+.what-if__plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    grid-column: 1 / -1;
+}
+
+.what-if__plans legend {
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+}
+
+.what-if__keep {
+    margin-top: var(--space-3);
+/* Day-of mode: one column, big targets, the next item stands out ------------------------------- */
+
+.dayof__progress {
+    margin: var(--space-3) 0;
+    font-size: 1.125rem;
+}
+
+.dayof__list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
     padding: 0;
     list-style: none;
 }
@@ -4180,4 +4264,77 @@ input[type='color'] {
 .activity__who {
     color: var(--text-muted);
     font-size: 0.875rem;
+.dayof__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    scroll-margin-top: var(--space-6);
+}
+
+.dayof__item--next {
+    border-width: 3px;
+    border-color: var(--primary);
+}
+
+.dayof__item--done {
+    background: var(--surface-2);
+    color: var(--text-muted);
+}
+
+.dayof__item--done a {
+    color: var(--text-muted);
+}
+
+.dayof__item--done .dayof__title {
+    text-decoration: line-through;
+}
+
+.dayof__body {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.dayof__body p {
+    margin: 0 0 var(--space-1);
+}
+
+.dayof__badge {
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+}
+
+.dayof__time {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.dayof__title {
+    font-size: 1.25rem;
+}
+
+.dayof__action {
+    flex: 0 0 auto;
+}
+
+.dayof__button {
+    min-width: 7rem;
+    min-height: 3.25rem;
+    font-size: 1.125rem;
+}
+
+.dayof__reset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
 }

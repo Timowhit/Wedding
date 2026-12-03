@@ -4,14 +4,16 @@ Things only you can do. I remove each one once it's done, so everything in the l
 
 Nothing here stops me building.
 
-## 1. Merge the two ready PRs
+## 1. Merge the ready PRs, in this order
 
-Both have been reviewed, fixed and tested. Merge **#35 first**. After that, #36 briefly shows a conflict in `notes.txt`. I watch for the merge and fix it within minutes, then merge #36 too. If GitHub shows any other conflict, tell me instead of using its editor.
+All have been reviewed, fixed and tested. Merge them **one at a time, in the order below**. After each merge, the next one may briefly show a conflict in `notes.txt` or `README.md`: I watch for the merge and fix it within minutes, then merge the next. If GitHub shows any other conflict, tell me instead of using its editor.
 
-- [Timowhit/Wedding#35](https://github.com/Timowhit/Wedding/pull/35): compare vendors side by side; Accept can book the vendor at the proposal's amount.
-- [Timowhit/Wedding#36](https://github.com/Timowhit/Wedding/pull/36): "Add to calendar" (.ics) on every appointment. It adds migration `030`.
+- [Timowhit/Wedding#37](https://github.com/Timowhit/Wedding/pull/37): day-of mode, the event-day schedule as big "Mark done" buttons on a phone. It adds migration `031`.
+- [Timowhit/Wedding#38](https://github.com/Timowhit/Wedding/pull/38): budget "what if": try other plans, guest counts and a cost per guest, see the total, and keep the plans if you like them.
+- [Timowhit/Wedding#40](https://github.com/Timowhit/Wedding/pull/40): planner time tracking (Planner → Time): hours per client wedding, with an hourly rate and the amount to bill. It adds migration `032`.
+- [Timowhit/Wedding#41](https://github.com/Timowhit/Wedding/pull/41): activity log (Planning → Activity): who changed what in a wedding, and when. It adds migration `033`.
 
-Then delete the branches `compare` and `ics` on GitHub.
+Then delete the branches `dayof`, `whatif`, `time` and `activity` on GitHub (and `compare` and `ics` if they are still there).
 
 ## 2. Update the Render database
 
@@ -29,7 +31,7 @@ git pull origin main
 npm run migrate
 ```
 
-It adds every migration up to `030` that Render doesn't have yet. Also delete the branches `rsvp`, `guest-import`, `website`, `gifts`, `hotels` and `fix-main` on GitHub if they are still there.
+It adds every migration up to `033` that Render doesn't have yet (`030` from #36, `031` from #37, `032` from #40 and `033` from #41).
 
 ## 3. (Optional) Turn on reminder emails
 

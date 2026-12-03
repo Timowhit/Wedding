@@ -1,9 +1,10 @@
 import { isSupportedLanguage, languageFromHeader, translate } from '../i18n/index.js';
-import { formatCurrency, formatDate, formatShortDate, formatTime, toIsoDate } from '../utils/format.js';
+import { formatCurrency, formatDate, formatMonth, formatShortDate, formatTime, toIsoDate } from '../utils/format.js';
 
 /**
  * Chooses the page language and exposes translation/format helpers to every view:
- * `lang`, `t(key, vars)`, `formatCurrency(amount)`, `formatDate(date)`, `toIsoDate(date)`.
+ * `lang`, `t(key, vars)`, `formatCurrency(amount)`, `formatDate(date)`, `formatMonth('YYYY-MM')`,
+ * `formatDuration(minutes)`, `toIsoDate(date)`.
  *
  * Order: the logged-in user's saved language, then the visitor's choice for this session,
  * then the browser's Accept-Language header. Mount after the session and refreshSessionUser.
@@ -21,6 +22,10 @@ const setLanguage = (req, res, next) => {
     res.locals.formatDate = (value) => formatDate(value, lang);
     res.locals.formatShortDate = (value) => formatShortDate(value, lang);
     res.locals.formatTime = (value) => formatTime(value, lang);
+    res.locals.formatMonth = (month) => formatMonth(month, lang);
+    // Minutes as "3h 45m".
+    res.locals.formatDuration = (minutes) =>
+        req.t('time.duration', { hours: Math.floor(minutes / 60), minutes: String(minutes % 60).padStart(2, '0') });
     res.locals.toIsoDate = toIsoDate;
     next();
 };
