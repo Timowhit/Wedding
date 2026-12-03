@@ -6,8 +6,10 @@ import {
     updateAppointment
 } from '../models/appointments.js';
 import { findVendors } from '../models/vendors.js';
+import { cleanFileName, contentDisposition } from '../utils/file-types.js';
+import { buildIcs } from '../utils/ics.js';
 import { setFlash } from '../utils/flash.js';
-import { todayIso } from '../utils/today.js';
+import { isValidTimeZone, todayIso } from '../utils/today.js';
 import { validateAppointment } from '../validators/appointments.js';
 import { isUuid } from '../validators/common.js';
 
@@ -92,8 +94,40 @@ const processDeleteAppointment = async (req, res, next) => {
     res.redirect('/appointments');
 };
 
+/** GET /appointments/:id/calendar.ics: the appointment as a file for a phone or desktop calendar. */
+const downloadAppointmentIcs = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const appointment = await findAppointment(req.params.id, req.wedding.id);
+    const vendorId = ownVendor(req);
+    if (!appointment || (vendorId && appointment.vendor_id !== vendorId)) return next();
+    const description = [
+        appointment.attendees ? req.t('appointments.with', { names: appointment.attendees }) : null,
+        appointment.notes
+    ]
+        .filter(Boolean)
+        .join('\n\n');
+    const zone = process.env.APP_TIME_ZONE;
+    res.set({
+        'Content-Type': 'text/calendar; charset=utf-8',
+        // Inline, so a phone hands it straight to its calendar instead of saving a file.
+        'Content-Disposition': contentDisposition(
+            `${cleanFileName(appointment.title.replace(/[\\/]/g, '-'))}.ics`,
+            true
+        ),
+        // Notes and attendees: not to be kept by shared caches, or after someone leaves the wedding.
+        'Cache-Control': 'private, no-store'
+    });
+    res.send(
+        buildIcs(appointment, {
+            description: description || null,
+            timeZone: isValidTimeZone(zone) ? zone : 'UTC'
+        })
+    );
+};
+
 export {
     showAppointments,
+    downloadAppointmentIcs,
     processNewAppointment,
     showEditAppointment,
     processEditAppointment,

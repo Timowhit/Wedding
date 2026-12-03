@@ -10,6 +10,7 @@
             </p>
             <% if (appointment.attendees) { %><p class="item-meta"><%= t('appointments.with', { names: appointment.attendees }) %></p><% } %>
             <% if (appointment.notes) { %><p class="item-notes preserve-lines"><%= appointment.notes %></p><% } %>
+            <p class="item-meta"><a href="/appointments/<%= appointment.id %>/calendar.ics" aria-label="<%= t('appointments.addToCalendarNamed', { name: appointment.title }) %>"><%= t('appointments.addToCalendar') %></a></p>
             <% if (actions) { %>
                 <%- include('row-actions', { editHref: `/appointments/${appointment.id}/edit`, deleteAction: `/appointments/${appointment.id}/delete`, name: appointment.title, confirm: t('appointments.confirmDelete', { name: appointment.title }) }) %>
             <% } %>

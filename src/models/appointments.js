@@ -3,7 +3,8 @@ import db from './db.js';
 // The vendor join is scoped to the wedding, so a link never names another wedding's vendor.
 const APPOINTMENT_SELECT = `SELECT a.id, a.title, to_char(a.starts_on, 'YYYY-MM-DD') AS starts_on,
                                    to_char(a.starts_at, 'HH24:MI') AS starts_at, to_char(a.ends_at, 'HH24:MI') AS ends_at,
-                                   a.location, a.attendees, a.notes, a.vendor_id, v.name AS vendor_name
+                                   a.location, a.attendees, a.notes, a.vendor_id, v.name AS vendor_name,
+                                   a.created_at, a.updated_at
                             FROM appointments a
                             LEFT JOIN vendors v ON v.id = a.vendor_id AND v.wedding_id = a.wedding_id`;
 // Untimed appointments sort after timed ones on the same day.
@@ -87,7 +88,8 @@ const createAppointment = async (weddingId, values) => {
 const updateAppointment = async (id, weddingId, values) => {
     const result = await db.query(
         `UPDATE appointments
-         SET title = $3, starts_on = $4, starts_at = $5, ends_at = $6, location = $7, attendees = $8, notes = $9, vendor_id = $10
+         SET title = $3, starts_on = $4, starts_at = $5, ends_at = $6, location = $7, attendees = $8, notes = $9, vendor_id = $10,
+             updated_at = NOW()
          WHERE id = $1 AND wedding_id = $2
          RETURNING id, title;`,
         [id, weddingId, ...toParams(values)]

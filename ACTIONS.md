@@ -4,9 +4,18 @@ Things only you can do. I remove each one once it's done, so everything in the l
 
 Nothing here stops me building.
 
-## 1. Update the Render database (do this now)
+## 1. Merge the two ready PRs
 
-#28 to #32 are merged. Some pages show an error until this has run. On your computer, in the project folder, with `.env` pointing at Render:
+Both have been reviewed, fixed and tested. Merge **#35 first**. After that, #36 briefly shows a conflict in `notes.txt`. I watch for the merge and fix it within minutes, then merge #36 too. If GitHub shows any other conflict, tell me instead of using its editor.
+
+- [Timowhit/Wedding#35](https://github.com/Timowhit/Wedding/pull/35): compare vendors side by side; Accept can book the vendor at the proposal's amount.
+- [Timowhit/Wedding#36](https://github.com/Timowhit/Wedding/pull/36): "Add to calendar" (.ics) on every appointment. It adds migration `030`.
+
+Then delete the branches `compare` and `ics` on GitHub.
+
+## 2. Update the Render database
+
+Do this after step 1. Some pages show an error until it has run. On your computer, in the project folder, with `.env` pointing at Render:
 
 ```bash
 git checkout main
@@ -20,9 +29,9 @@ git pull origin main
 npm run migrate
 ```
 
-This adds migrations `026` to `029`. Then delete the branches `rsvp`, `guest-import`, `website`, `gifts`, `hotels` and `fix-main` on GitHub, and close [Timowhit/Wedding#33](https://github.com/Timowhit/Wedding/pull/33): its repair already reached main inside #32.
+It adds every migration up to `030` that Render doesn't have yet. Also delete the branches `rsvp`, `guest-import`, `website`, `gifts`, `hotels` and `fix-main` on GitHub if they are still there.
 
-## 2. (Optional) Turn on reminder emails
+## 3. (Optional) Turn on reminder emails
 
 Without this nothing is sent, and nothing breaks.
 
@@ -37,7 +46,7 @@ Without this nothing is sent, and nothing breaks.
 
 Cron Jobs are a paid Render instance type.
 
-## 3. Check that PDFs open in your browsers
+## 4. Check that PDFs open in your browsers
 
 Files are downloaded in a locked-down mode so nothing in them can run on the site. Open a PDF from **Event day → Files** in each browser you use (Chrome, Firefox, Safari, and on your phone). It should either show the PDF or download it. If one shows an empty or blocked page instead, tell me which browser.
 
