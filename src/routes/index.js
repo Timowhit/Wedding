@@ -20,6 +20,7 @@ import {
     processSuggestedCategories,
     showBudget
 } from '../controllers/budget.js';
+import { processWhatIf, showWhatIf } from '../controllers/what-if.js';
 import {
     processDeleteTask,
     processEditTask,
@@ -394,6 +395,8 @@ router.post('/seating/guests/:id', editor, processAssignGuest);
 
 /* Budget -------------------------------------------------------------------------------------- */
 router.get('/budget', member, showBudget);
+router.get('/budget/what-if', member, showWhatIf);
+router.post('/budget/what-if', editor, processWhatIf);
 router.post('/budget/limit', editor, processBudgetLimit);
 router.post('/budget/expenses', editor, processNewExpense);
 router.post('/budget/expenses/:id/delete', editor, processDeleteExpense);

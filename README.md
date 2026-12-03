@@ -176,6 +176,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/`                                                            | Member                            | Dashboard                                                                                       |
 | POST   | `/wedding/date`                                                | Owner                             | Set or clear the wedding date                                                                   |
 | GET    | `/budget`                                                      | Member                            | Budget (`?category=` filter)                                                                    |
+| GET    | `/budget/what-if`                                              | Member                            | Try plans, guests and a cost per guest; see the total (saves nothing)                           |
+| POST   | `/budget/what-if`                                              | Editor                            | Keep the tried category plans                                                                   |
 | POST   | `/budget/limit`, `/budget/expenses`                            | Editor                            | Set the total / add an expense                                                                  |
 | POST   | `/budget/expenses/:id/delete`                                  | Editor                            | Delete an expense                                                                               |
 | POST   | `/budget/categories`, `/budget/categories/suggested`           | Editor                            | Add a category / bring the suggested ones back                                                  |
