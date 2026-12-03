@@ -98,6 +98,7 @@ import {
 import { processTry, showTry } from '../controllers/trial.js';
 import { processDeleteField, processNewField, showFields } from '../controllers/custom-fields.js';
 import { processNewClientWedding, processOpenWedding, showPlannerDashboard } from '../controllers/planner.js';
+import { processDeleteTimeEntry, processHourlyRate, processNewTimeEntry, showTime } from '../controllers/time.js';
 import {
     inviteLimiter,
     rsvpLimiter,
@@ -293,6 +294,11 @@ router.post('/invite/:token/decline', requireLogin, processDeclineInvite);
 router.get('/planner', planner, showPlannerDashboard);
 router.post('/planner/weddings', planner, requireRealAccount, processNewClientWedding);
 router.post('/planner/weddings/:id/open', planner, processOpenWedding);
+// Time tracking: each planner's own hours, on their weddings (never one where they are a vendor).
+router.get('/time', planner, showTime);
+router.post('/time', planner, processNewTimeEntry);
+router.post('/time/rates', planner, processHourlyRate);
+router.post('/time/:id/delete', planner, processDeleteTimeEntry);
 
 /* Dashboard ----------------------------------------------------------------------------------- */
 // Visitors who are not signed in get the public landing page; members fall through to their dashboard.
