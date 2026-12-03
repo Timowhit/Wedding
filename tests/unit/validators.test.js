@@ -292,8 +292,8 @@ describe('validateScheduleItem end times', () => {
     });
 
     it('refuses an earlier end time more than 12 hours on (a typo, not an overnight item)', () => {
-        assert.equal(endError('19:00', '07:01'), 'schedule.endBeforeStart');
-        assert.equal(endError('18:00', '17:00'), 'schedule.endBeforeStart');
+        assert.equal(endError('19:00', '07:01'), 'schedule.endTooLate');
+        assert.equal(endError('18:00', '17:00'), 'schedule.endTooLate');
     });
 
     it('keeps same-day end times as before', () => {

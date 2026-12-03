@@ -39,7 +39,7 @@ const validateScheduleItem = (body = {}, vendorIds = []) => {
             TIME_PATTERN.test(values.starts_at) &&
             overnightMinutes(values.starts_at, values.ends_at) > MAX_OVERNIGHT_MINUTES
         )
-            fail('ends_at', 'schedule.endBeforeStart');
+            fail('ends_at', 'schedule.endTooLate');
     }
     checkText(fail, 'title', values.title, { required: true, max: LIMITS.title });
     for (const field of ['location', 'contact', 'notes', 'contingency'])

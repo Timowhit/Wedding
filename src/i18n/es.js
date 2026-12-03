@@ -991,7 +991,9 @@ export default {
     'dayof.confirmReset': 'Sí, borrar todas las marcas (p. ej., después del ensayo)',
     'dayof.resetNeedsConfirm': 'marca la casilla para confirmar.',
     'dayof.cleared': 'Se borraron todas las marcas.',
-    'schedule.nextDay': 'día siguiente',
+    'schedule.endTooLate':
+        'Una hora de fin anterior al inicio es del día siguiente, hasta 12 horas después del inicio.',
+    'schedule.nextDay': 'al día siguiente',
     'schedule.endBeforeStart': 'La hora de fin es anterior a la de inicio.',
     'schedule.added': '«{title}» agregado al programa.',
     'schedule.saved': '«{title}» guardado.',
