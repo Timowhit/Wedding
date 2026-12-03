@@ -1,0 +1,47 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <header class="page-header">
+        <h1><%= t('compare.heading', { category: t(`vendorCategory.${category}`) }) %></h1>
+        <p class="subtitle"><%= t('compare.hint', { category: t(`vendorCategory.${category}`) }) %></p>
+        <p class="back-link"><a href="/vendors"><%= t('compare.back') %></a></p>
+    </header>
+
+    <% if (vendors.length === 0) { %>
+        <p class="empty-state"><%= t('compare.empty') %></p>
+    <% } else { %>
+        <ul class="compare-grid">
+            <% vendors.forEach((vendor) => { %>
+                <li class="card compare-card">
+                    <h2 class="card-title"><a href="/vendors/<%= vendor.id %>"><%= vendor.name %></a></h2>
+                    <p class="item-meta">
+                        <span class="tag"><%= t(`vendorStatus.${vendor.status}`) %></span>
+                        <%- include('partials/vendor-availability', { vendor, today }) %>
+                    </p>
+                    <% if (vendor.contract_total !== null) { %>
+                        <p><%= t('contract.total', { amount: formatCurrency(vendor.contract_total) }) %></p>
+                    <% } %>
+                    <h3 class="compare-subheading"><%= t('proposals.heading') %></h3>
+                    <% if (vendor.proposals.length === 0) { %>
+                        <p class="item-meta"><%= t('proposals.empty') %></p>
+                    <% } else { %>
+                        <ul class="compare-proposals">
+                            <% vendor.proposals.forEach((p) => { %>
+                                <li>
+                                    <p class="item-name"><%= p.title %> <span class="tag proposal-status proposal-status--<%= p.status %>"><%= t(`proposalStatus.${p.status}`) %></span></p>
+                                    <p class="item-meta">
+                                        <% if (p.amount !== null) { %><span><%= formatCurrency(p.amount) %></span><% } %>
+                                        <% if (p.valid_until) { %><span class="<%= p.status === 'received' && p.valid_until < today ? 'text-danger' : '' %>"><%= t('proposals.validUntil', { date: formatDate(p.valid_until) }) %></span><% } %>
+                                    </p>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } %>
+                </li>
+            <% }); %>
+        </ul>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>
