@@ -221,6 +221,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/website`                                                     | Member                            | The wedding website's address and settings                                                      |
 | POST   | `/website`                                                     | Editor                            | Save the website (address, text, schedule on or off, published)                                 |
 | GET    | `/schedule`                                                    | Member                            | Event-day timeline (`?print=1` for the printable version)                                       |
+| GET    | `/schedule/day`                                                | Member and vendors                | Day-of mode: big buttons, next item marked; vendors see details on their own items              |
+| POST   | `/schedule/:id/done`, `/schedule/day/reset`                    | Editor                            | Tick an item off (or back on) / clear every tick (with a confirmation box)                      |
 | POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                            | Add, change or remove a schedule item                                                           |
 | GET    | `/hotels`                                                      | Member                            | Hotel room blocks and who stays where                                                           |
 | POST   | `/hotels`, `/hotels/:id/delete`                                | Editor                            | Add / delete a room block (its guests stay on the list)                                         |

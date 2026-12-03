@@ -2,7 +2,7 @@ import db from './db.js';
 
 // The vendor join is also scoped to the wedding, so a link can never show another wedding's vendor.
 const ITEM_SELECT = `SELECT s.id, to_char(s.starts_at, 'HH24:MI') AS starts_at, to_char(s.ends_at, 'HH24:MI') AS ends_at,
-                            s.title, s.location, s.vendor_id, s.contact, s.notes, s.contingency,
+                            s.title, s.location, s.vendor_id, s.contact, s.notes, s.contingency, s.done_at,
                             v.name AS vendor_name, v.phone AS vendor_phone, v.contract_includes AS vendor_includes
                      FROM schedule_items s
                      LEFT JOIN vendors v ON v.id = s.vendor_id AND v.wedding_id = s.wedding_id`;
@@ -75,4 +75,43 @@ const deleteScheduleItem = async (id, weddingId) => {
     return result.rowCount > 0;
 };
 
-export { findScheduleItems, findScheduleItem, createScheduleItem, updateScheduleItem, deleteScheduleItem };
+/**
+ * Ticks an item off on the day, or back on. Ticking an item that is already done keeps the time
+ * it was first done, so a double tap doesn't move it.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {boolean} done
+ * @returns {Promise<{id: string, title: string}|null>} Null when the item is not in this wedding.
+ */
+const setItemDone = async (id, weddingId, done) => {
+    const result = await db.query(
+        `UPDATE schedule_items SET done_at = CASE WHEN $3 THEN COALESCE(done_at, NOW()) ELSE NULL END
+         WHERE id = $1 AND wedding_id = $2
+         RETURNING id, title;`,
+        [id, weddingId, done]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Clears every tick of the wedding's schedule, e.g. after a rehearsal.
+ * @param {string} weddingId
+ * @returns {Promise<number>} How many items were done.
+ */
+const clearDone = async (weddingId) => {
+    const result = await db.query(
+        'UPDATE schedule_items SET done_at = NULL WHERE wedding_id = $1 AND done_at IS NOT NULL;',
+        [weddingId]
+    );
+    return result.rowCount;
+};
+
+export {
+    setItemDone,
+    clearDone,
+    findScheduleItems,
+    findScheduleItem,
+    createScheduleItem,
+    updateScheduleItem,
+    deleteScheduleItem
+};

@@ -127,6 +127,9 @@ import {
     showSeating
 } from '../controllers/seating.js';
 import {
+    processItemDone,
+    processResetDone,
+    showDayOf,
     processDeleteItem,
     processEditItem,
     processNewItem,
@@ -351,6 +354,9 @@ router.post('/website', editor, processWebsite);
 /* Event-day schedule ---------------------------------------------------------------------------- */
 router.get('/schedule', team, showSchedule);
 router.post('/schedule', editor, processNewItem);
+router.get('/schedule/day', team, showDayOf);
+router.post('/schedule/day/reset', editor, processResetDone);
+router.post('/schedule/:id/done', editor, processItemDone);
 router.post('/schedule/template', editor, processSaveTemplate('schedule'));
 router.post('/schedule/from-template', editor, processApplyTemplate('schedule'));
 router.get('/schedule/:id/edit', editor, showEditItem);
