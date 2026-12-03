@@ -28,7 +28,15 @@ describe('service worker', () => {
         ]) {
             assert.equal(route(path), 'static', path);
         }
-        for (const path of ['/schedule', '/schedule?print=1', '/layout', '/vendors', `/vendors/${ID}`, '/offline']) {
+        for (const path of [
+            '/schedule',
+            '/schedule?print=1',
+            '/schedule/day',
+            '/layout',
+            '/vendors',
+            `/vendors/${ID}`,
+            '/offline'
+        ]) {
             assert.equal(route(path), 'event', path);
         }
         for (const path of [

@@ -1,10 +1,12 @@
 import { findVendors } from '../models/vendors.js';
 import { findRooms } from '../models/layout.js';
 import {
+    clearDone,
     createScheduleItem,
     deleteScheduleItem,
     findScheduleItem,
     findScheduleItems,
+    setItemDone,
     updateScheduleItem
 } from '../models/schedule.js';
 import { findTemplates } from '../models/templates.js';
@@ -104,4 +106,45 @@ const processDeleteItem = async (req, res, next) => {
     res.redirect('/schedule');
 };
 
-export { renderSchedule, showSchedule, processNewItem, showEditItem, processEditItem, processDeleteItem };
+/** GET /schedule/day: the schedule as a big-button checklist for the day itself. */
+const showDayOf = async (req, res) => {
+    const items = await findScheduleItems(req.wedding.id);
+    const next = items.find((item) => !item.done_at) ?? null;
+    res.render('day-of', {
+        title: req.t('dayof.title'),
+        items,
+        nextId: next?.id ?? null,
+        doneCount: items.filter((item) => item.done_at).length
+    });
+};
+
+/** POST /schedule/:id/done: ticked off (done=1) or back on; lands on what now comes next. */
+const processItemDone = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const done = req.body?.done === '1';
+    const item = await setItemDone(req.params.id, req.wedding.id, done);
+    if (!item) return next();
+    setFlash(req, 'success', done ? 'dayof.markedDone' : 'dayof.markedUndone', { title: item.title });
+    if (!done) return res.redirect(`/schedule/day#item-${item.id}`);
+    const upcoming = (await findScheduleItems(req.wedding.id)).find((row) => !row.done_at);
+    res.redirect(upcoming ? `/schedule/day#item-${upcoming.id}` : '/schedule/day');
+};
+
+/** POST /schedule/day/reset: clears every tick, e.g. after the rehearsal. */
+const processResetDone = async (req, res) => {
+    await clearDone(req.wedding.id);
+    setFlash(req, 'success', 'dayof.cleared');
+    res.redirect('/schedule/day');
+};
+
+export {
+    showDayOf,
+    processItemDone,
+    processResetDone,
+    renderSchedule,
+    showSchedule,
+    processNewItem,
+    showEditItem,
+    processEditItem,
+    processDeleteItem
+};

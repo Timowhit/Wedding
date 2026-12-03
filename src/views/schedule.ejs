@@ -21,6 +21,8 @@
         <%- include('partials/flash') %>
         <%- include('partials/read-only-notice') %>
         <p class="schedule__print">
+            <a href="/schedule/day" data-offline-page><%= t('dayof.open') %></a>
+            <span aria-hidden="true">·</span>
             <a href="/schedule?print=1"><%= t('schedule.printable') %></a>
             <span aria-hidden="true">·</span>
             <a href="/schedule?print=1&amp;color=1"><%= t('schedule.printColour') %></a>

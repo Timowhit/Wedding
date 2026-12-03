@@ -2,7 +2,7 @@
  * Service worker: keeps the event-day pages usable without a connection (see
  * docs/superpowers/specs/2026-11-27-offline-event-day-design.md).
  * - static files: served from a cache, refreshed in the background
- * - event-day pages (schedule, vendors, a vendor's page, /offline): network first; the last good
+ * - event-day pages (schedule, day-of mode, vendors, a vendor's page, /offline): network first; the last good
  *   copy is served when the network fails
  * - every other page: network only, with the offline page when the network fails
  * Only same-origin GETs are handled. Bump VERSION when what is cached changes meaning.
@@ -10,7 +10,7 @@
 (function () {
     'use strict';
 
-    const VERSION = 'v4';
+    const VERSION = 'v5';
     const STATIC_CACHE = `fp-static-${VERSION}`;
     const PAGE_CACHE = `fp-pages-${VERSION}`;
     const STATIC_PRECACHE = ['/css/main.css', '/css/themes.css', '/js/app.js'];
@@ -21,6 +21,7 @@
     const STATIC_PATHS = /^\/(css|js|images)\//;
     const EVENT_PATHS = [
         /^\/schedule$/,
+        /^\/schedule\/day$/,
         /^\/layout$/,
         /^\/vendors$/,
         new RegExp(`^/vendors/${UUID}$`, 'i'),

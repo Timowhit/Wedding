@@ -12,6 +12,7 @@ const textOf = (html) =>
 const VENDOR_ROUTES = new Set([
     'GET /',
     'GET /schedule',
+    'GET /schedule/day',
     'GET /layout',
     'GET /appointments',
     'GET /vendors/:id',
