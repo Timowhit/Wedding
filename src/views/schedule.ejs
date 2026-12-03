@@ -62,7 +62,7 @@
                     <% const phone = details ? item.contact || item.vendor_phone : null; %>
                     <li class="timeline__item">
                         <p class="timeline__time">
-                            <%= formatTime(item.starts_at) %><% if (item.ends_at) { %><span class="timeline__end">–<%= formatTime(item.ends_at) %></span><% } %>
+                            <%= formatTime(item.starts_at) %><% if (item.ends_at) { %><span class="timeline__end">–<%= formatTime(item.ends_at) %><% if (item.ends_at < item.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %></span><% } %>
                         </p>
                         <div class="timeline__body">
                             <p class="item-name"><%= item.title %></p>

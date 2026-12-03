@@ -953,6 +953,7 @@ export default {
     'dayof.confirmReset': 'Oui, tout décocher (par ex. après la répétition)',
     'dayof.resetNeedsConfirm': 'cochez la case pour confirmer.',
     'dayof.cleared': 'Tout a été décoché.',
+    'schedule.nextDay': 'lendemain',
     'schedule.endBeforeStart': 'L’heure de fin est avant l’heure de début.',
     'schedule.added': '« {title} » ajouté au déroulé.',
     'schedule.saved': '« {title} » enregistré.',

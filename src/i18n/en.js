@@ -982,6 +982,7 @@ export default {
     'dayof.confirmReset': 'Yes, clear every tick (e.g. after the rehearsal)',
     'dayof.resetNeedsConfirm': 'tick the box to confirm.',
     'dayof.cleared': 'Every tick cleared.',
+    'schedule.nextDay': 'next day',
     'schedule.endBeforeStart': 'The end time is before the start time.',
     'schedule.added': '“{title}” added to the schedule.',
     'schedule.saved': '“{title}” saved.',

@@ -60,6 +60,20 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
         await app.pool.query('UPDATE vendors SET contract_includes = NULL WHERE id = $1;', [vendorId]);
     });
 
+    it('an end time earlier than the start ends the next day, on every view', async () => {
+        await couple.get('/schedule');
+        const added = await couple.post('/schedule', { starts_at: '22:00', ends_at: '01:30', title: 'Late party' });
+        assert.equal(added.location, '/schedule');
+        for (const path of ['/schedule', '/schedule?print=1', '/schedule/day']) {
+            const page = (await couple.get(path)).body;
+            const title = page.lastIndexOf('Late party');
+            const item = page.slice(page.lastIndexOf('10:00', title), title);
+            assert.match(item, /1:30\s?AM[\s\S]*next day/, path);
+        }
+        assert.equal((await couple.get('/schedule')).body.match(/next day/g)?.length, 1, 'only the overnight item');
+        await couple.post(`/schedule/${await itemId('Late party')}/delete`);
+    });
+
     it('rejects bad times and vendors from another wedding', async () => {
         await couple.get('/schedule');
         assert.equal((await couple.post('/schedule', { starts_at: '25:00', title: 'Late' })).status, 400);

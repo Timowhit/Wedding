@@ -1,6 +1,17 @@
 import { checkText, collectErrors, readText } from './common.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const MAX_OVERNIGHT_MINUTES = 12 * MINUTES_PER_HOUR;
+
+/** Minutes from start to an end that is earlier ("HH:MM" texts compare in time order), else 0. */
+const overnightMinutes = (start, end) => {
+    if (end >= start) return 0;
+    const minutes = (text) => Number(text.slice(0, 2)) * MINUTES_PER_HOUR + Number(text.slice(3));
+    return minutes(end) + MINUTES_PER_DAY - minutes(start);
+};
+
 const LIMITS = Object.freeze({ title: 200, location: 200, contact: 200, notes: 2000, contingency: 2000 });
 
 /**
@@ -22,8 +33,12 @@ const validateScheduleItem = (body = {}, vendorIds = []) => {
     else if (!TIME_PATTERN.test(values.starts_at)) fail('starts_at', 'validation.time');
     if (values.ends_at.length > 0) {
         if (!TIME_PATTERN.test(values.ends_at)) fail('ends_at', 'validation.time');
-        // "HH:MM" strings compare correctly as text.
-        else if (TIME_PATTERN.test(values.starts_at) && values.ends_at < values.starts_at)
+        // An earlier end time ends the next day (a party until 1 AM), unless that makes the item
+        // implausibly long: 6 PM to 5 PM is a typo, not a 23-hour item.
+        else if (
+            TIME_PATTERN.test(values.starts_at) &&
+            overnightMinutes(values.starts_at, values.ends_at) > MAX_OVERNIGHT_MINUTES
+        )
             fail('ends_at', 'schedule.endBeforeStart');
     }
     checkText(fail, 'title', values.title, { required: true, max: LIMITS.title });
