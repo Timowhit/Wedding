@@ -116,6 +116,10 @@ const VENDOR_AVAILABILITY = Object.freeze(['unknown', 'available', 'hold', 'unav
 const PROPOSAL_STATUSES = Object.freeze(['received', 'accepted', 'declined']);
 /** Per vendor; more than any real back-and-forth of quotes. */
 const MAX_PROPOSALS_PER_VENDOR = 20;
+// Fewer than this and there is nothing to compare.
+const MIN_VENDORS_TO_COMPARE = 2;
+// Catch-all categories group unrelated vendors, so they are never offered for comparing.
+const UNCOMPARABLE_CATEGORIES = Object.freeze(['Other']);
 
 // Files (stored in PostgreSQL, see migration 015).
 const FILE_KINDS = Object.freeze(['contract', 'floor_plan', 'inspiration', 'other']);
@@ -244,6 +248,8 @@ export {
     VENDOR_AVAILABILITY,
     PROPOSAL_STATUSES,
     MAX_PROPOSALS_PER_VENDOR,
+    MIN_VENDORS_TO_COMPARE,
+    UNCOMPARABLE_CATEGORIES,
     ACCOUNT_TYPES,
     FOUNDING_SPOTS,
     FOUNDING_DISCOUNT_PCT,

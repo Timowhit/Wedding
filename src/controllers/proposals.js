@@ -1,14 +1,35 @@
-import { MAX_PROPOSALS_PER_VENDOR } from '../constants.js';
+import { MAX_PROPOSALS_PER_VENDOR, VENDOR_CATEGORIES } from '../constants.js';
 import { findFiles } from '../models/files.js';
-import { createProposal, deleteProposal, findProposal, setProposalStatus } from '../models/proposals.js';
+import {
+    acceptProposal,
+    createProposal,
+    deleteProposal,
+    findProposal,
+    findVendorComparison,
+    setProposalStatus
+} from '../models/proposals.js';
 import { findVendor, setAvailability } from '../models/vendors.js';
 import { setFlash } from '../utils/flash.js';
-import { isUuid } from '../validators/common.js';
+import { isUuid, readChoice } from '../validators/common.js';
+import { todayIso } from '../utils/today.js';
 import { readProposalStatus, validateAvailability, validateProposal } from '../validators/proposals.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 
 /** The proposal named in the route, if it belongs to the active wedding. */
 const routeProposal = (req) => (isUuid(req.params.id) ? findProposal(req.params.id, req.wedding.id) : null);
+
+/** GET /vendors/compare?category=…: one kind of vendor side by side. */
+const showComparison = async (req, res, next) => {
+    const category = readChoice(req.query.category, VENDOR_CATEGORIES);
+    if (!category) return next();
+    const vendors = await findVendorComparison(req.wedding.id, category);
+    res.render('vendor-compare', {
+        title: req.t('compare.title', { category: req.t(`vendorCategory.${category}`) }),
+        category,
+        vendors,
+        today: todayIso()
+    });
+};
 
 /** POST /vendors/:id/availability: free on the day, holding it until a date, or not. */
 const processAvailability = async (req, res, next) => {
@@ -51,7 +72,19 @@ const processProposalStatus = async (req, res, next) => {
         res.locals.flash = { type: 'error', key: 'validation.choice' };
         return renderVendorPage(req, res, vendor, { status: 400 });
     }
-    await setProposalStatus(proposal.id, req.wedding.id, status);
+    // Booking only on accepting, and only when asked: a quote is not a contract until the couple says so.
+    if (status === 'accepted') {
+        const accepted = await acceptProposal(proposal.id, req.wedding.id, { book: req.body?.use_amount === 'on' });
+        if (accepted?.booked) {
+            setFlash(req, 'success', 'proposals.acceptedAndBooked', {
+                title: proposal.title,
+                amount: res.locals.formatCurrency(proposal.amount)
+            });
+            return res.redirect(`/vendors/${proposal.vendor_id}`);
+        }
+    } else {
+        await setProposalStatus(proposal.id, req.wedding.id, status);
+    }
     setFlash(req, 'success', `proposals.marked.${status}`, { title: proposal.title });
     res.redirect(`/vendors/${proposal.vendor_id}`);
 };
@@ -65,4 +98,4 @@ const processDeleteProposal = async (req, res, next) => {
     res.redirect(`/vendors/${deleted.vendor_id}`);
 };
 
-export { processAvailability, processNewProposal, processProposalStatus, processDeleteProposal };
+export { showComparison, processAvailability, processNewProposal, processProposalStatus, processDeleteProposal };

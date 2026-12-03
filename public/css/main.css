@@ -4090,3 +4090,65 @@ input[type='color'] {
 .import-row--invalid {
     border-left-color: var(--danger);
 }
+
+/* Vendor comparison ------------------------------------------------------------------------------ */
+
+.compare-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0 0 var(--space-3);
+    font-size: 0.875rem;
+}
+
+.compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.compare-card {
+    margin: 0;
+}
+
+.compare-subheading {
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: 1rem;
+}
+
+.compare-proposals {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.compare-proposals p {
+    margin: 0;
+}
+
+.inline-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 0.875rem;
+}
+
+/* The booking box belongs to Accept: they wrap as one unit, apart from Decline and Delete. */
+.proposal-accept {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    flex-basis: 100%;
+}
+
+.inline-check input {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+}

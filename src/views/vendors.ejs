@@ -29,6 +29,13 @@
             <% }); %>
         </nav>
 
+        <% if (comparable.length > 0) { %>
+            <nav class="compare-links" aria-label="<%= t('compare.navLabel') %>">
+                <% comparable.forEach((category) => { %>
+                    <a href="/vendors/compare?category=<%= encodeURIComponent(category) %>"><%= t('compare.link', { category: t(`vendorCategory.${category}`) }) %></a>
+                <% }); %>
+            </nav>
+        <% } %>
         <% if (vendors.length === 0) { %>
             <p class="empty-state"><span aria-hidden="true">🤝</span> <%= t(activeStatus ? 'filter.noMatches' : 'vendors.empty') %></p>
         <% } else { %>

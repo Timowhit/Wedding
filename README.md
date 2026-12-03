@@ -241,7 +241,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/vendors/:id/rating`                                          | Editor                            | Rate a vendor 1-5 with notes                                                                    |
 | POST   | `/vendors/:id/availability`                                    | Editor                            | Free on the date, holding it until a day, or not                                                |
 | POST   | `/vendors/:id/proposals`                                       | Editor or that vendor             | Add a proposal (amount, valid until, one of the vendor's files)                                 |
-| POST   | `/proposals/:id/status`, `/proposals/:id/delete`               | Editor                            | Mark received / accepted / declined, or delete                                                  |
+| POST   | `/proposals/:id/status`, `/proposals/:id/delete`               | Editor                            | Mark received / accepted / declined (accepting can set the contract total), or delete           |
+| GET    | `/vendors/compare?category=…`                                  | Member                            | One kind of vendor side by side: status, availability, quotes                                   |
 | POST   | `/vendors/:id/invite`                                          | Owner                             | Invite someone as this vendor (personal, email required)                                        |
 | GET    | `/appointments`                                                | Member, or a vendor (only theirs) | Appointments, coming up and past                                                                |
 | GET    | `/appointments/:id/calendar.ics`                               | Member (vendors: their own)       | The appointment as an .ics file (times in `APP_TIME_ZONE`, sent as UTC)                         |

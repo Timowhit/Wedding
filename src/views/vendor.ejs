@@ -136,9 +136,13 @@
                             <% if (canEdit) { %>
                                 <div class="row-actions">
                                     <% proposalStatuses.filter((status) => status !== p.status).forEach((status) => { %>
-                                        <form method="post" action="/proposals/<%= p.id %>/status">
+                                        <% const offerBooking = status === 'accepted' && p.amount !== null; %>
+                                        <form method="post" action="/proposals/<%= p.id %>/status" <%- offerBooking ? 'class="proposal-accept"' : '' %>>
                                             <%- include('partials/csrf-field') %>
                                             <input type="hidden" name="status" value="<%= status %>">
+                                            <% if (offerBooking) { %>
+                                                <label class="inline-check"><input type="checkbox" name="use_amount" <%= vendor.contract_total === null ? 'checked' : '' %>> <%= vendor.contract_total === null ? t('proposals.bookAt', { amount: formatCurrency(p.amount), name: p.title }) : t('proposals.bookAtReplacing', { amount: formatCurrency(p.amount), name: p.title, current: formatCurrency(vendor.contract_total) }) %></label>
+                                            <% } %>
                                             <button type="submit" class="link-action" aria-label="<%= t(`proposals.markNamed.${status}`, { name: p.title }) %>"><%= t(`proposals.mark.${status}`) %></button>
                                         </form>
                                     <% }); %>
