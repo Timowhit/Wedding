@@ -17,6 +17,16 @@ describe('service worker', () => {
     const { routeFor, shouldStore, weddingAction, markSavedCopy } = loadWorker();
     const route = (path, origin = ORIGIN) => routeFor(new URL(path, origin), ORIGIN);
 
+    it('a form sent while offline lands on the offline page, not the browser’s error page', () => {
+        const { strategyFor } = loadWorker();
+        const request = (method, mode, path = '/schedule/day') => ({ method, mode, url: `${ORIGIN}${path}` });
+        assert.equal(strategyFor(request('POST', 'navigate', `/schedule/${ID}/done`)), 'post');
+        assert.equal(strategyFor(request('POST', 'cors', `/schedule/${ID}/done`)), null, 'only page loads');
+        assert.equal(strategyFor(request('GET', 'navigate')), 'networkFirst');
+        assert.equal(strategyFor(request('GET', 'navigate', '/budget')), 'networkOnly');
+        assert.equal(strategyFor(request('GET', 'no-cors', '/css/main.css')), 'static');
+    });
+
     it('routeFor classifies paths', () => {
         for (const path of [
             '/css/main.css',
@@ -40,6 +50,7 @@ describe('service worker', () => {
             assert.equal(route(path), 'event', path);
         }
         for (const path of [
+            '/schedule/day?updated=1',
             `/vendors/${ID}/edit`,
             `/vendors/${ID}/contract`,
             '/budget',

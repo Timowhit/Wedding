@@ -5,12 +5,12 @@
  * - event-day pages (schedule, day-of mode, vendors, a vendor's page, /offline): network first; the last good
  *   copy is served when the network fails
  * - every other page: network only, with the offline page when the network fails
- * Only same-origin GETs are handled. Bump VERSION when what is cached changes meaning.
+ * Only same-origin requests are handled; a form sent offline gets the offline page. Bump VERSION when what is cached changes meaning.
  */
 (function () {
     'use strict';
 
-    const VERSION = 'v5';
+    const VERSION = 'v6';
     const STATIC_CACHE = `fp-static-${VERSION}`;
     const PAGE_CACHE = `fp-pages-${VERSION}`;
     const STATIC_PRECACHE = ['/css/main.css', '/css/themes.css', '/js/app.js'];
@@ -19,6 +19,9 @@
     const NETWORK_TIMEOUT_MS = 4000; // weak signal: show the saved copy instead of waiting
     const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
     const STATIC_PATHS = /^\/(css|js|images)\//;
+    // A page loaded right after a change (e.g. a tick on day-of mode) must show that change or
+    // fail: never the saved copy from before it, and never stored with its one-off flash.
+    const FRESH_PARAM = 'updated';
     const EVENT_PATHS = [
         /^\/schedule$/,
         /^\/schedule\/day$/,
@@ -38,8 +41,25 @@
         if (url.origin !== origin) return 'skip';
         if (url.pathname === '/sw.js') return 'skip';
         if (STATIC_PATHS.test(url.pathname)) return 'static';
+        if (url.searchParams.has(FRESH_PARAM)) return 'page';
         if (EVENT_PATHS.some((pattern) => pattern.test(url.pathname))) return 'event';
         return 'page';
+    };
+
+    /**
+     * Which strategy answers a request, or null to leave it to the browser. A form sent while
+     * offline gets the offline page instead of the browser's own error page.
+     * @param {{method: string, mode: string, url: string}} request
+     * @returns {'static'|'networkFirst'|'networkOnly'|'post'|null}
+     */
+    const strategyFor = (request) => {
+        const route = routeFor(new URL(request.url), self.location.origin);
+        if (route === 'skip') return null;
+        if (request.method === 'POST') return request.mode === 'navigate' ? 'post' : null;
+        if (request.method !== 'GET') return null;
+        if (route === 'static') return 'static';
+        if (request.mode !== 'navigate') return null;
+        return route === 'event' ? 'networkFirst' : 'networkOnly';
     };
 
     /**
@@ -84,6 +104,7 @@
         });
 
     self.routeFor = routeFor;
+    self.strategyFor = strategyFor;
     self.markSavedCopy = markSavedCopy;
     self.shouldStore = shouldStore;
     self.weddingAction = weddingAction;
@@ -219,12 +240,10 @@
     });
 
     self.addEventListener('fetch', (event) => {
-        const { request } = event;
-        if (request.method !== 'GET') return;
-        const route = routeFor(new URL(request.url), self.location.origin);
-        if (route === 'static') event.respondWith(staleWhileRevalidate(event));
-        else if (route === 'event' && request.mode === 'navigate') event.respondWith(networkFirst(event));
-        else if (route === 'page' && request.mode === 'navigate') event.respondWith(networkOnly(event));
+        const strategy = strategyFor(event.request);
+        if (strategy === 'static') event.respondWith(staleWhileRevalidate(event));
+        else if (strategy === 'networkFirst') event.respondWith(networkFirst(event));
+        else if (strategy === 'networkOnly' || strategy === 'post') event.respondWith(networkOnly(event));
     });
 
     self.addEventListener('message', (event) => {

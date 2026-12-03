@@ -76,12 +76,19 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
 
     it('an editor ticks an item off; the next one becomes next; undo puts it back', async () => {
         const done = await ana.post(`/schedule/${ceremony}/done`, { done: '1' });
-        assert.equal(done.location, `/schedule/day#item-${photos}`, 'lands on what comes next');
+        assert.equal(
+            done.location,
+            `/schedule/day?updated=1#item-${photos}`,
+            'lands on what comes next, never a saved copy'
+        );
         assert.ok(await doneAt(ceremony));
         const page = await ana.get('/schedule/day');
         assert.match(page.body, new RegExp(`id="item-${photos}"[^>]*aria-current="step"`));
         assert.match(textOf(page.body), /1 of 3 done/);
         assert.match(page.body, /aria-label="Undo: Ceremony"/);
+        assert.match(page.body, /aria-label="Mark done: Photos"/, 'the button is not the same word as the Done chip');
+        assert.doesNotMatch(textOf(page.body), /Flowers at the arch/, 'a done item hides its notes');
+        assert.match(page.body, /<form method="post" action="\/schedule\/[^"]+\/done"[^>]*data-needs-connection/);
         await ana.post(`/schedule/${ceremony}/done`, { done: '0' });
         assert.equal(await doneAt(ceremony), null);
     });
@@ -95,9 +102,13 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
 
     it('when everything is done it says so; an editor can clear every tick after a rehearsal', async () => {
         await ana.post(`/schedule/${ceremony}/done`, { done: '1' });
-        await ana.post(`/schedule/${dinner}/done`, { done: '1' });
+        const last = await ana.post(`/schedule/${dinner}/done`, { done: '1' });
+        assert.equal(last.location, '/schedule/day?updated=1');
         assert.match(textOf((await ana.get('/schedule/day')).body), /Everything is done/);
-        assert.equal((await ana.post('/schedule/day/reset', {})).location, '/schedule/day');
+        const unconfirmed = await ana.post('/schedule/day/reset', {});
+        assert.equal(unconfirmed.status, 400, 'one slip of the thumb clears nothing');
+        assert.ok(await doneAt(dinner));
+        assert.equal((await ana.post('/schedule/day/reset', { confirm: '1' })).location, '/schedule/day');
         assert.equal(
             (
                 await one(
@@ -114,8 +125,8 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
         assert.equal(page.status, 200);
         assert.doesNotMatch(page.body, /\/done"/);
         assert.doesNotMatch(page.body, /\/schedule\/day\/reset/);
-        await viewer.post(`/schedule/${ceremony}/done`, { done: '1' });
-        await viewer.post('/schedule/day/reset', {});
+        assert.equal((await viewer.post(`/schedule/${ceremony}/done`, { done: '1' })).location, '/schedule');
+        assert.equal((await viewer.post('/schedule/day/reset', { confirm: '1' })).location, '/schedule');
         assert.equal(await doneAt(ceremony), null);
     });
 

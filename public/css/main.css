@@ -4191,6 +4191,10 @@ input[type='color'] {
     color: var(--text-muted);
 }
 
+.dayof__item--done a {
+    color: var(--text-muted);
+}
+
 .dayof__item--done .dayof__title {
     text-decoration: line-through;
 }
@@ -4232,5 +4236,9 @@ input[type='color'] {
 }
 
 .dayof__reset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
     margin-top: var(--space-6);
 }

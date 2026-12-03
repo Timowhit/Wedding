@@ -106,11 +106,15 @@ const processDeleteItem = async (req, res, next) => {
     res.redirect('/schedule');
 };
 
+/** Marks a day-of page as just changed; public/sw.js never serves or stores it from the cache. */
+const DAY_OF_FRESH = 'updated=1';
+
 /** GET /schedule/day: the schedule as a big-button checklist for the day itself. */
-const showDayOf = async (req, res) => {
+const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
     const items = await findScheduleItems(req.wedding.id);
     const next = items.find((item) => !item.done_at) ?? null;
-    res.render('day-of', {
+    res.status(status).render('day-of', {
+        resetErrors,
         title: req.t('dayof.title'),
         items,
         nextId: next?.id ?? null,
@@ -125,13 +129,20 @@ const processItemDone = async (req, res, next) => {
     const item = await setItemDone(req.params.id, req.wedding.id, done);
     if (!item) return next();
     setFlash(req, 'success', done ? 'dayof.markedDone' : 'dayof.markedUndone', { title: item.title });
-    if (!done) return res.redirect(`/schedule/day#item-${item.id}`);
+    // "updated" keeps the offline worker from answering with the copy saved before this tick.
+    const page = `/schedule/day?${DAY_OF_FRESH}`;
+    if (!done) return res.redirect(`${page}#item-${item.id}`);
     const upcoming = (await findScheduleItems(req.wedding.id)).find((row) => !row.done_at);
-    res.redirect(upcoming ? `/schedule/day#item-${upcoming.id}` : '/schedule/day');
+    res.redirect(upcoming ? `${page}#item-${upcoming.id}` : page);
 };
 
 /** POST /schedule/day/reset: clears every tick, e.g. after the rehearsal. */
 const processResetDone = async (req, res) => {
+    if (req.body?.confirm !== '1')
+        return showDayOf(req, res, {
+            status: 400,
+            resetErrors: [{ field: 'confirm', key: 'dayof.resetNeedsConfirm' }]
+        });
     await clearDone(req.wedding.id);
     setFlash(req, 'success', 'dayof.cleared');
     res.redirect('/schedule/day');

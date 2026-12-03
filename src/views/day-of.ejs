@@ -13,18 +13,18 @@
             <%= t('dayof.progress', { done: doneCount, total: items.length }) %>
             <% if (!nextId) { %> · <strong><%= t('dayof.allDone') %></strong><% } %>
         </p>
-        <% if (canEdit) { %><p class="hint"><%= t('dayof.needsConnection') %></p><% } %>
+        <% if (canEdit) { %><p class="hint" data-connection-hint><%= t('dayof.needsConnection') %></p><% } %>
         <ol class="dayof__list">
             <% items.forEach((item) => { %>
                 <%# A vendor sees every item's time, title and place, but details only on their own. %>
                 <% const details = !isVendor || item.vendor_id === ownVendorId; %>
                 <% const phone = details ? item.contact || item.vendor_phone : null; %>
                 <% const isNext = item.id === nextId; %>
-                <li id="item-<%= item.id %>" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
+                <li id="item-<%= item.id %>" tabindex="-1" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
                     <div class="dayof__body">
                         <% if (isNext) { %><p class="dayof__badge"><%= t('dayof.next') %></p><% } %>
                         <p class="dayof__time"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% } %></p>
-                        <p class="dayof__title"><%= item.title %><% if (item.done_at) { %> <span class="tag"><%= t('dayof.done') %></span><% } %></p>
+                        <p class="dayof__title"><%= item.title %><% if (item.done_at) { %> <span class="tag tag--done"><%= t('dayof.done') %></span><% } %></p>
                         <p class="item-meta">
                             <% if (item.location) { %><span><%= item.location %></span><% } %>
                             <% if (phone) { %><a href="tel:<%= phone.replace(/[^\d+]/g, '') %>"><%= phone %></a><% } %>
@@ -33,11 +33,11 @@
                         <% if (item.contingency && details && !item.done_at) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
                     </div>
                     <% if (canEdit) { %>
-                        <form method="post" action="/schedule/<%= item.id %>/done" class="dayof__action">
+                        <form method="post" action="/schedule/<%= item.id %>/done" class="dayof__action" data-needs-connection>
                             <%- include('partials/csrf-field') %>
                             <input type="hidden" name="done" value="<%= item.done_at ? '0' : '1' %>">
                             <% if (item.done_at) { %>
-                                <button type="submit" class="btn btn-secondary dayof__button" aria-label="<%= t('dayof.undoNamed', { name: item.title }) %>"><%= t('dayof.undo') %></button>
+                                <button type="submit" class="btn btn-ghost dayof__button" aria-label="<%= t('dayof.undoNamed', { name: item.title }) %>"><%= t('dayof.undo') %></button>
                             <% } else { %>
                                 <button type="submit" class="btn btn-primary dayof__button" aria-label="<%= t('dayof.markDoneNamed', { name: item.title }) %>"><%= t('dayof.markDone') %></button>
                             <% } %>
@@ -47,8 +47,11 @@
             <% }); %>
         </ol>
         <% if (canEdit && doneCount > 0) { %>
-            <form method="post" action="/schedule/day/reset" class="dayof__reset" data-confirm="<%= t('dayof.confirmReset') %>">
+            <%- include('partials/form-errors', { errors: resetErrors, id: 'reset-errors' }) %>
+            <form method="post" action="/schedule/day/reset" class="dayof__reset" data-needs-connection>
                 <%- include('partials/csrf-field') %>
+                <input type="checkbox" id="reset-confirm" name="confirm" value="1" <%- fieldState(resetErrors, 'confirm', 'reset-errors') %>>
+                <label for="reset-confirm"><%= t('dayof.confirmReset') %></label>
                 <button type="submit" class="link-action link-action--danger"><%= t('dayof.reset') %></button>
             </form>
         <% } %>
