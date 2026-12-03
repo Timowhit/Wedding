@@ -1779,6 +1779,15 @@ export default {
     'planner.startEmpty': 'An empty wedding',
     'planner.templateMissing':
         '“{name}” is ready to plan. The template you chose could not be found, so the wedding starts empty.',
+    'nav.activity': 'Activity',
+    'activity.changed': 'Something was changed.',
+    'activity.otherSection': 'Other',
+    'activity.title': 'Activity',
+    'activity.heading': '*Activity*',
+    'activity.subtitle': 'Who changed what in this wedding, and when.',
+    'activity.empty': 'No changes yet. Everything people add, change or remove shows up here.',
+    'activity.older': 'Older changes',
+    'activity.newest': 'Back to the newest changes'
     'nav.time': 'Time',
     'planner.timeThisMonth': 'Time this month',
     'field.wedding_id': 'Wedding',

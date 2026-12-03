@@ -1743,6 +1743,15 @@ export default {
     'planner.startEmpty': 'Um casamento vazio',
     'planner.templateMissing':
         '“{name}” está pronto para planejar. O modelo escolhido não foi encontrado, então o casamento começa vazio.',
+    'nav.activity': 'Atividade',
+    'activity.changed': 'Algo foi alterado.',
+    'activity.otherSection': 'Outros',
+    'activity.title': 'Atividade',
+    'activity.heading': '*Atividade*',
+    'activity.subtitle': 'Quem mudou o quê neste casamento, e quando.',
+    'activity.empty': 'Nenhuma mudança ainda. Tudo o que for adicionado, alterado ou removido aparece aqui.',
+    'activity.older': 'Mudanças anteriores',
+    'activity.newest': 'Voltar às mudanças mais recentes'
     'nav.time': 'Tempo',
     'planner.timeThisMonth': 'Tempo neste mês',
     'field.wedding_id': 'Casamento',

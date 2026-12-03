@@ -217,6 +217,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/planner`                                                     | Planner                           | All weddings with deadlines, decisions and budgets                                              |
 | POST   | `/planner/weddings`                                            | Planner                           | Add a client wedding (first one claims a founding spot)                                         |
 | POST   | `/planner/weddings/:id/open`                                   | Planner                           | Make a wedding active and open its dashboard                                                    |
+| GET    | `/activity`                                                    | Member                            | Who changed what in the wedding, newest first (`?before=` for older)                            |
 | GET    | `/time`                                                        | Planner                           | Your hours per client wedding (`?wedding=`, `?month=YYYY-MM` or `all`), with totals to bill     |
 | POST   | `/time`, `/time/:id/delete`, `/time/rates`                     | Planner                           | Log time / delete an entry / set your hourly rate on a wedding                                  |
 | GET    | `/decisions`                                                   | Member                            | Decisions and their answers                                                                     |

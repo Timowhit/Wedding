@@ -1794,6 +1794,15 @@ export default {
     'planner.startEmpty': 'Una boda vacía',
     'planner.templateMissing':
         '“{name}” está lista para planificar. No se encontró la plantilla que elegiste, así que la boda empieza vacía.',
+    'nav.activity': 'Actividad',
+    'activity.changed': 'Se hizo un cambio.',
+    'activity.otherSection': 'Otros',
+    'activity.title': 'Actividad',
+    'activity.heading': '*Actividad*',
+    'activity.subtitle': 'Quién cambió qué en esta boda, y cuándo.',
+    'activity.empty': 'Todavía no hay cambios. Aquí aparece todo lo que se agrega, cambia o elimina.',
+    'activity.older': 'Cambios anteriores',
+    'activity.newest': 'Volver a los cambios más recientes'
     'nav.time': 'Tiempo',
     'planner.timeThisMonth': 'Tiempo este mes',
     'field.wedding_id': 'Boda',
