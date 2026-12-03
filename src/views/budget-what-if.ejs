@@ -22,16 +22,17 @@
                 <% } else if (totals.difference < 0) { %><%= t('whatIf.less', { amount: formatCurrency(-totals.difference) }) %>
                 <% } else { %><%= t('whatIf.same') %><% } %>
             </p>
-            <% if (limit > 0) { %>
-                <% const left = Math.round((limit - totals.total) * 100) / 100; %>
-                <p class="<%= left < 0 ? 'text-danger' : '' %>"><strong>
-                    <%= left < 0 ? t('whatIf.over', { amount: formatCurrency(-left), limit: formatCurrency(limit) }) : t('whatIf.under', { amount: formatCurrency(left), limit: formatCurrency(limit) }) %>
+            <% if (totals.left !== null) { %>
+                <p class="<%= totals.left < 0 ? 'text-danger' : '' %>"><strong>
+                    <% if (totals.left < 0) { %><%= t('whatIf.over', { amount: formatCurrency(-totals.left), limit: formatCurrency(limit) }) %>
+                    <% } else if (totals.left > 0) { %><%= t('whatIf.under', { amount: formatCurrency(totals.left), limit: formatCurrency(limit) }) %>
+                    <% } else { %><%= t('whatIf.onBudget', { limit: formatCurrency(limit) }) %><% } %>
                 </strong></p>
             <% } %>
-            <% if (canEdit) { %>
+            <% if (canEdit && keep.length > 0) { %>
                 <form method="post" action="/budget/what-if" class="what-if__keep">
                     <%- include('partials/csrf-field') %>
-                    <% categories.forEach((category) => { %><input type="hidden" name="<%= category.field %>" value="<%= values.plans[category.id] %>"><% }); %>
+                    <% keep.forEach((field) => { %><input type="hidden" name="<%= field.field %>" value="<%= field.value %>"><% }); %>
                     <button type="submit" class="btn btn-secondary"><%= t('whatIf.keep') %></button>
                     <p class="hint"><%= t('whatIf.keepHint') %></p>
                 </form>
@@ -51,6 +52,15 @@
                 <label for="per_guest"><%= t('whatIf.perGuest') %></label>
                 <input type="text" inputmode="decimal" id="per_guest" name="per_guest" maxlength="16" value="<%= values.per_guest %>" <%- fieldState(errors, 'per_guest', 'what-if-errors', 'per-guest-hint') %>>
                 <p class="hint" id="per-guest-hint"><%= t('whatIf.perGuestHint') %></p>
+            </div>
+            <div class="form-field">
+                <label for="per_guest_for"><%= t('whatIf.perGuestFor') %></label>
+                <select id="per_guest_for" name="per_guest_for">
+                    <option value=""><%= t('whatIf.onTop') %></option>
+                    <% categories.forEach((category) => { %>
+                        <option value="<%= category.id %>"<%= values.per_guest_for === category.id ? ' selected' : '' %>><%= category.label %></option>
+                    <% }); %>
+                </select>
             </div>
             <fieldset class="what-if__plans">
                 <legend><%= t('whatIf.plans') %></legend>

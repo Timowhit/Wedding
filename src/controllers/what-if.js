@@ -16,8 +16,8 @@ const renderWhatIf = async (req, res, { status = 200, input, categories }) => {
             plans: Object.fromEntries(
                 categories.map((category) => [category.id, category.planned === null ? '' : String(category.planned)])
             ),
-            // Everyone on the list who hasn't declined: the number most plans start from.
-            guests: String(guestStats.total - guestStats.declined)
+            // Everyone coming, plus-ones included: the number most plans start from.
+            guests: String(guestStats.coming)
         }
     });
     const label = labelFor(req);
@@ -27,6 +27,10 @@ const renderWhatIf = async (req, res, { status = 200, input, categories }) => {
         ['per_guest', req.t('whatIf.perGuest')],
         ...categories.map((category) => [planField(category.id), label(category.value)])
     ]);
+    const totals =
+        errors.length > 0
+            ? null
+            : whatIfTotals({ ...data, savedPlans: categories.map((category) => category.planned), limit: money.limit });
     res.status(errors.length > 0 ? 400 : status).render('budget-what-if', {
         title: req.t('whatIf.title'),
         categories: categories.map((category) => ({
@@ -36,10 +40,13 @@ const renderWhatIf = async (req, res, { status = 200, input, categories }) => {
         })),
         values,
         errors: errors.map((error) => ({ ...error, label: fieldLabels.get(error.field) })),
-        totals:
-            errors.length > 0
-                ? null
-                : whatIfTotals({ ...data, savedPlans: categories.map((category) => category.planned) }),
+        totals,
+        // "Keep" sends only the plans that differ from the saved ones, so a plan someone else
+        // changed since this page was opened is not put back.
+        keep: (totals?.changed ?? []).map((row) => ({
+            field: planField(row.id),
+            value: row.fromGuests ? row.planned.toFixed(2) : values.plans[row.id]
+        })),
         tried: data,
         limit: money.limit,
         committed: money.committed

@@ -18,6 +18,13 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
     let catering;
     const q = (sql, params) => app.pool.query(sql, params);
     const one = async (sql, params) => (await q(sql, params)).rows[0];
+    /** The hidden fields of the "keep" form, as the browser would send them. */
+    const keepFields = (html) => {
+        const form = html.match(/<form method="post" action="\/budget\/what-if"[\s\S]*?<\/form>/)[0];
+        return Object.fromEntries(
+            [...form.matchAll(/<input type="hidden" name="([^"]+)" value="([^"]*)"/g)].map((m) => [m[1], m[2]])
+        );
+    };
     const planned = async (id) =>
         (await one(`SELECT planned::float AS p FROM budget_categories WHERE id = $1;`, [id])).p;
     const categoryId = async (key) =>
@@ -42,7 +49,7 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
              UPDATE budget_categories SET planned = 6000 WHERE id = $2;
              INSERT INTO budget_limits (wedding_id, total) VALUES ($3, 20000);
              INSERT INTO budget_items (wedding_id, name, category, amount) VALUES ($3, 'Deposit', 'Venue', 1500);
-             INSERT INTO guests (wedding_id, name, rsvp) VALUES ($3, 'A', 'Confirmed'), ($3, 'B', 'Pending'), ($3, 'C', 'Declined');
+             INSERT INTO guests (wedding_id, name, rsvp, plus_one) VALUES ($3, 'A', 'Confirmed', 'Partner'), ($3, 'B', 'Pending', ''), ($3, 'C', 'Declined', 'Friend');
              INSERT INTO wedding_members (wedding_id, user_id, role) SELECT $3, id, 'viewer' FROM users WHERE email = 'vik@example.com';`
                 .replaceAll('$1', `'${venue}'`)
                 .replaceAll('$2', `'${catering}'`)
@@ -57,7 +64,11 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
         const page = await ana.get('/budget/what-if');
         assert.equal(page.status, 200);
         assert.match(page.body, new RegExp(`name="plan_${venue}"[^>]*value="8000"`));
-        assert.match(page.body, /name="guests"[^>]*value="2"/, 'everyone on the list except those who declined');
+        assert.match(
+            page.body,
+            /name="guests"[^>]*value="3"/,
+            'everyone coming, plus-ones included, except those who declined'
+        );
         const text = textOf(page.body);
         assert.match(text, /Planned now \$14,000\.00/);
         assert.match(text, /What if \$14,000\.00/);
@@ -118,5 +129,36 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
         assert.doesNotMatch(page.body, /<form method="post" action="\/budget\/what-if"/);
         await viewer.post('/budget/what-if', { [`plan_${venue}`]: '1' });
         assert.equal(await planned(venue), 9500);
+    });
+
+    it('the cost per guest can stand in for a category’s plan instead of adding to it', async () => {
+        await q(`UPDATE budget_categories SET planned = 6000 WHERE id = $1;`, [catering]);
+        const page = await ana.get(
+            `/budget/what-if?plan_${venue}=9500&plan_${catering}=6000&guests=120&per_guest=85.50&per_guest_for=${catering}`
+        );
+        assert.equal(page.status, 200);
+        const text = textOf(page.body);
+        assert.match(text, /What if \$19,760\.00/, 'catering is 120 × 85.50, not 6,000 + 10,260');
+        assert.match(text, /\$240\.00 under your \$20,000\.00 budget/);
+        assert.match(page.body, new RegExp(`<option value="${catering}" selected>`));
+        assert.equal(keepFields(page.body)[`plan_${catering}`], '10260.00', 'keeping saves it as the catering plan');
+    });
+
+    it('keeping only saves what was changed on the page, so someone else’s new plan survives', async () => {
+        await q(`UPDATE budget_categories SET planned = 9500 WHERE id = $1;`, [venue]);
+        await q(`UPDATE budget_categories SET planned = 6000 WHERE id = $1;`, [catering]);
+        const page = await ana.get(`/budget/what-if?plan_${venue}=9000&plan_${catering}=6000`);
+        const fields = keepFields(page.body);
+        assert.equal(fields[`plan_${venue}`], '9000');
+        assert.equal(fields[`plan_${catering}`], undefined, 'unchanged plans are not sent');
+        await q(`UPDATE budget_categories SET planned = 7000 WHERE id = $1;`, [catering]); // meanwhile, on /budget
+        assert.equal((await ana.post('/budget/what-if', fields)).location, '/budget');
+        assert.equal(await planned(venue), 9000);
+        assert.equal(await planned(catering), 7000);
+    });
+
+    it('exactly on budget says so', async () => {
+        const page = await ana.get(`/budget/what-if?plan_${venue}=14000&plan_${catering}=6000`);
+        assert.match(textOf(page.body), /Exactly your \$20,000\.00 budget/);
     });
 });

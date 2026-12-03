@@ -1,6 +1,6 @@
 import { collectErrors, parseMoney, readText } from './common.js';
 
-/** More guests than any wedding plans for; keeps the sum far inside NUMERIC(12,2). */
+/** More guests than any wedding plans for. */
 const MAX_WHAT_IF_GUESTS = 10_000;
 const WHOLE_NUMBER = /^\d+$/;
 
@@ -9,11 +9,11 @@ const planField = (id) => `plan_${id}`;
 
 /**
  * Reads the "what if" numbers: a plan per category (blank = none), and optionally a guest count
- * and a cost per guest. Only the wedding's own category ids are read, so a forged field is ignored.
+ * and a cost per guest, either on top of the plans or standing in for one category's plan. Only the wedding's own category ids are read, so a forged field is ignored.
  * @param {object} [input] - req.query or req.body
  * @param {string[]} categoryIds - The wedding's budget category ids.
  * @param {{defaults?: {plans?: Object<string, string>, guests?: string}}} [options] - Values shown when a field is absent.
- * @returns {{values: {guests: string, per_guest: string, plans: Object<string, string>}, data: {guests: number|null, perGuest: number|null, plans: Array<{id: string, planned: number|null}>}, errors: Array}}
+ * @returns {{values: {guests: string, per_guest: string, per_guest_for: string, plans: Object<string, string>}, data: {guests: number|null, perGuest: number|null, perGuestFor: string|null, plans: Array<{id: string, planned: number|null}>}, errors: Array}}
  */
 const validateWhatIf = (input = {}, categoryIds = [], { defaults = {} } = {}) => {
     const { errors, fail } = collectErrors();
@@ -21,6 +21,7 @@ const validateWhatIf = (input = {}, categoryIds = [], { defaults = {} } = {}) =>
     const values = {
         guests: read('guests', defaults.guests ?? ''),
         per_guest: read('per_guest'),
+        per_guest_for: read('per_guest_for'),
         plans: Object.fromEntries(categoryIds.map((id) => [id, read(planField(id), defaults.plans?.[id] ?? '')]))
     };
     const plans = categoryIds.map((id) => {
@@ -41,7 +42,9 @@ const validateWhatIf = (input = {}, categoryIds = [], { defaults = {} } = {}) =>
         perGuest = parseMoney(values.per_guest);
         if (perGuest === null) fail('per_guest', 'validation.amount');
     }
-    return { values, data: { guests, perGuest, plans }, errors };
+    // Which category's plan the guest cost stands in for; anything but one of the wedding's own is "on top".
+    const perGuestFor = categoryIds.includes(values.per_guest_for) ? values.per_guest_for : null;
+    return { values, data: { guests, perGuest, perGuestFor, plans }, errors };
 };
 
 export { validateWhatIf, planField, MAX_WHAT_IF_GUESTS };

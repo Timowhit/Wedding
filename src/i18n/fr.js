@@ -727,14 +727,17 @@ export default {
     'whatIf.same': 'Comme prévu actuellement.',
     'whatIf.over': '{amount} au-dessus de votre budget de {limit}',
     'whatIf.under': '{amount} en dessous de votre budget de {limit}',
+    'whatIf.onBudget': 'Exactement votre budget de {limit}',
     'whatIf.keep': 'Garder ces prévisions par catégorie',
     'whatIf.keepHint':
-        'Enregistre la prévision de chaque catégorie. Les chiffres d’invités servent seulement à essayer.',
+        'Enregistre les prévisions que vous avez changées. Les chiffres d’invités servent seulement à essayer.',
     'whatIf.try': 'Essayer des chiffres',
     'whatIf.guests': 'Invités',
     'whatIf.perGuest': 'Coût par invité',
     'whatIf.perGuestHint':
         'Par exemple le traiteur, les boissons ou les cadeaux par personne. Laissez vide pour ignorer.',
+    'whatIf.perGuestFor': 'Le coût par invité remplace',
+    'whatIf.onTop': 'Rien : il s’ajoute en plus',
     'whatIf.plans': 'Prévu par catégorie',
     'whatIf.submit': 'Voir le total',
     'whatIf.guestsNumber': 'Saisissez un nombre entier d’invités, jusqu’à {max}.',

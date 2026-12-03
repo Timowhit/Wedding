@@ -21,9 +21,9 @@ const findGuests = async (weddingId, rsvp = null) => {
 };
 
 /**
- * RSVP counts over all guests.
+ * RSVP counts over all guests. coming: everyone who has not declined, plus their plus-ones.
  * @param {string} weddingId
- * @returns {Promise<{total: number, confirmed: number, pending: number, declined: number, plusOnes: number}>}
+ * @returns {Promise<{total: number, confirmed: number, pending: number, declined: number, plusOnes: number, coming: number}>}
  */
 const findGuestStats = async (weddingId) => {
     const result = await db.query(
@@ -31,7 +31,9 @@ const findGuestStats = async (weddingId) => {
                 COUNT(*) FILTER (WHERE rsvp = 'Confirmed') AS confirmed,
                 COUNT(*) FILTER (WHERE rsvp = 'Pending') AS pending,
                 COUNT(*) FILTER (WHERE rsvp = 'Declined') AS declined,
-                COUNT(*) FILTER (WHERE plus_one IS NOT NULL AND plus_one <> '') AS plus_ones
+                COUNT(*) FILTER (WHERE plus_one IS NOT NULL AND plus_one <> '') AS plus_ones,
+                COUNT(*) FILTER (WHERE rsvp <> 'Declined')
+                    + COUNT(*) FILTER (WHERE rsvp <> 'Declined' AND plus_one IS NOT NULL AND plus_one <> '') AS coming
          FROM guests WHERE wedding_id = $1;`,
         [weddingId]
     );
@@ -41,7 +43,8 @@ const findGuestStats = async (weddingId) => {
         confirmed: Number(row.confirmed),
         pending: Number(row.pending),
         declined: Number(row.declined),
-        plusOnes: Number(row.plus_ones)
+        plusOnes: Number(row.plus_ones),
+        coming: Number(row.coming)
     };
 };
 
