@@ -1696,6 +1696,8 @@ export default {
     'planner.templateMissing':
         '“{name}” está pronto para planejar. O modelo escolhido não foi encontrado, então o casamento começa vazio.',
     'nav.activity': 'Atividade',
+    'activity.changed': 'Algo foi alterado.',
+    'activity.otherSection': 'Outros',
     'activity.title': 'Atividade',
     'activity.heading': '*Atividade*',
     'activity.subtitle': 'Quem mudou o quê neste casamento, e quando.',

@@ -17,7 +17,7 @@
                     <% group.entries.forEach((entry) => { %>
                         <li class="activity">
                             <span class="tag"><%= t(entry.sectionKey) %></span>
-                            <span class="activity__what"><%= t(entry.key, entry.vars) %></span>
+                            <span class="activity__what"><%= t(entry.messageKey, entry.vars) %></span>
                             <span class="activity__who"><%= entry.actor_name %> · <time datetime="<%= group.day %>T<%= entry.time %>"><%= formatTime(entry.time) %></time></span>
                         </li>
                     <% }); %>

@@ -92,4 +92,24 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.match(second, /Old helper/, 'a name kept from when it happened');
         assert.equal((await ana.get('/activity?before=nonsense')).status, 200);
     });
+
+    it('an entry whose message or section no longer exists still shows, as a plain change', async () => {
+        await q(
+            `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars)
+             VALUES ($1, NULL, 'Ana', 'oldsection.thing', '{}'), ($1, NULL, 'Ana', 'guests.renamedLater', '{}');`,
+            [weddingId]
+        );
+        const page = await ana.get('/activity');
+        assert.equal(page.status, 200);
+        const text = textOf(page.body);
+        assert.doesNotMatch(text, /oldsection|renamedLater/);
+        assert.match(text, /Other Something was changed\. Ana/);
+        assert.match(text, /Guests Something was changed\. Ana/);
+    });
+
+    it('a “before” value the database would reject is ignored', async () => {
+        for (const before of ['1', '2026', 'foo 1', 'Thu Dec 03 2026 10:00:00 GMT+0000']) {
+            assert.equal((await ana.get(`/activity?before=${encodeURIComponent(before)}`)).status, 200, before);
+        }
+    });
 });

@@ -1713,6 +1713,8 @@ export default {
     'planner.templateMissing':
         '« {name} » est prêt à être organisé. Le modèle choisi est introuvable : le mariage commence donc vide.',
     'nav.activity': 'Activité',
+    'activity.changed': 'Une modification a été faite.',
+    'activity.otherSection': 'Autre',
     'activity.title': 'Activité',
     'activity.heading': '*Activité*',
     'activity.subtitle': 'Qui a changé quoi dans ce mariage, et quand.',

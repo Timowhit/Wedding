@@ -17,26 +17,33 @@ const loggedChange = (req) => {
 };
 
 /**
- * Records each successful change to a wedding in its activity log, just before the redirect
+ * Builds the middleware that records each successful change to a wedding in its activity log, just before the redirect
  * that follows it (post/redirect/get), so the log is written before the next page loads. A
  * failed write is reported and never blocks the change itself.
- * @type {import('express').RequestHandler}
+ * @param {{record?: Function}} [options] - record: the write (recordActivity), injectable for tests.
+ * @returns {import('express').RequestHandler}
  */
-const logActivity = (req, res, next) => {
-    if (req.method !== 'POST') return next();
-    const redirect = res.redirect.bind(res);
-    res.redirect = (...args) => {
-        const change = loggedChange(req);
-        if (!change) return redirect(...args);
-        recordActivity(req.wedding.id, {
-            userId: req.session.user.id,
-            actorName: req.session.user.name,
-            ...change
-        })
-            .catch((error) => console.error('Activity log write failed:', error))
-            .finally(() => redirect(...args));
+const activityLogger =
+    ({ record = recordActivity } = {}) =>
+    (req, res, next) => {
+        if (req.method !== 'POST') return next();
+        const redirect = res.redirect.bind(res);
+        res.redirect = (...args) => {
+            const change = loggedChange(req);
+            if (!change) return redirect(...args);
+            record(req.wedding.id, {
+                userId: req.session.user.id,
+                actorName: req.session.user.name,
+                ...change
+            })
+                .catch((error) => console.error('Activity log write failed:', error))
+                .then(() => redirect(...args))
+                // A redirect that fails now is an ordinary request error, not an unhandled rejection.
+                .catch((error) => req.next(error));
+        };
+        next();
     };
-    next();
-};
 
-export { logActivity, loggedChange };
+const logActivity = activityLogger();
+
+export { logActivity, activityLogger, loggedChange };
