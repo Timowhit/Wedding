@@ -1011,6 +1011,8 @@ export default {
     'appointments.empty': 'No hay citas próximas. Añade una degustación, una prueba o una visita al lugar.',
     'appointments.past': 'Citas pasadas ({count})',
     'appointments.with': 'Con {names}',
+    'appointments.addToCalendar': 'Añadir al calendario',
+    'appointments.addToCalendarNamed': 'Añadir al calendario: {name}',
     'appointments.confirmDelete': '¿Eliminar {name}?',
     'appointments.editTitle': 'Editar cita',
     'appointments.editHeading': 'Editar *cita*',

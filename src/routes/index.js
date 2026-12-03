@@ -163,6 +163,7 @@ import {
     showComparison
 } from '../controllers/proposals.js';
 import {
+    downloadAppointmentIcs,
     processDeleteAppointment,
     processEditAppointment,
     processNewAppointment,
@@ -364,6 +365,7 @@ router.post('/schedule/:id/delete', editor, processDeleteItem);
 
 /* Appointments -------------------------------------------------------------------------------- */
 router.get('/appointments', team, showAppointments);
+router.get('/appointments/:id/calendar.ics', team, downloadAppointmentIcs);
 router.post('/appointments', editor, processNewAppointment);
 router.get('/appointments/:id/edit', editor, showEditAppointment);
 router.post('/appointments/:id/edit', editor, processEditAppointment);

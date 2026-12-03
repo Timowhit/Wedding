@@ -15,6 +15,7 @@ const VENDOR_ROUTES = new Set([
     'GET /schedule/day',
     'GET /layout',
     'GET /appointments',
+    'GET /appointments/:id/calendar.ics',
     'GET /vendors/:id',
     'GET /files/:id',
     'POST /files',
