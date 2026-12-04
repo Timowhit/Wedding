@@ -273,6 +273,14 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
         // themselves, so the list is fixed: a new one fails here until it has been checked.
         const ACCOUNT_ROUTES = [
             'GET /calendar',
+            'POST /calendar/events',
+            'GET /calendar/events/:id/edit',
+            'POST /calendar/events/:id/edit',
+            'POST /calendar/events/:id/delete',
+            'GET /calendar/appointments/:id/edit',
+            'POST /calendar/appointments/:id/edit',
+            'POST /calendar/appointments/:id/delete',
+            'POST /calendar/sync',
             'GET /leads',
             'GET /leads/:id',
             'GET /library',

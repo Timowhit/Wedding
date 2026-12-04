@@ -3,54 +3,207 @@ import db from './db.js';
 
 // Every query below starts from the person's memberships, so another wedding never appears. A
 // wedding where they are only a vendor is left out: vendors see no tasks, money or guests.
-const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date
+const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date, wm.role
                      FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
                      WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND ($4::uuid IS NULL OR w.id = $4)`;
 // The calendar leaves archived weddings out unless one is picked; search still finds them.
 const ACTIVE = `AND (w.archived_at IS NULL OR w.id = $4)`;
 
 /**
- * Everything dated between two days (inclusive) across the person's weddings: wedding days, open
- * tasks, unpaid payments of booked vendors (the Payments due rule), open decisions, appointments and hotel booking deadlines.
+ * Everything dated between two days (inclusive) for a person: across their weddings, wedding days,
+ * open tasks, unpaid payments of booked vendors (the Payments due rule), open decisions,
+ * appointments and hotel booking deadlines; and their own events (only when no wedding is picked).
  * @param {string} userId
  * @param {string} from - YYYY-MM-DD.
  * @param {string} to - YYYY-MM-DD.
- * @param {string|null} [weddingId] - Only this wedding (ignored unless the person belongs to it).
- * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment'|'hotel', day: string, title: string, wedding_id: string, wedding_name: string, amount: string|null, time: string|null}>>}
+ * @param {{weddingId?: string|null, editRoles?: string[]}} [options] - weddingId: only this wedding
+ *   (ignored unless the person belongs to it); editRoles: roles that may change a wedding's appointments.
+ * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment'|'hotel'|'event', id: string, day: string, title: string, wedding_id: string|null, wedding_name: string|null, amount: string|null, time: string|null, end_time: string|null, location: string|null, editable: boolean}>>}
  */
-const findCalendarEntries = async (userId, from, to, weddingId = null) => {
+const findCalendarEntries = async (userId, from, to, { weddingId = null, editRoles = [] } = {}) => {
     const result = await db.query(
         `WITH mine AS (${MY_WEDDINGS} ${ACTIVE})
-         SELECT 'wedding' AS kind, to_char(m.wedding_date, 'YYYY-MM-DD') AS day, m.name AS title,
+         SELECT 'wedding' AS kind, m.id, to_char(m.wedding_date, 'YYYY-MM-DD') AS day, m.name AS title,
                 m.id AS wedding_id, m.name AS wedding_name, NULL::numeric AS amount, 0 AS ord,
-                NULL::text AS time
+                NULL::text AS time, NULL::text AS end_time, NULL::text AS location, false AS editable
          FROM mine m WHERE m.wedding_date BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'task', to_char(t.due_date, 'YYYY-MM-DD'), t.text, m.id, m.name, NULL, 1, NULL
+         SELECT 'task', t.id, to_char(t.due_date, 'YYYY-MM-DD'), t.text, m.id, m.name, NULL, 1, NULL, NULL, NULL, false
          FROM checklist_tasks t JOIN mine m ON m.id = t.wedding_id
          WHERE NOT t.done AND t.due_date BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'payment', to_char(p.due_date, 'YYYY-MM-DD'), v.name || ': ' || p.label, m.id, m.name, p.amount, 2, NULL
+         SELECT 'payment', p.id, to_char(p.due_date, 'YYYY-MM-DD'), v.name || ': ' || p.label, m.id, m.name, p.amount, 2,
+                NULL, NULL, NULL, false
          FROM vendor_payments p
          JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
          JOIN mine m ON m.id = p.wedding_id
          WHERE p.paid_on IS NULL AND v.status = $5 AND p.due_date BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'decision', to_char(d.due_date, 'YYYY-MM-DD'), d.title, m.id, m.name, NULL, 3, NULL
+         SELECT 'decision', d.id, to_char(d.due_date, 'YYYY-MM-DD'), d.title, m.id, m.name, NULL, 3, NULL, NULL, NULL, false
          FROM decisions d JOIN mine m ON m.id = d.wedding_id
          WHERE d.status = 'open' AND d.due_date BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'appointment', to_char(a.starts_on, 'YYYY-MM-DD'), a.title, m.id, m.name, NULL, 4, to_char(a.starts_at, 'HH24:MI')
+         SELECT 'appointment', a.id, to_char(a.starts_on, 'YYYY-MM-DD'), a.title, m.id, m.name, NULL, 4,
+                to_char(a.starts_at, 'HH24:MI'), to_char(a.ends_at, 'HH24:MI'), a.location, m.role = ANY($6::text[])
          FROM appointments a JOIN mine m ON m.id = a.wedding_id
          WHERE a.starts_on BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'hotel', to_char(h.book_by, 'YYYY-MM-DD'), h.name, m.id, m.name, NULL, 5, NULL
+         SELECT 'event', e.id, to_char(e.starts_on, 'YYYY-MM-DD'), e.title, NULL, NULL, NULL, 4,
+                to_char(e.starts_at, 'HH24:MI'), to_char(e.ends_at, 'HH24:MI'), e.location, true
+         FROM calendar_events e
+         WHERE e.user_id = $1 AND $4::uuid IS NULL AND e.starts_on BETWEEN $2 AND $3
+         UNION ALL
+         SELECT 'hotel', h.id, to_char(h.book_by, 'YYYY-MM-DD'), h.name, m.id, m.name, NULL, 5, NULL, NULL, NULL, false
          FROM hotel_blocks h JOIN mine m ON m.id = h.wedding_id
          WHERE h.book_by BETWEEN $2 AND $3
-         ORDER BY day, ord, time NULLS LAST, wedding_name, title;`,
-        [userId, from, to, weddingId, COUNTED_STATUS]
+         ORDER BY day, ord, time NULLS LAST, wedding_name NULLS FIRST, title;`,
+        [userId, from, to, weddingId, COUNTED_STATUS, editRoles]
     );
     return result.rows.map(({ ord: _ord, ...row }) => row);
+};
+
+/**
+ * The active weddings a person may add appointments to.
+ * @param {string} userId
+ * @param {string[]} editRoles - Roles that may change a wedding's appointments.
+ * @returns {Promise<Array<{id: string, name: string}>>}
+ */
+const findEditableWeddings = async (userId, editRoles) => {
+    const result = await db.query(
+        `SELECT w.id, w.name FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
+         WHERE wm.user_id = $1 AND wm.role = ANY($2::text[]) AND w.archived_at IS NULL
+         ORDER BY w.wedding_date NULLS LAST, w.name, w.id;`,
+        [userId, editRoles]
+    );
+    return result.rows;
+};
+
+const EVENT_COLUMNS = `id, title, to_char(starts_on, 'YYYY-MM-DD') AS starts_on, to_char(starts_at, 'HH24:MI') AS starts_at,
+    to_char(ends_at, 'HH24:MI') AS ends_at, location, notes, created_at, updated_at`;
+
+/**
+ * One of a person's own events.
+ * @param {string} id
+ * @param {string} userId
+ * @returns {Promise<{id: string, title: string, starts_on: string, starts_at: string|null, ends_at: string|null, location: string|null, notes: string|null}|null>}
+ */
+const findCalendarEvent = async (id, userId) => {
+    const result = await db.query(`SELECT ${EVENT_COLUMNS} FROM calendar_events WHERE id = $1 AND user_id = $2;`, [
+        id,
+        userId
+    ]);
+    return result.rows[0] ?? null;
+};
+
+const eventParams = (v) => [v.title, v.startsOn, v.startsAt, v.endsAt, v.location, v.notes];
+
+/**
+ * Adds a personal event.
+ * @param {string} userId
+ * @param {{title: string, startsOn: string, startsAt: string|null, endsAt: string|null, location: string|null, notes: string|null}} values - From validateCalendarEvent.
+ * @returns {Promise<{id: string, title: string}>}
+ */
+const createCalendarEvent = async (userId, values) => {
+    const result = await db.query(
+        `INSERT INTO calendar_events (user_id, title, starts_on, starts_at, ends_at, location, notes)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id, title;`,
+        [userId, ...eventParams(values)]
+    );
+    return result.rows[0];
+};
+
+/**
+ * Replaces a personal event's details, if it is theirs.
+ * @param {string} id
+ * @param {string} userId
+ * @param {object} values - As for createCalendarEvent.
+ * @returns {Promise<{id: string, title: string}|null>}
+ */
+const updateCalendarEvent = async (id, userId, values) => {
+    const result = await db.query(
+        `UPDATE calendar_events SET title = $3, starts_on = $4, starts_at = $5, ends_at = $6, location = $7, notes = $8,
+                updated_at = NOW()
+         WHERE id = $1 AND user_id = $2 RETURNING id, title;`,
+        [id, userId, ...eventParams(values)]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Deletes a personal event, if it is theirs.
+ * @param {string} id
+ * @param {string} userId
+ * @returns {Promise<boolean>}
+ */
+const deleteCalendarEvent = async (id, userId) => {
+    const result = await db.query('DELETE FROM calendar_events WHERE id = $1 AND user_id = $2;', [id, userId]);
+    return result.rowCount === 1;
+};
+
+/**
+ * An appointment the person may change from the calendar (in a wedding where their role is one
+ * of editRoles), with its wedding. Archived weddings count: their appointments are still shown.
+ * @param {string} id
+ * @param {string} userId
+ * @param {string[]} editRoles
+ * @returns {Promise<{id: string, title: string, starts_on: string, starts_at: string|null, ends_at: string|null, location: string|null, attendees: string|null, notes: string|null, vendor_id: string|null, wedding_id: string, wedding_name: string}|null>}
+ */
+const findEditableAppointment = async (id, userId, editRoles) => {
+    const result = await db.query(
+        `SELECT a.id, a.title, to_char(a.starts_on, 'YYYY-MM-DD') AS starts_on, to_char(a.starts_at, 'HH24:MI') AS starts_at,
+                to_char(a.ends_at, 'HH24:MI') AS ends_at, a.location, a.attendees, a.notes, a.vendor_id,
+                w.id AS wedding_id, w.name AS wedding_name
+         FROM appointments a
+         JOIN weddings w ON w.id = a.wedding_id
+         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $2 AND wm.role = ANY($3::text[])
+         WHERE a.id = $1;`,
+        [id, userId, editRoles]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * The person whose calendar feed has this token, while sync is on.
+ * @param {string} token - Already checked with isCalendarToken.
+ * @returns {Promise<{id: string, language: string}|null>}
+ */
+const findCalendarFeedOwner = async (token) => {
+    const result = await db.query('SELECT id, language FROM users WHERE calendar_token = $1 AND calendar_sync_on;', [
+        token
+    ]);
+    return result.rows[0] ?? null;
+};
+
+/**
+ * The token of a person's calendar feed.
+ * @param {string} userId
+ * @returns {Promise<string|null>} Null while sync is off.
+ */
+const findCalendarToken = async (userId) => {
+    const result = await db.query(
+        'SELECT CASE WHEN calendar_sync_on THEN calendar_token END AS token FROM users WHERE id = $1;',
+        [userId]
+    );
+    return result.rows[0]?.token ?? null;
+};
+
+/**
+ * Turns a person's calendar feed on (with the link it had before, if any), gives it a new link
+ * (the old one stops working), or turns it off (its link is kept for when it comes back on).
+ * @param {string} userId
+ * @param {'on'|'new'|'off'} action
+ * @param {string} newToken - A fresh random token, used by 'new', and by 'on' the first time.
+ * @returns {Promise<void>}
+ * @throws {Error} 23505 (unique_violation) in the near-impossible case the random token is taken.
+ */
+const setCalendarSync = async (userId, action, newToken) => {
+    const changes = {
+        on: 'calendar_sync_on = true, calendar_token = COALESCE(calendar_token, $2)',
+        new: 'calendar_token = $2',
+        off: 'calendar_sync_on = false'
+    };
+    const params = action === 'off' ? [userId] : [userId, newToken];
+    await db.query(`UPDATE users SET ${changes[action]} WHERE id = $1;`, params);
 };
 
 /** Escapes LIKE wildcards so a search for "100%" matches the text "100%". */
@@ -93,4 +246,16 @@ const searchWeddings = async (userId, query, limit) => {
     return result.rows;
 };
 
-export { findCalendarEntries, searchWeddings };
+export {
+    findCalendarEntries,
+    searchWeddings,
+    findEditableWeddings,
+    findCalendarEvent,
+    createCalendarEvent,
+    updateCalendarEvent,
+    deleteCalendarEvent,
+    findEditableAppointment,
+    findCalendarFeedOwner,
+    findCalendarToken,
+    setCalendarSync
+};

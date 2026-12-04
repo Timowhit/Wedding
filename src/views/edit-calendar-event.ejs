@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <header class="page-header">
+        <h1><%- emphasize(t('calendar.editHeading')) %></h1>
+        <p class="subtitle"><%= weddingName ? t('calendar.inWedding', { name: weddingName }) : t('calendar.editSubtitle') %></p>
+    </header>
+
+    <section class="card">
+        <%- include('partials/form-errors', { errors, id: 'event-errors' }) %>
+        <form method="post" action="<%= action %>" class="form-grid">
+            <%- include('partials/csrf-field') %>
+            <%- include('partials/event-fields', { values, errors, errorsId: 'event-errors' }) %>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+                <a class="btn btn-ghost" href="<%= backUrl %>"><%= t('action.cancel') %></a>
+            </div>
+        </form>
+    </section>
+
+    <form method="post" action="<%= deleteAction %>" class="danger-zone" data-confirm="<%= t('calendar.deleteConfirm', { title: values.title }) %>">
+        <%- include('partials/csrf-field') %>
+        <input type="hidden" name="return_to" value="<%= backUrl %>">
+        <button type="submit" class="btn btn-danger btn-small"><%= t('calendar.deleteEvent') %></button>
+    </form>
+</main>
+
+<%- include('partials/footer') %>

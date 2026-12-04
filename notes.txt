@@ -147,7 +147,7 @@ Reporting and analytics	Implemented	Later
 Lead/inquiry CRM	Not confirmed	High
 Proposals and quotes	Not confirmed	High
 Invoicing and payments	Not confirmed	High
-Calendar integrations	Not confirmed	High
+Calendar integrations	Implemented (one-way feed)	Improve
 Email integrations	Not confirmed	High
 Reusable templates	Not confirmed	High
 File/document management	Not confirmed	Medium
@@ -158,6 +158,11 @@ The five biggest gaps I'd investigate
 1. Lead management and client acquisition
 [x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
 [x] Built (inquiry form PR): each planner can turn on a public form at /inquire/<key>; inquiries become leads due that day, marked "From your inquiry form". Spam: hidden trap field, per-address limit, 50 a day per planner. Follow-ups: email the planner when an inquiry arrives; let them pick which fields to ask; an embeddable version for their own website.
+[x] Calendar: add, edit and delete events from /calendar (personal, or an appointment in a wedding you edit), and a private subscription link for Google, Apple and Outlook calendars (wedding days, appointments, your events, deadlines).
+[ ] Calendar sync follow-ups:
+    - Two-way Google Calendar sync (OAuth): changes made in Google come back. Needs a Google Cloud project and consent screen.
+    - Outlook/Microsoft 365 two-way sync the same way (Graph API).
+    - Choose what the feed includes (e.g. only appointments), and one feed per wedding for couples.
 [ ] Inquiry form follow-ups (from review):
     - The daily cap isn't atomic: parallel posts at 49 can overshoot by a few (lock the planner row in createFormLead).
     - Per-address limit (10/hour, shared across planners, counts failed posts) can block a wedding fair on shared Wi-Fi: skipFailedRequests, key by address + form, maybe raise it. The view limiter reuses the "inquiries" message.
@@ -251,6 +256,7 @@ When a new wedding is created, the planner selects the template and everything p
 This can become a major retention feature.
 
 4. Calendar and email integrations
+[x] Built (calendar sync PR): one-way subscription link for Google, Apple and Outlook, plus adding/editing events on /calendar. Two-way sync is a follow-up.
 
 At a minimum, investigate:
 - Google Calendar.
