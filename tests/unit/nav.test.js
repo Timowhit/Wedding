@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNav, navItemsFor } from '../../src/utils/nav.js';
+import { buildNav, navContext, navFormRows, navItemsFor } from '../../src/utils/nav.js';
 import { NAV_LIMITS, normaliseNavPrefs, validateNavPrefs } from '../../src/validators/nav.js';
 
 const couple = {
@@ -157,7 +157,11 @@ describe('the menu settings form', () => {
         );
         assert.deepEqual(errors, []);
         assert.deepEqual(data.groups.slice(0, 2), ['money', 'planning']);
-        assert.deepEqual(data.layout.money, ['checklist', 'vendors', 'budget']);
+        assert.deepEqual(
+            data.layout.money,
+            ['checklist', 'vendors', 'invoices', 'budget'],
+            'invoices, not on the form, keeps its place'
+        );
         assert.deepEqual(data.hidden, ['vendors']);
         assert.deepEqual(data.pinned, ['budget']);
         assert.deepEqual(data.labels, { checklist: 'To do' });
@@ -176,7 +180,7 @@ describe('the menu settings form', () => {
         assert.deepEqual(errors, []);
         assert.deepEqual(data.hidden, ['guests']);
         assert.deepEqual(data.labels, { guests: 'People' });
-        assert.deepEqual(data.layout.day, ['guests']);
+        assert.equal(data.layout.day[0], 'guests');
         assert.equal(data.keys.guests, undefined, 'g starts a shortcut, so it is never kept as one');
     });
 
@@ -204,5 +208,64 @@ describe('the menu settings form', () => {
         ]);
         assert.equal(values.items.budget.key, 'x');
         assert.equal(values.groups.money.label, 'y'.repeat(NAV_LIMITS.label + 1));
+    });
+});
+
+describe('the menu form keeps what is not on it in place (review fixes)', () => {
+    const plannerNoWedding = { ...planner, hasWedding: false, isPlannerWedding: false, canViewInvoices: false };
+    /** The form exactly as navFormRows fills it, flattened into fields. */
+    const untouchedForm = (prefs, context) => {
+        const form = navFormRows({ prefs, context });
+        const fields = {};
+        for (const [id, v] of Object.entries(form.values.items)) {
+            Object.assign(fields, {
+                [`label_${id}`]: v.label,
+                [`group_${id}`]: v.group,
+                [`order_${id}`]: v.order,
+                [`key_${id}`]: v.key
+            });
+            if (v.show) fields[`show_${id}`] = 'on';
+            if (v.pin) fields[`pin_${id}`] = 'on';
+        }
+        for (const [id, v] of Object.entries(form.values.groups)) {
+            Object.assign(fields, { [`group_label_${id}`]: v.label, [`group_order_${id}`]: v.order });
+        }
+        return fields;
+    };
+    const arrangement = (prefs, context) =>
+        buildNav({ prefs, context, currentPath: '' }).map((group) => `${group.id}:${ids(group).join(',')}`);
+
+    it('saving the untouched form without a wedding changes nothing in a wedding', () => {
+        const items = navItemsFor(plannerNoWedding);
+        const { data, errors } = validateNavPrefs(untouchedForm({}, plannerNoWedding), { items, current: {} });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(arrangement(data, planner), arrangement({}, planner));
+    });
+
+    it('a page off the form keeps its place in its group when the rest is saved', () => {
+        const current = { layout: { money: ['invoices', 'budget', 'vendors'] } };
+        const items = navItemsFor(couple);
+        const { data, errors } = validateNavPrefs(untouchedForm(current, couple), { items, current });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data.layout.money, ['invoices', 'budget', 'vendors']);
+    });
+
+    it('a page moved into a group not otherwise on the form is shown, and saved, where it is', () => {
+        const current = { layout: { money: ['calendar'] } };
+        const form = navFormRows({ prefs: current, context: plannerNoWedding });
+        assert.equal(form.values.items.calendar.group, 'money');
+        assert.ok(form.groups.some((group) => group.id === 'money'));
+        const { data, errors } = validateNavPrefs(untouchedForm(current, plannerNoWedding), {
+            items: navItemsFor(plannerNoWedding),
+            current
+        });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(arrangement(data, planner), arrangement(current, planner));
+    });
+
+    it('in a wedding where the person is a vendor, only their own pages are offered', () => {
+        const context = navContext({ wedding: { id: 'w' }, isVendor: true, user: { isPlanner: false }, features: {} });
+        assert.equal(context.hasWedding, false);
+        assert.deepEqual(navItemsFor(context), []);
     });
 });

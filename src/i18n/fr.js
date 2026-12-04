@@ -1808,6 +1808,8 @@ export default {
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText': 'Choisissez les pages du menu, leur nom, leur place et leurs raccourcis clavier.',
     'navSettings.link': 'Personnaliser le menu',
+    'navSettings.nothingHere':
+        'Rien à organiser ici : dans ce mariage, votre menu dépend de votre rôle. Passez à un autre mariage pour organiser votre propre menu.',
     'library.removeQuestionN': 'Retirer la question {n}',
     'library.addQuestionUnderN': 'Ajouter une question sous la question {n}',
     'trial.title': 'Essayer Forever Planner',

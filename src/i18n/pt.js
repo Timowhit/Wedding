@@ -1789,6 +1789,8 @@ export default {
     'navSettings.cardText':
         'Escolha quais páginas aparecem no menu, como se chamam, onde ficam e seus atalhos de teclado.',
     'navSettings.link': 'Personalizar o menu',
+    'navSettings.nothingHere':
+        'Nada para organizar aqui: neste casamento, seu menu depende do seu papel. Troque para outro casamento para organizar seu próprio menu.',
     'library.removeQuestionN': 'Remover a pergunta {n}',
     'library.addQuestionUnderN': 'Adicionar uma pergunta abaixo da pergunta {n}',
     'trial.title': 'Experimente o Forever Planner',

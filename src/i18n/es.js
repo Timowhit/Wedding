@@ -1839,6 +1839,8 @@ export default {
     'navSettings.cardTitle': 'Menú',
     'navSettings.cardText': 'Elige qué páginas aparecen en el menú, cómo se llaman, dónde van y sus atajos de teclado.',
     'navSettings.link': 'Personalizar el menú',
+    'navSettings.nothingHere':
+        'Aquí no hay nada que ordenar: en esta boda tu menú depende de tu rol. Cambia a otra boda para ordenar tu propio menú.',
     'library.removeQuestionN': 'Quitar la pregunta {n}',
     'library.addQuestionUnderN': 'Añadir una pregunta debajo de la pregunta {n}',
     'trial.title': 'Prueba Forever Planner',

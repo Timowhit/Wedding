@@ -1,5 +1,5 @@
 import { NAV_GROUPS } from '../constants.js';
-import { normaliseNavPrefs } from '../validators/nav.js';
+import { formGroupIds, normaliseNavPrefs } from '../validators/nav.js';
 
 /**
  * Who sees each kind of page (NAV_GROUPS `needs`). These only decide what the menu lists: the
@@ -76,7 +76,8 @@ const buildNav = ({ prefs, context, currentPath }) => {
  * @returns {Parameters<typeof navItemsFor>[0]}
  */
 const navContext = (locals) => ({
-    hasWedding: Boolean(locals.wedding),
+    // A vendor's menu in this wedding is fixed, so none of its wedding pages are theirs to arrange.
+    hasWedding: Boolean(locals.wedding) && locals.isVendor !== true,
     isPlanner: Boolean(locals.user?.isPlanner),
     isPlannerWedding: locals.isPlannerWedding === true,
     canViewInvoices: locals.canViewInvoices === true,
@@ -93,19 +94,12 @@ const navContext = (locals) => ({
 const navFormRows = ({ prefs, context }) => {
     const p = normaliseNavPrefs(prefs);
     const items = navItemsFor(context);
-    const groupIds = NAV_GROUPS.map((group) => group.id).filter((id) => items.some((item) => item.group === id));
-    const order = [
-        ...p.groups.filter((id) => groupIds.includes(id)),
-        ...groupIds.filter((id) => !p.groups.includes(id))
-    ];
+    // Every group holding one of the person's pages is on the form (formGroupIds), so each row
+    // shows the group the page is really in, and saving keeps it there.
+    const order = formGroupIds(p, items);
     const arranged = buildNav({ prefs: { ...p, hidden: [], pinned: [] }, context, currentPath: '' });
-    // A page placed in a group the person cannot use any more goes back to its own group.
     const members = new Map(order.map((id) => [id, []]));
-    for (const group of arranged) {
-        for (const item of group.items) {
-            members.get(groupIds.includes(group.id) ? group.id : DEFAULT_GROUP.get(item.id)).push(item.id);
-        }
-    }
+    for (const group of arranged) members.get(group.id)?.push(...group.items.map((item) => item.id));
     const values = { items: {}, groups: {} };
     order.forEach((groupId, groupIndex) => {
         values.groups[groupId] = { label: p.groupLabels[groupId] ?? '', order: String(groupIndex + 1) };

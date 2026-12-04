@@ -65,6 +65,51 @@ const normaliseNavPrefs = (raw) => {
     };
 };
 
+const DEFAULT_GROUP = new Map(NAV_GROUPS.flatMap((group) => group.items.map((item) => [item.id, group.id])));
+
+/** Every group in the person's order: the stored order, then the rest in default order. */
+const groupOrderOf = (prefs) => [...prefs.groups, ...GROUP_IDS.filter((id) => !prefs.groups.includes(id))];
+
+/** Every page in every group (whoever may open it), as the person's choices arrange them. */
+const fullLayoutOf = (prefs) => {
+    const placed = new Set(Object.values(prefs.layout).flat());
+    return Object.fromEntries(
+        GROUP_IDS.map((groupId) => [
+            groupId,
+            [
+                ...(prefs.layout[groupId] ?? []),
+                ...ITEM_IDS.filter((id) => DEFAULT_GROUP.get(id) === groupId && !placed.has(id))
+            ]
+        ])
+    );
+};
+
+/**
+ * The groups on the menu settings form: each group that is the usual home of a page on the form,
+ * or where the person has put one, so every page's row shows the group it is really in.
+ * @param {unknown} prefs - Stored choices (cleaned here).
+ * @param {Array<{id: string, group: string}>} items - The pages on the form.
+ * @returns {string[]} Group ids, in the person's order.
+ */
+const formGroupIds = (prefs, items) => {
+    const p = normaliseNavPrefs(prefs);
+    const layout = fullLayoutOf(p);
+    const ids = new Set(items.map((item) => item.id));
+    return groupOrderOf(p).filter(
+        (groupId) => items.some((item) => item.group === groupId) || layout[groupId].some((id) => ids.has(id))
+    );
+};
+
+/**
+ * Puts `replacements` into the places `list` gave to entries on the form, keeping every other entry
+ * where it was; extra replacements go at the end. So saving the form never moves what was not on it.
+ */
+const refill = (list, onForm, replacements) => {
+    const queue = [...replacements];
+    const kept = list.flatMap((id) => (onForm(id) ? (queue.length > 0 ? [queue.shift()] : []) : [id]));
+    return [...kept, ...queue];
+};
+
 /** Sorts `entries` ({id, order}) by the typed position, keeping the earlier order for ties. */
 const byPosition = (entries) =>
     entries
@@ -84,7 +129,7 @@ const byPosition = (entries) =>
  */
 const validateNavPrefs = (body = {}, { items, current }) => {
     const before = normaliseNavPrefs(current);
-    const groupIds = GROUP_IDS.filter((id) => items.some((item) => item.group === id));
+    const groupIds = formGroupIds(before, items);
     const formIds = new Set(items.map((item) => item.id));
     const { errors, fail } = collectErrors();
 
@@ -140,25 +185,31 @@ const validateNavPrefs = (body = {}, { items, current }) => {
 
     const kept = (list) => list.filter((id) => !formIds.has(id));
     const keptMap = (map) => Object.fromEntries(Object.entries(map).filter(([id]) => !formIds.has(id)));
-    const layout = {};
-    for (const groupId of GROUP_IDS) {
-        const placed = byPosition(
-            items
-                .filter((item) => values[item.id].group === groupId)
-                .map((item) => ({ id: item.id, order: values[item.id].position }))
-        );
-        const list = [...placed, ...kept(before.layout[groupId] ?? [])];
-        if (list.length > 0) layout[groupId] = list;
-    }
+    const fullBefore = fullLayoutOf(before);
+    const layout = Object.fromEntries(
+        GROUP_IDS.map((groupId) => [
+            groupId,
+            refill(
+                fullBefore[groupId],
+                (id) => formIds.has(id),
+                byPosition(
+                    items
+                        .filter((item) => values[item.id].group === groupId)
+                        .map((item) => ({ id: item.id, order: values[item.id].position }))
+                )
+            )
+        ])
+    );
     const pickIds = (test) => items.filter((item) => test(values[item.id])).map((item) => item.id);
     const pickMap = (read) =>
         Object.fromEntries(items.map((item) => [item.id, read(values[item.id])]).filter(([, value]) => value !== ''));
 
     const data = normaliseNavPrefs({
-        groups: [
-            ...byPosition(groupIds.map((id) => ({ id, order: groups[id].position }))),
-            ...before.groups.filter((id) => !groupIds.includes(id))
-        ],
+        groups: refill(
+            groupOrderOf(before),
+            (id) => groupIds.includes(id),
+            byPosition(groupIds.map((id) => ({ id, order: groups[id].position })))
+        ),
         layout,
         hidden: [...pickIds((entry) => !entry.show), ...kept(before.hidden)],
         pinned: [...pickIds((entry) => entry.pin), ...kept(before.pinned)],
@@ -172,4 +223,4 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     return { values: shownValues, data, errors };
 };
 
-export { NAV_LIMITS, SHORTCUT_PREFIX, normaliseNavPrefs, validateNavPrefs };
+export { NAV_LIMITS, SHORTCUT_PREFIX, formGroupIds, groupOrderOf, normaliseNavPrefs, validateNavPrefs };

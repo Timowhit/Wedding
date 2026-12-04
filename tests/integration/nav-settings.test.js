@@ -120,4 +120,29 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.equal(groupLinks(html, 'Pinned'), null);
         assert.deepEqual(groupLinks(html, 'Money'), ['/budget', '/vendors']);
     });
+
+    it('in a wedding where the person is a vendor there is nothing to arrange, and nothing is offered', async () => {
+        const flo = await registeredClient(app.baseUrl, 'Flo', 'flo@example.com');
+        const { rows } = await app.pool.query(
+            `SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id WHERE u.email = 'ana@example.com';`
+        );
+        const weddingId = rows[0].wedding_id;
+        const vendor = await app.pool.query(
+            `INSERT INTO vendors (wedding_id, name, category, status) VALUES ($1, 'Bloom', 'Florist', 'Booked') RETURNING id;`,
+            [weddingId]
+        );
+        await app.pool.query(
+            `INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id)
+             SELECT $1, id, 'vendor', $2 FROM users WHERE email = 'flo@example.com';`,
+            [weddingId, vendor.rows[0].id]
+        );
+        await flo.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+
+        const page = await flo.get('/settings/navigation');
+        assert.equal(page.status, 200);
+        assert.doesNotMatch(page.body, /name="label_budget"|name="label_guests"/);
+        assert.doesNotMatch(page.body, /action="\/settings\/navigation"/);
+        assert.match(page.body, /Nothing to arrange here/);
+        assert.doesNotMatch((await flo.get('/settings')).body, /href="\/settings\/navigation"/);
+    });
 });

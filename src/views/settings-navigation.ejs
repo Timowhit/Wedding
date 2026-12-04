@@ -6,6 +6,10 @@
     <%- include('partials/flash') %>
     <p><a href="/settings"><%= t('navSettings.back') %></a></p>
 
+    <% if (groups.length === 0) { %>
+        <%# A vendor in this wedding has a fixed menu; there is nothing of theirs to arrange. %>
+        <p class="notice"><%= t('navSettings.nothingHere') %></p>
+    <% } else { %>
     <%- include('partials/form-errors', { errors, id: 'nav-errors' }) %>
     <%
         // Columns of each group's table, and the label each control gets ("Name for Checklist").
@@ -96,6 +100,7 @@
         <%- include('partials/csrf-field') %>
         <button type="submit" class="btn btn-ghost"><%= t('navSettings.reset') %></button>
     </form>
+    <% } %>
 </main>
 
 <%- include('partials/footer') %>

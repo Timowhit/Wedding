@@ -1827,6 +1827,8 @@ export default {
     'navSettings.cardText':
         'Choose which pages show in the menu, what they are called, where they go, and keyboard shortcuts.',
     'navSettings.link': 'Customize the menu',
+    'navSettings.nothingHere':
+        'Nothing to arrange here: in this wedding your menu is set by your role. Switch to another wedding to arrange your own menu.',
     'library.removeQuestionN': 'Remove question {n}',
     'library.addQuestionUnderN': 'Add a question under question {n}',
     'trial.title': 'Try Forever Planner',
