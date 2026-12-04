@@ -1835,7 +1835,7 @@ export default {
     'leads.guests': '{count} invités',
     'leads.guestsOne': '1 invité',
     'leads.guestsNumber': 'Saisissez un nombre entier d’invités, de 1 à {max}.',
-    'leads.followUpDue': 'À relancer : {date}',
+    'leads.followUpDue': 'Relance à faire : {date}',
     'leads.followUpOn': 'Prochaine relance : {date}',
     'leads.openWedding': 'Ouvrir le mariage',
     'leads.openWeddingNamed': 'Ouvrir le mariage de {name}',
@@ -1855,6 +1855,9 @@ export default {
     'leads.back': '← Tous les prospects',
     'leads.bookedHeading': 'Réservé',
     'leads.bookedHint': 'Ce prospect est maintenant un mariage client. Ses informations s’y trouvent.',
+    'leads.alreadyBooked': 'Ce prospect est déjà réservé : « {name} » est ouvert.',
+    'leads.weddingGoneHint':
+        'Le mariage créé à partir de ce prospect a été supprimé. Vous pouvez modifier le prospect et le réserver à nouveau.',
     'leads.bookHeading': 'Réserver ce couple',
     'leads.bookHint':
         'Crée leur mariage client avec ce nom, cette date et ce budget, sans avoir à les saisir à nouveau.',

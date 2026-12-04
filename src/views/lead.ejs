@@ -9,7 +9,7 @@
     </header>
     <%- include('partials/flash') %>
 
-    <% if (lead.stage === 'booked') { %>
+    <% if (bookedToWedding) { %>
         <section class="card" aria-labelledby="booked-heading">
             <h2 class="card-title" id="booked-heading"><%= t('leads.bookedHeading') %></h2>
             <p class="hint"><%= t('leads.bookedHint') %></p>
@@ -23,6 +23,7 @@
     <% } else { %>
         <section class="card" aria-labelledby="book-heading">
             <h2 class="card-title" id="book-heading"><%= t('leads.bookHeading') %></h2>
+            <% if (lead.stage === 'booked') { %><p class="hint"><%= t('leads.weddingGoneHint') %></p><% } %>
             <p class="hint"><%= t('leads.bookHint') %></p>
             <form method="post" action="/leads/<%= lead.id %>/book" class="form-grid">
                 <%- include('partials/csrf-field') %>
@@ -50,7 +51,7 @@
         </section>
     <% } %>
 
-    <% if (lead.stage === 'booked') { %>
+    <% if (bookedToWedding) { %>
         <section class="card" aria-labelledby="details-heading">
             <h2 class="card-title" id="details-heading"><%= t('leads.details') %></h2>
             <dl class="details-list">

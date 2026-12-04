@@ -2,6 +2,12 @@ import { LEAD_OPEN_STAGES, LEAD_STAGES } from '../constants.js';
 import db, { withTransaction } from './db.js';
 import { createClientWedding } from './planner.js';
 
+/**
+ * A lead can still change while it is not booked, or when the wedding booked from it was deleted
+ * (wedding_id is then NULL), so it can be edited and booked again.
+ */
+const OPEN_TO_CHANGE = `(stage <> 'booked' OR wedding_id IS NULL)`;
+
 /** Dates as YYYY-MM-DD text, so no time zone can move them. */
 const LEAD_COLUMNS = `id, name, email, phone, to_char(wedding_date, 'YYYY-MM-DD') AS wedding_date, guests,
     budget::float AS budget, source, notes, stage, to_char(follow_up_on, 'YYYY-MM-DD') AS follow_up_on, wedding_id,
@@ -80,24 +86,25 @@ const createLead = async (userId, data) => {
 };
 
 /**
- * Saves the edit form. A booked lead is left as it is: its details became the wedding.
+ * Saves the edit form. A booked lead is left as it is (its details became the wedding), unless
+ * that wedding was deleted.
  * @param {string} id
  * @param {string} userId
  * @param {object} data - From validateLead.
- * @returns {Promise<boolean>} False when the lead isn't theirs or is booked.
+ * @returns {Promise<boolean>} False when the lead isn't theirs or is booked to a wedding.
  */
 const updateLead = async (id, userId, data) => {
     const result = await db.query(
         `UPDATE leads SET name = $3, email = $4, phone = $5, wedding_date = $6, guests = $7, budget = $8, source = $9,
                 notes = $10, stage = $11, follow_up_on = $12, updated_at = NOW()
-         WHERE id = $1 AND user_id = $2 AND stage <> 'booked';`,
+         WHERE id = $1 AND user_id = $2 AND ${OPEN_TO_CHANGE};`,
         [id, userId, ...valuesOf(data)]
     );
     return result.rowCount === 1;
 };
 
 /**
- * Moves a lead to another stage (never to or from "booked").
+ * Moves a lead to another stage (never to "booked", nor from it while its wedding exists).
  * @param {string} id
  * @param {string} userId
  * @param {string} stage - One of LEAD_PICKABLE_STAGES, already validated.
@@ -105,7 +112,7 @@ const updateLead = async (id, userId, data) => {
  */
 const setLeadStage = async (id, userId, stage) => {
     const result = await db.query(
-        `UPDATE leads SET stage = $3, updated_at = NOW() WHERE id = $1 AND user_id = $2 AND stage <> 'booked';`,
+        `UPDATE leads SET stage = $3, updated_at = NOW() WHERE id = $1 AND user_id = $2 AND ${OPEN_TO_CHANGE};`,
         [id, userId, stage]
     );
     return result.rowCount === 1;
@@ -128,13 +135,13 @@ const deleteLead = async (id, userId) => {
  * @param {string} id
  * @param {string} userId
  * @returns {Promise<{wedding: {id: string, name: string}, foundingNumber: number|null, weddingDate: string|null}|null>}
- *   Null when the lead isn't theirs or is already booked.
+ *   Null when the lead isn't theirs or is already booked to a wedding that exists.
  */
 const bookLead = async (id, userId) =>
     withTransaction(async (client) => {
         const locked = await client.query(
             `SELECT name, to_char(wedding_date, 'YYYY-MM-DD') AS wedding_date, budget
-             FROM leads WHERE id = $1 AND user_id = $2 AND stage <> 'booked' FOR UPDATE;`,
+             FROM leads WHERE id = $1 AND user_id = $2 AND ${OPEN_TO_CHANGE} FOR UPDATE;`,
             [id, userId]
         );
         const lead = locked.rows[0];

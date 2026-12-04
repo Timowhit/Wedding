@@ -23,11 +23,19 @@ const EMPTY_LEAD = Object.freeze({
     stage: LEAD_PICKABLE_STAGES[0]
 });
 
+/** Booked to a wedding that still exists: the lead is then read-only. */
+const isBookedToWedding = (lead) => lead.stage === 'booked' && lead.wedding_id !== null;
+
+/** The stage offered when a lead whose wedding was deleted is edited ("booked" is never picked). */
+const REOPENED_STAGE = 'contract';
+
 /** A stored lead as the edit form's values. */
-const formValues = (lead) =>
-    Object.fromEntries(
+const formValues = (lead) => ({
+    ...Object.fromEntries(
         Object.keys(EMPTY_LEAD).map((field) => [field, lead[field] === null ? '' : String(lead[field])])
-    );
+    ),
+    stage: LEAD_PICKABLE_STAGES.includes(lead.stage) ? lead.stage : REOPENED_STAGE
+});
 
 const formLocals = { stages: LEAD_PICKABLE_STAGES, limits: LEAD_LIMITS, maxGuests: MAX_LEAD_GUESTS };
 
@@ -49,6 +57,7 @@ const renderLead = async (req, res, lead, { status = 200, leadForm } = {}) => {
         title: lead.name,
         ...formLocals,
         lead,
+        bookedToWedding: isBookedToWedding(lead),
         weddingTemplates: await findTemplates(req.session.user.id, 'wedding'),
         leadForm: leadForm ?? { values: formValues(lead), errors: [] }
     });
@@ -79,7 +88,7 @@ const showLead = async (req, res, next) => {
 /** POST /leads/:id/edit */
 const processEditLead = async (req, res, next) => {
     const lead = await ownLead(req);
-    if (!lead || lead.stage === 'booked') return next();
+    if (!lead || isBookedToWedding(lead)) return next();
     const { values, data, errors } = validateLead(req.body);
     if (errors.length > 0) return renderLead(req, res, lead, { status: 400, leadForm: { values, errors } });
     if (!(await updateLead(lead.id, req.session.user.id, data))) return next();
@@ -105,16 +114,24 @@ const processBookLead = async (req, res, next) => {
     const userId = req.session.user.id;
     const template = isUuid(req.body?.template_id) ? await findTemplate(req.body.template_id, userId) : null;
     const booked = await bookLead(req.params.id, userId);
-    if (!booked) return next();
+    if (!booked) {
+        // A second click or a retry: open the wedding the first one booked instead of a 404.
+        const lead = await ownLead(req);
+        if (!lead || !isBookedToWedding(lead)) return next();
+        await switchActiveWedding(req, lead.wedding_id);
+        setFlash(req, 'info', 'leads.alreadyBooked', { name: lead.name });
+        return res.redirect('/');
+    }
     const { wedding, foundingNumber, weddingDate } = booked;
+    // Opened before the template is applied, so a failure there still leaves the new wedding open.
+    const refreshed = await findUserById(userId);
+    if (refreshed) req.session.user = toSessionUser(refreshed);
+    await switchActiveWedding(req, wedding.id);
     if (template?.kind === 'wedding') {
         await applyWeddingTemplate({ id: wedding.id, wedding_date: weddingDate }, template.items);
     }
     // Deleted in another tab, or not theirs: the wedding is made, just without it.
     const templateMissing = Boolean(readText(req.body?.template_id)) && template?.kind !== 'wedding';
-    const refreshed = await findUserById(userId);
-    if (refreshed) req.session.user = toSessionUser(refreshed);
-    await switchActiveWedding(req, wedding.id);
 
     if (foundingNumber)
         setFlash(req, 'success', 'planner.foundingClaimed', { number: foundingNumber, name: wedding.name });

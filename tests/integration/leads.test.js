@@ -145,6 +145,9 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
         await addLead(pia, { name: 'Later on', follow_up_on: '2099-01-01' });
         const page = (await pia.get('/leads')).body;
         assert.match(cardOf(page, 'Due today'), /lead--due/);
+        // Said in words too, not only by the card's colour.
+        assert.match(textOf(cardOf(page, 'Due today')), /Follow-up due:/);
+        assert.doesNotMatch(textOf(cardOf(page, 'Later on')), /Follow-up due/);
         assert.doesNotMatch(cardOf(page, 'Later on'), /lead--due/);
         assert.match(textOf((await pia.get('/planner')).body), /1 lead to follow up/);
     });
@@ -201,7 +204,10 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
 
     it('a lead is booked only once', async () => {
         const { id } = await leadNamed('Jo & Kim');
-        await pia.post(`/leads/${id}/book`, { template_id: '' });
+        // A double click or a retry opens the wedding already booked instead of a 404.
+        const again = await pia.post(`/leads/${id}/book`, { template_id: '' });
+        assert.equal(again.status, 302);
+        assert.equal(again.location, '/');
         const count = await one(`SELECT COUNT(*)::int AS n FROM weddings WHERE name = 'Jo & Kim';`);
         assert.equal(count.n, 1);
         assert.equal((await pia.post(`/leads/${id}/stage`, { stage: 'inquiry' })).status, 404);
@@ -221,6 +227,26 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
         const weddingId = (await leadNamed('Templated pair')).wedding_id;
         const task = await one(`SELECT text FROM checklist_tasks WHERE wedding_id = $1;`, [weddingId]);
         assert.equal(task?.text, 'Book the florist');
+    });
+
+    it('a booked lead whose wedding was deleted can be edited and booked again', async () => {
+        await addLead(pia, { name: 'Gone pair', wedding_date: '2027-05-01', budget: '9000' });
+        const { id } = await leadNamed('Gone pair');
+        await pia.post(`/leads/${id}/book`, { template_id: '' });
+        await q(`DELETE FROM weddings WHERE id = $1;`, [(await leadNamed('Gone pair')).wedding_id]);
+
+        const page = await pia.get(`/leads/${id}`);
+        assert.equal(page.status, 200);
+        assert.match(textOf(page.body), /wedding booked from this lead was deleted/);
+        assert.match(page.body, new RegExp(`action="/leads/${id}/book"`));
+        assert.match(cardOf((await pia.get('/leads')).body, 'Gone pair'), new RegExp(`action="/leads/${id}/stage"`));
+
+        assert.equal((await pia.post(`/leads/${id}/stage`, { stage: 'contract' })).location, '/leads');
+        assert.equal((await leadNamed('Gone pair')).stage, 'contract');
+        await pia.post(`/leads/${id}/book`, { template_id: '' });
+        const rebooked = await leadNamed('Gone pair');
+        assert.equal(rebooked.stage, 'booked');
+        assert.ok(rebooked.wedding_id);
     });
 
     it('leads are private to their planner, and only planners have them', async () => {

@@ -1866,7 +1866,7 @@ export default {
     'leads.guests': '{count} invitados',
     'leads.guestsOne': '1 invitado',
     'leads.guestsNumber': 'Escribe un número entero de invitados, de 1 a {max}.',
-    'leads.followUpDue': 'Contactar: {date}',
+    'leads.followUpDue': 'Contacto pendiente: {date}',
     'leads.followUpOn': 'Próximo contacto: {date}',
     'leads.openWedding': 'Abrir boda',
     'leads.openWeddingNamed': 'Abrir la boda de {name}',
@@ -1886,6 +1886,9 @@ export default {
     'leads.back': '← Todos los clientes potenciales',
     'leads.bookedHeading': 'Contratada',
     'leads.bookedHint': 'Este cliente potencial ya es una boda. Sus datos están allí.',
+    'leads.alreadyBooked': 'Este cliente potencial ya está contratado: “{name}” está abierta.',
+    'leads.weddingGoneHint':
+        'Se eliminó la boda creada a partir de este cliente potencial. Puedes editarlo y contratarlo de nuevo.',
     'leads.bookHeading': 'Contratar con esta pareja',
     'leads.bookHint': 'Crea su boda con este nombre, fecha y presupuesto, para que no tengas que escribirlos otra vez.',
     'leads.book': 'Contratar y crear la boda',

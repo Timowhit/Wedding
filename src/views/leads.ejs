@@ -38,13 +38,11 @@
                                     <% if (lead.follow_up_on && stage !== 'booked' && stage !== 'lost') { %>
                                         <p class="lead-card__follow-up"><%= lead.due ? t('leads.followUpDue', { date: formatDate(lead.follow_up_on) }) : t('leads.followUpOn', { date: formatDate(lead.follow_up_on) }) %></p>
                                     <% } %>
-                                    <% if (stage === 'booked') { %>
-                                        <% if (lead.wedding_id) { %>
-                                            <form method="post" action="/planner/weddings/<%= lead.wedding_id %>/open" class="inline-form">
-                                                <%- include('partials/csrf-field') %>
-                                                <button type="submit" class="btn btn-ghost btn-small" aria-label="<%= t('leads.openWeddingNamed', { name: lead.name }) %>"><%= t('leads.openWedding') %></button>
-                                            </form>
-                                        <% } %>
+                                    <% if (stage === 'booked' && lead.wedding_id) { %>
+                                        <form method="post" action="/planner/weddings/<%= lead.wedding_id %>/open" class="inline-form">
+                                            <%- include('partials/csrf-field') %>
+                                            <button type="submit" class="btn btn-ghost btn-small" aria-label="<%= t('leads.openWeddingNamed', { name: lead.name }) %>"><%= t('leads.openWedding') %></button>
+                                        </form>
                                     <% } else { %>
                                         <form method="post" action="/leads/<%= lead.id %>/stage" class="inline-form lead-card__move">
                                             <%- include('partials/csrf-field') %>
