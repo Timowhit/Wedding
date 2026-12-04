@@ -1,0 +1,273 @@
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { todayIso } from '../../src/utils/today.js';
+
+const PASSWORD = 'correct horse battery';
+
+const textOf = (html) =>
+    html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ');
+
+const registerPlanner = async (baseUrl, name, email) => {
+    const client = new TestClient(baseUrl);
+    await client.get('/register?as=planner');
+    await client.post('/register', {
+        as: 'planner',
+        name,
+        email,
+        business_name: '',
+        password: PASSWORD,
+        confirm_password: PASSWORD
+    });
+    return client;
+};
+
+/** The text of one stage's column on /leads. */
+const stageColumn = (html, stage) => {
+    const start = html.indexOf(`data-stage="${stage}"`);
+    assert.ok(start >= 0, `column ${stage}`);
+    const end = html.indexOf('data-stage="', start + 1);
+    return textOf(html.slice(start, end < 0 ? undefined : end));
+};
+
+/** The HTML of the card of the lead with this name on /leads. */
+const cardOf = (html, name) => {
+    const at = html.lastIndexOf(`>${name}</a>`);
+    assert.ok(at >= 0, `card ${name}`);
+    return html.slice(html.lastIndexOf('<li', at), html.indexOf('</li>', at));
+};
+
+describe('planner leads: from inquiry to a booked client wedding', { skip: skipWithoutDb }, () => {
+    let app;
+    let pia; // planner
+    let pete; // another planner
+    let cora; // a couple, not a planner
+    const today = todayIso();
+    const q = (sql, params) => app.pool.query(sql, params);
+    const one = async (sql, params) => (await q(sql, params)).rows[0];
+    const leadNamed = async (name) => one(`SELECT * FROM leads WHERE name = $1;`, [name]);
+
+    const addLead = (client, fields) =>
+        client.post('/leads', {
+            email: '',
+            phone: '',
+            wedding_date: '',
+            guests: '',
+            budget: '',
+            source: '',
+            follow_up_on: '',
+            notes: '',
+            stage: 'inquiry',
+            ...fields
+        });
+
+    before(async () => {
+        app = await startTestApp();
+        pia = await registerPlanner(app.baseUrl, 'Pia', 'pia@example.com');
+        pete = await registerPlanner(app.baseUrl, 'Pete', 'pete@example.com');
+        cora = await registeredClient(app.baseUrl, 'Cora', 'cora@example.com');
+        await pia.get('/leads');
+    });
+    after(() => app?.close());
+
+    it('a planner adds a lead; it shows under its stage with its details', async () => {
+        const response = await addLead(pia, {
+            name: 'Sam & Alex',
+            email: 'Sam@Example.com',
+            phone: '555 0100',
+            wedding_date: '2027-09-18',
+            guests: '120',
+            budget: '35,000',
+            source: 'Instagram',
+            notes: 'Barn venue, outdoor ceremony'
+        });
+        assert.equal(response.status, 302);
+        assert.equal(response.location, '/leads');
+
+        const lead = await leadNamed('Sam & Alex');
+        assert.equal(lead.stage, 'inquiry');
+        assert.equal(lead.email, 'sam@example.com');
+        assert.equal(lead.guests, 120);
+        assert.equal(Number(lead.budget), 35000);
+
+        const page = (await pia.get('/leads')).body;
+        const inquiry = stageColumn(page, 'inquiry');
+        assert.match(inquiry, /Sam & Alex/);
+        assert.match(inquiry, /September 18, 2027/);
+        assert.match(inquiry, /120 guests/);
+        assert.match(inquiry, /Instagram/);
+    });
+
+    it('wrong values are shown again with what was typed', async () => {
+        const response = await addLead(pia, {
+            name: '',
+            email: 'not-an-email',
+            wedding_date: '2027-02-30',
+            guests: 'lots',
+            budget: 'a lot',
+            follow_up_on: 'soon',
+            stage: 'booked'
+        });
+        assert.equal(response.status, 400);
+        for (const field of ['name', 'email', 'wedding_date', 'guests', 'budget', 'follow_up_on', 'stage']) {
+            assert.match(response.body, new RegExp(`id="lead-${field}"[^>]*aria-invalid="true"`), field);
+        }
+        assert.match(response.body, /value="not-an-email"/);
+        assert.match(response.body, /value="lots"/);
+    });
+
+    it('a lead moves along the stages, and can be lost and reopened', async () => {
+        const { id } = await leadNamed('Sam & Alex');
+        assert.equal((await pia.post(`/leads/${id}/stage`, { stage: 'consultation' })).location, '/leads');
+        assert.match(stageColumn((await pia.get('/leads')).body, 'consultation'), /Sam & Alex/);
+        assert.doesNotMatch(stageColumn((await pia.get('/leads')).body, 'inquiry'), /Sam & Alex/);
+
+        await pia.post(`/leads/${id}/stage`, { stage: 'lost' });
+        assert.equal((await leadNamed('Sam & Alex')).stage, 'lost');
+        assert.match(stageColumn((await pia.get('/leads')).body, 'lost'), /Sam & Alex/);
+
+        await pia.post(`/leads/${id}/stage`, { stage: 'proposal' });
+        assert.equal((await leadNamed('Sam & Alex')).stage, 'proposal');
+    });
+
+    it('"booked" is never picked as a stage: only booking makes a wedding', async () => {
+        const { id } = await leadNamed('Sam & Alex');
+        assert.equal((await pia.post(`/leads/${id}/stage`, { stage: 'booked' })).status, 404);
+        assert.equal((await leadNamed('Sam & Alex')).stage, 'proposal');
+    });
+
+    it('a follow-up on or before today is marked, and counted on the planner dashboard', async () => {
+        await addLead(pia, { name: 'Due today', follow_up_on: today });
+        await addLead(pia, { name: 'Later on', follow_up_on: '2099-01-01' });
+        const page = (await pia.get('/leads')).body;
+        assert.match(cardOf(page, 'Due today'), /lead--due/);
+        // Said in words too, not only by the card's colour.
+        assert.match(textOf(cardOf(page, 'Due today')), /Follow-up due:/);
+        assert.doesNotMatch(textOf(cardOf(page, 'Later on')), /Follow-up due/);
+        assert.doesNotMatch(cardOf(page, 'Later on'), /lead--due/);
+        assert.match(textOf((await pia.get('/planner')).body), /1 lead to follow up/);
+    });
+
+    it('a lead is edited on its own page', async () => {
+        const { id } = await leadNamed('Later on');
+        const page = await pia.get(`/leads/${id}`);
+        assert.equal(page.status, 200);
+        assert.match(page.body, /value="Later on"/);
+        const saved = await pia.post(`/leads/${id}/edit`, {
+            name: 'Jo & Kim',
+            email: 'jo@example.com',
+            phone: '',
+            wedding_date: '2027-06-05',
+            guests: '80',
+            budget: '20000',
+            source: 'Referral from the Barn',
+            follow_up_on: '',
+            notes: 'Wants a June date',
+            stage: 'contract'
+        });
+        assert.equal(saved.location, `/leads/${id}`);
+        const lead = await one(`SELECT * FROM leads WHERE id = $1;`, [id]);
+        assert.equal(lead.name, 'Jo & Kim');
+        assert.equal(lead.stage, 'contract');
+        assert.equal(lead.follow_up_on, null);
+        assert.equal((await pia.post(`/leads/${id}/edit`, { name: '', stage: 'contract' })).status, 400);
+    });
+
+    it('booking a lead creates the client wedding from it and opens it', async () => {
+        const { id } = await leadNamed('Jo & Kim');
+        const booked = await pia.post(`/leads/${id}/book`, { template_id: '' });
+        assert.equal(booked.location, '/');
+
+        const lead = await one(`SELECT * FROM leads WHERE id = $1;`, [id]);
+        assert.equal(lead.stage, 'booked');
+        assert.ok(lead.wedding_id);
+        const wedding = await one(
+            `SELECT w.name, to_char(w.wedding_date, 'YYYY-MM-DD') AS date, w.planner_managed, wm.role
+             FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
+             JOIN users u ON u.id = wm.user_id AND u.email = 'pia@example.com' WHERE w.id = $1;`,
+            [lead.wedding_id]
+        );
+        assert.deepEqual(wedding, { name: 'Jo & Kim', date: '2027-06-05', planner_managed: true, role: 'owner' });
+        const limit = await one(`SELECT total FROM budget_limits WHERE wedding_id = $1;`, [lead.wedding_id]);
+        assert.equal(Number(limit.total), 20000);
+        // The new wedding is the active one.
+        assert.match((await pia.get('/')).body, /Jo &amp; Kim/);
+
+        const column = stageColumn((await pia.get('/leads')).body, 'booked');
+        assert.match(column, /Jo & Kim/);
+        assert.match((await pia.get('/leads')).body, new RegExp(`action="/planner/weddings/${lead.wedding_id}/open"`));
+    });
+
+    it('a lead is booked only once', async () => {
+        const { id } = await leadNamed('Jo & Kim');
+        // A double click or a retry opens the wedding already booked instead of a 404.
+        const again = await pia.post(`/leads/${id}/book`, { template_id: '' });
+        assert.equal(again.status, 302);
+        assert.equal(again.location, '/');
+        const count = await one(`SELECT COUNT(*)::int AS n FROM weddings WHERE name = 'Jo & Kim';`);
+        assert.equal(count.n, 1);
+        assert.equal((await pia.post(`/leads/${id}/stage`, { stage: 'inquiry' })).status, 404);
+    });
+
+    it('booking can start the wedding from one of the planner’s wedding templates', async () => {
+        await addLead(pia, { name: 'Templated pair', wedding_date: '2027-10-10' });
+        // The active wedding (Jo & Kim, just booked) with one task, saved as a whole-wedding template.
+        const source = (await leadNamed('Jo & Kim')).wedding_id;
+        await q(`INSERT INTO checklist_tasks (wedding_id, text) VALUES ($1, 'Book the florist');`, [source]);
+        await pia.get('/templates');
+        assert.equal((await pia.post('/templates/wedding', { name: 'Full service' })).location, '/templates');
+        const template = await one(`SELECT id FROM templates WHERE name = 'Full service';`);
+        assert.match((await pia.get(`/leads/${(await leadNamed('Templated pair')).id}`)).body, /Full service/);
+        const { id } = await leadNamed('Templated pair');
+        await pia.post(`/leads/${id}/book`, { template_id: template.id });
+        const weddingId = (await leadNamed('Templated pair')).wedding_id;
+        const task = await one(`SELECT text FROM checklist_tasks WHERE wedding_id = $1;`, [weddingId]);
+        assert.equal(task?.text, 'Book the florist');
+    });
+
+    it('a booked lead whose wedding was deleted can be edited and booked again', async () => {
+        await addLead(pia, { name: 'Gone pair', wedding_date: '2027-05-01', budget: '9000' });
+        const { id } = await leadNamed('Gone pair');
+        await pia.post(`/leads/${id}/book`, { template_id: '' });
+        await q(`DELETE FROM weddings WHERE id = $1;`, [(await leadNamed('Gone pair')).wedding_id]);
+
+        const page = await pia.get(`/leads/${id}`);
+        assert.equal(page.status, 200);
+        assert.match(textOf(page.body), /wedding booked from this lead was deleted/);
+        assert.match(page.body, new RegExp(`action="/leads/${id}/book"`));
+        assert.match(cardOf((await pia.get('/leads')).body, 'Gone pair'), new RegExp(`action="/leads/${id}/stage"`));
+
+        assert.equal((await pia.post(`/leads/${id}/stage`, { stage: 'contract' })).location, '/leads');
+        assert.equal((await leadNamed('Gone pair')).stage, 'contract');
+        await pia.post(`/leads/${id}/book`, { template_id: '' });
+        const rebooked = await leadNamed('Gone pair');
+        assert.equal(rebooked.stage, 'booked');
+        assert.ok(rebooked.wedding_id);
+    });
+
+    it('leads are private to their planner, and only planners have them', async () => {
+        const { id } = await leadNamed('Due today');
+        assert.doesNotMatch((await pete.get('/leads')).body, /Due today/);
+        assert.equal((await pete.get(`/leads/${id}`)).status, 404);
+        await pete.get('/leads');
+        for (const path of [`/leads/${id}/edit`, `/leads/${id}/stage`, `/leads/${id}/book`, `/leads/${id}/delete`]) {
+            assert.equal((await pete.post(path, { name: 'Taken', stage: 'lost', template_id: '' })).status, 404, path);
+        }
+        assert.equal((await leadNamed('Due today')).stage, 'inquiry');
+        assert.equal((await cora.get('/leads')).status, 404);
+    });
+
+    it('a planner deletes a lead; a booked lead’s wedding stays', async () => {
+        const due = await leadNamed('Due today');
+        assert.equal((await pia.post(`/leads/${due.id}/delete`)).location, '/leads');
+        assert.equal(await leadNamed('Due today'), undefined);
+
+        const booked = await leadNamed('Jo & Kim');
+        await pia.post(`/leads/${booked.id}/delete`);
+        assert.ok(await one(`SELECT id FROM weddings WHERE id = $1;`, [booked.wedding_id]));
+    });
+});

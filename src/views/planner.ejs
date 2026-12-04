@@ -19,6 +19,7 @@
             <li class="stat-card"><span class="stat-value"><%= workload.openDecisions %></span><span class="stat-label"><%= t('planner.openDecisionsAll') %></span></li>
             <li class="stat-card"><span class="stat-value"><%= workload.overdueTasks %></span><span class="stat-label"><%= t('planner.overdueTasksAll') %></span></li>
             <li class="stat-card"><span class="stat-value"><%= workload.overduePayments %></span><span class="stat-label"><%= t('planner.overduePaymentsAll') %></span></li>
+            <li class="stat-card"><span class="stat-value"><%= workload.leadsDue %></span><a class="stat-label" href="/leads"><%= t(workload.leadsDue === 1 ? 'planner.leadsDueOne' : 'planner.leadsDue') %></a></li>
         </ul>
     </section>
 

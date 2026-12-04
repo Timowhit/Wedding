@@ -156,6 +156,18 @@ Mobile/offline experience	Not confirmed	High
 
 The five biggest gaps I'd investigate
 1. Lead management and client acquisition
+[x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
+[ ] Leads follow-ups (from review):
+    - Dashboard "leads to follow up" stat: make the whole card the link (stat-card--link) so the count is in its name.
+    - Tie the lead name limit to WEDDING_NAME_MAX and the email maxlength to EMAIL_MAX.
+    - JSDoc: describe createLead; @throws on bookLead.
+    - Index leads.wedding_id (a new migration) so deleting a wedding doesn't scan leads.
+    - Booked details: keep line breaks in notes; show wedding date and budget too.
+    - Hide "Open wedding" when the planner is no longer a member of it (it answers 404).
+    - Moving a lead to the stage it is already in shouldn't say "Moved".
+    - Phones: six stacked stages is a long scroll; collapse empty ones, or Lost/Booked in <details>.
+    - Spanish: stage names are feminine ("Contratada") but flashes masculine ("añadido"); pick one.
+    - More tests: edit of a booked lead (404), no budget_limits row without a budget, founding flash on first booking, another planner's template_id, lost leads never due.
 
 This is probably the biggest business-management gap.
 

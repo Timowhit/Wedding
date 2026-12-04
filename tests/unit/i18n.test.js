@@ -13,6 +13,7 @@ import {
     EXAMPLE_TASKS,
     PALETTES,
     PLANNER_PAYMENT_FILTERS,
+    LEAD_STAGES,
     TEMPLATE_KINDS,
     THEME_MODES,
     CUSTOM_PALETTE,
@@ -118,6 +119,7 @@ const dynamicKeys = () => [
     ...COMING_NEXT.map((item) => `landing.coming.${item}`),
     ...THEME_MODES.map((m) => `themeMode.${m}`),
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
+    ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),
     ...TEMPLATE_KINDS.flatMap((k) =>
         ['kind', 'empty', 'count', 'countOne', 'namePlaceholder', 'saveHint', 'option', 'optionOne', 'addHint'].map(
             (part) => `templates.${part}.${k}`

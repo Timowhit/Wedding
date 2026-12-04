@@ -1,0 +1,49 @@
+<%# The add and edit forms of a lead. Locals: values, errors, errorsId, stages, limits, maxGuests. %>
+<div class="field field--wide">
+    <label for="lead-name"><%= t('field.lead_name') %></label>
+    <input type="text" id="lead-name" name="name" required maxlength="<%= limits.name %>" value="<%= values.name %>"
+           placeholder="<%= t('leads.namePlaceholder') %>" <%- fieldState(errors, 'name', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-email"><%= t('field.email') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="email" id="lead-email" name="email" maxlength="255" value="<%= values.email %>" <%- fieldState(errors, 'email', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-phone"><%= t('field.phone') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="tel" id="lead-phone" name="phone" maxlength="<%= limits.phone %>" value="<%= values.phone %>" <%- fieldState(errors, 'phone', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-wedding_date"><%= t('field.wedding_date') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="date" id="lead-wedding_date" name="wedding_date" min="1900-01-01" max="2100-12-31" value="<%= values.wedding_date %>"
+           <%- fieldState(errors, 'wedding_date', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-guests"><%= t('field.lead_guests') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" inputmode="numeric" id="lead-guests" name="guests" maxlength="5" value="<%= values.guests %>"
+           <%- fieldState(errors, 'guests', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-budget"><%= t('field.lead_budget') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" inputmode="decimal" id="lead-budget" name="budget" maxlength="16" value="<%= values.budget %>"
+           <%- fieldState(errors, 'budget', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-source"><%= t('field.lead_source') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" id="lead-source" name="source" maxlength="<%= limits.source %>" value="<%= values.source %>"
+           placeholder="<%= t('leads.sourcePlaceholder') %>" <%- fieldState(errors, 'source', errorsId) %>>
+</div>
+<div class="field">
+    <label for="lead-stage"><%= t('field.lead_stage') %></label>
+    <select id="lead-stage" name="stage" <%- fieldState(errors, 'stage', errorsId) %>>
+        <% stages.forEach((stage) => { %><option value="<%= stage %>" <%= stage === values.stage ? 'selected' : '' %>><%= t(`leads.stage.${stage}`) %></option><% }); %>
+    </select>
+</div>
+<div class="field">
+    <label for="lead-follow_up_on"><%= t('field.follow_up_on') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="date" id="lead-follow_up_on" name="follow_up_on" min="1900-01-01" max="2100-12-31" value="<%= values.follow_up_on %>"
+           <%- fieldState(errors, 'follow_up_on', errorsId) %>>
+</div>
+<div class="field field--wide">
+    <label for="lead-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <textarea id="lead-notes" name="notes" rows="3" maxlength="<%= limits.notes %>" <%- fieldState(errors, 'notes', errorsId) %>><%= values.notes %></textarea>
+</div>

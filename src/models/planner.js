@@ -102,14 +102,17 @@ const findPlannerWorkload = async (userId, today = todayIso()) => {
  * their first planner wedding and spots remain.
  * @param {string} plannerId
  * @param {{name: string, weddingDate: string|null}} values - Already validated.
+ * @param {import('pg').PoolClient} [client] - Join an existing transaction (booking a lead) instead of starting one.
  * @returns {Promise<{wedding: {id: string, name: string}, foundingNumber: number|null}>}
  */
-const createClientWedding = async (plannerId, { name, weddingDate }) =>
-    withTransaction(async (client) => {
-        const wedding = await createWedding(plannerId, { name, weddingDate }, client);
-        await client.query('UPDATE weddings SET planner_managed = TRUE WHERE id = $1;', [wedding.id]);
-        const foundingNumber = await claimFoundingNumber(client, plannerId);
+const createClientWedding = async (plannerId, { name, weddingDate }, client) => {
+    const create = async (tx) => {
+        const wedding = await createWedding(plannerId, { name, weddingDate }, tx);
+        await tx.query('UPDATE weddings SET planner_managed = TRUE WHERE id = $1;', [wedding.id]);
+        const foundingNumber = await claimFoundingNumber(tx, plannerId);
         return { wedding, foundingNumber };
-    });
+    };
+    return client ? create(client) : withTransaction(create);
+};
 
 export { findPlannerOverview, findPlannerWorkload, createClientWedding };

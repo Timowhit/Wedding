@@ -1,6 +1,7 @@
 import { PLANNER_PAYMENT_FILTERS } from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
 import { countPlannerOverdue, findPlannerPaymentsDue } from '../models/payments.js';
+import { countLeadsDue } from '../models/leads.js';
 import { createClientWedding, findPlannerOverview, findPlannerWorkload } from '../models/planner.js';
 import { findTimeTotals } from '../models/time.js';
 import { applyWeddingTemplate, findTemplate, findTemplates } from '../models/templates.js';
@@ -26,7 +27,7 @@ const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => 
     };
     const today = todayIso();
     const userId = req.session.user.id;
-    const [weddings, workload, spotsLeft, paymentsDue, overduePayments, weddingTemplates, timeTotals] =
+    const [weddings, workload, spotsLeft, paymentsDue, overduePayments, weddingTemplates, timeTotals, leadsDue] =
         await Promise.all([
             findPlannerOverview(userId, filters, today),
             findPlannerWorkload(userId, today),
@@ -34,14 +35,15 @@ const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => 
             findPlannerPaymentsDue(userId, { filter: filters.pay, today }),
             countPlannerOverdue(userId, today),
             findTemplates(userId, 'wedding'),
-            findTimeTotals(userId, { month: today.slice(0, 7) })
+            findTimeTotals(userId, { month: today.slice(0, 7) }),
+            countLeadsDue(userId, today)
         ]);
 
     res.status(status).render('planner', {
         title: req.t('planner.title'),
         weddings,
         timeThisMonth: new Map(timeTotals.map((row) => [row.wedding_id, row.minutes])),
-        workload: { ...workload, overduePayments },
+        workload: { ...workload, overduePayments, leadsDue },
         filters,
         paymentFilters: PLANNER_PAYMENT_FILTERS,
         paymentsDue,
