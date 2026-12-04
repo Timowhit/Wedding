@@ -1894,10 +1894,15 @@ export default {
     'inquiry.intro': 'Comparte algunos detalles y {name} te responderá.',
     'inquiry.send': 'Enviar consulta',
     'inquiry.thanksHeading': '¡Gracias!',
-    'inquiry.thanks': '{name} ya tiene tus datos y se pondrá en contacto pronto.',
-    'inquiry.full': '{name} no puede recibir más consultas hoy. Vuelve a intentarlo mañana.',
+    'inquiry.thanks': 'Tus datos ya van camino de {name}, que se pondrá en contacto pronto.',
+    'inquiry.full': 'Este formulario no puede recibir más consultas hoy. Vuelve a intentarlo mañana.',
     'inquiry.private': 'Solo {name} ve lo que envías aquí.',
     'inquiry.trap': 'Deja este campo vacío',
+    'inquiryForm.full':
+        'Tu formulario llegó al límite de hoy ({count} consultas), así que las nuevas se rechazan por ahora. Eliminar las consultas basura libera espacio.',
+    'inquiry.expired':
+        'Esta página estuvo abierta mucho tiempo, así que tu consulta no se envió. Revisa tus datos y envíala de nuevo.',
+    'inquiry.yourPlanner': 'tu organizador de bodas',
     'inquiryForm.heading': 'Tu formulario de consultas',
     'inquiryForm.offHint':
         'Activa un formulario público para que las parejas pregunten por tus servicios. Cada consulta se añade aquí como un nuevo cliente potencial.',
@@ -1910,7 +1915,8 @@ export default {
     'inquiryForm.turnOff': 'Desactivar',
     'inquiryForm.turnedOn': 'Tu formulario de consultas está activo. Comparte su enlace con las parejas.',
     'inquiryForm.replaced': 'Enlace nuevo creado. El anterior ya no funciona.',
-    'inquiryForm.turnedOff': 'Tu formulario de consultas está desactivado.',
+    'inquiryForm.turnedOff':
+        'Tu formulario de consultas está desactivado. Si lo vuelves a activar, el mismo enlace funcionará de nuevo.',
     'leads.fromForm': 'Desde tu formulario de consultas',
     'errors.tooManyInquiries': 'Demasiadas consultas desde esta dirección. Vuelve a intentarlo en una hora.',
     'leads.alreadyBooked': 'Este cliente potencial ya está contratado: “{name}” está abierta.',

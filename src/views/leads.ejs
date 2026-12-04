@@ -19,6 +19,7 @@
         <h2 class="card-title" id="inquiry-form-heading"><%= t('inquiryForm.heading') %></h2>
         <% if (inquiryUrl) { %>
             <p class="hint"><%= t('inquiryForm.onHint') %></p>
+            <% if (inquiryFull) { %><p class="notice"><%= t('inquiryForm.full', { count: inquiryLimit }) %></p><% } %>
             <label for="inquiry-form-url"><%= t('inquiryForm.link') %></label>
             <div class="rsvp-link__row">
                 <input type="text" id="inquiry-form-url" class="rsvp-link__url" readonly value="<%= inquiryUrl %>">

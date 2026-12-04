@@ -1,11 +1,11 @@
-import { LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
+import { INQUIRY_DAILY_LIMIT, LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import {
     bookLead,
     createLead,
     deleteLead,
-    findInquiryKey,
+    findInquiryForm,
     findLead,
     findLeads,
     setLeadStage,
@@ -51,9 +51,9 @@ const formLocals = { stages: LEAD_PICKABLE_STAGES, limits: LEAD_LIMITS, maxGuest
 
 const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
     if (req.method === 'POST') res.locals.currentUrl = backTo(req, '/leads');
-    const [leads, inquiryKey] = await Promise.all([
+    const [leads, inquiryForm] = await Promise.all([
         findLeads(req.session.user.id, todayIso()),
-        findInquiryKey(req.session.user.id)
+        findInquiryForm(req.session.user.id)
     ]);
     res.status(status).render('leads', {
         title: req.t('leads.title'),
@@ -61,7 +61,9 @@ const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
         boardStages: LEAD_STAGES,
         leadsByStage: new Map(LEAD_STAGES.map((stage) => [stage, leads.filter((lead) => lead.stage === stage)])),
         hasLeads: leads.length > 0,
-        inquiryUrl: inquiryKey ? `${appUrl(req)}/inquire/${inquiryKey}` : null,
+        inquiryUrl: inquiryForm.key ? `${appUrl(req)}/inquire/${inquiryForm.key}` : null,
+        inquiryFull: inquiryForm.todayCount >= INQUIRY_DAILY_LIMIT,
+        inquiryLimit: INQUIRY_DAILY_LIMIT,
         leadForm: leadForm ?? { values: EMPTY_LEAD, errors: [] }
     });
 };

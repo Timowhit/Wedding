@@ -114,6 +114,11 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
             assert.match(response.body, new RegExp(`id="inquiry-${field}"[^>]*aria-invalid="true"`), field);
         }
         assert.match(response.body, /value="nope"/);
+        // The summary names the fields as their labels do, never by an internal key.
+        const summary = textOf(response.body.slice(response.body.indexOf('form-errors')));
+        assert.match(summary, /Your names:/);
+        assert.match(summary, /Guests:/);
+        assert.doesNotMatch(response.body, /field\.\w+:/);
         const missing = await visitor.post(path, inquiry({ name: 'No email', email: '' }));
         assert.equal(missing.status, 400);
         assert.equal(await leadNamed('No email'), undefined);
@@ -140,7 +145,48 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         const response = await visitor.post(path, inquiry({ name: 'One too many' }));
         assert.equal(response.status, 429);
         assert.equal(await leadNamed('One too many'), undefined);
+        // The planner can see that the form is full for today.
+        assert.match(textOf((await pia.get('/leads')).body), /reached today’s limit/);
         await q(`DELETE FROM leads WHERE name LIKE 'Flood %';`);
+    });
+
+    it('a couple whose session expired gets the form back with what they wrote', async () => {
+        const path = await formPathOf(pia);
+        const visitor = new TestClient(app.baseUrl);
+        await visitor.get(path);
+        const stale = await visitor.post(path, {
+            ...inquiry({ name: 'Late pair', message: 'Long story' }),
+            _csrf: 'stale'
+        });
+        assert.equal(stale.status, 403);
+        assert.match(stale.body, /value="Late pair"/);
+        assert.match(stale.body, />Long story<\/textarea>/);
+        assert.match(textOf(stale.body), /send it again/);
+        assert.equal(await leadNamed('Late pair'), undefined);
+        // The page they got back carries a fresh token, so sending again works.
+        assert.equal((await visitor.post(path, inquiry({ name: 'Late pair' }))).location, `${path}?sent=1`);
+        assert.ok(await leadNamed('Late pair'));
+    });
+
+    it('a planner with no name set never has their email shown', async () => {
+        await q(`UPDATE users SET business_name = NULL, display_name = NULL WHERE email = 'pia@example.com';`);
+        const page = (await new TestClient(app.baseUrl).get(await formPathOf(pia))).body;
+        await q(
+            `UPDATE users SET business_name = 'Pia Plans Weddings', display_name = 'Pia' WHERE email = 'pia@example.com';`
+        );
+        assert.doesNotMatch(page, /pia@example\.com/);
+        assert.match(textOf(page), /your planner/);
+    });
+
+    it('turning the form off and on again keeps its link', async () => {
+        const path = await formPathOf(pia);
+        await pia.post('/leads/form', { action: 'off' });
+        assert.equal((await new TestClient(app.baseUrl).get(path)).status, 404);
+        await pia.post('/leads/form', { action: 'on' });
+        assert.equal(await formPathOf(pia), path);
+        // A second "Turn on" (a stale tab) keeps it too.
+        await pia.post('/leads/form', { action: 'on' });
+        assert.equal(await formPathOf(pia), path);
     });
 
     it('a new link replaces the old one, and turning it off closes the form', async () => {

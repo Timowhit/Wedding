@@ -155,6 +155,15 @@ The five biggest gaps I'd investigate
 1. Lead management and client acquisition
 [x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
 [x] Built (inquiry form PR): each planner can turn on a public form at /inquire/<key>; inquiries become leads due that day, marked "From your inquiry form". Spam: hidden trap field, per-address limit, 50 a day per planner. Follow-ups: email the planner when an inquiry arrives; let them pick which fields to ask; an embeddable version for their own website.
+[ ] Inquiry form follow-ups (from review):
+    - The daily cap isn't atomic: parallel posts at 49 can overshoot by a few (lock the planner row in createFormLead).
+    - Per-address limit (10/hour, shared across planners, counts failed posts) can block a wedding fair on shared Wi-Fi: skipFailedRequests, key by address + form, maybe raise it. The view limiter reuses the "inquiries" message.
+    - A form changed mid-visit (new link / turned off) answers a bare 404 and drops what the couple typed.
+    - mailto: links on the lead page take emails with ?bcc=...: reject ?, & and % in emails or encode the href.
+    - Double-click on Send makes two leads: disable the button on submit, or skip an identical lead from the last minute.
+    - The trap field is named "website", which some autofill tools fill: rename it, and count trapped posts.
+    - A bulk delete for junk form leads.
+    - More tests: per-address limiter, POST to an old key, a signed-in couple visiting the form.
 [ ] Leads follow-ups (from review):
     - Dashboard "leads to follow up" stat: make the whole card the link (stat-card--link) so the count is in its name.
     - Tie the lead name limit to WEDDING_NAME_MAX and the email maxlength to EMAIL_MAX.

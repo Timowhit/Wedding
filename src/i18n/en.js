@@ -1876,10 +1876,15 @@ export default {
     'inquiry.intro': 'Share a few details and {name} will get back to you.',
     'inquiry.send': 'Send inquiry',
     'inquiry.thanksHeading': 'Thank you!',
-    'inquiry.thanks': '{name} has your details and will be in touch soon.',
-    'inquiry.full': '{name} can’t take more inquiries today. Please try again tomorrow.',
+    'inquiry.thanks': 'Your details are on their way to {name}, who will be in touch soon.',
+    'inquiry.full': 'This form can’t take more inquiries today. Please try again tomorrow.',
     'inquiry.private': 'Only {name} sees what you send here.',
     'inquiry.trap': 'Leave this field empty',
+    'inquiryForm.full':
+        'Your form reached today’s limit of {count} inquiries, so new ones are turned away for now. Deleting junk inquiries makes room again.',
+    'inquiry.expired':
+        'This page was open for a long time, so your inquiry wasn’t sent. Check your details below and send it again.',
+    'inquiry.yourPlanner': 'your planner',
     'inquiryForm.heading': 'Your inquiry form',
     'inquiryForm.offHint':
         'Turn on a public form couples can use to ask about your services. Each inquiry is added here as a new lead.',
@@ -1892,7 +1897,7 @@ export default {
     'inquiryForm.turnOff': 'Turn off',
     'inquiryForm.turnedOn': 'Your inquiry form is on. Share its link with couples.',
     'inquiryForm.replaced': 'New link made. The old one no longer works.',
-    'inquiryForm.turnedOff': 'Your inquiry form is off.',
+    'inquiryForm.turnedOff': 'Your inquiry form is off. Turn it back on and the same link works again.',
     'leads.fromForm': 'From your inquiry form',
     'errors.tooManyInquiries': 'Too many inquiries from this address. Please try again in an hour.',
     'leads.alreadyBooked': 'This lead is already booked: “{name}” is open.',

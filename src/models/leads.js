@@ -199,45 +199,61 @@ const createFormLead = async (userId, data, today, dailyLimit) => {
 };
 
 /**
- * The planner whose inquiry form has this key, or null when no form is on with it.
+ * The planner whose inquiry form is on with this key, or null.
  * @param {string} key - Already checked with isInquiryKey.
- * @returns {Promise<{id: string, name: string}|null>} name: their business name, else their own.
+ * @returns {Promise<{id: string, name: string|null}|null>} name: their business name, else their
+ *   own; null when neither is set (never their email: this is a public page).
  */
 const findInquiryPlanner = async (key) => {
     const result = await db.query(
-        `SELECT id, COALESCE(NULLIF(business_name, ''), display_name, email) AS name
-         FROM users WHERE inquiry_key = $1 AND account_type = 'planner';`,
+        `SELECT id, COALESCE(NULLIF(business_name, ''), NULLIF(display_name, '')) AS name
+         FROM users WHERE inquiry_key = $1 AND inquiry_on AND account_type = 'planner';`,
         [key]
     );
     return result.rows[0] ?? null;
 };
 
 /**
- * The key of a planner's inquiry form link.
+ * A planner's inquiry form as their Leads page shows it.
  * @param {string} userId
- * @returns {Promise<string|null>} Null when the form is off.
+ * @returns {Promise<{key: string|null, todayCount: number}>} key: null while the form is off;
+ *   todayCount: form inquiries in the last day (the daily limit counts these).
  */
-const findInquiryKey = async (userId) => {
-    const result = await db.query('SELECT inquiry_key FROM users WHERE id = $1;', [userId]);
-    return result.rows[0]?.inquiry_key ?? null;
+const findInquiryForm = async (userId) => {
+    const result = await db.query(
+        `SELECT CASE WHEN inquiry_on THEN inquiry_key END AS key,
+                (SELECT COUNT(*)::int FROM leads
+                 WHERE user_id = users.id AND via_form AND created_at > NOW() - INTERVAL '1 day') AS "todayCount"
+         FROM users WHERE id = $1;`,
+        [userId]
+    );
+    return result.rows[0] ?? { key: null, todayCount: 0 };
 };
 
 /**
- * Turns a planner's inquiry form on with a new key (the old link stops working), or off.
+ * Turns a planner's inquiry form on (with the link it had before, if any), gives it a new link
+ * (the old one stops working), or turns it off (its link is kept for when it comes back on).
  * @param {string} userId
- * @param {string|null} key - Null turns the form off.
+ * @param {'on'|'new'|'off'} action
+ * @param {string} newKey - A fresh random key, used by 'new', and by 'on' the first time.
  * @returns {Promise<void>}
  * @throws {Error} 23505 (unique_violation) in the near-impossible case the random key is taken.
  */
-const setInquiryKey = async (userId, key) => {
-    await db.query('UPDATE users SET inquiry_key = $2 WHERE id = $1;', [userId, key]);
+const setInquiryForm = async (userId, action, newKey) => {
+    const changes = {
+        on: 'inquiry_on = true, inquiry_key = COALESCE(inquiry_key, $2)',
+        new: 'inquiry_key = $2',
+        off: 'inquiry_on = false'
+    };
+    const params = action === 'off' ? [userId] : [userId, newKey];
+    await db.query(`UPDATE users SET ${changes[action]} WHERE id = $1;`, params);
 };
 
 export {
     createFormLead,
     findInquiryPlanner,
-    findInquiryKey,
-    setInquiryKey,
+    findInquiryForm,
+    setInquiryForm,
     findLeads,
     findLead,
     countLeadsDue,

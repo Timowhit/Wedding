@@ -1863,10 +1863,15 @@ export default {
     'inquiry.intro': 'Donnez quelques détails et {name} vous répondra.',
     'inquiry.send': 'Envoyer la demande',
     'inquiry.thanksHeading': 'Merci !',
-    'inquiry.thanks': '{name} a bien reçu vos informations et vous contactera bientôt.',
-    'inquiry.full': '{name} ne peut plus recevoir de demandes aujourd’hui. Réessayez demain.',
+    'inquiry.thanks': 'Vos informations ont été transmises à {name}, qui vous contactera bientôt.',
+    'inquiry.full': 'Ce formulaire ne peut plus recevoir de demandes aujourd’hui. Réessayez demain.',
     'inquiry.private': 'Ce que vous envoyez ici n’est visible que par {name}.',
     'inquiry.trap': 'Laissez ce champ vide',
+    'inquiryForm.full':
+        'Votre formulaire a atteint la limite du jour ({count} demandes) : les nouvelles sont refusées pour l’instant. Supprimer les demandes indésirables libère de la place.',
+    'inquiry.expired':
+        'Cette page est restée ouverte longtemps, votre demande n’a donc pas été envoyée. Vérifiez vos informations et envoyez-la à nouveau.',
+    'inquiry.yourPlanner': 'votre organisateur',
     'inquiryForm.heading': 'Votre formulaire de contact',
     'inquiryForm.offHint':
         'Activez un formulaire public pour que les couples vous posent des questions sur vos services. Chaque demande est ajoutée ici comme nouveau prospect.',
@@ -1879,7 +1884,8 @@ export default {
     'inquiryForm.turnOff': 'Désactiver',
     'inquiryForm.turnedOn': 'Votre formulaire de contact est activé. Partagez son lien avec les couples.',
     'inquiryForm.replaced': 'Nouveau lien créé. L’ancien ne fonctionne plus.',
-    'inquiryForm.turnedOff': 'Votre formulaire de contact est désactivé.',
+    'inquiryForm.turnedOff':
+        'Votre formulaire de contact est désactivé. Réactivez-le et le même lien fonctionnera à nouveau.',
     'leads.fromForm': 'Via votre formulaire de contact',
     'errors.tooManyInquiries': 'Trop de demandes depuis cette adresse. Réessayez dans une heure.',
     'leads.alreadyBooked': 'Ce prospect est déjà réservé : « {name} » est ouvert.',

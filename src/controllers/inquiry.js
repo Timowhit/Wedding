@@ -1,14 +1,24 @@
 import { randomBytes } from 'node:crypto';
-import { createFormLead, findInquiryPlanner, setInquiryKey } from '../models/leads.js';
+import { INQUIRY_DAILY_LIMIT } from '../constants.js';
+import { createFormLead, findInquiryPlanner, setInquiryForm } from '../models/leads.js';
 import { setFlash } from '../utils/flash.js';
 import { todayIso } from '../utils/today.js';
 import { readChoice, readText } from '../validators/common.js';
 import { MAX_LEAD_GUESTS } from '../validators/leads.js';
 import { INQUIRY_KEY_BYTES, INQUIRY_LIMITS, isInquiryKey, isTrapped, validateInquiry } from '../validators/inquiry.js';
 
-/** Form inquiries one planner takes in a day: plenty for a business, a ceiling for a flood. */
-const MAX_FORM_LEADS_PER_DAY = 50;
+const HTTP_FORBIDDEN = 403;
 const HTTP_TOO_MANY_REQUESTS = 429;
+/** Each field's label on the form, for the error summary. */
+const FIELD_LABELS = Object.freeze({
+    name: 'field.inquiry_name',
+    email: 'field.email',
+    phone: 'field.phone',
+    wedding_date: 'field.wedding_date',
+    guests: 'field.lead_guests',
+    budget: 'field.lead_budget',
+    message: 'field.inquiry_message'
+});
 const FORM_ACTIONS = ['on', 'new', 'off'];
 const ACTION_FLASH = { on: 'inquiryForm.turnedOn', new: 'inquiryForm.replaced', off: 'inquiryForm.turnedOff' };
 
@@ -22,19 +32,26 @@ const EMPTY_INQUIRY = Object.freeze({
     message: ''
 });
 
-const renderInquiry = (req, res, planner, { status = 200, values = EMPTY_INQUIRY, errors = [], full = false } = {}) => {
+const renderInquiry = (
+    req,
+    res,
+    planner,
+    { status = 200, values = EMPTY_INQUIRY, errors = [], full = false, expired = false } = {}
+) => {
+    const name = planner.name ?? req.t('inquiry.yourPlanner');
     // Reached only through the planner's link: kept out of search results and shared caches.
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' });
     // A public page: it must not tell a signed-in visitor's offline copies that the wedding changed.
     res.locals.publicPage = true;
     res.status(status).render('inquiry', {
-        title: req.t('inquiry.title', { name: planner.name }),
-        planner,
+        title: req.t('inquiry.title', { name }),
+        plannerName: name,
         key: req.params.key,
         sent: req.query.sent === '1' && status === 200,
         full,
+        expired,
         values,
-        errors,
+        errors: errors.map((error) => ({ ...error, label: req.t(FIELD_LABELS[error.field]) })),
         limits: INQUIRY_LIMITS,
         maxGuests: MAX_LEAD_GUESTS
     });
@@ -54,25 +71,28 @@ const showInquiry = async (req, res, next) => {
 const processInquiry = async (req, res, next) => {
     const planner = await routePlanner(req);
     if (!planner) return next();
+    // The page sat open past the session (or cookies are blocked): nothing is saved without a
+    // valid token, but the couple gets their form back, with a fresh token, instead of a dead end.
+    if (req.csrfFailed) {
+        const { values } = validateInquiry(req.body);
+        return renderInquiry(req, res, planner, { status: HTTP_FORBIDDEN, values, expired: true });
+    }
     const thanks = `/inquire/${req.params.key}?sent=1`;
     // A bot filled the hidden field: thank it as usual so it learns nothing, and save nothing.
     if (isTrapped(req.body)) return res.redirect(thanks);
     const { values, data, errors } = validateInquiry(req.body);
     if (errors.length > 0) return renderInquiry(req, res, planner, { status: 400, values, errors });
-    if (!(await createFormLead(planner.id, data, todayIso(), MAX_FORM_LEADS_PER_DAY))) {
+    if (!(await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT))) {
         return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true });
     }
     res.redirect(thanks);
 };
 
-/** POST /leads/form (planner): turns the inquiry form on, gives it a new link, or turns it off. */
+/** POST /leads/form (planner): turns the inquiry form on, gives it a new link, or turns it off (keeping its link). */
 const processInquiryForm = async (req, res, next) => {
     const action = readChoice(readText(req.body?.action), FORM_ACTIONS);
     if (!action) return next();
-    await setInquiryKey(
-        req.session.user.id,
-        action === 'off' ? null : randomBytes(INQUIRY_KEY_BYTES).toString('base64url')
-    );
+    await setInquiryForm(req.session.user.id, action, randomBytes(INQUIRY_KEY_BYTES).toString('base64url'));
     setFlash(req, 'success', ACTION_FLASH[action]);
     res.redirect('/leads');
 };

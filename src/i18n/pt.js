@@ -1839,13 +1839,18 @@ export default {
     'inquiry.title': 'Fale com {name} sobre o seu casamento',
     'inquiry.heading': 'Planeje o seu casamento com {name}',
     'inquiry.formHeading': 'Conte sobre o seu casamento',
-    'inquiry.intro': 'Compartilhe alguns detalhes e {name} vai responder.',
-    'inquiry.send': 'Enviar contato',
+    'inquiry.intro': 'Compartilhe alguns detalhes e {name} vai entrar em contato com você.',
+    'inquiry.send': 'Enviar mensagem',
     'inquiry.thanksHeading': 'Obrigado!',
-    'inquiry.thanks': '{name} recebeu os seus dados e vai entrar em contato em breve.',
-    'inquiry.full': '{name} não pode receber mais contatos hoje. Tente de novo amanhã.',
+    'inquiry.thanks': 'Seus dados foram enviados para {name}, que vai entrar em contato em breve.',
+    'inquiry.full': 'Este formulário não pode receber mais contatos hoje. Tente de novo amanhã.',
     'inquiry.private': 'Só {name} vê o que você envia aqui.',
     'inquiry.trap': 'Deixe este campo vazio',
+    'inquiryForm.full':
+        'Seu formulário atingiu o limite de hoje ({count} contatos), então os novos estão sendo recusados por enquanto. Excluir os contatos indesejados libera espaço.',
+    'inquiry.expired':
+        'Esta página ficou aberta por muito tempo, então seu contato não foi enviado. Confira os dados abaixo e envie de novo.',
+    'inquiry.yourPlanner': 'sua assessoria',
     'inquiryForm.heading': 'Seu formulário de contato',
     'inquiryForm.offHint':
         'Ative um formulário público para os casais perguntarem sobre os seus serviços. Cada contato entra aqui como um novo lead.',
@@ -1858,7 +1863,8 @@ export default {
     'inquiryForm.turnOff': 'Desativar',
     'inquiryForm.turnedOn': 'Seu formulário de contato está ativo. Compartilhe o link com os casais.',
     'inquiryForm.replaced': 'Link novo criado. O antigo não funciona mais.',
-    'inquiryForm.turnedOff': 'Seu formulário de contato está desativado.',
+    'inquiryForm.turnedOff':
+        'Seu formulário de contato está desativado. Ative de novo e o mesmo link volta a funcionar.',
     'leads.fromForm': 'Pelo seu formulário de contato',
     'errors.tooManyInquiries': 'Muitos contatos deste endereço. Tente de novo em uma hora.',
     'leads.alreadyBooked': 'Este lead já foi contratado: “{name}” está aberto.',
