@@ -808,7 +808,7 @@ export default {
     'themeMode.auto': 'Igual que mi dispositivo',
     'themeMode.light': 'Claro',
     'themeMode.dark': 'Oscuro',
-    'planner.foundingBadge': 'Organizador fundador n.º {number}: 40% de descuento de por vida.',
+    'planner.foundingBadge': 'Organizador fundador n.º {number}: {pct}% de descuento de por vida.',
 
     // Start now and planner accounts
     'start.title': 'Empieza ahora',
@@ -821,7 +821,7 @@ export default {
     'start.coupleBody':
         'Gratis para parejas: presupuesto, invitados, proveedores, tareas, música e inspiración, juntos.',
     'start.foundingNote':
-        'Oferta fundadora: 40% de descuento de por vida para los primeros 300 organizadores. Quedan {left} plazas.',
+        'Oferta fundadora para los primeros 100 organizadores: 40% de descuento de por vida para los primeros 20, 30% para los 30 siguientes y 20% para los 50 siguientes. Quedan {left} plazas.',
     'start.switchToCouple': '¿Planificas tu propia boda?',
     'start.switchToPlanner': '¿Eres organizador de bodas?',
     'auth.plannerTitle': 'Empieza como organizador',
@@ -845,9 +845,9 @@ export default {
     'planner.heading': 'Tus *bodas*',
     'planner.subtitle': 'La boda de cada cliente y lo que necesita de ti.',
     'planner.claimFounding':
-        'Agrega la boda de tu primer cliente para conseguir tu plaza fundadora (40% de descuento de por vida). Quedan {left} de 300 plazas.',
+        'Agrega la boda de tu primer cliente para conseguir tu plaza fundadora (hasta un 40% de descuento de por vida). Quedan {left} de 100 plazas.',
     'planner.foundingClaimed':
-        'Eres el organizador fundador n.º {number}: 40% de descuento de por vida. «{name}» está lista para planificar.',
+        'Eres el organizador fundador n.º {number}: {pct}% de descuento de por vida. «{name}» está lista para planificar.',
     'planner.weddingCreated': '«{name}» está lista para planificar.',
     'planner.workload': 'Carga de trabajo',
     'planner.weddingsThisMonth': 'bodas este mes',
@@ -1119,13 +1119,13 @@ export default {
     'landing.lead':
         'Plazos, decisiones, presupuestos, invitados, mesas y el programa del día de cada pareja con la que trabajas, en un espacio compartido y tranquilo que tus clientes disfrutan usar.',
     'landing.coupleLink': '¿Planificas tu propia boda? Empieza gratis',
-    'landing.foundingTitle': 'Organizadores fundadores: {pct}% de descuento de por vida',
+    'landing.foundingTitle': 'Organizadores fundadores: hasta un {pct}% de descuento de por vida',
     'landing.foundingBody':
-        'Los primeros {spots} organizadores conservan el descuento para siempre. Anunciaremos los precios antes de empezar a cobrar; tu descuento se mantiene sea cual sea el precio.',
+        'Los primeros {spots} organizadores conservan su descuento para siempre: 40% para los primeros 20, 30% para los 30 siguientes y 20% para los 50 siguientes. Se queda con tu cuenta aunque canceles y vuelvas.',
     'landing.spotsLeft': 'Quedan {left} plazas',
     'landing.foundingEnded': 'La oferta fundadora ha terminado',
     'landing.foundingEndedBody':
-        'Las 300 plazas fundadoras están ocupadas. Aún puedes empezar ahora y gestionar tus bodas en Forever Planner.',
+        'Las 100 plazas fundadoras están ocupadas. Aún puedes empezar ahora y gestionar tus bodas en Forever Planner.',
     'landing.featuresHeading': 'Hecho para la forma en que trabajan los organizadores',
     'landing.feature.dashboard.title': 'Todas las bodas de un vistazo',
     'landing.feature.dashboard.body':
@@ -1975,5 +1975,70 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Día de la boda: {name}',
     'calendar.feedEntry': '{kind}: {title} ({wedding})',
-    'errors.tooManyFeedRequests': 'Este enlace de calendario se consultó demasiadas veces. Inténtalo más tarde.'
+    'errors.tooManyFeedRequests': 'Este enlace de calendario se consultó demasiadas veces. Inténtalo más tarde.',
+    'nav.billing': 'Facturación',
+    'billing.title': 'Facturación',
+    'billing.heading': 'Tu *plan*',
+    'billing.subtitle': 'Elige cómo pagas Forever Planner. Las parejas para las que organizas nunca pagan.',
+    'billing.statusHeading': 'Tu situación',
+    'billing.notConfigured':
+        'La facturación aún no está configurada, así que todas las funciones de organizador están abiertas.',
+    'billing.trialLeft': 'Te quedan {days} días de prueba gratuita. Incluye todo lo de Professional.',
+    'billing.trialLastDay': 'Último día de tu prueba gratuita. Incluye todo lo de Professional.',
+    'billing.trialEnded':
+        'Tu prueba gratuita ha terminado. Tus bodas, clientes y contactos siguen aquí, en solo lectura hasta que elijas un plan.',
+    'billing.subscriptionEnded':
+        'Tu suscripción ha terminado. Todo sigue aquí, en solo lectura hasta que vuelvas a suscribirte.',
+    'billing.onPlan': 'Tienes el plan {plan}, con pago {interval}.',
+    'billing.billed.month': 'mensual',
+    'billing.billed.year': 'anual',
+    'billing.pastDue':
+        'Tu último pago no se completó. Actualiza tu tarjeta en Gestionar facturación; Stripe lo volverá a intentar.',
+    'billing.renewsOn': 'Se renueva el {date}.',
+    'billing.endsOn': 'Cancelado: tu plan termina el {date}.',
+    'billing.founding': 'Organizador fundador n.º {number}: {pct}% de descuento de por vida, aplicado al suscribirte.',
+    'billing.manage': 'Gestionar facturación',
+    'billing.manageHint':
+        'Cambia de plan, actualiza tu tarjeta, descarga facturas o cancela, en la página segura de Stripe.',
+    'billing.plansHeading': 'Planes',
+    'billing.plansHint': 'Precios en dólares estadounidenses. Pagando al año tienes dos meses gratis.',
+    'billing.plan.solo': 'Solo',
+    'billing.plan.professional': 'Professional',
+    'billing.plan.agency': 'Agency',
+    'billing.planFor.solo': 'Para quien empieza a organizar bodas',
+    'billing.planFor.professional': 'Para un negocio de bodas en crecimiento',
+    'billing.planFor.agency': 'Para empresas de organización de bodas',
+    'billing.perMonth': '{amount} US$ / mes',
+    'billing.perYear': 'o {amount} US$ / año',
+    'billing.feature.solo.1': 'Bodas de clientes ilimitadas',
+    'billing.feature.solo.2': 'Todas las herramientas: presupuesto, invitados, proveedores, cronograma, mesas y más',
+    'billing.feature.solo.3': 'Colaboración con clientes y proveedores, plantillas y tu biblioteca',
+    'billing.feature.professional.1': 'Todo lo de Solo',
+    'billing.feature.professional.2': 'Embudo de contactos: de la primera consulta a la boda contratada',
+    'billing.feature.professional.3': 'Un formulario de consultas público para tu web',
+    'billing.feature.agency.1': 'Todo lo de Professional',
+    'billing.feature.agency.2': 'Varias cuentas de organizador y bodas compartidas (próximamente)',
+    'billing.feature.agency.3': 'Carga de trabajo del equipo (próximamente)',
+    'billing.currentPlan': 'Tu plan',
+    'billing.subscribe.month': 'Pagar al mes',
+    'billing.subscribe.year': 'Pagar al año',
+    'billing.subscribeNamed.month': 'Pagar {plan} al mes',
+    'billing.subscribeNamed.year': 'Pagar {plan} al año',
+    'billing.changePlanHint': 'Para cambiar de plan o de periodo de pago, usa Gestionar facturación.',
+    'billing.readOnlyHint':
+        'Si una prueba o suscripción termina, no se borra nada: las funciones de organizador pasan a solo lectura y tus clientes siguen usando sus bodas.',
+    'billing.bannerTrialSoon': 'Te quedan {days} días de prueba gratuita.',
+    'billing.bannerTrialEnded': 'Tu prueba gratuita ha terminado: las funciones de organizador están en solo lectura.',
+    'billing.bannerEnded': 'Tu suscripción ha terminado: las funciones de organizador están en solo lectura.',
+    'billing.bannerPastDue': 'Tu último pago no se completó.',
+    'billing.bannerLink': 'Ir a Facturación',
+    'billing.readOnly': 'Tus funciones de organizador están en solo lectura. Elige un plan para hacer cambios.',
+    'billing.readOnlyWedding':
+        'Tu plan ha terminado, así que esta boda está en solo lectura para ti: suscríbete para hacer cambios.',
+    'billing.needsProfessional': 'El embudo de contactos forma parte de Professional y Agency.',
+    'billing.unavailable': 'No se pudo contactar con Stripe. Inténtalo de nuevo en un momento.',
+    'billing.choosePlan': 'Elige uno de los planes.',
+    'billing.useManage': 'Ya tienes una suscripción: cámbiala en Gestionar facturación.',
+    'billing.noCustomer': 'Aún no hay nada que gestionar: elige primero un plan.',
+    'billing.subscribed': '¡Gracias! Tu suscripción está activa.'
 };

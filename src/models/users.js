@@ -1,9 +1,11 @@
 import db from './db.js';
 
 // Columns that are safe to load into a session or a view. Never includes password_hash.
-const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_at, account_type, founding_number,
+const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_at, account_type, founding_number, founding_pct,
                         business_name, theme_palette, theme_mode, theme_colors, brand_palette, reminder_emails,
-                        reminder_days, reminder_frequency, reminder_kinds, is_trial`;
+                        reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
+                        billing_interval, subscription_status, current_period_end, cancel_at_period_end,
+                        stripe_customer_id, subscription_id`;
 
 /**
  * @param {string} id - users.id (UUID).

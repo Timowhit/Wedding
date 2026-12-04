@@ -321,7 +321,7 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         });
     });
 
-    it('claimFoundingNumber never exceeds 300 under concurrency', async () => {
+    it('claimFoundingNumber never exceeds 100 under concurrency', async () => {
         const { claimFoundingNumber, countFoundingSpotsLeft } = await import('../../src/models/founding.js');
         const { withTransaction } = await import('../../src/models/db.js');
         const users = await app.pool.query(
@@ -329,7 +329,7 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
              SELECT 'racer' || n || '@example.com', 'planner' FROM generate_series(1, 5) AS n
              RETURNING id;`
         );
-        await app.pool.query('UPDATE founding_counter SET next_number = 300;');
+        await app.pool.query('UPDATE founding_counter SET next_number = 100;');
         assert.equal(await countFoundingSpotsLeft(), 1);
 
         const results = await Promise.all(
@@ -337,12 +337,12 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         );
         assert.deepEqual(
             results.filter((n) => n !== null),
-            [300]
+            [100]
         );
         assert.equal(results.filter((n) => n === null).length, 4);
         assert.equal(await countFoundingSpotsLeft(), 0);
 
-        const winner = users.rows[results.indexOf(300)].id;
+        const winner = users.rows[results.indexOf(100)].id;
         assert.equal(
             await withTransaction((client) => claimFoundingNumber(client, winner)),
             null,

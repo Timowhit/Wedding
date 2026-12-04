@@ -158,6 +158,12 @@ The five biggest gaps I'd investigate
 1. Lead management and client acquisition
 [x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
 [x] Built (inquiry form PR): each planner can turn on a public form at /inquire/<key>; inquiries become leads due that day, marked "From your inquiry form". Spam: hidden trap field, per-address limit, 50 a day per planner. Follow-ups: email the planner when an inquiry arrives; let them pick which fields to ask; an embeddable version for their own website.
+[x] Stripe billing: Solo/Professional/Agency, monthly or yearly (10x), 14-day trial, then planner features read-only (couple features keep working). Founding discount 40/30/20% for numbers 1-20/21-50/51-100, applied as Stripe coupons at checkout.
+[ ] Billing follow-ups:
+    - Agency's own features (multiple planner accounts, shared client weddings, team workload) are not built: Agency is Professional plus those, once they exist.
+    - Emails: trial ending in 3 days, payment failed, subscription ended (today only the in-app banner).
+    - Stripe Tax and invoices with the planner's business details; regional prices.
+    - Review leftovers: two webhook events in the same second can apply in either order (Stripe timestamps are whole seconds); the public inquiry form still creates leads for Solo or lapsed planners; two checkouts started at once can leave an unused Stripe customer; library and business settings stay editable while lapsed.
 [x] Calendar: add, edit and delete events from /calendar (personal, or an appointment in a wedding you edit), and a private subscription link for Google, Apple and Outlook calendars (wedding days, appointments, your events, deadlines).
 [ ] Calendar sync follow-ups:
     - Two-way Google Calendar sync (OAuth): changes made in Google come back. Needs a Google Cloud project and consent screen.

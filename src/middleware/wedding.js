@@ -36,8 +36,26 @@ const findActiveWedding = async (req) => {
     return { wedding, weddings };
 };
 
+// A planner without a trial or subscription reads their client weddings but changes nothing
+// there; the couple (clients) keeps full use of the wedding.
+const PLANNER_SIDE_ROLES = new Set(['owner', 'editor']);
+
+/**
+ * The member's role as it applies now: a planner whose plan ended acts as a viewer in planner
+ * weddings (marked `planLapsed`, so refusals can say why).
+ * @param {Object|null} wedding
+ * @param {{canWrite: boolean}|null} access - req.planAccess.
+ * @returns {Object|null}
+ */
+const applyPlanAccess = (wedding, access) => {
+    if (!wedding?.planner_managed || access?.canWrite !== false || !PLANNER_SIDE_ROLES.has(wedding.role))
+        return wedding;
+    return { ...wedding, role: 'viewer', planLapsed: true };
+};
+
 /** Exposes the wedding (or its absence) and what the member may do in it to `req` and the views. */
-const exposeWedding = (req, res, wedding, weddings) => {
+const exposeWedding = (req, res, foundWedding, weddings) => {
+    const wedding = applyPlanAccess(foundWedding, req.planAccess);
     const decisions = wedding ? decisionPermissions(wedding) : { canAsk: false, canAnswer: false };
     req.wedding = wedding;
     res.locals.wedding = wedding;
@@ -90,7 +108,7 @@ const requireWeddingRole = (minimumRole) => {
 
     return (req, res, next) => {
         if (ROLE_RANK[req.wedding?.role] >= ROLE_RANK[minimumRole]) return next();
-        setFlash(req, 'error', messageKey);
+        setFlash(req, 'error', req.wedding?.planLapsed ? 'billing.readOnlyWedding' : messageKey);
         const section = req.baseUrl || `/${req.path.split('/')[1] ?? ''}`;
         res.redirect(section || '/');
     };

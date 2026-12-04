@@ -6,7 +6,7 @@ import { setFlash } from '../utils/flash.js';
 /**
  * Builds the copy of a user kept in the session. Only what pages need; never the password hash.
  * @param {Object} row - A users row with the public columns (see models/users.js).
- * @returns {{id: string, email: string, name: string, avatarUrl: string|null, language: string, accountType: string, isPlanner: boolean, foundingNumber: number|null, businessName: string|null, themePalette: string, themeMode: string, themeColors: string|null, brandPalette: string|null}}
+ * @returns {{id: string, email: string, name: string, avatarUrl: string|null, language: string, accountType: string, isPlanner: boolean, foundingNumber: number|null, foundingPct: number|null, businessName: string|null, themePalette: string, themeMode: string, themeColors: string|null, brandPalette: string|null}}
  */
 const toSessionUser = (row) => ({
     id: row.id,
@@ -17,6 +17,7 @@ const toSessionUser = (row) => ({
     accountType: row.account_type,
     isPlanner: row.account_type === 'planner',
     foundingNumber: row.founding_number ?? null,
+    foundingPct: row.founding_pct ?? null,
     businessName: row.business_name ?? null,
     themePalette: row.theme_palette,
     themeMode: row.theme_mode,
@@ -26,7 +27,15 @@ const toSessionUser = (row) => ({
     reminderFrequency: row.reminder_frequency ?? 'daily',
     reminderKinds: row.reminder_kinds ?? [...REMINDER_KINDS],
     brandPalette: row.brand_palette ?? null,
-    isTrial: row.is_trial === true
+    isTrial: row.is_trial === true,
+    trialEndsAt: row.trial_ends_at ?? null,
+    plan: row.plan ?? null,
+    billingInterval: row.billing_interval ?? null,
+    subscriptionStatus: row.subscription_status ?? null,
+    currentPeriodEnd: row.current_period_end ?? null,
+    cancelAtPeriodEnd: row.cancel_at_period_end === true,
+    stripeCustomerId: row.stripe_customer_id ?? null,
+    subscriptionId: row.subscription_id ?? null
 });
 
 /**

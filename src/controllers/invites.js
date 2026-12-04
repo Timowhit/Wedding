@@ -1,3 +1,4 @@
+import { foundingDiscountPct } from '../utils/billing.js';
 import { acceptHandover, acceptInvite, declineInvite, findInviteByToken } from '../models/invites.js';
 import { findUserById } from '../models/users.js';
 import { toSessionUser } from '../middleware/auth.js';
@@ -81,6 +82,11 @@ const processAcceptHandover = async (req, res, invite) => {
         setFlash(req, 'error', 'invite.ownHandover');
         return res.redirect(backToInvite);
     }
+    // Taking over a wedding is planner work, so it needs a trial or a plan.
+    if (req.planAccess && !req.planAccess.canWrite) {
+        setFlash(req, 'error', 'billing.readOnly');
+        return res.redirect('/billing');
+    }
 
     const { outcome, foundingNumber } = await acceptHandover(invite, req.session.user.id);
     if (outcome === 'unavailable') {
@@ -92,7 +98,11 @@ const processAcceptHandover = async (req, res, invite) => {
     if (refreshed) req.session.user = toSessionUser(refreshed);
     req.session.activeWeddingId = invite.wedding_id;
     if (foundingNumber)
-        setFlash(req, 'success', 'planner.foundingClaimed', { number: foundingNumber, name: invite.wedding_name });
+        setFlash(req, 'success', 'planner.foundingClaimed', {
+            number: foundingNumber,
+            pct: foundingDiscountPct(foundingNumber),
+            name: invite.wedding_name
+        });
     else setFlash(req, 'success', 'invite.handedOver', { name: invite.wedding_name });
     res.redirect('/');
 };

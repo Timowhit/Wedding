@@ -337,7 +337,7 @@
                         </select>
                         <p class="hint" id="brand-hint"><%= t('settings.brandHint') %></p>
                     </div>
-                    <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber }) %></p><% } %>
+                    <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %></p><% } %>
                     <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
                 </form>
             </section>

@@ -208,6 +208,8 @@ import { parseUpload, verifyUploadCsrf } from '../middleware/upload.js';
 import { processArchive, processWrapUpTasks } from '../controllers/wrapup.js';
 import { showActivity } from '../controllers/activity.js';
 import { showCalendar, showSearch } from '../controllers/calendar.js';
+import { processCheckout, processPortal, processWebhook, showBilling } from '../controllers/billing.js';
+import { requireFeature, requirePlannerWrite } from '../middleware/billing.js';
 import {
     processCalendarSync,
     processDeleteCalendarAppointment,
@@ -283,7 +285,10 @@ const editor = [...member, requireEditor];
 const owner = [...member, requireOwner];
 // Account pages work with or without an active wedding (a new planner has none yet).
 const account = [requireLogin, loadOptionalWedding];
-const planner = [requireLogin, requirePlanner, loadOptionalWedding];
+const planner = [requireLogin, requirePlanner, requirePlannerWrite, loadOptionalWedding];
+// Billing itself must work for a planner whose trial or plan has ended.
+const leadsPlan = requireFeature('leads');
+const billingPage = [requireLogin, requirePlanner, loadOptionalWedding];
 
 /* Public ------------------------------------------------------------------------------------- */
 router.get('/login', redirectIfSignedUp, showLoginForm);
@@ -314,7 +319,8 @@ router.get('/calendar/feed/:token.ics', calendarFeedLimiter, showCalendarFeed);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
-router.post('/weddings', requireLogin, processNewWedding);
+// requirePlannerWrite only limits planners: a planner whose plan ended starts no new weddings.
+router.post('/weddings', requireLogin, requirePlannerWrite, processNewWedding);
 router.post('/wedding/switch', requireLogin, processSwitchWedding);
 router.post('/invites/join', requireLogin, requireRealAccount, processJoinByLink);
 router.post('/invite/:token/accept', requireLogin, requireRealAccount, processAcceptInvite);
@@ -322,22 +328,28 @@ router.post('/invite/:token/decline', requireLogin, processDeclineInvite);
 
 /* Planner dashboard ---------------------------------------------------------------------------- */
 router.get('/planner', planner, showPlannerDashboard);
+router.get('/billing', billingPage, showBilling);
+router.post('/billing/checkout', billingPage, requireRealAccount, processCheckout);
+router.post('/billing/portal', billingPage, processPortal);
+// Stripe's own calls: the signature is the only way in (no session, no CSRF token).
+router.post('/billing/webhook', processWebhook);
 router.post('/planner/weddings', planner, requireRealAccount, processNewClientWedding);
-router.post('/planner/weddings/:id/open', planner, processOpenWedding);
+// Opening a wedding only switches to it, so it stays open to a planner whose plan ended.
+router.post('/planner/weddings/:id/open', billingPage, processOpenWedding);
 // Time tracking: each planner's own hours, on their weddings (never one where they are a vendor).
 router.get('/time', planner, showTime);
 router.post('/time', planner, processNewTimeEntry);
 router.post('/time/rates', planner, processHourlyRate);
 router.post('/time/:id/delete', planner, processDeleteTimeEntry);
 // Leads: each planner's own sales pipeline. Booking one creates a client wedding (real accounts only).
-router.get('/leads', planner, showLeads);
-router.post('/leads', planner, processNewLead);
-router.post('/leads/form', planner, processInquiryForm);
-router.get('/leads/:id', planner, showLead);
-router.post('/leads/:id/edit', planner, processEditLead);
-router.post('/leads/:id/stage', planner, processLeadStage);
-router.post('/leads/:id/book', planner, requireRealAccount, processBookLead);
-router.post('/leads/:id/delete', planner, processDeleteLead);
+router.get('/leads', planner, leadsPlan, showLeads);
+router.post('/leads', planner, leadsPlan, processNewLead);
+router.post('/leads/form', planner, leadsPlan, processInquiryForm);
+router.get('/leads/:id', planner, leadsPlan, showLead);
+router.post('/leads/:id/edit', planner, leadsPlan, processEditLead);
+router.post('/leads/:id/stage', planner, leadsPlan, processLeadStage);
+router.post('/leads/:id/book', planner, leadsPlan, requireRealAccount, processBookLead);
+router.post('/leads/:id/delete', planner, leadsPlan, processDeleteLead);
 
 /* Dashboard ----------------------------------------------------------------------------------- */
 // Visitors who are not signed in get the public landing page; members fall through to their dashboard.

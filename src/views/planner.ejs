@@ -9,7 +9,7 @@
     <% if (!user.foundingNumber && spotsLeft > 0) { %>
         <p class="founding-note founding-note--banner"><%= t('planner.claimFounding', { left: spotsLeft }) %></p>
     <% } else if (user.foundingNumber) { %>
-        <p class="founding-note founding-note--banner"><%= t('planner.foundingBadge', { number: user.foundingNumber }) %></p>
+        <p class="founding-note founding-note--banner"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %></p>
     <% } %>
 
     <section aria-labelledby="workload-heading">

@@ -1,3 +1,4 @@
+import { foundingDiscountPct } from '../utils/billing.js';
 import { PLANNER_PAYMENT_FILTERS } from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
 import { countPlannerOverdue, findPlannerPaymentsDue } from '../models/payments.js';
@@ -74,7 +75,11 @@ const processNewClientWedding = async (req, res) => {
     if (refreshed) req.session.user = toSessionUser(refreshed);
 
     if (foundingNumber)
-        setFlash(req, 'success', 'planner.foundingClaimed', { number: foundingNumber, name: wedding.name });
+        setFlash(req, 'success', 'planner.foundingClaimed', {
+            number: foundingNumber,
+            pct: foundingDiscountPct(foundingNumber),
+            name: wedding.name
+        });
     else if (templateMissing) setFlash(req, 'info', 'planner.templateMissing', { name: wedding.name });
     else setFlash(req, 'success', 'planner.weddingCreated', { name: wedding.name });
     res.redirect('/planner');
