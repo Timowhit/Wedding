@@ -74,6 +74,21 @@ const findInvoice = async (id, weddingId) => {
 };
 
 /**
+ * Who issues a wedding's invoices: its owner when that is a planner account (assistants and the
+ * couple's own accounts never issue in their own name). Null when the owner is not a planner.
+ * @param {string} weddingId
+ * @returns {Promise<string|null>} The issuing planner's user id.
+ */
+const findInvoiceIssuer = async (weddingId) => {
+    const result = await db.query(
+        `SELECT u.id FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+         WHERE wm.wedding_id = $1 AND wm.role = 'owner' AND u.account_type = 'planner';`,
+        [weddingId]
+    );
+    return result.rows[0]?.id ?? null;
+};
+
+/**
  * Creates an invoice numbered from the issuing planner's own sequence, with a first line (from a
  * package) if given. The planner's row is locked while the number is taken, so two invoices
  * never share one.
@@ -173,13 +188,17 @@ const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, met
         );
         const row = invoice.rows[0];
         if (!row || (row.voided_at && kind === 'payment')) return null;
-        const existing = await client.query(
-            `SELECT COUNT(*)::int AS n, COALESCE(MAX(receipt_no), 0)::int AS last
-             FROM invoice_payments WHERE invoice_id = $1;`,
+        const existing = await client.query(`SELECT COUNT(*)::int AS n FROM invoice_payments WHERE invoice_id = $1;`, [
+            invoiceId
+        ]);
+        if (existing.rows[0].n >= MAX_INVOICE_PAYMENTS) return null;
+        // The invoice's own counter, so a deleted payment's receipt number is never given out again.
+        const counter = await client.query(
+            `UPDATE invoices SET next_receipt_no = next_receipt_no + 1 WHERE id = $1
+             RETURNING next_receipt_no - 1 AS receipt_no;`,
             [invoiceId]
         );
-        if (existing.rows[0].n >= MAX_INVOICE_PAYMENTS) return null;
-        const receiptNo = existing.rows[0].last + 1;
+        const receiptNo = counter.rows[0].receipt_no;
         const created = await client.query(
             `INSERT INTO invoice_payments (invoice_id, receipt_no, kind, amount, received_on, method, note)
              VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id;`,
@@ -259,6 +278,7 @@ const findOpenInvoicesFor = async (weddingIds) => {
 };
 
 export {
+    findInvoiceIssuer,
     findInvoices,
     findInvoice,
     createInvoice,

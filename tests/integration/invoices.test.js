@@ -180,6 +180,40 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         assert.equal((await couple.get(`/invoices/${invoiceId}`)).status, 404);
     });
 
+    it('an assistant editor issues invoices in the planner’s name and number sequence', async () => {
+        const assistantToken = await invite('editor');
+        const assistant = await registeredClient(app.baseUrl, 'Al', 'al@example.com');
+        await join(assistant, assistantToken);
+        await assistant.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        await assistant.post('/invoices', { title: 'Assistant extras', package_id: '', issued_on: '2027-01-07' });
+        const row = (await q(`SELECT id, number FROM invoices WHERE title = 'Assistant extras';`)).rows[0];
+        assert.equal(row.number, 3, 'next in the planner’s own sequence, not the assistant’s');
+        const page = textOf((await assistant.get(`/invoices/${row.id}`)).body);
+        assert.match(page, /From Pat Plans/);
+        await assistant.post(`/invoices/${row.id}/delete`, {});
+    });
+
+    it('viewers do not see invoice entries in the activity log; the couple does', async () => {
+        assert.doesNotMatch((await viewer.get('/activity')).body, /INV-0001/);
+        assert.match((await client.get('/activity')).body, /INV-0001/);
+    });
+
+    it('a deleted payment’s receipt number is never given to another payment', async () => {
+        const base = `/invoices/${invoiceId}`;
+        const payment = { kind: 'payment', amount: '5', received_on: '2027-01-15', method: 'cash', note: '' };
+        await planner.post(`${base}/payments`, payment);
+        const third = (await q(`SELECT id FROM invoice_payments WHERE receipt_no = 3;`)).rows[0].id;
+        await planner.post(`${base}/payments/${third}/delete`, {});
+        await planner.post(`${base}/payments`, payment);
+        const numbers = (await q(`SELECT receipt_no FROM invoice_payments ORDER BY receipt_no;`)).rows;
+        assert.deepEqual(
+            numbers.map((r) => r.receipt_no),
+            [1, 2, 4]
+        );
+        const fourth = (await q(`SELECT id FROM invoice_payments WHERE receipt_no = 4;`)).rows[0].id;
+        await planner.post(`${base}/payments/${fourth}/delete`, {});
+    });
+
     it('a planner whose plan ended still reads invoices but records nothing', async () => {
         await q(`UPDATE users SET trial_ends_at = now() - interval '1 day' WHERE email = 'pat@example.com';`);
         process.env.STRIPE_SECRET_KEY = 'sk_test_x';

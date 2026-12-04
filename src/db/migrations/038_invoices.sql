@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS invoices (
   notes        TEXT,
   voided_at    TIMESTAMPTZ,
   void_reason  TEXT,
+  -- The next receipt number, so a deleted payment's number is never given to another one.
+  next_receipt_no INTEGER  NOT NULL DEFAULT 1,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

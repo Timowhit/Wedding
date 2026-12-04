@@ -9,6 +9,7 @@ import {
     deleteInvoiceLine,
     deleteInvoicePayment,
     findInvoice,
+    findInvoiceIssuer,
     findInvoices,
     updateInvoice,
     voidInvoice
@@ -52,14 +53,21 @@ const emptyForms = (invoice, today) => ({
     void: blankForm({ reason: '' })
 });
 
+/**
+ * Invoices go out in the name and number sequence of the wedding's planner (its owner), even when
+ * an assistant writes them; the person signed in issues them only if the owner is not a planner.
+ */
+const issuerOf = async (req) => (await findInvoiceIssuer(req.wedding.id)) ?? req.session.user.id;
+
 // ---------- The list ----------
 
 const renderInvoices = async (req, res, { status = 200, form } = {}) => {
     const today = todayIso();
     const manage = res.locals.canManageInvoices;
+    const issuerId = manage ? await issuerOf(req) : null;
     const [invoices, packages] = await Promise.all([
         findInvoices(req.wedding.id),
-        manage ? findPackages(req.session.user.id) : []
+        issuerId ? findPackages(issuerId) : []
     ]);
     res.status(status).render('invoices', {
         title: req.t('invoices.title'),
@@ -76,11 +84,12 @@ const showInvoices = (req, res) => renderInvoices(req, res);
 /** POST /invoices: a new invoice, started from one of the planner's packages or empty. */
 const processNewInvoice = async (req, res) => {
     const { values, data, errors } = validateInvoice(req.body);
-    // The package is looked up by id among the planner's own, never taken from the form.
-    const pkg = data.packageId && errors.length === 0 ? await findPackage(data.packageId, req.session.user.id) : null;
+    const issuerId = await issuerOf(req);
+    // The package is looked up by id among the issuing planner's own, never taken from the form.
+    const pkg = data.packageId && errors.length === 0 ? await findPackage(data.packageId, issuerId) : null;
     if (data.packageId && !pkg && errors.length === 0) errors.push({ field: 'package_id', key: 'validation.choice' });
     if (errors.length > 0) return renderInvoices(req, res, { status: 400, form: { values, errors } });
-    const created = await createInvoice(req.wedding.id, req.session.user.id, {
+    const created = await createInvoice(req.wedding.id, issuerId, {
         title: data.title,
         issuedOn: data.issuedOn,
         notes: data.notes,
