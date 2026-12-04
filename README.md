@@ -79,25 +79,29 @@ Copy `.env.example` to `.env` (it is gitignored, so never commit it) and fill it
 cp .env.example .env
 ```
 
-| Variable                | Required      | Purpose                                                                                              |
-| ----------------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
-| `DB_URL`                | Yes           | PostgreSQL connection string: `postgresql://user:pass@host:port/db`                                  |
-| `SESSION_SECRET`        | Yes           | At least 32 random characters; signs the session cookie. The server refuses to start without it      |
-| `APP_URL`               | In production | Public base URL, e.g. `https://planner.example.com`. Used in invite links and Google sign-in         |
-| `NODE_ENV`              | No            | `development` or `production` (defaults to `production`)                                             |
-| `PORT`                  | No            | Port the server listens on (defaults to `3000`)                                                      |
-| `FROM_EMAIL`            | No            | Sender address for invite and reminder emails (default `noreply@localhost`)                          |
-| `APP_TIME_ZONE`         | No            | IANA time zone for day-based rules such as overdue payments, e.g. `America/New_York` (default `UTC`) |
-| `ENABLE_SQL_LOGGING`    | No            | `true` logs every query with timing. Only takes effect when `NODE_ENV=development`                   |
-| `DB_CA`                 | No            | Your database provider's CA certificate (PEM text; `\n` sequences are converted to newlines)         |
-| `DB_SSL_INSECURE`       | No            | `true` keeps TLS encryption but skips certificate verification                                       |
-| `DB_SSL_DISABLE`        | No            | `true` connects without TLS, for a local database. Refused when `NODE_ENV=production`                |
-| `GOOGLE_CLIENT_ID`      | No            | Enables "Continue with Google" (with `GOOGLE_CLIENT_SECRET`)                                         |
-| `GOOGLE_CLIENT_SECRET`  | No            | See above                                                                                            |
-| `SPOTIFY_CLIENT_ID`     | No            | Enables music search (with `SPOTIFY_CLIENT_SECRET`)                                                  |
-| `SPOTIFY_CLIENT_SECRET` | No            | See above                                                                                            |
-| `UNSPLASH_ACCESS_KEY`   | No            | Enables inspiration photo search                                                                     |
-| `SMTP_HOST`             | No            | Enables invite emails. Also `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL`       |
+| Variable                   | Required      | Purpose                                                                                               |
+| -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `DB_URL`                   | Yes           | PostgreSQL connection string: `postgresql://user:pass@host:port/db`                                   |
+| `SESSION_SECRET`           | Yes           | At least 32 random characters; signs the session cookie. The server refuses to start without it       |
+| `APP_URL`                  | In production | Public base URL, e.g. `https://planner.example.com`. Used in invite links and Google sign-in          |
+| `NODE_ENV`                 | No            | `development` or `production` (defaults to `production`)                                              |
+| `PORT`                     | No            | Port the server listens on (defaults to `3000`)                                                       |
+| `FROM_EMAIL`               | No            | Sender address for invite and reminder emails (default `noreply@localhost`)                           |
+| `APP_TIME_ZONE`            | No            | IANA time zone for day-based rules such as overdue payments, e.g. `America/New_York` (default `UTC`)  |
+| `ENABLE_SQL_LOGGING`       | No            | `true` logs every query with timing. Only takes effect when `NODE_ENV=development`                    |
+| `DB_CA`                    | No            | Your database provider's CA certificate (PEM text; `\n` sequences are converted to newlines)          |
+| `DB_SSL_INSECURE`          | No            | `true` keeps TLS encryption but skips certificate verification                                        |
+| `DB_SSL_DISABLE`           | No            | `true` connects without TLS, for a local database. Refused when `NODE_ENV=production`                 |
+| `GOOGLE_CLIENT_ID`         | No            | Enables "Continue with Google" (with `GOOGLE_CLIENT_SECRET`)                                          |
+| `GOOGLE_CLIENT_SECRET`     | No            | See above                                                                                             |
+| `SPOTIFY_CLIENT_ID`        | No            | Enables music search (with `SPOTIFY_CLIENT_SECRET`)                                                   |
+| `SPOTIFY_CLIENT_SECRET`    | No            | See above                                                                                             |
+| `UNSPLASH_ACCESS_KEY`      | No            | Enables inspiration photo search                                                                      |
+| `SMTP_HOST`                | No            | Enables invite emails. Also `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL`        |
+| `STRIPE_SECRET_KEY`        | No            | Turns on planner billing, with `STRIPE_WEBHOOK_SECRET` and the six `STRIPE_PRICE_*` ids (see Billing) |
+| `STRIPE_WEBHOOK_SECRET`    | No            | Signing secret of the `/billing/webhook` endpoint in Stripe                                           |
+| `STRIPE_PRICE_*`           | No            | `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`: the Stripe price id of each plan and period   |
+| `STRIPE_COUPON_{40,30,20}` | No            | Stripe coupons (percent off, duration forever) for the founding tiers                                 |
 
 Generate a session secret with:
 
@@ -143,159 +147,163 @@ Version 2 replaces the JSON API and static HTML pages with server-rendered pages
 
 All `POST` routes require the session's CSRF token (see Security Notes).
 
-| Method | Path                                                           | Access                            | Description                                                                                     |
-| ------ | -------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------- |
-| GET    | `/`                                                            | Public                            | Landing page when signed out; dashboard when signed in                                          |
-| POST   | `/checklist/template`, `/schedule/template`                    | Editor                            | Save the list as one of your templates (same name replaces)                                     |
-| POST   | `/checklist/from-template`, `/schedule/from-template`          | Editor                            | Add one of your templates to the active wedding                                                 |
-| GET    | `/templates`                                                   | Account                           | Your templates                                                                                  |
-| POST   | `/templates/:id/rename`, `/templates/:id/delete`               | Account                           | Rename / delete one of your templates                                                           |
-| POST   | `/templates/wedding`, `/templates/:id/apply`                   | Editor                            | Save the active wedding as a whole-wedding template / add one to it                             |
-| GET    | `/fields`                                                      | Member                            | The wedding's custom fields                                                                     |
-| POST   | `/fields`, `/fields/:id/delete`                                | Editor                            | Add a custom field / delete one with its values                                                 |
-| POST   | `/settings/reminders`                                          | Account                           | Daily summary email on or off                                                                   |
-| GET    | `/reminders/unsubscribe?u=&t=`                                 | Public (signed link)              | Asks to confirm unsubscribing                                                                   |
-| POST   | `/reminders/unsubscribe?u=&t=`                                 | Public (signed link)              | Unsubscribes (also mail clients' one-click; no CSRF token)                                      |
-| GET    | `/offline`                                                     | Public                            | Shown by the service worker when a page isn't saved for offline                                 |
-| GET    | `/start`                                                       | Public                            | "Start now": choose planner or couple                                                           |
-| GET    | `/register?as=planner\|couple`                                 | Public                            | Sign-up form for a planner or a couple                                                          |
-| GET    | `/login`, `/register`                                          | Public                            | Sign-in and sign-up forms                                                                       |
-| POST   | `/login`, `/register`                                          | Public                            | Sign in / create an account and its first wedding (from a trial: the trial becomes the account) |
-| GET    | `/try`                                                         | Public                            | The playground: what a trial is                                                                 |
-| POST   | `/try`                                                         | Public (10/hour/IP)               | Start a private trial wedding with examples; trials idle for 24 h are deleted                   |
-| POST   | `/logout`                                                      | Public                            | Sign out (new session id)                                                                       |
-| GET    | `/auth/google`, `/auth/google/callback`                        | Public                            | Google sign-in round trip                                                                       |
-| POST   | `/language`                                                    | Public                            | Change the page language                                                                        |
-| GET    | `/invite/:token`                                               | Public                            | Invite page (offers sign-in when needed)                                                        |
-| GET    | `/rsvp/:token`                                                 | Public (private link)             | A guest's own RSVP page: the wedding, their name and their answer                               |
-| POST   | `/rsvp/:token`                                                 | Public (private link)             | Save the guest's answer (rate-limited; refused after the closing date)                          |
-| GET    | `/inquire/:key`                                                | Public (planner's link)           | A planner's inquiry form (only while it is on), or the thank-you after sending                  |
-| POST   | `/inquire/:key`                                                | Public (planner's link)           | Send an inquiry: it becomes one of the planner's leads (rate-limited, 50 a day per planner)     |
-| GET    | `/w/:slug`                                                     | Public                            | A wedding's published website (404 until published)                                             |
-| POST   | `/invite/:token/accept`, `/decline`                            | Login                             | Accept or decline an invite                                                                     |
-| GET    | `/welcome`                                                     | Login                             | Create or join a wedding (users without one)                                                    |
-| POST   | `/weddings`                                                    | Login                             | Create another wedding                                                                          |
-| POST   | `/wedding/switch`                                              | Login                             | Change the active wedding (membership checked)                                                  |
-| POST   | `/invites/join`                                                | Login                             | Open an invite from a pasted link                                                               |
-| GET    | `/`                                                            | Member                            | Dashboard                                                                                       |
-| POST   | `/wedding/date`                                                | Owner                             | Set or clear the wedding date                                                                   |
-| GET    | `/budget`                                                      | Member                            | Budget (`?category=` filter)                                                                    |
-| GET    | `/budget/what-if`                                              | Member                            | Try plans, guests and a cost per guest; see the total (saves nothing)                           |
-| POST   | `/budget/what-if`                                              | Editor                            | Keep the tried category plans                                                                   |
-| POST   | `/budget/limit`, `/budget/expenses`                            | Editor                            | Set the total / add an expense                                                                  |
-| POST   | `/budget/expenses/:id/delete`                                  | Editor                            | Delete an expense                                                                               |
-| POST   | `/budget/categories`, `/budget/categories/suggested`           | Editor                            | Add a category / bring the suggested ones back                                                  |
-| POST   | `/budget/categories/:id/plan`, `/budget/categories/:id/delete` | Editor                            | Set a planned amount / delete a category (expenses move to Other)                               |
-| GET    | `/checklist`                                                   | Member                            | Checklist (`?status=` and `?category=` filters)                                                 |
-| POST   | `/checklist`, `/checklist/examples`                            | Editor                            | Add a task / add the example tasks                                                              |
-| GET    | `/checklist/:id/edit`                                          | Editor                            | Edit form                                                                                       |
-| POST   | `/checklist/:id/edit`, `/toggle`, `/delete`                    | Editor                            | Save / mark done or not / delete                                                                |
-| GET    | `/guests`                                                      | Member                            | Guest list (`?rsvp=` filter)                                                                    |
-| POST   | `/guests`                                                      | Editor                            | Add a guest                                                                                     |
-| POST   | `/guests/rsvp-links`, `/guests/:id/rsvp-link`                  | Editor                            | Create RSVP links for guests without one / replace one guest's link                             |
-| POST   | `/guests/rsvp-settings`                                        | Editor                            | The date RSVP answers close                                                                     |
-| POST   | `/guests/import`, `/guests/import/confirm`                     | Editor                            | Preview a pasted guest list / add its new guests (checked again on the server)                  |
-| GET    | `/guests/:id/edit`                                             | Editor                            | Edit form                                                                                       |
-| POST   | `/guests/:id/edit`, `/rsvp`, `/delete`                         | Editor                            | Save / set the RSVP status / delete                                                             |
-| GET    | `/vendors`                                                     | Member                            | Vendors (`?status=` filter)                                                                     |
-| POST   | `/vendors`                                                     | Editor                            | Add a vendor                                                                                    |
-| GET    | `/vendors/:id/edit`                                            | Editor                            | Edit form                                                                                       |
-| POST   | `/vendors/:id/edit`, `/status`, `/delete`                      | Editor                            | Save / set the booking status / delete                                                          |
-| GET    | `/vendors/:id`                                                 | Member                            | The vendor's contract and payments                                                              |
-| GET    | `/vendors/:id/contract`                                        | Editor                            | Contract form                                                                                   |
-| POST   | `/vendors/:id/contract`, `/vendors/:id/payments`               | Editor                            | Save (or clear) the contract / add a payment                                                    |
-| GET    | `/payments/:id/edit`                                           | Editor                            | Payment form                                                                                    |
-| POST   | `/payments/:id/edit`, `/paid`, `/delete`                       | Editor                            | Save / mark paid (`paid=1`) or unpaid (`paid=0`) / delete                                       |
-| GET    | `/music`                                                       | Member                            | DJ page: playlists in order, each with a player; Spotify search with `?q=` when keys are set    |
-| POST   | `/music/tracks`                                                | Editor                            | Add a search result to a section                                                                |
-| POST   | `/music/links`                                                 | Editor                            | Add a song from a pasted Spotify link (title and cover via oEmbed; no keys needed)              |
-| POST   | `/music/tracks/:id/move`                                       | Editor                            | Move a song up or down in its section                                                           |
-| POST   | `/music/tracks/:id/delete`                                     | Editor                            | Remove a song                                                                                   |
-| POST   | `/music/sections/:slug/clear`                                  | Editor                            | Empty one section                                                                               |
-| GET    | `/inspiration`                                                 | Member                            | Board, and Unsplash search with `?q=`                                                           |
-| POST   | `/inspiration`, `/inspiration/clear`                           | Editor                            | Save a search result / empty the board                                                          |
-| POST   | `/inspiration/:id/delete`                                      | Editor                            | Remove a photo                                                                                  |
-| GET    | `/settings`                                                    | Member                            | Wedding, members, invites, profile, password                                                    |
-| POST   | `/settings/profile`, `/password`, `/leave`                     | Member                            | Save profile / change password / leave the wedding                                              |
-| POST   | `/settings/wedding`                                            | Owner                             | Rename, change date                                                                             |
-| GET    | `/planner`                                                     | Planner                           | All weddings with deadlines, decisions and budgets                                              |
-| POST   | `/planner/weddings`                                            | Planner                           | Add a client wedding (first one claims a founding spot)                                         |
-| POST   | `/planner/weddings/:id/open`                                   | Planner                           | Make a wedding active and open its dashboard                                                    |
-| GET    | `/activity`                                                    | Member                            | Who changed what in the wedding, newest first (`?before=` for older)                            |
-| GET    | `/time`                                                        | Planner                           | Your hours per client wedding (`?wedding=`, `?month=YYYY-MM` or `all`), with totals to bill     |
-| POST   | `/time`, `/time/:id/delete`, `/time/rates`                     | Planner                           | Log time / delete an entry / set your hourly rate on a wedding                                  |
-| GET    | `/leads`, `/leads/:id`                                         | Planner                           | Your leads by stage / one lead, to edit or book                                                 |
-| POST   | `/leads`, `/leads/:id/edit`, `/leads/:id/stage`                | Planner                           | Add a lead / save it / move it to another stage (never to booked)                               |
-| POST   | `/leads/:id/book`, `/leads/:id/delete`                         | Planner                           | Create the client wedding from the lead and open it / delete the lead (its wedding stays)       |
-| POST   | `/leads/form`                                                  | Planner                           | Turn your inquiry form on, give it a new link (the old one stops working), or turn it off       |
-| GET    | `/decisions`                                                   | Member                            | Decisions and their answers                                                                     |
-| POST   | `/decisions`, `/decisions/:id/edit`, `/reopen`, `/delete`      | Asker                             | Ask, edit, reopen or delete a decision                                                          |
-| POST   | `/decisions/:id/answer`                                        | Answerer                          | Approve, or request changes with a note                                                         |
-| GET    | `/website`                                                     | Member                            | The wedding website's address and settings                                                      |
-| POST   | `/website`                                                     | Editor                            | Save the website (address, text, schedule on or off, published)                                 |
-| GET    | `/schedule`                                                    | Member                            | Event-day timeline (`?print=1` for the printable version)                                       |
-| GET    | `/schedule/day`                                                | Member and vendors                | Day-of mode: big buttons, next item marked; vendors see details on their own items              |
-| POST   | `/schedule/:id/done`, `/schedule/day/reset`                    | Editor                            | Tick an item off (or back on) / clear every tick (with a confirmation box)                      |
-| POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                            | Add, change or remove a schedule item                                                           |
-| GET    | `/hotels`                                                      | Member                            | Hotel room blocks and who stays where                                                           |
-| POST   | `/hotels`, `/hotels/:id/delete`                                | Editor                            | Add / delete a room block (its guests stay on the list)                                         |
-| POST   | `/hotels/:id/guests`, `/hotels/:id/guests/:guestId/remove`     | Editor                            | Put a guest of this wedding in a block / take them out                                          |
-| GET    | `/gifts`                                                       | Member                            | Gifts and whether each thank-you note was sent                                                  |
-| POST   | `/gifts`, `/gifts/:id/thanked`, `/gifts/:id/delete`            | Editor                            | Add a gift / mark its thank-you sent (`thanked=1`) or not (`0`) / delete                        |
-| GET    | `/seating`                                                     | Member                            | Tables and seated guests (`?group=` filters the not-seated list)                                |
-| POST   | `/seating/tables`, `/seating/tables/:id/edit`, `/delete`       | Editor                            | Add, rename/resize or delete a table                                                            |
-| POST   | `/seating/guests/:id`                                          | Editor                            | Seat a guest at a table (`table_id` empty = unseat)                                             |
-| POST   | `/settings/appearance`                                         | Account                           | Save your palette (or own colours) and light/dark mode; JSON for `fetch`                        |
-| GET    | `/css/custom/:key.css`                                         | Public                            | Stylesheet for a set of custom colours (immutable)                                              |
-| GET    | `/colors`                                                      | Member                            | The wedding's colour palette                                                                    |
-| POST   | `/colors`, `/colors/:id/delete`                                | Editor                            | Add or remove a swatch                                                                          |
-| POST   | `/colors/app`, `/colors/app/off`                               | Editor                            | Apply the wedding's colours to the app, or stop                                                 |
-| GET    | `/calendar?month=&wedding=`                                    | Account                           | Month calendar across your weddings                                                             |
-| POST   | `/calendar/events`                                             | Account                           | Add an event: personal, or an appointment in a wedding you edit                                 |
-| GET    | `/calendar/events/:id/edit`                                    | Account (your own events)         | Edit a personal event                                                                           |
-| POST   | `/calendar/events/:id/edit`                                    | Account (your own events)         | Save a personal event                                                                           |
-| POST   | `/calendar/events/:id/delete`                                  | Account (your own events)         | Delete a personal event                                                                         |
-| GET    | `/calendar/appointments/:id/edit`                              | Account (editor in its wedding)   | Edit an appointment from the calendar                                                           |
-| POST   | `/calendar/appointments/:id/edit`                              | Account (editor in its wedding)   | Save it (attendees and vendor are kept)                                                         |
-| POST   | `/calendar/appointments/:id/delete`                            | Account (editor in its wedding)   | Delete an appointment from the calendar                                                         |
-| POST   | `/calendar/sync`                                               | Account (not a trial)             | Calendar link: turn on, get a new link, or turn off (keeps the link)                            |
-| GET    | `/calendar/feed/:token.ics`                                    | Public (the link is the key)      | Your calendar for calendar apps (rate-limited per link)                                         |
-| GET    | `/search?q=`                                                   | Account                           | Search guests, vendors, tasks, decisions, event-day items                                       |
-| POST   | `/checklist/wrap-up`                                           | Editor                            | Add the wrap-up tasks (after the wedding)                                                       |
-| POST   | `/vendors/:id/rating`                                          | Editor                            | Rate a vendor 1-5 with notes                                                                    |
-| POST   | `/vendors/:id/availability`                                    | Editor                            | Free on the date, holding it until a day, or not                                                |
-| POST   | `/vendors/:id/proposals`                                       | Editor or that vendor             | Add a proposal (amount, valid until, one of the vendor's files)                                 |
-| POST   | `/proposals/:id/status`, `/proposals/:id/delete`               | Editor                            | Mark received / accepted / declined (accepting can set the contract total), or delete           |
-| GET    | `/vendors/compare?category=…`                                  | Member                            | One kind of vendor side by side: status, availability, quotes                                   |
-| POST   | `/vendors/:id/invite`                                          | Owner                             | Invite someone as this vendor (personal, email required)                                        |
-| GET    | `/appointments`                                                | Member, or a vendor (only theirs) | Appointments, coming up and past                                                                |
-| GET    | `/appointments/:id/calendar.ics`                               | Member (vendors: their own)       | The appointment as an .ics file (times in `APP_TIME_ZONE`, sent as UTC)                         |
-| POST   | `/appointments`, `/appointments/:id/edit`, `/delete`           | Editor                            | Add / save / delete an appointment                                                              |
-| GET    | `/appointments/:id/edit`                                       | Editor                            | Edit form                                                                                       |
-| POST   | `/wedding/archive`, `/wedding/unarchive`                       | Owner                             | Archive the wedding or bring it back                                                            |
-| GET    | `/files?kind=`                                                 | Member                            | The wedding's files                                                                             |
-| POST   | `/files` (multipart)                                           | Editor                            | Upload a file (CSRF checked after parsing)                                                      |
-| GET    | `/files/:id`                                                   | Member                            | Download (sandboxed, nosniff)                                                                   |
-| POST   | `/files/:id/delete`                                            | Editor                            | Delete a file                                                                                   |
-| GET    | `/library`                                                     | Account                           | Your message templates and questionnaires                                                       |
-| POST   | `/library/messages`, `/:id/edit`, `/:id/delete`                | Account                           | Add, edit or delete a message template                                                          |
-| GET    | `/library/messages/:id/use`                                    | Editor                            | The message filled in for the active wedding                                                    |
-| GET    | `/library/questionnaires/new`, `/:id/edit`                     | Account                           | Questionnaire builder                                                                           |
-| POST   | `/library/questionnaires`, `/:id/edit`, `/:id/delete`          | Account                           | Save or delete a questionnaire                                                                  |
-| GET    | `/questionnaires`, `/questionnaires/:id`                       | Member                            | Questionnaires sent to the wedding, and one with its answers                                    |
-| POST   | `/questionnaires/send`, `/questionnaires/:id/delete`           | Editor                            | Send one of yours to the wedding, or remove it                                                  |
-| POST   | `/questionnaires/:id/answers`                                  | Answerer                          | Save the couple's answers                                                                       |
-| GET    | `/layout`                                                      | Member                            | The venue floor plan (`?room=` for another room) and the inventory                              |
-| POST   | `/layout/room`                                                 | Editor                            | A room's name, size and unit (pieces are moved back inside)                                     |
-| POST   | `/layout/rooms`, `/layout/rooms/:id/delete`                    | Editor                            | Add a room / delete one (its pieces go to the inventory; one always stays)                      |
-| POST   | `/layout/tables`, `/layout/tables/all`, `/layout/items`        | Editor                            | Place a seating table / all of them / add a fixture (to a room or the inventory)                |
-| POST   | `/layout/items/:id`, `/move`, `/room`, `/delete`               | Editor                            | Edit, move (JSON for `fetch`), put in another room or the inventory, or remove a piece          |
-| POST   | `/settings/business`                                           | Planner                           | Business name and brand palette                                                                 |
-| POST   | `/settings/become-planner`                                     | Account                           | Switch a couple account to a planner account                                                    |
-| POST   | `/settings/handover`                                           | Owner                             | "Bring in your planner" (couples' own weddings)                                                 |
-| POST   | `/settings/invites`                                            | Owner                             | Create an email invite or a share link                                                          |
-| POST   | `/settings/invites/:id/delete`                                 | Owner                             | Revoke an invite                                                                                |
-| POST   | `/settings/members/:userId/role`, `/delete`                    | Owner                             | Change a member's role / remove them                                                            |
+| Method | Path                                                           | Access                             | Description                                                                                     |
+| ------ | -------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| GET    | `/`                                                            | Public                             | Landing page when signed out; dashboard when signed in                                          |
+| POST   | `/checklist/template`, `/schedule/template`                    | Editor                             | Save the list as one of your templates (same name replaces)                                     |
+| POST   | `/checklist/from-template`, `/schedule/from-template`          | Editor                             | Add one of your templates to the active wedding                                                 |
+| GET    | `/templates`                                                   | Account                            | Your templates                                                                                  |
+| POST   | `/templates/:id/rename`, `/templates/:id/delete`               | Account                            | Rename / delete one of your templates                                                           |
+| POST   | `/templates/wedding`, `/templates/:id/apply`                   | Editor                             | Save the active wedding as a whole-wedding template / add one to it                             |
+| GET    | `/fields`                                                      | Member                             | The wedding's custom fields                                                                     |
+| POST   | `/fields`, `/fields/:id/delete`                                | Editor                             | Add a custom field / delete one with its values                                                 |
+| POST   | `/settings/reminders`                                          | Account                            | Daily summary email on or off                                                                   |
+| GET    | `/reminders/unsubscribe?u=&t=`                                 | Public (signed link)               | Asks to confirm unsubscribing                                                                   |
+| POST   | `/reminders/unsubscribe?u=&t=`                                 | Public (signed link)               | Unsubscribes (also mail clients' one-click; no CSRF token)                                      |
+| GET    | `/offline`                                                     | Public                             | Shown by the service worker when a page isn't saved for offline                                 |
+| GET    | `/start`                                                       | Public                             | "Start now": choose planner or couple                                                           |
+| GET    | `/register?as=planner\|couple`                                 | Public                             | Sign-up form for a planner or a couple                                                          |
+| GET    | `/login`, `/register`                                          | Public                             | Sign-in and sign-up forms                                                                       |
+| POST   | `/login`, `/register`                                          | Public                             | Sign in / create an account and its first wedding (from a trial: the trial becomes the account) |
+| GET    | `/try`                                                         | Public                             | The playground: what a trial is                                                                 |
+| POST   | `/try`                                                         | Public (10/hour/IP)                | Start a private trial wedding with examples; trials idle for 24 h are deleted                   |
+| POST   | `/logout`                                                      | Public                             | Sign out (new session id)                                                                       |
+| GET    | `/auth/google`, `/auth/google/callback`                        | Public                             | Google sign-in round trip                                                                       |
+| POST   | `/language`                                                    | Public                             | Change the page language                                                                        |
+| GET    | `/invite/:token`                                               | Public                             | Invite page (offers sign-in when needed)                                                        |
+| GET    | `/rsvp/:token`                                                 | Public (private link)              | A guest's own RSVP page: the wedding, their name and their answer                               |
+| POST   | `/rsvp/:token`                                                 | Public (private link)              | Save the guest's answer (rate-limited; refused after the closing date)                          |
+| GET    | `/inquire/:key`                                                | Public (planner's link)            | A planner's inquiry form (only while it is on), or the thank-you after sending                  |
+| POST   | `/inquire/:key`                                                | Public (planner's link)            | Send an inquiry: it becomes one of the planner's leads (rate-limited, 50 a day per planner)     |
+| GET    | `/w/:slug`                                                     | Public                             | A wedding's published website (404 until published)                                             |
+| POST   | `/invite/:token/accept`, `/decline`                            | Login                              | Accept or decline an invite                                                                     |
+| GET    | `/welcome`                                                     | Login                              | Create or join a wedding (users without one)                                                    |
+| POST   | `/weddings`                                                    | Login                              | Create another wedding                                                                          |
+| POST   | `/wedding/switch`                                              | Login                              | Change the active wedding (membership checked)                                                  |
+| POST   | `/invites/join`                                                | Login                              | Open an invite from a pasted link                                                               |
+| GET    | `/`                                                            | Member                             | Dashboard                                                                                       |
+| POST   | `/wedding/date`                                                | Owner                              | Set or clear the wedding date                                                                   |
+| GET    | `/budget`                                                      | Member                             | Budget (`?category=` filter)                                                                    |
+| GET    | `/budget/what-if`                                              | Member                             | Try plans, guests and a cost per guest; see the total (saves nothing)                           |
+| POST   | `/budget/what-if`                                              | Editor                             | Keep the tried category plans                                                                   |
+| POST   | `/budget/limit`, `/budget/expenses`                            | Editor                             | Set the total / add an expense                                                                  |
+| POST   | `/budget/expenses/:id/delete`                                  | Editor                             | Delete an expense                                                                               |
+| POST   | `/budget/categories`, `/budget/categories/suggested`           | Editor                             | Add a category / bring the suggested ones back                                                  |
+| POST   | `/budget/categories/:id/plan`, `/budget/categories/:id/delete` | Editor                             | Set a planned amount / delete a category (expenses move to Other)                               |
+| GET    | `/checklist`                                                   | Member                             | Checklist (`?status=` and `?category=` filters)                                                 |
+| POST   | `/checklist`, `/checklist/examples`                            | Editor                             | Add a task / add the example tasks                                                              |
+| GET    | `/checklist/:id/edit`                                          | Editor                             | Edit form                                                                                       |
+| POST   | `/checklist/:id/edit`, `/toggle`, `/delete`                    | Editor                             | Save / mark done or not / delete                                                                |
+| GET    | `/guests`                                                      | Member                             | Guest list (`?rsvp=` filter)                                                                    |
+| POST   | `/guests`                                                      | Editor                             | Add a guest                                                                                     |
+| POST   | `/guests/rsvp-links`, `/guests/:id/rsvp-link`                  | Editor                             | Create RSVP links for guests without one / replace one guest's link                             |
+| POST   | `/guests/rsvp-settings`                                        | Editor                             | The date RSVP answers close                                                                     |
+| POST   | `/guests/import`, `/guests/import/confirm`                     | Editor                             | Preview a pasted guest list / add its new guests (checked again on the server)                  |
+| GET    | `/guests/:id/edit`                                             | Editor                             | Edit form                                                                                       |
+| POST   | `/guests/:id/edit`, `/rsvp`, `/delete`                         | Editor                             | Save / set the RSVP status / delete                                                             |
+| GET    | `/vendors`                                                     | Member                             | Vendors (`?status=` filter)                                                                     |
+| POST   | `/vendors`                                                     | Editor                             | Add a vendor                                                                                    |
+| GET    | `/vendors/:id/edit`                                            | Editor                             | Edit form                                                                                       |
+| POST   | `/vendors/:id/edit`, `/status`, `/delete`                      | Editor                             | Save / set the booking status / delete                                                          |
+| GET    | `/vendors/:id`                                                 | Member                             | The vendor's contract and payments                                                              |
+| GET    | `/vendors/:id/contract`                                        | Editor                             | Contract form                                                                                   |
+| POST   | `/vendors/:id/contract`, `/vendors/:id/payments`               | Editor                             | Save (or clear) the contract / add a payment                                                    |
+| GET    | `/payments/:id/edit`                                           | Editor                             | Payment form                                                                                    |
+| POST   | `/payments/:id/edit`, `/paid`, `/delete`                       | Editor                             | Save / mark paid (`paid=1`) or unpaid (`paid=0`) / delete                                       |
+| GET    | `/music`                                                       | Member                             | DJ page: playlists in order, each with a player; Spotify search with `?q=` when keys are set    |
+| POST   | `/music/tracks`                                                | Editor                             | Add a search result to a section                                                                |
+| POST   | `/music/links`                                                 | Editor                             | Add a song from a pasted Spotify link (title and cover via oEmbed; no keys needed)              |
+| POST   | `/music/tracks/:id/move`                                       | Editor                             | Move a song up or down in its section                                                           |
+| POST   | `/music/tracks/:id/delete`                                     | Editor                             | Remove a song                                                                                   |
+| POST   | `/music/sections/:slug/clear`                                  | Editor                             | Empty one section                                                                               |
+| GET    | `/inspiration`                                                 | Member                             | Board, and Unsplash search with `?q=`                                                           |
+| POST   | `/inspiration`, `/inspiration/clear`                           | Editor                             | Save a search result / empty the board                                                          |
+| POST   | `/inspiration/:id/delete`                                      | Editor                             | Remove a photo                                                                                  |
+| GET    | `/settings`                                                    | Member                             | Wedding, members, invites, profile, password                                                    |
+| POST   | `/settings/profile`, `/password`, `/leave`                     | Member                             | Save profile / change password / leave the wedding                                              |
+| POST   | `/settings/wedding`                                            | Owner                              | Rename, change date                                                                             |
+| GET    | `/billing`                                                     | Planner (also after the plan ends) | Trial or plan, founding discount, plans to subscribe to                                         |
+| POST   | `/billing/checkout`                                            | Planner (not a trial account)      | Start Stripe Checkout for a plan and period                                                     |
+| POST   | `/billing/portal`                                              | Planner                            | Open Stripe's customer portal (change plan, card, invoices, cancel)                             |
+| POST   | `/billing/webhook`                                             | Public (Stripe signature)          | Subscription changes from Stripe; no CSRF token                                                 |
+| GET    | `/planner`                                                     | Planner                            | All weddings with deadlines, decisions and budgets                                              |
+| POST   | `/planner/weddings`                                            | Planner                            | Add a client wedding (first one claims a founding spot)                                         |
+| POST   | `/planner/weddings/:id/open`                                   | Planner                            | Make a wedding active and open its dashboard                                                    |
+| GET    | `/activity`                                                    | Member                             | Who changed what in the wedding, newest first (`?before=` for older)                            |
+| GET    | `/time`                                                        | Planner                            | Your hours per client wedding (`?wedding=`, `?month=YYYY-MM` or `all`), with totals to bill     |
+| POST   | `/time`, `/time/:id/delete`, `/time/rates`                     | Planner                            | Log time / delete an entry / set your hourly rate on a wedding                                  |
+| GET    | `/leads`, `/leads/:id`                                         | Planner                            | Your leads by stage / one lead, to edit or book                                                 |
+| POST   | `/leads`, `/leads/:id/edit`, `/leads/:id/stage`                | Planner                            | Add a lead / save it / move it to another stage (never to booked)                               |
+| POST   | `/leads/:id/book`, `/leads/:id/delete`                         | Planner                            | Create the client wedding from the lead and open it / delete the lead (its wedding stays)       |
+| POST   | `/leads/form`                                                  | Planner                            | Turn your inquiry form on, give it a new link (the old one stops working), or turn it off       |
+| GET    | `/decisions`                                                   | Member                             | Decisions and their answers                                                                     |
+| POST   | `/decisions`, `/decisions/:id/edit`, `/reopen`, `/delete`      | Asker                              | Ask, edit, reopen or delete a decision                                                          |
+| POST   | `/decisions/:id/answer`                                        | Answerer                           | Approve, or request changes with a note                                                         |
+| GET    | `/website`                                                     | Member                             | The wedding website's address and settings                                                      |
+| POST   | `/website`                                                     | Editor                             | Save the website (address, text, schedule on or off, published)                                 |
+| GET    | `/schedule`                                                    | Member                             | Event-day timeline (`?print=1` for the printable version)                                       |
+| GET    | `/schedule/day`                                                | Member and vendors                 | Day-of mode: big buttons, next item marked; vendors see details on their own items              |
+| POST   | `/schedule/:id/done`, `/schedule/day/reset`                    | Editor                             | Tick an item off (or back on) / clear every tick (with a confirmation box)                      |
+| POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                             | Add, change or remove a schedule item                                                           |
+| GET    | `/hotels`                                                      | Member                             | Hotel room blocks and who stays where                                                           |
+| POST   | `/hotels`, `/hotels/:id/delete`                                | Editor                             | Add / delete a room block (its guests stay on the list)                                         |
+| POST   | `/hotels/:id/guests`, `/hotels/:id/guests/:guestId/remove`     | Editor                             | Put a guest of this wedding in a block / take them out                                          |
+| GET    | `/gifts`                                                       | Member                             | Gifts and whether each thank-you note was sent                                                  |
+| POST   | `/gifts`, `/gifts/:id/thanked`, `/gifts/:id/delete`            | Editor                             | Add a gift / mark its thank-you sent (`thanked=1`) or not (`0`) / delete                        |
+| GET    | `/seating`                                                     | Member                             | Tables and seated guests (`?group=` filters the not-seated list)                                |
+| POST   | `/seating/tables`, `/seating/tables/:id/edit`, `/delete`       | Editor                             | Add, rename/resize or delete a table                                                            |
+| POST   | `/seating/guests/:id`                                          | Editor                             | Seat a guest at a table (`table_id` empty = unseat)                                             |
+| POST   | `/settings/appearance`                                         | Account                            | Save your palette (or own colours) and light/dark mode; JSON for `fetch`                        |
+| GET    | `/css/custom/:key.css`                                         | Public                             | Stylesheet for a set of custom colours (immutable)                                              |
+| GET    | `/colors`                                                      | Member                             | The wedding's colour palette                                                                    |
+| POST   | `/colors`, `/colors/:id/delete`                                | Editor                             | Add or remove a swatch                                                                          |
+| POST   | `/colors/app`, `/colors/app/off`                               | Editor                             | Apply the wedding's colours to the app, or stop                                                 |
+| GET    | `/calendar?month=&wedding=`                                    | Account                            | Month calendar across your weddings                                                             |
+| POST   | `/calendar/events`                                             | Account                            | Add an event: personal, or an appointment in a wedding you edit                                 |
+| GET    | `/calendar/events/:id/edit`                                    | Account (your own events)          | Edit a personal event                                                                           |
+| POST   | `/calendar/events/:id/edit`                                    | Account (your own events)          | Save a personal event                                                                           |
+| POST   | `/calendar/events/:id/delete`                                  | Account (your own events)          | Delete a personal event                                                                         |
+| GET    | `/calendar/appointments/:id/edit`                              | Account (editor in its wedding)    | Edit an appointment from the calendar                                                           |
+| POST   | `/calendar/appointments/:id/edit`                              | Account (editor in its wedding)    | Save it (attendees and vendor are kept)                                                         |
+| POST   | `/calendar/appointments/:id/delete`                            | Account (editor in its wedding)    | Delete an appointment from the calendar                                                         |
+| POST   | `/calendar/sync`                                               | Account (not a trial)              | Calendar link: turn on, get a new link, or turn off (keeps the link)                            |
+| GET    | `/calendar/feed/:token.ics`                                    | Public (the link is the key)       | Your calendar for calendar apps (rate-limited per link)                                         |
+| GET    | `/search?q=`                                                   | Account                            | Search guests, vendors, tasks, decisions, event-day items                                       |
+| POST   | `/checklist/wrap-up`                                           | Editor                             | Add the wrap-up tasks (after the wedding)                                                       |
+| POST   | `/vendors/:id/rating`                                          | Editor                             | Rate a vendor 1-5 with notes                                                                    |
+| POST   | `/vendors/:id/availability`                                    | Editor                             | Free on the date, holding it until a day, or not                                                |
+| POST   | `/vendors/:id/proposals`                                       | Editor or that vendor              | Add a proposal (amount, valid until, one of the vendor's files)                                 |
+| POST   | `/proposals/:id/status`, `/proposals/:id/delete`               | Editor                             | Mark received / accepted / declined (accepting can set the contract total), or delete           |
+| GET    | `/vendors/compare?category=…`                                  | Member                             | One kind of vendor side by side: status, availability, quotes                                   |
+| POST   | `/vendors/:id/invite`                                          | Owner                              | Invite someone as this vendor (personal, email required)                                        |
+| GET    | `/appointments`                                                | Member, or a vendor (only theirs)  | Appointments, coming up and past                                                                |
+| GET    | `/appointments/:id/calendar.ics`                               | Member (vendors: their own)        | The appointment as an .ics file (times in `APP_TIME_ZONE`, sent as UTC)                         |
+| POST   | `/appointments`, `/appointments/:id/edit`, `/delete`           | Editor                             | Add / save / delete an appointment                                                              |
+| GET    | `/appointments/:id/edit`                                       | Editor                             | Edit form                                                                                       |
+| POST   | `/wedding/archive`, `/wedding/unarchive`                       | Owner                              | Archive the wedding or bring it back                                                            |
+| GET    | `/files?kind=`                                                 | Member                             | The wedding's files                                                                             |
+| POST   | `/files` (multipart)                                           | Editor                             | Upload a file (CSRF checked after parsing)                                                      |
+| GET    | `/files/:id`                                                   | Member                             | Download (sandboxed, nosniff)                                                                   |
+| POST   | `/files/:id/delete`                                            | Editor                             | Delete a file                                                                                   |
+| GET    | `/library`                                                     | Account                            | Your message templates and questionnaires                                                       |
+| POST   | `/library/messages`, `/:id/edit`, `/:id/delete`                | Account                            | Add, edit or delete a message template                                                          |
+| GET    | `/library/messages/:id/use`                                    | Editor                             | The message filled in for the active wedding                                                    |
+| GET    | `/library/questionnaires/new`, `/:id/edit`                     | Account                            | Questionnaire builder                                                                           |
+| POST   | `/library/questionnaires`, `/:id/edit`, `/:id/delete`          | Account                            | Save or delete a questionnaire                                                                  |
+| GET    | `/questionnaires`, `/questionnaires/:id`                       | Member                             | Questionnaires sent to the wedding, and one with its answers                                    |
+| POST   | `/questionnaires/send`, `/questionnaires/:id/delete`           | Editor                             | Send one of yours to the wedding, or remove it                                                  |
+| POST   | `/questionnaires/:id/answers`                                  | Answerer                           | Save the couple's answers                                                                       |
+| GET    | `/layout`                                                      | Member                             | The venue floor plan (`?room=` for another room) and the inventory                              |
+| POST   | `/layout/room`                                                 | Editor                             | A room's name, size and unit (pieces are moved back inside)                                     |
+| POST   | `/layout/rooms`, `/layout/rooms/:id/delete`                    | Editor                             | Add a room / delete one (its pieces go to the inventory; one always stays)                      |
+| POST   | `/layout/tables`, `/layout/tables/all`, `/layout/items`        | Editor                             | Place a seating table / all of them / add a fixture (to a room or the inventory)                |
+| POST   | `/layout/items/:id`, `/move`, `/room`, `/delete`               | Editor                             | Edit, move (JSON for `fetch`), put in another room or the inventory, or remove a piece          |
+| POST   | `/settings/business`                                           | Planner                            | Business name and brand palette                                                                 |
+| POST   | `/settings/become-planner`                                     | Account                            | Switch a couple account to a planner account                                                    |
+| POST   | `/settings/handover`                                           | Owner                              | "Bring in your planner" (couples' own weddings)                                                 |
+| POST   | `/settings/invites`                                            | Owner                              | Create an email invite or a share link                                                          |
+| POST   | `/settings/invites/:id/delete`                                 | Owner                              | Revoke an invite                                                                                |
+| POST   | `/settings/members/:userId/role`, `/delete`                    | Owner                              | Change a member's role / remove them                                                            |
 
 **Access levels:** _Account_ = logged in, with or without a wedding (`requireLogin` + `loadOptionalWedding`), so a new planner can use Settings before adding a client. _Planner_ = a planner account (`requirePlanner`; others get a 404). _Member_ = logged in and a member of the active wedding (`requireLogin` + `loadActiveWedding`). _Editor_ = member with the `editor`, `client` or `owner` role (`requireEditor`). _Owner_ = the wedding's owner (`requireOwner`). _Asker_ / _Answerer_ = `requireDecisionRight('ask' | 'answer')`: in a planner wedding the planner side asks and clients answer; in a couple's own wedding owner and editors do both. Viewers see every page read-only; forms they cannot use are not rendered, and the routes refuse them anyway.
 
@@ -456,8 +464,17 @@ All money figures come from `src/models/payments.js`, so the vendor page, budget
 ## Planners and the founding offer
 
 - A planner signs up at `/start` → "I'm a wedding planner" (or `/register?as=planner`, or Google with the same choice), or switches an existing couple account in Settings. Planner accounts start without a wedding and land on `/planner`.
-- The first client wedding a planner adds, or the first handover they accept, claims the next founding number while any of the 300 remain. The landing page, `/start` and the planner dashboard show how many are left; when they are gone the landing page says the offer has ended.
-- No billing exists yet. The founding number on the user row is what a future billing integration should read to apply the 40% lifetime discount.
+- The first client wedding a planner adds, or the first handover they accept, claims the next founding number while any of the 100 remain. Numbers 1-20 get 40% off for life, 21-50 30%, 51-100 20% (`FOUNDING_TIERS`). The landing page, `/start` and the planner dashboard show how many are left; when they are gone the landing page says the offer has ended.
+
+## Billing (Stripe)
+
+- Planners pay; couples never do. Plans (`PLANS`, `PLAN_PRICES_USD` in `constants.js`): Solo $19/month, Professional $39, Agency $79, or 10× the monthly price per year. Professional and Agency add the lead pipeline and inquiry form (`PLAN_FEATURES`); Agency's team features are still to come.
+- A new planner gets a 14-day trial with Professional features (`users.trial_ends_at`, set by a database trigger whenever an account becomes a planner; planners from before billing got 14 days from the migration).
+- After the trial, or when a subscription is cancelled or unpaid, planner features become **read-only**: planner pages still open, changes go to `/billing`, and in planner weddings the planner acts as a viewer. The couple (clients) keeps full use of the wedding, and nothing is deleted. A failed payment (`past_due`) keeps writing open while Stripe retries.
+- Subscribing goes through Stripe Checkout (with the founding coupon applied); changing plan, the card, invoices and cancelling go through Stripe's customer portal. Stripe tells the app about changes through the signed webhook `/billing/webhook`; each event is applied once and never over a newer one.
+- Without the Stripe settings, billing is off and nobody is limited.
+
+**Setting up Stripe:** create three products with a monthly and a yearly price each, three coupons (40%, 30%, 20%, duration "forever"), and a webhook endpoint `<APP_URL>/billing/webhook` sending `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. In the customer portal settings, allow switching between the six prices and cancelling. Put the ids and secrets in the environment (table above).
 
 ## Themes
 

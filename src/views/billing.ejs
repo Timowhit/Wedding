@@ -1,0 +1,74 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<%
+    const access = planAccess;
+    const planName = (plan) => t(`billing.plan.${plan}`);
+    const day = (value) => formatDate(new Date(value));
+%>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'billing.heading', subtitle: 'billing.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <section class="card billing-status" aria-labelledby="billing-status-heading">
+        <h2 class="section-heading" id="billing-status-heading"><%= t('billing.statusHeading') %></h2>
+        <% if (!configured) { %>
+            <p><%= t('billing.notConfigured') %></p>
+        <% } else if (access.status === 'trial') { %>
+            <p><%= t(access.daysLeft === 1 ? 'billing.trialLastDay' : 'billing.trialLeft', { days: access.daysLeft }) %></p>
+        <% } else if (access.status === 'active' || access.status === 'past_due') { %>
+            <p><%= t('billing.onPlan', { plan: planName(user.plan), interval: t(`billing.billed.${user.billingInterval || 'month'}`) }) %></p>
+            <% if (access.status === 'past_due') { %><p class="notice"><%= t('billing.pastDue') %></p><% } %>
+            <% if (user.currentPeriodEnd) { %>
+                <p class="hint"><%= t(user.cancelAtPeriodEnd ? 'billing.endsOn' : 'billing.renewsOn', { date: day(user.currentPeriodEnd) }) %></p>
+            <% } %>
+        <% } else { %>
+            <p><%= t(user.plan ? 'billing.subscriptionEnded' : 'billing.trialEnded') %></p>
+        <% } %>
+        <% if (foundingPct > 0) { %>
+            <p class="billing-founding"><%= t('billing.founding', { number: user.foundingNumber, pct: foundingPct }) %></p>
+        <% } %>
+        <% if (configured && hasCustomer) { %>
+            <form method="post" action="/billing/portal" class="inline-form">
+                <%- include('partials/csrf-field') %>
+                <button type="submit" class="btn btn-secondary btn-small"><%= t('billing.manage') %></button>
+            </form>
+            <p class="hint"><%= t('billing.manageHint') %></p>
+        <% } %>
+    </section>
+
+    <section aria-labelledby="plans-heading">
+        <h2 class="section-heading" id="plans-heading"><%= t('billing.plansHeading') %></h2>
+        <p class="hint"><%= t('billing.plansHint') %></p>
+        <ul class="plan-grid">
+            <% plans.forEach(({ plan, prices }) => { const current = subscribed && user.plan === plan; %>
+                <li class="card plan-card<%= plan === 'professional' ? ' plan-card--featured' : '' %>">
+                    <h3 class="plan-card__name"><%= planName(plan) %><% if (current) { %> <span class="tag"><%= t('billing.currentPlan') %></span><% } %></h3>
+                    <p class="plan-card__for"><%= t(`billing.planFor.${plan}`) %></p>
+                    <p class="plan-card__price"><strong><%= t('billing.perMonth', { amount: prices.month }) %></strong></p>
+                    <p class="hint"><%= t('billing.perYear', { amount: prices.year }) %></p>
+                    <ul class="plan-card__features">
+                        <% [1, 2, 3].forEach((n) => { %><li><%= t(`billing.feature.${plan}.${n}`) %></li><% }); %>
+                    </ul>
+                    <% if (configured && !subscribed && !user.isTrial) { %>
+                        <div class="plan-card__actions">
+                            <% intervals.forEach((interval) => { %>
+                                <form method="post" action="/billing/checkout">
+                                    <%- include('partials/csrf-field') %>
+                                    <input type="hidden" name="plan" value="<%= plan %>">
+                                    <input type="hidden" name="interval" value="<%= interval %>">
+                                    <button type="submit" class="btn <%= interval === 'year' ? 'btn-primary' : 'btn-secondary' %> btn-small"
+                                            aria-label="<%= t(`billing.subscribeNamed.${interval}`, { plan: planName(plan) }) %>"><%= t(`billing.subscribe.${interval}`) %></button>
+                                </form>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </li>
+            <% }); %>
+        </ul>
+        <% if (subscribed) { %><p class="hint"><%= t('billing.changePlanHint') %></p><% } %>
+        <p class="hint"><%= t('billing.readOnlyHint') %></p>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

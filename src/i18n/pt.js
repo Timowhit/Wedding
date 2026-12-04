@@ -767,7 +767,7 @@ export default {
     'themeMode.auto': 'Igual ao meu dispositivo',
     'themeMode.light': 'Claro',
     'themeMode.dark': 'Escuro',
-    'planner.foundingBadge': 'Cerimonialista fundador nº {number}: 40% de desconto para sempre.',
+    'planner.foundingBadge': 'Cerimonialista fundador nº {number}: {pct}% de desconto para sempre.',
     'start.title': 'Começar agora',
     'start.heading': 'Comece a *planejar*',
     'start.subtitle': 'Grátis para começar. Conte como você vai usar o Forever Planner.',
@@ -778,7 +778,7 @@ export default {
     'start.coupleBody':
         'Grátis para casais: orçamento, convidados, fornecedores, tarefas, música e inspiração, juntos.',
     'start.foundingNote':
-        'Oferta de fundador: 40% de desconto para sempre para os primeiros 300 cerimonialistas. Restam {left} vagas.',
+        'Oferta de fundador para os primeiros 100 cerimonialistas: 40% de desconto para sempre para os primeiros 20, 30% para os 30 seguintes e 20% para os 50 seguintes. Restam {left} vagas.',
     'start.switchToCouple': 'Está planejando o seu próprio casamento?',
     'start.switchToPlanner': 'Você é cerimonialista?',
     'auth.plannerTitle': 'Começar como cerimonialista',
@@ -800,9 +800,9 @@ export default {
     'planner.heading': 'Seus *casamentos*',
     'planner.subtitle': 'Os casamentos de todos os clientes e o que precisa de você agora.',
     'planner.claimFounding':
-        'Adicione o casamento do seu primeiro cliente para garantir sua vaga de fundador (40% de desconto para sempre). Restam {left} de 300 vagas.',
+        'Adicione o casamento do seu primeiro cliente para garantir sua vaga de fundador (até 40% de desconto para sempre). Restam {left} de 100 vagas.',
     'planner.foundingClaimed':
-        'Você é o cerimonialista fundador nº {number}: 40% de desconto para sempre. “{name}” está pronto para planejar.',
+        'Você é o cerimonialista fundador nº {number}: {pct}% de desconto para sempre. “{name}” está pronto para planejar.',
     'planner.weddingCreated': '“{name}” está pronto para planejar.',
     'planner.workload': 'Carga de trabalho',
     'planner.weddingsThisMonth': 'casamentos este mês',
@@ -1063,13 +1063,13 @@ export default {
     'landing.lead':
         'Prazos, decisões, orçamentos, convidados, mapa de mesas e o cronograma do dia de cada casal que você atende, em um espaço compartilhado e tranquilo que seus clientes gostam de usar.',
     'landing.coupleLink': 'Planejando o seu próprio casamento? Comece grátis',
-    'landing.foundingTitle': 'Cerimonialistas fundadores: {pct}% de desconto para sempre',
+    'landing.foundingTitle': 'Cerimonialistas fundadores: até {pct}% de desconto para sempre',
     'landing.foundingBody':
-        'Os primeiros {spots} cerimonialistas garantem o desconto para sempre. Os preços serão anunciados antes de qualquer cobrança; seu desconto vale seja qual for o preço.',
+        'Os primeiros {spots} cerimonialistas mantêm o desconto para sempre: 40% para os primeiros 20, 30% para os 30 seguintes e 20% para os 50 seguintes. Ele fica com a sua conta mesmo se você cancelar e voltar.',
     'landing.spotsLeft': 'Restam {left} vagas',
     'landing.foundingEnded': 'A oferta de fundador terminou',
     'landing.foundingEndedBody':
-        'As 300 vagas de fundador foram preenchidas. Você ainda pode começar agora e organizar seus casamentos no Forever Planner.',
+        'As 100 vagas de fundador foram preenchidas. Você ainda pode começar agora e organizar seus casamentos no Forever Planner.',
     'landing.featuresHeading': 'Feito para o jeito de trabalhar dos cerimonialistas',
     'landing.feature.dashboard.title': 'Todos os casamentos de relance',
     'landing.feature.dashboard.body':
@@ -1923,5 +1923,70 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Dia do casamento: {name}',
     'calendar.feedEntry': '{kind}: {title} ({wedding})',
-    'errors.tooManyFeedRequests': 'Este link de agenda foi consultado vezes demais. Tente novamente mais tarde.'
+    'errors.tooManyFeedRequests': 'Este link de agenda foi consultado vezes demais. Tente novamente mais tarde.',
+    'nav.billing': 'Cobrança',
+    'billing.title': 'Cobrança',
+    'billing.heading': 'Seu *plano*',
+    'billing.subtitle': 'Escolha como você paga o Forever Planner. Os casais que você atende nunca pagam.',
+    'billing.statusHeading': 'Sua situação',
+    'billing.notConfigured':
+        'A cobrança ainda não está configurada, então todos os recursos de cerimonialista estão liberados.',
+    'billing.trialLeft': 'Faltam {days} dias do seu teste grátis. Ele inclui tudo do Professional.',
+    'billing.trialLastDay': 'Último dia do seu teste grátis. Ele inclui tudo do Professional.',
+    'billing.trialEnded':
+        'Seu teste grátis terminou. Seus casamentos, clientes e leads continuam aqui, somente leitura até você escolher um plano.',
+    'billing.subscriptionEnded':
+        'Sua assinatura terminou. Tudo continua aqui, somente leitura até você assinar de novo.',
+    'billing.onPlan': 'Você está no plano {plan}, cobrança {interval}.',
+    'billing.billed.month': 'mensal',
+    'billing.billed.year': 'anual',
+    'billing.pastDue':
+        'Seu último pagamento não foi aprovado. Atualize seu cartão em Gerenciar cobrança; a Stripe tentará de novo.',
+    'billing.renewsOn': 'Renova em {date}.',
+    'billing.endsOn': 'Cancelado: seu plano termina em {date}.',
+    'billing.founding': 'Cerimonialista fundador nº {number}: {pct}% de desconto para sempre, aplicado ao assinar.',
+    'billing.manage': 'Gerenciar cobrança',
+    'billing.manageHint': 'Troque de plano, atualize o cartão, baixe faturas ou cancele, na página segura da Stripe.',
+    'billing.plansHeading': 'Planos',
+    'billing.plansHint': 'Preços em dólares americanos. Pagando por ano você ganha dois meses.',
+    'billing.plan.solo': 'Solo',
+    'billing.plan.professional': 'Professional',
+    'billing.plan.agency': 'Agency',
+    'billing.planFor.solo': 'Para quem está começando',
+    'billing.planFor.professional': 'Para um negócio de casamentos em crescimento',
+    'billing.planFor.agency': 'Para empresas de assessoria',
+    'billing.perMonth': 'US$ {amount} / mês',
+    'billing.perYear': 'ou US$ {amount} / ano',
+    'billing.feature.solo.1': 'Casamentos de clientes ilimitados',
+    'billing.feature.solo.2': 'Todas as ferramentas: orçamento, convidados, fornecedores, cronograma, mesas e mais',
+    'billing.feature.solo.3': 'Colaboração com clientes e fornecedores, modelos e sua biblioteca',
+    'billing.feature.professional.1': 'Tudo do Solo',
+    'billing.feature.professional.2': 'Funil de leads: do primeiro contato ao casamento fechado',
+    'billing.feature.professional.3': 'Um formulário de contato público para o seu site',
+    'billing.feature.agency.1': 'Tudo do Professional',
+    'billing.feature.agency.2': 'Várias contas de cerimonialista e casamentos compartilhados (em breve)',
+    'billing.feature.agency.3': 'Carga de trabalho da equipe (em breve)',
+    'billing.currentPlan': 'Seu plano',
+    'billing.subscribe.month': 'Pagar por mês',
+    'billing.subscribe.year': 'Pagar por ano',
+    'billing.subscribeNamed.month': 'Pagar {plan} por mês',
+    'billing.subscribeNamed.year': 'Pagar {plan} por ano',
+    'billing.changePlanHint': 'Para trocar de plano ou de período, use Gerenciar cobrança.',
+    'billing.readOnlyHint':
+        'Se um teste ou assinatura terminar, nada é apagado: os recursos de cerimonialista ficam somente leitura e seus clientes continuam usando o casamento deles.',
+    'billing.bannerTrialSoon': 'Faltam {days} dias do seu teste grátis.',
+    'billing.bannerTrialEnded': 'Seu teste grátis terminou: os recursos de cerimonialista estão somente leitura.',
+    'billing.bannerEnded': 'Sua assinatura terminou: os recursos de cerimonialista estão somente leitura.',
+    'billing.bannerPastDue': 'Seu último pagamento não foi aprovado.',
+    'billing.bannerLink': 'Ir para Cobrança',
+    'billing.readOnly':
+        'Seus recursos de cerimonialista estão somente leitura. Escolha um plano para fazer alterações.',
+    'billing.readOnlyWedding':
+        'Seu plano terminou, então este casamento está somente leitura para você: assine para fazer alterações.',
+    'billing.needsProfessional': 'O funil de leads faz parte do Professional e do Agency.',
+    'billing.unavailable': 'Não foi possível falar com a Stripe. Tente de novo em instantes.',
+    'billing.choosePlan': 'Escolha um dos planos.',
+    'billing.useManage': 'Você já tem uma assinatura: altere-a em Gerenciar cobrança.',
+    'billing.noCustomer': 'Ainda não há nada para gerenciar: escolha um plano primeiro.',
+    'billing.subscribed': 'Obrigado! Sua assinatura está ativa.'
 };

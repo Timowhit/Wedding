@@ -3,9 +3,13 @@ import db from './db.js';
 
 // Every query below starts from the person's memberships, so another wedding never appears. A
 // wedding where they are only a vendor is left out: vendors see no tasks, money or guests.
-const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date, wm.role
+const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date, wm.role, w.planner_managed
                      FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
                      WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND ($4::uuid IS NULL OR w.id = $4)`;
+// A planner whose plan ended changes nothing on the planner side of a planner wedding
+// (middleware/wedding.js does the same for the wedding's own pages); its couple still can.
+const plannerSideFilter = (alias, roleAlias, param) =>
+    `(${param} OR NOT (${alias}.planner_managed AND ${roleAlias}.role IN ('owner', 'editor')))`;
 // The calendar leaves archived weddings out unless one is picked; search still finds them.
 const ACTIVE = `AND (w.archived_at IS NULL OR w.id = $4)`;
 
@@ -20,7 +24,12 @@ const ACTIVE = `AND (w.archived_at IS NULL OR w.id = $4)`;
  *   (ignored unless the person belongs to it); editRoles: roles that may change a wedding's appointments.
  * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment'|'hotel'|'event', id: string, day: string, title: string, wedding_id: string|null, wedding_name: string|null, amount: string|null, time: string|null, end_time: string|null, location: string|null, editable: boolean}>>}
  */
-const findCalendarEntries = async (userId, from, to, { weddingId = null, editRoles = [] } = {}) => {
+const findCalendarEntries = async (
+    userId,
+    from,
+    to,
+    { weddingId = null, editRoles = [], plannerSideWrites = true } = {}
+) => {
     const result = await db.query(
         `WITH mine AS (${MY_WEDDINGS} ${ACTIVE})
          SELECT 'wedding' AS kind, m.id, to_char(m.wedding_date, 'YYYY-MM-DD') AS day, m.name AS title,
@@ -44,7 +53,8 @@ const findCalendarEntries = async (userId, from, to, { weddingId = null, editRol
          WHERE d.status = 'open' AND d.due_date BETWEEN $2 AND $3
          UNION ALL
          SELECT 'appointment', a.id, to_char(a.starts_on, 'YYYY-MM-DD'), a.title, m.id, m.name, NULL, 4,
-                to_char(a.starts_at, 'HH24:MI'), to_char(a.ends_at, 'HH24:MI'), a.location, m.role = ANY($6::text[])
+                to_char(a.starts_at, 'HH24:MI'), to_char(a.ends_at, 'HH24:MI'), a.location,
+                m.role = ANY($6::text[]) AND ${plannerSideFilter('m', 'm', '$7::boolean')}
          FROM appointments a JOIN mine m ON m.id = a.wedding_id
          WHERE a.starts_on BETWEEN $2 AND $3
          UNION ALL
@@ -57,7 +67,7 @@ const findCalendarEntries = async (userId, from, to, { weddingId = null, editRol
          FROM hotel_blocks h JOIN mine m ON m.id = h.wedding_id
          WHERE h.book_by BETWEEN $2 AND $3
          ORDER BY day, ord, time NULLS LAST, wedding_name NULLS FIRST, title;`,
-        [userId, from, to, weddingId, COUNTED_STATUS, editRoles]
+        [userId, from, to, weddingId, COUNTED_STATUS, editRoles, plannerSideWrites]
     );
     return result.rows.map(({ ord: _ord, ...row }) => row);
 };
@@ -66,14 +76,16 @@ const findCalendarEntries = async (userId, from, to, { weddingId = null, editRol
  * The active weddings a person may add appointments to.
  * @param {string} userId
  * @param {string[]} editRoles - Roles that may change a wedding's appointments.
+ * @param {{plannerSideWrites?: boolean}} [options] - False for a planner whose plan ended: planner weddings where they plan are left out.
  * @returns {Promise<Array<{id: string, name: string}>>}
  */
-const findEditableWeddings = async (userId, editRoles) => {
+const findEditableWeddings = async (userId, editRoles, { plannerSideWrites = true } = {}) => {
     const result = await db.query(
         `SELECT w.id, w.name FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE wm.user_id = $1 AND wm.role = ANY($2::text[]) AND w.archived_at IS NULL
+           AND ${plannerSideFilter('w', 'wm', '$3::boolean')}
          ORDER BY w.wedding_date NULLS LAST, w.name, w.id;`,
-        [userId, editRoles]
+        [userId, editRoles, plannerSideWrites]
     );
     return result.rows;
 };
@@ -146,9 +158,10 @@ const deleteCalendarEvent = async (id, userId) => {
  * @param {string} id
  * @param {string} userId
  * @param {string[]} editRoles
+ * @param {{plannerSideWrites?: boolean}} [options] - As for findEditableWeddings.
  * @returns {Promise<{id: string, title: string, starts_on: string, starts_at: string|null, ends_at: string|null, location: string|null, attendees: string|null, notes: string|null, vendor_id: string|null, wedding_id: string, wedding_name: string}|null>}
  */
-const findEditableAppointment = async (id, userId, editRoles) => {
+const findEditableAppointment = async (id, userId, editRoles, { plannerSideWrites = true } = {}) => {
     const result = await db.query(
         `SELECT a.id, a.title, to_char(a.starts_on, 'YYYY-MM-DD') AS starts_on, to_char(a.starts_at, 'HH24:MI') AS starts_at,
                 to_char(a.ends_at, 'HH24:MI') AS ends_at, a.location, a.attendees, a.notes, a.vendor_id,
@@ -156,8 +169,8 @@ const findEditableAppointment = async (id, userId, editRoles) => {
          FROM appointments a
          JOIN weddings w ON w.id = a.wedding_id
          JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $2 AND wm.role = ANY($3::text[])
-         WHERE a.id = $1;`,
-        [id, userId, editRoles]
+         WHERE a.id = $1 AND ${plannerSideFilter('w', 'wm', '$4::boolean')};`,
+        [id, userId, editRoles, plannerSideWrites]
     );
     return result.rows[0] ?? null;
 };

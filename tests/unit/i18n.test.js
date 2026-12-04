@@ -91,6 +91,16 @@ const dynamicKeys = () => [
     ...['wedding', 'task', 'payment', 'decision', 'appointment', 'hotel', 'event'].map((k) => `calendar.kind.${k}`),
     ...['guest', 'vendor', 'task', 'decision', 'schedule', 'appointment'].map((k) => `search.kind.${k}`),
     ...['daily', 'weekly'].map((k) => `reminderFrequency.${k}`),
+    ...['solo', 'professional', 'agency'].flatMap((p) => [
+        `billing.plan.${p}`,
+        `billing.planFor.${p}`,
+        ...[1, 2, 3].map((n) => `billing.feature.${p}.${n}`)
+    ]),
+    ...['month', 'year'].flatMap((i) => [
+        `billing.billed.${i}`,
+        `billing.subscribe.${i}`,
+        `billing.subscribeNamed.${i}`
+    ]),
     ...['new', 'duplicate', 'invalid'].map((k) => `guestImport.status.${k}`),
     ...['existing', 'repeated'].map((k) => `guestImport.why.${k}`),
     ...VENDOR_AVAILABILITY.map((k) => `availability.${k}`),

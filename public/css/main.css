@@ -4460,3 +4460,62 @@ input[type='color'] {
     min-width: 0;
     flex: 1 1 8rem;
 }
+
+/* Billing: the planner's status, then the plans side by side (stacked on phones). */
+.billing-status {
+    margin-bottom: var(--space-5);
+}
+
+.billing-founding {
+    font-weight: 600;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.plan-card--featured {
+    border-color: var(--primary);
+}
+
+.plan-card__name,
+.plan-card__for,
+.plan-card__price,
+.plan-card .hint {
+    margin: 0;
+}
+
+.plan-card__for {
+    color: var(--text-muted);
+}
+
+.plan-card__price {
+    font-size: 1.25rem;
+}
+
+.plan-card__features {
+    flex: 1;
+    margin: var(--space-2) 0;
+    padding-left: 1.25rem;
+}
+
+.plan-card__features li + li {
+    margin-top: var(--space-1);
+}
+
+.plan-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}

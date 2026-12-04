@@ -1,3 +1,4 @@
+import { foundingDiscountPct } from '../utils/billing.js';
 import { INQUIRY_DAILY_LIMIT, LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
@@ -150,7 +151,11 @@ const processBookLead = async (req, res, next) => {
     const templateMissing = Boolean(readText(req.body?.template_id)) && template?.kind !== 'wedding';
 
     if (foundingNumber)
-        setFlash(req, 'success', 'planner.foundingClaimed', { number: foundingNumber, name: wedding.name });
+        setFlash(req, 'success', 'planner.foundingClaimed', {
+            number: foundingNumber,
+            pct: foundingDiscountPct(foundingNumber),
+            name: wedding.name
+        });
     else if (templateMissing) setFlash(req, 'info', 'planner.templateMissing', { name: wedding.name });
     else setFlash(req, 'success', 'leads.booked', { name: wedding.name });
     res.redirect('/');

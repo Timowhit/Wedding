@@ -26,7 +26,14 @@ const toSessionUser = (row) => ({
     reminderFrequency: row.reminder_frequency ?? 'daily',
     reminderKinds: row.reminder_kinds ?? [...REMINDER_KINDS],
     brandPalette: row.brand_palette ?? null,
-    isTrial: row.is_trial === true
+    isTrial: row.is_trial === true,
+    trialEndsAt: row.trial_ends_at ?? null,
+    plan: row.plan ?? null,
+    billingInterval: row.billing_interval ?? null,
+    subscriptionStatus: row.subscription_status ?? null,
+    currentPeriodEnd: row.current_period_end ?? null,
+    cancelAtPeriodEnd: row.cancel_at_period_end === true,
+    stripeCustomerId: row.stripe_customer_id ?? null
 });
 
 /**

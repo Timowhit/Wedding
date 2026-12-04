@@ -9,6 +9,7 @@ import router from './routes/index.js';
 import { logActivity } from './middleware/activity.js';
 import { pool } from './models/db.js';
 import { refreshSessionUser, setCurrentUser } from './middleware/auth.js';
+import { exposePlanAccess } from './middleware/billing.js';
 import { csrfProtection } from './middleware/csrf.js';
 import { setLanguage } from './middleware/i18n.js';
 import { configureGoogle } from './services/google.js';
@@ -27,6 +28,9 @@ const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far be
 // Library forms hold long text: a 10,000-character message or a 30-question builder, and accented
 // text is up to 9 bytes per character once form-encoded.
 const LIBRARY_BODY_LIMIT = '256kb';
+// Stripe events are a few kilobytes; this leaves room for large invoices and line items.
+const WEBHOOK_BODY_LIMIT = '256kb';
+const STRIPE_WEBHOOK_PATH = '/billing/webhook';
 const LIBRARY_PATHS = /^\/(library|questionnaires)(\/|$)/;
 // A pasted guest list: up to GUEST_IMPORT_TEXT_MAX characters, each up to 9 bytes once form-encoded.
 const GUEST_IMPORT_PATHS = /^\/guests\/import(\/confirm)?$/;
@@ -99,7 +103,10 @@ const createApp = (env = process.env) => {
     const formParser = express.urlencoded({ extended: false, limit: BODY_LIMIT });
     const libraryFormParser = express.urlencoded({ extended: false, limit: LIBRARY_BODY_LIMIT });
     const guestImportParser = express.urlencoded({ extended: false, limit: GUEST_IMPORT_BODY_LIMIT });
+    // Stripe signs the exact bytes it sends, so its webhook gets the raw body.
+    const webhookParser = express.raw({ type: () => true, limit: WEBHOOK_BODY_LIMIT });
     app.use((req, res, next) => {
+        if (req.path === STRIPE_WEBHOOK_PATH) return webhookParser(req, res, next);
         if (GUEST_IMPORT_PATHS.test(req.path)) return guestImportParser(req, res, next);
         return (LIBRARY_PATHS.test(req.path) ? libraryFormParser : formParser)(req, res, next);
     });
@@ -165,6 +172,7 @@ const createApp = (env = process.env) => {
         next();
     });
     app.use(setCurrentUser);
+    app.use(exposePlanAccess);
     app.use(csrfProtection);
     app.use(logActivity);
 

@@ -58,7 +58,8 @@
             { href: '/time', key: 'nav.time', hidden: !isPlanner },
             { href: '/leads', key: 'nav.leads', hidden: !isPlanner },
             { href: '/templates', key: 'nav.templates', hidden: !isPlanner },
-            { href: '/library', key: 'nav.library', hidden: !isPlanner }
+            { href: '/library', key: 'nav.library', hidden: !isPlanner },
+            { href: '/billing', key: 'nav.billing', hidden: !isPlanner }
         ] }
     ]
         .map((group) => ({ ...group, items: group.items.filter((item) => !item.hidden || currentPath === item.href) }))
@@ -136,6 +137,7 @@
     <% if (locals.user && user.isTrial) { %>
         <p class="trial-banner"><%= t('trial.banner') %> <a href="/register"><%= t('trial.bannerLink') %></a></p>
     <% } %>
+    <%- include('plan-banner') %>
     <%- include('offline-banner') %>
     <% if (hasNav && hasWedding && !locals.isVendor) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
 </header>

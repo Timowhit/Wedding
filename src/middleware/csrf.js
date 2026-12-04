@@ -9,7 +9,8 @@ const FIELD_NAME = '_csrf';
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 // Unsubscribe links are proven by their own signed token (utils/unsubscribe.js), and mail
 // clients' one-click unsubscribe POSTs can't carry a CSRF token.
-const EXEMPT_PATHS = new Set(['/reminders/unsubscribe']);
+// Stripe's webhook is proven by its signature (services/stripe.js) and comes from Stripe, not a form.
+const EXEMPT_PATHS = new Set(['/reminders/unsubscribe', '/billing/webhook']);
 // Upload forms (multipart) can't be read here; these routes check the token themselves, after
 // parsing (middleware/upload.js). Any other multipart POST is refused.
 const UPLOAD_PATHS = new Set(['/files']);

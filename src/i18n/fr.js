@@ -778,7 +778,7 @@ export default {
     'themeMode.auto': 'Comme mon appareil',
     'themeMode.light': 'Clair',
     'themeMode.dark': 'Sombre',
-    'planner.foundingBadge': 'Organisateur fondateur n° {number} : 40 % de réduction à vie.',
+    'planner.foundingBadge': 'Organisateur fondateur n° {number} : {pct} % de réduction à vie.',
     'start.title': 'Commencer',
     'start.heading': 'Commencez à *organiser*',
     'start.subtitle': 'Gratuit pour commencer. Dites-nous comment vous utiliserez Forever Planner.',
@@ -789,7 +789,7 @@ export default {
     'start.coupleBody':
         'Gratuit pour les couples : budget, invités, prestataires, tâches, musique et inspiration, à deux.',
     'start.foundingNote':
-        'Offre fondateur : 40 % de réduction à vie pour les 300 premiers organisateurs. Encore {left} places.',
+        'Offre fondateur pour les 100 premiers organisateurs : 40 % de réduction à vie pour les 20 premiers, 30 % pour les 30 suivants, 20 % pour les 50 suivants. Encore {left} places.',
     'start.switchToCouple': 'Vous préparez plutôt votre propre mariage ?',
     'start.switchToPlanner': 'Vous êtes organisateur de mariages ?',
     'auth.plannerTitle': 'Commencer en tant qu’organisateur',
@@ -811,9 +811,9 @@ export default {
     'planner.heading': 'Vos *mariages*',
     'planner.subtitle': 'Les mariages de tous vos clients, et ce qui vous attend.',
     'planner.claimFounding':
-        'Ajoutez le mariage de votre premier client pour obtenir votre place de fondateur (40 % de réduction à vie). Encore {left} places sur 300.',
+        'Ajoutez le mariage de votre premier client pour obtenir votre place de fondateur (jusqu’à 40 % de réduction à vie). Encore {left} places sur 100.',
     'planner.foundingClaimed':
-        'Vous êtes l’organisateur fondateur n° {number} : 40 % de réduction à vie. « {name} » est prêt à être organisé.',
+        'Vous êtes l’organisateur fondateur n° {number} : {pct} % de réduction à vie. « {name} » est prêt à être organisé.',
     'planner.weddingCreated': '« {name} » est prêt à être organisé.',
     'planner.workload': 'Charge de travail',
     'planner.weddingsThisMonth': 'mariages ce mois-ci',
@@ -1077,13 +1077,13 @@ export default {
     'landing.lead':
         'Échéances, décisions, budgets, invités, plan de table et déroulé du jour J pour chaque couple que vous accompagnez, dans un espace partagé et serein que vos clients aiment vraiment utiliser.',
     'landing.coupleLink': 'Vous préparez votre propre mariage ? Commencez gratuitement',
-    'landing.foundingTitle': 'Organisateurs fondateurs : {pct} % de réduction à vie',
+    'landing.foundingTitle': 'Organisateurs fondateurs : jusqu’à {pct} % de réduction à vie',
     'landing.foundingBody':
-        'Les {spots} premiers organisateurs gardent la réduction pour toujours. Les tarifs seront annoncés avant toute facturation ; votre réduction s’applique quels qu’ils soient.',
+        'Les {spots} premiers organisateurs gardent leur réduction pour toujours : 40 % pour les 20 premiers, 30 % pour les 30 suivants et 20 % pour les 50 suivants. Elle reste attachée à votre compte, même si vous résiliez puis revenez.',
     'landing.spotsLeft': 'Encore {left} places',
     'landing.foundingEnded': 'L’offre fondateur est terminée',
     'landing.foundingEndedBody':
-        'Les 300 places de fondateur sont prises. Vous pouvez quand même commencer et gérer vos mariages dans Forever Planner.',
+        'Les 100 places de fondateur sont prises. Vous pouvez quand même commencer et gérer vos mariages dans Forever Planner.',
     'landing.featuresHeading': 'Pensé pour la façon de travailler des organisateurs',
     'landing.feature.dashboard.title': 'Tous les mariages en un coup d’œil',
     'landing.feature.dashboard.body':
@@ -1946,5 +1946,72 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Jour du mariage : {name}',
     'calendar.feedEntry': '{kind} : {title} ({wedding})',
-    'errors.tooManyFeedRequests': 'Ce lien d’agenda a été consulté trop souvent. Réessayez plus tard.'
+    'errors.tooManyFeedRequests': 'Ce lien d’agenda a été consulté trop souvent. Réessayez plus tard.',
+    'nav.billing': 'Facturation',
+    'billing.title': 'Facturation',
+    'billing.heading': 'Votre *formule*',
+    'billing.subtitle':
+        'Choisissez comment vous payez Forever Planner. Les couples que vous accompagnez ne paient jamais.',
+    'billing.statusHeading': 'Où vous en êtes',
+    'billing.notConfigured':
+        'La facturation n’est pas encore configurée : toutes les fonctions d’organisateur sont ouvertes.',
+    'billing.trialLeft': 'Encore {days} jours d’essai gratuit. Il comprend tout Professional.',
+    'billing.trialLastDay': 'Dernier jour de votre essai gratuit. Il comprend tout Professional.',
+    'billing.trialEnded':
+        'Votre essai gratuit est terminé. Vos mariages, clients et prospects sont toujours là, en lecture seule jusqu’à ce que vous choisissiez une formule.',
+    'billing.subscriptionEnded':
+        'Votre abonnement est terminé. Tout est toujours là, en lecture seule jusqu’à votre réabonnement.',
+    'billing.onPlan': 'Vous avez la formule {plan}, facturée {interval}.',
+    'billing.billed.month': 'chaque mois',
+    'billing.billed.year': 'chaque année',
+    'billing.pastDue':
+        'Votre dernier paiement n’est pas passé. Mettez à jour votre carte dans Gérer la facturation ; Stripe réessaiera.',
+    'billing.renewsOn': 'Renouvellement le {date}.',
+    'billing.endsOn': 'Résilié : votre formule se termine le {date}.',
+    'billing.founding': 'Organisateur fondateur n° {number} : {pct} % de réduction à vie, appliquée à l’abonnement.',
+    'billing.manage': 'Gérer la facturation',
+    'billing.manageHint':
+        'Changez de formule, mettez à jour votre carte, téléchargez vos factures ou résiliez, sur la page sécurisée de Stripe.',
+    'billing.plansHeading': 'Formules',
+    'billing.plansHint': 'Prix en dollars américains. Payer à l’année vous offre deux mois.',
+    'billing.plan.solo': 'Solo',
+    'billing.plan.professional': 'Professional',
+    'billing.plan.agency': 'Agency',
+    'billing.planFor.solo': 'Pour un organisateur qui se lance',
+    'billing.planFor.professional': 'Pour une activité de mariage en croissance',
+    'billing.planFor.agency': 'Pour les agences d’organisation',
+    'billing.perMonth': '{amount} $ US / mois',
+    'billing.perYear': 'ou {amount} $ US / an',
+    'billing.feature.solo.1': 'Mariages clients illimités',
+    'billing.feature.solo.2': 'Tous les outils : budget, invités, prestataires, planning, plan de table et plus',
+    'billing.feature.solo.3': 'Collaboration avec clients et prestataires, modèles et votre bibliothèque',
+    'billing.feature.professional.1': 'Tout Solo',
+    'billing.feature.professional.2': 'Suivi des prospects : de la première demande au mariage signé',
+    'billing.feature.professional.3': 'Un formulaire de demande public pour votre site',
+    'billing.feature.agency.1': 'Tout Professional',
+    'billing.feature.agency.2': 'Plusieurs comptes d’organisateur et mariages partagés (bientôt)',
+    'billing.feature.agency.3': 'Charge de travail de l’équipe (bientôt)',
+    'billing.currentPlan': 'Votre formule',
+    'billing.subscribe.month': 'Payer au mois',
+    'billing.subscribe.year': 'Payer à l’année',
+    'billing.subscribeNamed.month': 'Payer {plan} au mois',
+    'billing.subscribeNamed.year': 'Payer {plan} à l’année',
+    'billing.changePlanHint': 'Pour changer de formule ou de période, utilisez Gérer la facturation.',
+    'billing.readOnlyHint':
+        'Si un essai ou un abonnement se termine, rien n’est supprimé : les fonctions d’organisateur passent en lecture seule et vos clients continuent d’utiliser leur mariage.',
+    'billing.bannerTrialSoon': 'Encore {days} jours d’essai gratuit.',
+    'billing.bannerTrialEnded': 'Votre essai gratuit est terminé : les fonctions d’organisateur sont en lecture seule.',
+    'billing.bannerEnded': 'Votre abonnement est terminé : les fonctions d’organisateur sont en lecture seule.',
+    'billing.bannerPastDue': 'Votre dernier paiement n’est pas passé.',
+    'billing.bannerLink': 'Aller à la facturation',
+    'billing.readOnly':
+        'Vos fonctions d’organisateur sont en lecture seule. Choisissez une formule pour faire des changements.',
+    'billing.readOnlyWedding':
+        'Votre formule est terminée : ce mariage est en lecture seule pour vous. Abonnez-vous pour faire des changements.',
+    'billing.needsProfessional': 'Le suivi des prospects fait partie de Professional et Agency.',
+    'billing.unavailable': 'Impossible de joindre Stripe. Réessayez dans un instant.',
+    'billing.choosePlan': 'Choisissez une des formules.',
+    'billing.useManage': 'Vous avez déjà un abonnement : modifiez-le dans Gérer la facturation.',
+    'billing.noCustomer': 'Rien à gérer pour l’instant : choisissez d’abord une formule.',
+    'billing.subscribed': 'Merci ! Votre abonnement est actif.'
 };

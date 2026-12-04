@@ -40,7 +40,11 @@ const formValues = (row) =>
         ['title', 'starts_on', 'starts_at', 'ends_at', 'location', 'notes'].map((field) => [field, row[field] ?? ''])
     );
 
-const editableWeddingIds = async (userId) => (await findEditableWeddings(userId, EDIT_ROLES)).map((w) => w.id);
+/** A planner whose plan ended can't change client weddings from the calendar either. */
+const writeOptions = (req) => ({ plannerSideWrites: req.planAccess?.canWrite !== false });
+
+const editableWeddingIds = async (req) =>
+    (await findEditableWeddings(req.session.user.id, EDIT_ROLES, writeOptions(req))).map((w) => w.id);
 
 /** The month to show the form again in: the typed date's month when it is a date, else the default. */
 const monthForErrors = (values) =>
@@ -57,7 +61,7 @@ const logAgainst = (req, weddingId) => {
 /** POST /calendar/events: a personal event, or an appointment in one of the person's weddings. */
 const processNewEvent = async (req, res) => {
     const userId = req.session.user.id;
-    const { values, data, errors } = validateCalendarEvent(req.body, await editableWeddingIds(userId));
+    const { values, data, errors } = validateCalendarEvent(req.body, await editableWeddingIds(req));
     if (errors.length > 0) {
         return renderCalendar(req, res, { status: 400, month: monthForErrors(values), eventForm: { values, errors } });
     }
@@ -85,7 +89,9 @@ const renderEditEvent = (req, res, { status = 200, action, deleteAction, wedding
 
 const ownEvent = (req) => (isUuid(req.params.id) ? findCalendarEvent(req.params.id, req.session.user.id) : null);
 const ownAppointment = (req) =>
-    isUuid(req.params.id) ? findEditableAppointment(req.params.id, req.session.user.id, EDIT_ROLES) : null;
+    isUuid(req.params.id)
+        ? findEditableAppointment(req.params.id, req.session.user.id, EDIT_ROLES, writeOptions(req))
+        : null;
 
 /** GET /calendar/events/:id/edit: one of the person's own events. */
 const showEditEvent = async (req, res, next) => {

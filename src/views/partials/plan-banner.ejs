@@ -1,0 +1,15 @@
+<%#
+    A planner's plan, when it needs their attention: the last days of the trial, a failed
+    payment, or a trial or subscription that has ended (planner features are then read-only).
+%>
+<%
+    const access = locals.planAccess;
+    const TRIAL_WARNING_DAYS = 3;
+    let bannerKey = null;
+    if (access && access.status === 'lapsed') bannerKey = user.plan ? 'billing.bannerEnded' : 'billing.bannerTrialEnded';
+    else if (access && access.status === 'past_due') bannerKey = 'billing.bannerPastDue';
+    else if (access && access.status === 'trial' && access.daysLeft <= TRIAL_WARNING_DAYS) bannerKey = 'billing.bannerTrialSoon';
+%>
+<% if (bannerKey && currentPath !== '/billing') { %>
+    <p class="trial-banner plan-banner"><%= t(bannerKey, { days: access.daysLeft }) %> <a href="/billing"><%= t('billing.bannerLink') %></a></p>
+<% } %>

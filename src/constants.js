@@ -1,9 +1,35 @@
 /** Account kinds. Planners run client weddings; couples plan their own (and are planners' clients). */
 const ACCOUNT_TYPES = Object.freeze(['couple', 'planner']);
 
-/** The founding offer: the first FOUNDING_SPOTS planners keep FOUNDING_DISCOUNT_PCT off for life. */
-const FOUNDING_SPOTS = 300;
-const FOUNDING_DISCOUNT_PCT = 40;
+/**
+ * The founding offer, in tiers by founding number: each tier keeps its discount for life (also
+ * after cancelling and coming back). FOUNDING_SPOTS is the last number handed out.
+ */
+const FOUNDING_TIERS = Object.freeze([
+    Object.freeze({ upTo: 20, pct: 40 }),
+    Object.freeze({ upTo: 50, pct: 30 }),
+    Object.freeze({ upTo: 100, pct: 20 })
+]);
+const FOUNDING_SPOTS = FOUNDING_TIERS.at(-1).upTo;
+const FOUNDING_DISCOUNT_PCT = FOUNDING_TIERS[0].pct; // the best discount, for headlines
+
+/** Planner plans and billing periods (users.plan / users.billing_interval, Stripe price ids per pair). */
+const PLANS = Object.freeze(['solo', 'professional', 'agency']);
+const BILLING_INTERVALS = Object.freeze(['month', 'year']);
+// Shown prices in USD; the Stripe prices are what is charged, so keep the two the same.
+const PLAN_PRICES_USD = Object.freeze({
+    solo: Object.freeze({ month: 19, year: 190 }),
+    professional: Object.freeze({ month: 39, year: 390 }),
+    agency: Object.freeze({ month: 79, year: 790 })
+});
+/** Days of full (Professional) access a new planner gets before subscribing. */
+const TRIAL_DAYS = 14;
+/** Features that need more than Solo: feature -> plans that include it (a trial counts as Professional). */
+const PLAN_FEATURES = Object.freeze({
+    leads: Object.freeze(['professional', 'agency'])
+});
+/** Stripe subscription statuses that keep planner features writable (past_due while Stripe retries). */
+const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'past_due']);
 
 /** Colour themes. Values are stored in users.theme_palette / brand_palette and theme_mode. */
 const PALETTES = Object.freeze(['rose', 'sage', 'navy', 'champagne', 'slate']);
@@ -311,8 +337,15 @@ export {
     MIN_VENDORS_TO_COMPARE,
     UNCOMPARABLE_CATEGORIES,
     ACCOUNT_TYPES,
+    FOUNDING_TIERS,
     FOUNDING_SPOTS,
     FOUNDING_DISCOUNT_PCT,
+    PLANS,
+    BILLING_INTERVALS,
+    PLAN_PRICES_USD,
+    TRIAL_DAYS,
+    PLAN_FEATURES,
+    WRITABLE_SUBSCRIPTION_STATUSES,
     PALETTES,
     THEME_MODES,
     CUSTOM_PALETTE,

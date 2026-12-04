@@ -69,8 +69,12 @@ const renderCalendar = async (req, res, { status = 200, month: shownMonth, event
     const grid = monthGrid(month);
     const userId = req.session.user.id;
     const [entries, editableWeddings, token] = await Promise.all([
-        findCalendarEntries(userId, grid.from, grid.to, { weddingId: weddingFilter, editRoles: EDIT_ROLES }),
-        findEditableWeddings(userId, EDIT_ROLES),
+        findCalendarEntries(userId, grid.from, grid.to, {
+            weddingId: weddingFilter,
+            editRoles: EDIT_ROLES,
+            plannerSideWrites: req.planAccess?.canWrite !== false
+        }),
+        findEditableWeddings(userId, EDIT_ROLES, { plannerSideWrites: req.planAccess?.canWrite !== false }),
         findCalendarToken(userId)
     ]);
     const byDay = new Map();
