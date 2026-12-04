@@ -117,7 +117,9 @@ import {
     registerLimiter,
     trialLimiter,
     searchLimiter,
-    uploadLimiter
+    uploadLimiter,
+    inquiryLimiter,
+    inquiryViewLimiter
 } from '../middleware/rateLimit.js';
 import {
     loadActiveWedding,
@@ -156,6 +158,7 @@ import {
     processRsvpSettings,
     showRsvp
 } from '../controllers/rsvp.js';
+import { processInquiry, processInquiryForm, showInquiry } from '../controllers/inquiry.js';
 import { processDeleteGift, processNewGift, processThanked, showGifts } from '../controllers/gifts.js';
 import {
     processAddGuest,
@@ -291,6 +294,9 @@ router.get('/rsvp/:token', rsvpViewLimiter, showRsvp);
 router.post('/rsvp/:token', rsvpLimiter, processRsvp);
 // A wedding's public website (only once published).
 router.get('/w/:slug', showPublicSite);
+// A planner's public inquiry form: the link's key is the only way in. Each inquiry becomes a lead.
+router.get('/inquire/:key', inquiryViewLimiter, showInquiry);
+router.post('/inquire/:key', inquiryLimiter, processInquiry);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
@@ -312,6 +318,7 @@ router.post('/time/:id/delete', planner, processDeleteTimeEntry);
 // Leads: each planner's own sales pipeline. Booking one creates a client wedding (real accounts only).
 router.get('/leads', planner, showLeads);
 router.post('/leads', planner, processNewLead);
+router.post('/leads/form', planner, processInquiryForm);
 router.get('/leads/:id', planner, showLead);
 router.post('/leads/:id/edit', planner, processEditLead);
 router.post('/leads/:id/stage', planner, processLeadStage);

@@ -1,9 +1,19 @@
 import { LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
-import { bookLead, createLead, deleteLead, findLead, findLeads, setLeadStage, updateLead } from '../models/leads.js';
+import {
+    bookLead,
+    createLead,
+    deleteLead,
+    findInquiryKey,
+    findLead,
+    findLeads,
+    setLeadStage,
+    updateLead
+} from '../models/leads.js';
 import { applyWeddingTemplate, findTemplate, findTemplates } from '../models/templates.js';
 import { findUserById } from '../models/users.js';
+import { appUrl } from '../utils/app-url.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { todayIso } from '../utils/today.js';
@@ -41,13 +51,17 @@ const formLocals = { stages: LEAD_PICKABLE_STAGES, limits: LEAD_LIMITS, maxGuest
 
 const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
     if (req.method === 'POST') res.locals.currentUrl = backTo(req, '/leads');
-    const leads = await findLeads(req.session.user.id, todayIso());
+    const [leads, inquiryKey] = await Promise.all([
+        findLeads(req.session.user.id, todayIso()),
+        findInquiryKey(req.session.user.id)
+    ]);
     res.status(status).render('leads', {
         title: req.t('leads.title'),
         ...formLocals,
         boardStages: LEAD_STAGES,
         leadsByStage: new Map(LEAD_STAGES.map((stage) => [stage, leads.filter((lead) => lead.stage === stage)])),
         hasLeads: leads.length > 0,
+        inquiryUrl: inquiryKey ? `${appUrl(req)}/inquire/${inquiryKey}` : null,
         leadForm: leadForm ?? { values: EMPTY_LEAD, errors: [] }
     });
 };

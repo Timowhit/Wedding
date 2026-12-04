@@ -154,11 +154,10 @@ Mobile/offline experience	Not confirmed	High
 The five biggest gaps I'd investigate
 1. Lead management and client acquisition
 [x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
+[x] Built (inquiry form PR): each planner can turn on a public form at /inquire/<key>; inquiries become leads due that day, marked "From your inquiry form". Spam: hidden trap field, per-address limit, 50 a day per planner. Follow-ups: email the planner when an inquiry arrives; let them pick which fields to ask; an embeddable version for their own website.
 [ ] Leads follow-ups (from review):
     - Dashboard "leads to follow up" stat: make the whole card the link (stat-card--link) so the count is in its name.
     - Tie the lead name limit to WEDDING_NAME_MAX and the email maxlength to EMAIL_MAX.
-    - JSDoc: describe createLead; @throws on bookLead.
-    - Index leads.wedding_id (a new migration) so deleting a wedding doesn't scan leads.
     - Booked details: keep line breaks in notes; show wedding date and budget too.
     - Hide "Open wedding" when the planner is no longer a member of it (it answers 404).
     - Moving a lead to the stage it is already in shouldn't say "Moved".
