@@ -163,6 +163,9 @@ The five biggest gaps I'd investigate
     - Two-way Google Calendar sync (OAuth): changes made in Google come back. Needs a Google Cloud project and consent screen.
     - Outlook/Microsoft 365 two-way sync the same way (Graph API).
     - Choose what the feed includes (e.g. only appointments), and one feed per wedding for couples.
+    - From review: the "For" select repeats aria-describedby when it has an error (pass the hint as fieldState's 4th argument).
+    - From review: the feed limiter is keyed by any token string, so junk tokens each add a key: check isCalendarToken first or key junk by address.
+    - From review: after a title error the edit page's delete confirm reads “” (use the stored title); feed events have no SEQUENCE/LAST-MODIFIED for strict clients.
 [ ] Inquiry form follow-ups (from review):
     - The daily cap isn't atomic: parallel posts at 49 can overshoot by a few (lock the planner row in createFormLead).
     - Per-address limit (10/hour, shared across planners, counts failed posts) can block a wedding fair on shared Wi-Fi: skipFailedRequests, key by address + form, maybe raise it. The view limiter reuses the "inquiries" message.
