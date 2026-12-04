@@ -151,14 +151,17 @@
     <% } else if (locals.user) { %>
         <%- include('account') %>
     <% } %>
-    <% if (hasNav && hasWedding && !locals.isVendor) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
 </header>
-<%# Outside the header, so they span the page beside the side header rather than squeeze into it. %>
-<div class="page-banners">
-    <% if (locals.user && user.isTrial) { %>
-        <p class="trial-banner"><%= t('trial.banner') %> <a href="/register"><%= t('trial.bannerLink') %></a></p>
-    <% } %>
-    <%- include('plan-banner') %>
-    <%- include('offline-banner') %>
+<%# Outside the header, so they span the page beside the side header rather than squeeze into it.
+    The progress badge hangs just under the banners (or the top of the page), and scrolls away. %>
+<div class="page-top">
+    <div class="page-banners">
+        <% if (locals.user && user.isTrial) { %>
+            <p class="trial-banner"><%= t('trial.banner') %> <a href="/register"><%= t('trial.bannerLink') %></a></p>
+        <% } %>
+        <%- include('plan-banner') %>
+        <%- include('offline-banner') %>
+    </div>
+    <% if (hasNav && hasWedding && !locals.isVendor) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
 </div>
 <%- include('celebrate') %>

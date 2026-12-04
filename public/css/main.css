@@ -4637,6 +4637,10 @@ input[type='color'] {
     display: none;
 }
 
+.page-top {
+    position: relative;
+}
+
 .page-banners:empty {
     display: none;
 }
@@ -4759,10 +4763,14 @@ input[type='color'] {
         border-top: 1px solid var(--border);
     }
 
-    .site-header--side .task-badge-dock {
-        position: fixed;
-        top: var(--space-3);
-        right: var(--space-4);
+    /* The wedding list opens in place: a floating list would be cut off by the column. */
+    .site-header--side .wedding-menu__list {
+        position: static;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        margin-top: var(--space-1);
+        box-shadow: none;
     }
 
     /* Hidden: only the ring (home) and the button to show the menu again. */
