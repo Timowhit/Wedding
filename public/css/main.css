@@ -149,6 +149,15 @@ button {
     outline-offset: 2px;
 }
 
+/* The inquiry form's bot trap: off screen and out of the tab order, so only bots fill it in. */
+.trap-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .visually-hidden {
     position: absolute !important;
     width: 1px;

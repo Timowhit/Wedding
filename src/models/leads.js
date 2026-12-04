@@ -11,7 +11,7 @@ const OPEN_TO_CHANGE = `(stage <> 'booked' OR wedding_id IS NULL)`;
 /** Dates as YYYY-MM-DD text, so no time zone can move them. */
 const LEAD_COLUMNS = `id, name, email, phone, to_char(wedding_date, 'YYYY-MM-DD') AS wedding_date, guests,
     budget::float AS budget, source, notes, stage, to_char(follow_up_on, 'YYYY-MM-DD') AS follow_up_on, wedding_id,
-    created_at`;
+    via_form, created_at`;
 
 /**
  * Every lead of a planner, in pipeline order, with the follow-ups due first in each stage.
@@ -71,6 +71,7 @@ const valuesOf = (data) => [
 ];
 
 /**
+ * Adds a lead the planner typed in.
  * @param {string} userId
  * @param {object} data - From validateLead.
  * @returns {Promise<{id: string}>}
@@ -136,6 +137,7 @@ const deleteLead = async (id, userId) => {
  * @param {string} userId
  * @returns {Promise<{wedding: {id: string, name: string}, foundingNumber: number|null, weddingDate: string|null}|null>}
  *   Null when the lead isn't theirs or is already booked to a wedding that exists.
+ * @throws {Error} Database errors roll the whole booking back.
  */
 const bookLead = async (id, userId) =>
     withTransaction(async (client) => {
@@ -164,4 +166,100 @@ const bookLead = async (id, userId) =>
         return { wedding, foundingNumber, weddingDate: lead.wedding_date };
     });
 
-export { findLeads, findLead, countLeadsDue, createLead, updateLead, setLeadStage, deleteLead, bookLead };
+/**
+ * Adds a lead sent through the planner's public inquiry form: a new inquiry, due for follow-up
+ * today. Refused once the planner has had `dailyLimit` form leads in the last day, so a flood
+ * of submissions can't fill their pipeline (or the database).
+ * @param {string} userId
+ * @param {{name: string, email: string, phone: string|null, weddingDate: string|null, guests: number|null, budget: number|null, notes: string|null}} data - From validateInquiry.
+ * @param {string} today - YYYY-MM-DD (todayIso()).
+ * @param {number} dailyLimit
+ * @returns {Promise<boolean>} False when the daily limit is reached.
+ */
+const createFormLead = async (userId, data, today, dailyLimit) => {
+    const result = await db.query(
+        `INSERT INTO leads (user_id, name, email, phone, wedding_date, guests, budget, notes, stage, follow_up_on, via_form)
+         SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'inquiry', $9, true
+         WHERE (SELECT COUNT(*) FROM leads
+                WHERE user_id = $1 AND via_form AND created_at > NOW() - INTERVAL '1 day') < $10;`,
+        [
+            userId,
+            data.name,
+            data.email,
+            data.phone,
+            data.weddingDate,
+            data.guests,
+            data.budget,
+            data.notes,
+            today,
+            dailyLimit
+        ]
+    );
+    return result.rowCount === 1;
+};
+
+/**
+ * The planner whose inquiry form is on with this key, or null.
+ * @param {string} key - Already checked with isInquiryKey.
+ * @returns {Promise<{id: string, name: string|null}|null>} name: their business name, else their
+ *   own; null when neither is set (never their email: this is a public page).
+ */
+const findInquiryPlanner = async (key) => {
+    const result = await db.query(
+        `SELECT id, COALESCE(NULLIF(business_name, ''), NULLIF(display_name, '')) AS name
+         FROM users WHERE inquiry_key = $1 AND inquiry_on AND account_type = 'planner';`,
+        [key]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * A planner's inquiry form as their Leads page shows it.
+ * @param {string} userId
+ * @returns {Promise<{key: string|null, todayCount: number}>} key: null while the form is off;
+ *   todayCount: form inquiries in the last day (the daily limit counts these).
+ */
+const findInquiryForm = async (userId) => {
+    const result = await db.query(
+        `SELECT CASE WHEN inquiry_on THEN inquiry_key END AS key,
+                (SELECT COUNT(*)::int FROM leads
+                 WHERE user_id = users.id AND via_form AND created_at > NOW() - INTERVAL '1 day') AS "todayCount"
+         FROM users WHERE id = $1;`,
+        [userId]
+    );
+    return result.rows[0] ?? { key: null, todayCount: 0 };
+};
+
+/**
+ * Turns a planner's inquiry form on (with the link it had before, if any), gives it a new link
+ * (the old one stops working), or turns it off (its link is kept for when it comes back on).
+ * @param {string} userId
+ * @param {'on'|'new'|'off'} action
+ * @param {string} newKey - A fresh random key, used by 'new', and by 'on' the first time.
+ * @returns {Promise<void>}
+ * @throws {Error} 23505 (unique_violation) in the near-impossible case the random key is taken.
+ */
+const setInquiryForm = async (userId, action, newKey) => {
+    const changes = {
+        on: 'inquiry_on = true, inquiry_key = COALESCE(inquiry_key, $2)',
+        new: 'inquiry_key = $2',
+        off: 'inquiry_on = false'
+    };
+    const params = action === 'off' ? [userId] : [userId, newKey];
+    await db.query(`UPDATE users SET ${changes[action]} WHERE id = $1;`, params);
+};
+
+export {
+    createFormLead,
+    findInquiryPlanner,
+    findInquiryForm,
+    setInquiryForm,
+    findLeads,
+    findLead,
+    countLeadsDue,
+    createLead,
+    updateLead,
+    setLeadStage,
+    deleteLead,
+    bookLead
+};
