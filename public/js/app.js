@@ -593,6 +593,24 @@
         window.addEventListener('offline', updateConnectionForms);
     }
 
+    // Right after sign-out: nothing saved for offline stays on this device for the next person.
+    if (body.hasAttribute('data-signed-out')) {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker
+                .getRegistrations()
+                .then((registrations) => registrations.forEach((registration) => registration.unregister()))
+                .catch(() => {});
+        }
+        if ('caches' in window) {
+            caches
+                .keys()
+                .then((names) =>
+                    Promise.all(names.filter((name) => name.startsWith('fp-')).map((name) => caches.delete(name)))
+                )
+                .catch(() => {});
+        }
+    }
+
     if (body.hasAttribute('data-offline') && 'serviceWorker' in navigator) {
         /** Sends a message to the active worker; resolves with its reply, or null on timeout. */
         const ask = (message) =>

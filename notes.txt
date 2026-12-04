@@ -96,7 +96,8 @@ New ideas for you to review (mine, 2026-11-28; say which to build, change or dro
 - [ ] Day-of mode follow-ups: queue ticks made offline and send them when the connection is back (today ticking needs a connection; the list itself is saved for offline).
 - [x] Event timeline times (tester_findings.txt, P0): an item from 10 PM to 1 AM was refused ("end before start"); it now ends the next day (up to 12 hours on) and every view says "(next day)". Times show the same on screen, print and day-of, whatever the browser's time zone (checked in Chromium set to Auckland). Not reproduced: 7:00-9:00 showing as 12:00 AM-9:00 PM. In Chrome a time typed without AM/PM stays empty and the form won't send; which browser or phone was it, and was the time typed or picked?
 - [ ] Schedule follow-ups: items that start after midnight (a 1 AM shuttle) sort before the morning; a "day starts at" setting would keep them at the end; a hint under End time saying an earlier time means the next day; keep "(next day)" from wrapping in the narrow time column (nowrap); tests for editing an overnight item and copying it through a template.
-- [ ] When I log out, the page does not reload until I refreh or click another tab, where it then asks me to login in.
+- [x] When I log out, the page does not reload until I refreh or click another tab, where it then asks me to login in.
+- [ ] Sign-out follow-ups (review of the sign-out PR): the unpublished wedding-site preview is `private, no-cache`, so Back after sign-out can still show it (use no-store for signed-in viewers); cleanup needs the sign-in page to load online with JavaScript (the worker's "no wedding" clearing is the fallback; say so in the README); tests that a signed-in /css/custom/<key>.css stays immutable and that signed-in file and ICS downloads still work.
 
 I'd investigate these opportunities if we don't have it yet:
 Potential differentiator	Why it matters

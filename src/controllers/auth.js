@@ -50,7 +50,15 @@ const showStart = async (req, res) =>
 const isJoiningByInvite = (req) =>
     typeof req.session.returnTo === 'string' && req.session.returnTo.startsWith('/invite/');
 
-const showLoginForm = (req, res) => renderLogin(req, res, 200, { email: '' }, []);
+const showLoginForm = (req, res) => {
+    // Once, right after sign-out: app.js then removes the offline worker and its saved pages.
+    // The worker's background saves (X-FP-Background) must not use it up, as with the flash.
+    if (!req.get('x-fp-background')) {
+        res.locals.signedOut = req.session.signedOut === true;
+        delete req.session.signedOut;
+    }
+    renderLogin(req, res, 200, { email: '' }, []);
+};
 
 const processLogin = async (req, res) => {
     const { values, password, errors } = validateLogin(req.body);
@@ -155,8 +163,9 @@ const processLogout = async (req, res) => {
     await regenerateSession(req); // drops the user and issues a new session id
     req.session.language = lang; // keep the page language the visitor was using
     setFlash(req, 'info', 'auth.loggedOut');
-    // Removes the offline copies of wedding pages and the service worker from this device.
-    res.set('Clear-Site-Data', '"cache", "storage"');
+    // The sign-in page clears this device's offline copies (app.js). Not with Clear-Site-Data:
+    // browsers can hold the redirect until their whole cache is cleared, so the page seems stuck.
+    req.session.signedOut = true;
     res.redirect('/login');
 };
 
