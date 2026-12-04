@@ -198,6 +198,13 @@ const PIECE_SIZE_MAX = 200;
 // Trials (the playground): deleted after this long without a visit; last_seen_at is written at most this often.
 const TRIAL_IDLE_HOURS = 24;
 const TRIAL_TOUCH_MINUTES = 5;
+
+/** A lead's stages, in pipeline order. Must match the CHECK constraint on leads.stage (migration 034). */
+const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract', 'booked', 'lost']);
+/** Stages a planner picks; a lead becomes "booked" only by booking it, which creates its wedding. */
+const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
+/** Leads still being worked on: their follow-up dates count as due. */
+const LEAD_OPEN_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract']);
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
 const TRIAL_WEDDING_DAYS_AHEAD = 180;
 // Custom fields: what they belong to, their types, and limits.
@@ -359,6 +366,9 @@ export {
     PIECE_SIZE_MAX,
     TRIAL_IDLE_HOURS,
     TRIAL_TOUCH_MINUTES,
+    LEAD_STAGES,
+    LEAD_PICKABLE_STAGES,
+    LEAD_OPEN_STAGES,
     TRIAL_WEDDING_DAYS_AHEAD,
     CUSTOM_FIELD_ENTITIES,
     CUSTOM_FIELD_TYPES,

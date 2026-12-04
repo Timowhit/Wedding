@@ -1,0 +1,133 @@
+import { LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
+import { toSessionUser } from '../middleware/auth.js';
+import { switchActiveWedding } from '../middleware/wedding.js';
+import { bookLead, createLead, deleteLead, findLead, findLeads, setLeadStage, updateLead } from '../models/leads.js';
+import { applyWeddingTemplate, findTemplate, findTemplates } from '../models/templates.js';
+import { findUserById } from '../models/users.js';
+import { setFlash } from '../utils/flash.js';
+import { backTo } from '../utils/redirect.js';
+import { todayIso } from '../utils/today.js';
+import { isUuid, readChoice, readText } from '../validators/common.js';
+import { LEAD_LIMITS, MAX_LEAD_GUESTS, validateLead } from '../validators/leads.js';
+
+const EMPTY_LEAD = Object.freeze({
+    name: '',
+    email: '',
+    phone: '',
+    wedding_date: '',
+    guests: '',
+    budget: '',
+    source: '',
+    follow_up_on: '',
+    notes: '',
+    stage: LEAD_PICKABLE_STAGES[0]
+});
+
+/** A stored lead as the edit form's values. */
+const formValues = (lead) =>
+    Object.fromEntries(
+        Object.keys(EMPTY_LEAD).map((field) => [field, lead[field] === null ? '' : String(lead[field])])
+    );
+
+const formLocals = { stages: LEAD_PICKABLE_STAGES, limits: LEAD_LIMITS, maxGuests: MAX_LEAD_GUESTS };
+
+const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
+    if (req.method === 'POST') res.locals.currentUrl = backTo(req, '/leads');
+    const leads = await findLeads(req.session.user.id, todayIso());
+    res.status(status).render('leads', {
+        title: req.t('leads.title'),
+        ...formLocals,
+        boardStages: LEAD_STAGES,
+        leadsByStage: new Map(LEAD_STAGES.map((stage) => [stage, leads.filter((lead) => lead.stage === stage)])),
+        hasLeads: leads.length > 0,
+        leadForm: leadForm ?? { values: EMPTY_LEAD, errors: [] }
+    });
+};
+
+const renderLead = async (req, res, lead, { status = 200, leadForm } = {}) => {
+    res.status(status).render('lead', {
+        title: lead.name,
+        ...formLocals,
+        lead,
+        weddingTemplates: await findTemplates(req.session.user.id, 'wedding'),
+        leadForm: leadForm ?? { values: formValues(lead), errors: [] }
+    });
+};
+
+/** The planner's own lead named in the URL, or null (then the route answers 404). */
+const ownLead = async (req) => (isUuid(req.params.id) ? findLead(req.params.id, req.session.user.id) : null);
+
+/** GET /leads: the pipeline, one column per stage. */
+const showLeads = (req, res) => renderLeads(req, res);
+
+/** POST /leads: a new lead. */
+const processNewLead = async (req, res) => {
+    const { values, data, errors } = validateLead(req.body);
+    if (errors.length > 0) return renderLeads(req, res, { status: 400, leadForm: { values, errors } });
+    await createLead(req.session.user.id, data);
+    setFlash(req, 'success', 'leads.added', { name: data.name });
+    res.redirect(backTo(req, '/leads'));
+};
+
+/** GET /leads/:id: one lead, to edit or book. */
+const showLead = async (req, res, next) => {
+    const lead = await ownLead(req);
+    if (!lead) return next();
+    return renderLead(req, res, lead);
+};
+
+/** POST /leads/:id/edit */
+const processEditLead = async (req, res, next) => {
+    const lead = await ownLead(req);
+    if (!lead || lead.stage === 'booked') return next();
+    const { values, data, errors } = validateLead(req.body);
+    if (errors.length > 0) return renderLead(req, res, lead, { status: 400, leadForm: { values, errors } });
+    if (!(await updateLead(lead.id, req.session.user.id, data))) return next();
+    setFlash(req, 'success', 'leads.saved', { name: data.name });
+    res.redirect(`/leads/${lead.id}`);
+};
+
+/** POST /leads/:id/stage: the "Move to" control on a lead's card. */
+const processLeadStage = async (req, res, next) => {
+    const stage = readChoice(readText(req.body?.stage), LEAD_PICKABLE_STAGES);
+    if (!stage || !isUuid(req.params.id) || !(await setLeadStage(req.params.id, req.session.user.id, stage)))
+        return next();
+    setFlash(req, 'success', 'leads.moved', { stage: req.t(`leads.stage.${stage}`) });
+    res.redirect(backTo(req, '/leads'));
+};
+
+/**
+ * POST /leads/:id/book: creates the client wedding from the lead (optionally from one of the
+ * planner's wedding templates) and opens it, as "Add a client wedding" does.
+ */
+const processBookLead = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const userId = req.session.user.id;
+    const template = isUuid(req.body?.template_id) ? await findTemplate(req.body.template_id, userId) : null;
+    const booked = await bookLead(req.params.id, userId);
+    if (!booked) return next();
+    const { wedding, foundingNumber, weddingDate } = booked;
+    if (template?.kind === 'wedding') {
+        await applyWeddingTemplate({ id: wedding.id, wedding_date: weddingDate }, template.items);
+    }
+    // Deleted in another tab, or not theirs: the wedding is made, just without it.
+    const templateMissing = Boolean(readText(req.body?.template_id)) && template?.kind !== 'wedding';
+    const refreshed = await findUserById(userId);
+    if (refreshed) req.session.user = toSessionUser(refreshed);
+    await switchActiveWedding(req, wedding.id);
+
+    if (foundingNumber)
+        setFlash(req, 'success', 'planner.foundingClaimed', { number: foundingNumber, name: wedding.name });
+    else if (templateMissing) setFlash(req, 'info', 'planner.templateMissing', { name: wedding.name });
+    else setFlash(req, 'success', 'leads.booked', { name: wedding.name });
+    res.redirect('/');
+};
+
+/** POST /leads/:id/delete: the lead only; a wedding booked from it stays. */
+const processDeleteLead = async (req, res, next) => {
+    if (!isUuid(req.params.id) || !(await deleteLead(req.params.id, req.session.user.id))) return next();
+    setFlash(req, 'success', 'leads.deleted');
+    res.redirect('/leads');
+};
+
+export { showLeads, processNewLead, showLead, processEditLead, processLeadStage, processBookLead, processDeleteLead };

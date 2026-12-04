@@ -1,0 +1,69 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'leads.heading', subtitle: 'leads.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <%- include('partials/add-panel-start', { id: 'add-lead', labelKey: 'leads.add', open: !hasLeads || leadForm.errors.length > 0 }) %>
+        <%- include('partials/form-errors', { errors: leadForm.errors, id: 'lead-errors' }) %>
+        <form method="post" action="/leads" class="form-grid">
+            <%- include('partials/csrf-field') %>
+            <%- include('partials/return-to') %>
+            <%- include('partials/lead-fields', { values: leadForm.values, errors: leadForm.errors, errorsId: 'lead-errors' }) %>
+            <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('leads.addSubmit') %></button></div>
+        </form>
+    <%- include('partials/add-panel-end') %>
+
+    <% if (!hasLeads) { %>
+        <p class="empty-state"><span aria-hidden="true">💌</span> <%= t('leads.empty') %></p>
+    <% } else { %>
+        <div class="lead-board">
+            <% boardStages.forEach((stage) => { const leads = leadsByStage.get(stage); %>
+                <section class="lead-stage" data-stage="<%= stage %>" aria-labelledby="stage-<%= stage %>">
+                    <h2 class="lead-stage__title" id="stage-<%= stage %>"><%= t(`leads.stage.${stage}`) %> <span class="lead-stage__count">(<%= leads.length %>)</span></h2>
+                    <% if (leads.length === 0) { %>
+                        <p class="hint"><%= t('leads.stageEmpty') %></p>
+                    <% } else { %>
+                        <ul class="lead-list">
+                            <% leads.forEach((lead) => { %>
+                                <li class="lead-card<%= lead.due ? ' lead--due' : '' %>">
+                                    <p class="item-name"><a href="/leads/<%= lead.id %>"><%= lead.name %></a></p>
+                                    <p class="item-meta">
+                                        <% if (lead.wedding_date) { %><span><%= formatDate(lead.wedding_date) %></span><% } %>
+                                        <% if (lead.guests) { %><span><%= lead.guests === 1 ? t('leads.guestsOne') : t('leads.guests', { count: lead.guests }) %></span><% } %>
+                                        <% if (lead.budget !== null) { %><span><%= formatCurrency(lead.budget) %></span><% } %>
+                                        <% if (lead.source) { %><span><%= lead.source %></span><% } %>
+                                    </p>
+                                    <% if (lead.follow_up_on && stage !== 'booked' && stage !== 'lost') { %>
+                                        <p class="lead-card__follow-up"><%= lead.due ? t('leads.followUpDue', { date: formatDate(lead.follow_up_on) }) : t('leads.followUpOn', { date: formatDate(lead.follow_up_on) }) %></p>
+                                    <% } %>
+                                    <% if (stage === 'booked') { %>
+                                        <% if (lead.wedding_id) { %>
+                                            <form method="post" action="/planner/weddings/<%= lead.wedding_id %>/open" class="inline-form">
+                                                <%- include('partials/csrf-field') %>
+                                                <button type="submit" class="btn btn-ghost btn-small" aria-label="<%= t('leads.openWeddingNamed', { name: lead.name }) %>"><%= t('leads.openWedding') %></button>
+                                            </form>
+                                        <% } %>
+                                    <% } else { %>
+                                        <form method="post" action="/leads/<%= lead.id %>/stage" class="inline-form lead-card__move">
+                                            <%- include('partials/csrf-field') %>
+                                            <%- include('partials/return-to') %>
+                                            <label for="move-<%= lead.id %>" class="visually-hidden"><%= t('leads.moveNamed', { name: lead.name }) %></label>
+                                            <select id="move-<%= lead.id %>" name="stage">
+                                                <% stages.forEach((option) => { %><option value="<%= option %>" <%= option === stage ? 'selected' : '' %>><%= t(`leads.stage.${option}`) %></option><% }); %>
+                                            </select>
+                                            <button type="submit" class="btn btn-ghost btn-small" aria-label="<%= t('leads.moveNamed', { name: lead.name }) %>"><%= t('leads.move') %></button>
+                                        </form>
+                                    <% } %>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } %>
+                </section>
+            <% }); %>
+        </div>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

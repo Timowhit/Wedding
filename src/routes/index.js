@@ -100,6 +100,15 @@ import { processDeleteField, processNewField, showFields } from '../controllers/
 import { processNewClientWedding, processOpenWedding, showPlannerDashboard } from '../controllers/planner.js';
 import { processDeleteTimeEntry, processHourlyRate, processNewTimeEntry, showTime } from '../controllers/time.js';
 import {
+    processBookLead,
+    processDeleteLead,
+    processEditLead,
+    processLeadStage,
+    processNewLead,
+    showLead,
+    showLeads
+} from '../controllers/leads.js';
+import {
     inviteLimiter,
     rsvpLimiter,
     rsvpViewLimiter,
@@ -300,6 +309,14 @@ router.get('/time', planner, showTime);
 router.post('/time', planner, processNewTimeEntry);
 router.post('/time/rates', planner, processHourlyRate);
 router.post('/time/:id/delete', planner, processDeleteTimeEntry);
+// Leads: each planner's own sales pipeline. Booking one creates a client wedding (real accounts only).
+router.get('/leads', planner, showLeads);
+router.post('/leads', planner, processNewLead);
+router.get('/leads/:id', planner, showLead);
+router.post('/leads/:id/edit', planner, processEditLead);
+router.post('/leads/:id/stage', planner, processLeadStage);
+router.post('/leads/:id/book', planner, requireRealAccount, processBookLead);
+router.post('/leads/:id/delete', planner, processDeleteLead);
 
 /* Dashboard ----------------------------------------------------------------------------------- */
 // Visitors who are not signed in get the public landing page; members fall through to their dashboard.

@@ -153,6 +153,7 @@ Mobile/offline experience	Not confirmed	High
 
 The five biggest gaps I'd investigate
 1. Lead management and client acquisition
+[x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
 
 This is probably the biggest business-management gap.
 

@@ -4349,3 +4349,73 @@ input[type='color'] {
     gap: var(--space-2);
     margin-top: var(--space-6);
 }
+
+/* ---------- Leads ---------- */
+/* One column per stage on wide screens; stacked on phones, so nothing scrolls sideways. */
+.lead-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+}
+
+.lead-stage {
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+}
+
+.lead-stage__title {
+    margin: 0 0 var(--space-3);
+    font-size: 1.125rem;
+}
+
+.lead-stage__count {
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.lead-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lead-card {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+}
+
+/* A follow-up that is due: a coloured edge and a tinted note, not colour alone (the note says it). */
+.lead--due {
+    border-left: 4px solid var(--danger);
+}
+
+.lead-card__follow-up {
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.lead--due .lead-card__follow-up {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.lead-card__move {
+    flex-wrap: wrap;
+}
+
+.lead-card__move select {
+    min-width: 0;
+    flex: 1 1 8rem;
+}

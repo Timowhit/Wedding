@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <p class="back-link"><a href="/leads"><%= t('leads.back') %></a></p>
+    <header class="page-header">
+        <h1><%= lead.name %></h1>
+        <p class="subtitle"><%= t(`leads.stage.${lead.stage}`) %></p>
+    </header>
+    <%- include('partials/flash') %>
+
+    <% if (lead.stage === 'booked') { %>
+        <section class="card" aria-labelledby="booked-heading">
+            <h2 class="card-title" id="booked-heading"><%= t('leads.bookedHeading') %></h2>
+            <p class="hint"><%= t('leads.bookedHint') %></p>
+            <% if (lead.wedding_id) { %>
+                <form method="post" action="/planner/weddings/<%= lead.wedding_id %>/open" class="inline-form">
+                    <%- include('partials/csrf-field') %>
+                    <button type="submit" class="btn btn-primary"><%= t('leads.openWedding') %></button>
+                </form>
+            <% } %>
+        </section>
+    <% } else { %>
+        <section class="card" aria-labelledby="book-heading">
+            <h2 class="card-title" id="book-heading"><%= t('leads.bookHeading') %></h2>
+            <p class="hint"><%= t('leads.bookHint') %></p>
+            <form method="post" action="/leads/<%= lead.id %>/book" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <% if (weddingTemplates.length > 0) { %>
+                    <div class="field">
+                        <label for="template_id"><%= t('planner.startFrom') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <select id="template_id" name="template_id">
+                            <option value=""><%= t('planner.startEmpty') %></option>
+                            <% weddingTemplates.forEach((template) => { %><option value="<%= template.id %>"><%= template.name %></option><% }); %>
+                        </select>
+                    </div>
+                <% } %>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('leads.book') %></button></div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="edit-heading">
+            <h2 class="card-title" id="edit-heading"><%= t('leads.editHeading') %></h2>
+            <%- include('partials/form-errors', { errors: leadForm.errors, id: 'lead-errors' }) %>
+            <form method="post" action="/leads/<%= lead.id %>/edit" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/lead-fields', { values: leadForm.values, errors: leadForm.errors, errorsId: 'lead-errors' }) %>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('action.save') %></button></div>
+            </form>
+        </section>
+    <% } %>
+
+    <% if (lead.stage === 'booked') { %>
+        <section class="card" aria-labelledby="details-heading">
+            <h2 class="card-title" id="details-heading"><%= t('leads.details') %></h2>
+            <dl class="details-list">
+                <% if (lead.email) { %><div><dt><%= t('field.email') %></dt><dd><a href="mailto:<%= lead.email %>"><%= lead.email %></a></dd></div><% } %>
+                <% if (lead.phone) { %><div><dt><%= t('field.phone') %></dt><dd><%= lead.phone %></dd></div><% } %>
+                <% if (lead.guests) { %><div><dt><%= t('field.lead_guests') %></dt><dd><%= lead.guests %></dd></div><% } %>
+                <% if (lead.source) { %><div><dt><%= t('field.lead_source') %></dt><dd><%= lead.source %></dd></div><% } %>
+                <% if (lead.notes) { %><div><dt><%= t('field.notes') %></dt><dd><%= lead.notes %></dd></div><% } %>
+            </dl>
+        </section>
+    <% } %>
+
+    <section class="card danger-zone" aria-labelledby="delete-heading">
+        <h2 class="card-title" id="delete-heading"><%= t('leads.deleteHeading') %></h2>
+        <p class="hint"><%= t(lead.wedding_id ? 'leads.deleteBookedHint' : 'leads.deleteHint') %></p>
+        <form method="post" action="/leads/<%= lead.id %>/delete" data-confirm="<%= t('leads.deleteConfirm', { name: lead.name }) %>">
+            <%- include('partials/csrf-field') %>
+            <button type="submit" class="btn btn-danger btn-small"><%= t('leads.delete') %></button>
+        </form>
+    </section>
+</main>
+
+<%- include('partials/footer') %>
