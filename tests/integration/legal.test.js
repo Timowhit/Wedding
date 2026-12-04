@@ -53,10 +53,10 @@ describe('terms, privacy and the pricing section', { skip: skipWithoutDb }, () =
             assert.match(page.body, /<footer[\s\S]*href="\/privacy"[\s\S]*<\/footer>/, path);
         }
         const register = await visitor.get('/register?as=planner');
-        const form = register.body.match(/<form method="post" action="\/register"[\s\S]*?<\/form>/)[0];
-        assert.match(form, /agree/i);
-        assert.match(form, /href="\/terms"/);
-        assert.match(form, /href="\/privacy"/);
+        const card = register.body.match(/<p class="hint legal-agree">[\s\S]*?<\/p>/)[0];
+        assert.match(card, /agree/i);
+        assert.match(card, /href="\/terms"/);
+        assert.match(card, /href="\/privacy"/);
 
         const member = await registeredClient(app.baseUrl, 'Mia', 'mia@example.com');
         assert.equal((await member.get('/privacy')).status, 200, 'signed-in people can read them too');
@@ -87,5 +87,31 @@ describe('terms, privacy and the pricing section', { skip: skipWithoutDb }, () =
         }
         assert.match(pricing, /href="\/register\?as=planner"/);
         assert.doesNotMatch(pricing, /action="\/billing/, 'visitors are not sent to checkout');
+    });
+
+    it('the privacy policy names every outside service the browser reaches, and promises no deadline it cannot keep', async () => {
+        const page = await new TestClient(app.baseUrl).get('/privacy');
+        assert.match(page.body, /Google Fonts/);
+        assert.match(page.body, /Spotify[^.]*cookies/, 'Spotify players may set their own cookies');
+        assert.match(page.body, /Unsplash/);
+        assert.doesNotMatch(page.body, /30 days/);
+    });
+
+    it('Google sign-up shows the terms notice before the Google button, on sign-up and sign-in', async () => {
+        Object.assign(process.env, { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret' });
+        try {
+            const visitor = new TestClient(app.baseUrl);
+            for (const path of ['/register?as=planner', '/login']) {
+                const body = (await visitor.get(path)).body;
+                const agree = body.search(/class="hint legal-agree"/);
+                const google = body.search(/href="\/auth\/google/);
+                assert.ok(google > 0, `${path} has the Google button`);
+                assert.ok(agree > 0 && agree < google, `${path} shows the notice before the Google button`);
+                assert.equal(body.match(/class="hint legal-agree"/g).length, 1, `${path} shows it once`);
+            }
+        } finally {
+            delete process.env.GOOGLE_CLIENT_ID;
+            delete process.env.GOOGLE_CLIENT_SECRET;
+        }
     });
 });

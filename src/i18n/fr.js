@@ -1180,13 +1180,13 @@ export default {
         'Pour faire fonctionner le service : montrer vos mariages aux personnes avec qui vous les partagez, envoyer les e-mails que vous demandez (invitations et rappels), encaisser les paiements et sécuriser le service. Nous ne vendons pas vos informations et ne les utilisons pas pour de la publicité.',
     'legal.privacy.share.heading': 'Avec qui nous les partageons',
     'legal.privacy.share.body':
-        'Uniquement avec les prestataires qui font fonctionner le service : notre hébergeur et fournisseur de base de données, notre fournisseur d’e-mail, Stripe pour les paiements, et Google si vous vous connectez avec Google. Les recherches sur les pages musique et inspiration sont envoyées à Spotify et Unsplash. Nous partageons aussi des informations lorsque la loi l’exige.',
+        'Uniquement avec les prestataires qui font fonctionner le service : notre hébergeur et fournisseur de base de données, notre fournisseur d’e-mail, Stripe pour les paiements, et Google si vous vous connectez avec Google. Chaque page charge ses polices depuis Google Fonts, donc votre navigateur contacte Google. Les pages musique et inspiration envoient vos recherches à Spotify et Unsplash et affichent leurs lecteurs et leurs images. Nous partageons aussi des informations lorsque la loi l’exige.',
     'legal.privacy.cookies.heading': 'Cookies',
     'legal.privacy.cookies.body':
-        'Nous utilisons un seul cookie pour vous garder connecté et protéger les formulaires. Il n’y a ni cookie publicitaire ou de suivi, ni outil d’analyse tiers.',
+        'Nous déposons un seul cookie, pour vous garder connecté et protéger les formulaires, sans cookie publicitaire ni outil d’analyse tiers. Les lecteurs Spotify de la page musique peuvent déposer les cookies de Spotify.',
     'legal.privacy.keep.heading': 'Durée de conservation',
     'legal.privacy.keep.body':
-        'Nous conservons vos informations tant que votre compte est ouvert. Quand vous nous demandez de supprimer votre compte, nous le supprimons, ainsi que les mariages dont vous êtes le seul membre, sous 30 jours, sauf ce que la loi nous oblige à garder, comme les justificatifs de facturation.',
+        'Nous conservons vos informations tant que votre compte est ouvert. Quand vous nous demandez de supprimer votre compte, nous le supprimons, ainsi que les mariages dont vous êtes le seul membre, sauf ce que la loi nous oblige à garder, comme les justificatifs de facturation.',
     'legal.privacy.rights.heading': 'Vos droits',
     'legal.privacy.rights.body':
         'Vous pouvez consulter et corriger la plupart de vos informations dans Paramètres. Pour en obtenir une copie ou les faire supprimer, écrivez à {email}. Selon votre lieu de résidence, vous pouvez avoir d’autres droits, comme vous opposer à l’usage de vos informations ou saisir une autorité de protection des données.',

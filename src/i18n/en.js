@@ -1212,13 +1212,13 @@ export default {
         'To run the service: to show your weddings to the people you share them with, send the emails you ask for (invites and reminders), take payments and keep the service secure. We do not sell your information or use it for advertising.',
     'legal.privacy.share.heading': 'Who we share it with',
     'legal.privacy.share.body':
-        'Only the providers that run the service for us: our hosting and database provider, our email provider, Stripe for payments, and Google if you sign in with Google. Searches on the music and inspiration pages are sent to Spotify and Unsplash. We also share information when the law requires it.',
+        'Only the providers that run the service for us: our hosting and database provider, our email provider, Stripe for payments, and Google if you sign in with Google. Every page loads its fonts from Google Fonts, so your browser contacts Google. The music and inspiration pages send your searches to Spotify and Unsplash and show players and images from them. We also share information when the law requires it.',
     'legal.privacy.cookies.heading': 'Cookies',
     'legal.privacy.cookies.body':
-        'We use one cookie to keep you signed in and protect forms. There are no advertising or tracking cookies and no third-party analytics.',
+        'We set one cookie, to keep you signed in and protect forms, and use no advertising cookies or third-party analytics. The Spotify players on the music page may set Spotify’s own cookies.',
     'legal.privacy.keep.heading': 'How long we keep it',
     'legal.privacy.keep.body':
-        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, within 30 days, except what the law requires us to keep, such as billing records.',
+        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, except what the law requires us to keep, such as billing records.',
     'legal.privacy.rights.heading': 'Your rights',
     'legal.privacy.rights.body':
         'You can see and correct most of your information in Settings. For a copy of it, or to have it deleted, write to {email}. Depending on where you live you may have more rights, such as objecting to how we use your information or complaining to a data protection authority.',

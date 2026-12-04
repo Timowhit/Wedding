@@ -1222,13 +1222,13 @@ export default {
         'Para prestar el servicio: mostrar tus bodas a las personas con quienes las compartes, enviar los correos que pides (invitaciones y recordatorios), cobrar y mantener el servicio seguro. No vendemos tu información ni la usamos para publicidad.',
     'legal.privacy.share.heading': 'Con quién la compartimos',
     'legal.privacy.share.body':
-        'Solo con los proveedores que hacen funcionar el servicio: nuestro proveedor de alojamiento y base de datos, nuestro proveedor de correo, Stripe para los pagos y Google si inicias sesión con Google. Las búsquedas en las páginas de música e inspiración se envían a Spotify y Unsplash. También compartimos información cuando la ley lo exige.',
+        'Solo con los proveedores que hacen funcionar el servicio: nuestro proveedor de alojamiento y base de datos, nuestro proveedor de correo, Stripe para los pagos y Google si inicias sesión con Google. Todas las páginas cargan sus fuentes desde Google Fonts, así que tu navegador se conecta con Google. Las páginas de música e inspiración envían tus búsquedas a Spotify y Unsplash y muestran reproductores e imágenes de ellos. También compartimos información cuando la ley lo exige.',
     'legal.privacy.cookies.heading': 'Cookies',
     'legal.privacy.cookies.body':
-        'Usamos una cookie para mantener tu sesión iniciada y proteger los formularios. No hay cookies de publicidad ni de seguimiento, ni analítica de terceros.',
+        'Usamos una cookie para mantener tu sesión iniciada y proteger los formularios, y no usamos cookies de publicidad ni analítica de terceros. Los reproductores de Spotify de la página de música pueden usar cookies propias de Spotify.',
     'legal.privacy.keep.heading': 'Cuánto tiempo la guardamos',
     'legal.privacy.keep.body':
-        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, en un plazo de 30 días, salvo lo que la ley nos obligue a conservar, como los registros de facturación.',
+        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, salvo lo que la ley nos obligue a conservar, como los registros de facturación.',
     'legal.privacy.rights.heading': 'Tus derechos',
     'legal.privacy.rights.body':
         'Puedes ver y corregir la mayor parte de tu información en Configuración. Para obtener una copia o pedir que la eliminemos, escribe a {email}. Según dónde vivas, puedes tener más derechos, como oponerte a cómo usamos tu información o reclamar ante una autoridad de protección de datos.',

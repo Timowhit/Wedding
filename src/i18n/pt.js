@@ -1166,13 +1166,13 @@ export default {
         'Para oferecer o serviço: mostrar seus casamentos às pessoas com quem você os compartilha, enviar os e-mails que você pede (convites e lembretes), receber pagamentos e manter o serviço seguro. Não vendemos suas informações nem as usamos para publicidade.',
     'legal.privacy.share.heading': 'Com quem compartilhamos',
     'legal.privacy.share.body':
-        'Apenas com os fornecedores que fazem o serviço funcionar: nosso provedor de hospedagem e banco de dados, nosso provedor de e-mail, a Stripe para pagamentos e o Google, se você entrar com o Google. As buscas nas páginas de música e inspiração são enviadas ao Spotify e ao Unsplash. Também compartilhamos informações quando a lei exige.',
+        'Apenas com os fornecedores que fazem o serviço funcionar: nosso provedor de hospedagem e banco de dados, nosso provedor de e-mail, a Stripe para pagamentos e o Google, se você entrar com o Google. Todas as páginas carregam suas fontes do Google Fonts, então seu navegador se conecta ao Google. As páginas de música e inspiração enviam suas buscas ao Spotify e ao Unsplash e mostram players e imagens deles. Também compartilhamos informações quando a lei exige.',
     'legal.privacy.cookies.heading': 'Cookies',
     'legal.privacy.cookies.body':
-        'Usamos um único cookie para manter você conectado e proteger os formulários. Não há cookies de publicidade ou rastreamento, nem análise de terceiros.',
+        'Usamos um único cookie, para manter você conectado e proteger os formulários, sem cookies de publicidade nem análise de terceiros. Os players do Spotify na página de música podem usar cookies do próprio Spotify.',
     'legal.privacy.keep.heading': 'Por quanto tempo guardamos',
     'legal.privacy.keep.body':
-        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, em até 30 dias, exceto o que a lei nos obriga a manter, como registros de cobrança.',
+        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, exceto o que a lei nos obriga a manter, como registros de cobrança.',
     'legal.privacy.rights.heading': 'Seus direitos',
     'legal.privacy.rights.body':
         'Você pode ver e corrigir a maior parte das suas informações em Configurações. Para receber uma cópia ou pedir a exclusão, escreva para {email}. Dependendo de onde você mora, pode ter outros direitos, como se opor ao uso das suas informações ou reclamar a uma autoridade de proteção de dados.',

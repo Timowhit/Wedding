@@ -8,6 +8,8 @@
     <section class="card" aria-labelledby="login-heading">
         <h2 class="card-title" id="login-heading"><%= t('auth.signIn') %></h2>
         <% if (googleEnabled) { %>
+            <%# Continue with Google also creates an account for someone new. %>
+            <%- include('partials/legal-agree') %>
             <a class="btn btn-google btn-full" href="/auth/google"><%= t('auth.continueWithGoogle') %></a>
             <p class="divider"><span><%= t('auth.or') %></span></p>
         <% } %>
