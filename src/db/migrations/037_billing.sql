@@ -3,7 +3,8 @@
 --  * a 14-day trial for planners, then a subscription (plan + monthly/yearly)
 --  * the subscription as Stripe last reported it; Stripe stays the source of truth
 --  * webhook events seen, so a retried delivery is applied once
---  * founding numbers now stop at 100 (tiers 40/30/20%)
+--  * new founding numbers stop at 100 (tiers 40/30/20%); each planner's discount is stored
+--    when the number is claimed, and numbers given before the tiers keep the 40% promised then
 -- =============================================================================
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at        TIMESTAMPTZ;
@@ -14,6 +15,9 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS plan                 TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_interval     TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS current_period_end   TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT false;
+-- The founding discount promised when the number was claimed (utils/billing.js foundingDiscountPct).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS founding_pct         SMALLINT;
+UPDATE users SET founding_pct = 40 WHERE founding_number IS NOT NULL AND founding_pct IS NULL;
 -- When Stripe made the event last applied (event.created), so late, older events are skipped.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS billing_synced_at    TIMESTAMPTZ;
 

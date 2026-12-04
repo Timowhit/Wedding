@@ -1,3 +1,4 @@
+import { ENDED_SUBSCRIPTION_STATUSES, WRITABLE_SUBSCRIPTION_STATUSES } from '../constants.js';
 import db from './db.js';
 
 /**
@@ -27,7 +28,8 @@ const recordStripeEvent = async (id, type) => {
 /**
  * Saves a planner's subscription as Stripe reported it. The planner is found by the user id
  * the app put in the subscription's metadata, or else by their Stripe customer. A report older
- * than the last one applied (events can arrive out of order) changes nothing.
+ * than the last one applied (events can arrive out of order) changes nothing, and neither does
+ * one about another subscription while the saved one is still in use (unless the new one is live).
  * @param {{userId: string|null, customerId: string|null, subscriptionId: string, status: string, plan: string|null, interval: string|null, currentPeriodEnd: Date|null, cancelAtPeriodEnd: boolean}} values
  *        userId must already be a valid UUID or null.
  * @param {Date} reportedAt - When Stripe made the report (event.created), or now for a read.
@@ -43,7 +45,10 @@ const saveSubscription = async (values, reportedAt) => {
              current_period_end = $7, cancel_at_period_end = $8, billing_synced_at = $9
          WHERE account_type = 'planner'
            AND (id = $1 OR ($1::uuid IS NULL AND stripe_customer_id = $2))
-           AND (billing_synced_at IS NULL OR billing_synced_at <= $9);`,
+           AND (billing_synced_at IS NULL OR billing_synced_at <= $9)
+           -- An older subscription (replaced or ended) never overwrites the one in use.
+           AND (subscription_id IS NULL OR subscription_id = $3
+                OR subscription_status = ANY($10::text[]) OR $4 = ANY($11::text[]));`,
         [
             values.userId,
             values.customerId,
@@ -53,7 +58,9 @@ const saveSubscription = async (values, reportedAt) => {
             values.interval,
             values.currentPeriodEnd,
             values.cancelAtPeriodEnd,
-            reportedAt
+            reportedAt,
+            ENDED_SUBSCRIPTION_STATUSES,
+            WRITABLE_SUBSCRIPTION_STATUSES
         ]
     );
     return result.rowCount > 0;

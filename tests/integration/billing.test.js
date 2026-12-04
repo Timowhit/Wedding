@@ -241,6 +241,7 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         fakeStripe({
             'GET /v1/checkout/sessions/cs_test_1': {
                 id: 'cs_test_1',
+                status: 'complete',
                 client_reference_id: piaId,
                 customer: 'cus_pia',
                 subscription: subscription({ userId: piaId, customer: 'cus_pia' })
@@ -397,5 +398,144 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
             )
         ).rows[0];
         assert.equal(Number(trialDays.days), 14);
+    });
+
+    describe('review fixes', () => {
+        const idOf = async (email) => (await q('SELECT id FROM users WHERE email = $1;', [email])).rows[0].id;
+        const nowSeconds = () => Math.floor(Date.now() / 1000);
+        const subscribeByWebhook = (id, userId, { sub = 'sub_live', customer, price = 'price_solo_m' } = {}) =>
+            sendWebhook({
+                id,
+                type: 'customer.subscription.updated',
+                created: nowSeconds() - 5,
+                data: { object: subscription({ id: sub, userId, customer, price }) }
+            });
+
+        it('an unfinished Checkout session, or one for an old subscription, never replaces the live one', async () => {
+            const rae = await registerPlanner(app.baseUrl, 'Rae', 'rae@example.com');
+            const raeId = await idOf('rae@example.com');
+            assert.equal(await subscribeByWebhook('evt_rae_live', raeId, { customer: 'cus_rae' }), 200);
+            const live = await billingRow(raeId);
+            assert.equal(live.subscription_id, 'sub_live');
+
+            fakeStripe({
+                'GET /v1/checkout/sessions/cs_open': {
+                    id: 'cs_open',
+                    status: 'open',
+                    client_reference_id: raeId,
+                    customer: 'cus_rae',
+                    subscription: null
+                },
+                'GET /v1/checkout/sessions/cs_old': {
+                    id: 'cs_old',
+                    status: 'complete',
+                    client_reference_id: raeId,
+                    customer: 'cus_rae',
+                    subscription: subscription({
+                        id: 'sub_old',
+                        userId: raeId,
+                        customer: 'cus_rae',
+                        status: 'canceled'
+                    })
+                }
+            });
+            await rae.get('/billing?session_id=cs_open');
+            assert.deepEqual(await billingRow(raeId), live, 'a session without a subscription changes nothing');
+            await rae.get('/billing?session_id=cs_old');
+            assert.deepEqual(await billingRow(raeId), live, 'an old subscription does not replace the live one');
+
+            await sendWebhook({
+                id: 'evt_rae_old',
+                type: 'customer.subscription.deleted',
+                created: nowSeconds(),
+                data: {
+                    object: subscription({ id: 'sub_old', userId: raeId, customer: 'cus_rae', status: 'canceled' })
+                }
+            });
+            assert.deepEqual(await billingRow(raeId), live, 'a webhook for an old subscription is ignored');
+
+            // A subscription Stripe still holds (unpaid) is fixed in the portal, not paid for twice.
+            await q(`UPDATE users SET subscription_status = 'unpaid' WHERE id = $1;`, [raeId]);
+            fakeStripe({});
+            await rae.get('/billing');
+            const again = await rae.post('/billing/checkout', { plan: 'solo', interval: 'month' });
+            assert.equal(again.location, '/billing');
+            assert.equal(stripeCalls.length, 0);
+        });
+
+        it('an active subscription on a price the app does not know still lets the planner work', async () => {
+            const sam = await registerPlanner(app.baseUrl, 'Sam', 'sam@example.com');
+            const samId = await idOf('sam@example.com');
+            await endTrial(samId);
+            await subscribeByWebhook('evt_sam', samId, { customer: 'cus_sam', price: 'price_legacy' });
+            await sam.get('/planner');
+            await sam.post('/planner/weddings', { name: 'Mo and Ned', wedding_date: '' });
+            assert.equal((await q(`SELECT count(*)::int AS n FROM weddings WHERE name = 'Mo and Ned';`)).rows[0].n, 1);
+        });
+
+        it('a planner whose plan ended cannot start or take over weddings, but can still open them', async () => {
+            const tess = await registerPlanner(app.baseUrl, 'Tess', 'tess@example.com');
+            const tessId = await idOf('tess@example.com');
+            await tess.get('/planner');
+            await tess.post('/planner/weddings', { name: 'Uma and Vic', wedding_date: '' });
+            const umaId = (await q(`SELECT id FROM weddings WHERE name = 'Uma and Vic';`)).rows[0].id;
+            await endTrial(tessId);
+
+            await tess.get('/planner');
+            const own = await tess.post('/weddings', { name: 'Tess own wedding', wedding_date: '' });
+            assert.equal(own.location, '/billing');
+            assert.equal(
+                (await q(`SELECT count(*)::int AS n FROM weddings WHERE name = 'Tess own wedding';`)).rows[0].n,
+                0
+            );
+
+            const opened = await tess.post(`/planner/weddings/${umaId}/open`, {});
+            assert.equal(opened.location, '/');
+
+            const wren = await registeredClient(app.baseUrl, 'Wren', 'wren@example.com');
+            const wrenWedding = (
+                await q(`SELECT wedding_id FROM wedding_members WHERE user_id = $1;`, [await idOf('wren@example.com')])
+            ).rows[0].wedding_id;
+            await wren.get('/settings');
+            await wren.post('/settings/handover', { email: '', confirm: 'yes' });
+            const token = (
+                await q(`SELECT token FROM wedding_invites WHERE role = 'planner' AND wedding_id = $1;`, [wrenWedding])
+            ).rows[0].token;
+            await tess.get(`/invite/${token}`);
+            const accepted = await tess.post(`/invite/${token}/accept`, {});
+            assert.equal(accepted.location, '/billing');
+            assert.equal(
+                (
+                    await q(`SELECT count(*)::int AS n FROM wedding_members WHERE wedding_id = $1 AND user_id = $2;`, [
+                        wrenWedding,
+                        tessId
+                    ])
+                ).rows[0].n,
+                0
+            );
+        });
+
+        it('a founding discount is fixed when the number is claimed, and kept', async () => {
+            assert.equal((await q(`SELECT founding_pct FROM users WHERE id = $1;`, [piaId])).rows[0].founding_pct, 40);
+
+            await q(`UPDATE founding_counter SET next_number = 21;`);
+            const xia = await registerPlanner(app.baseUrl, 'Xia', 'xia@example.com');
+            await xia.get('/planner');
+            await xia.post('/planner/weddings', { name: 'Yan and Zed', wedding_date: '' });
+            const row = (await q(`SELECT founding_number, founding_pct FROM users WHERE email = 'xia@example.com';`))
+                .rows[0];
+            assert.deepEqual(row, { founding_number: 21, founding_pct: 30 });
+            assert.match(textOf((await xia.get('/billing')).body), /Founding planner #21: 30% off for life/);
+
+            // A number from before the tiers keeps the 40% it was promised.
+            const quinn = new TestClient(app.baseUrl);
+            await quinn.get('/login');
+            await quinn.post('/login', { email: 'quinn@example.com', password: PASSWORD });
+            await q(`UPDATE users SET founding_number = 150, founding_pct = 40 WHERE email = 'quinn@example.com';`);
+            assert.match(textOf((await quinn.get('/billing')).body), /Founding planner #150: 40% off for life/);
+            fakeStripe({ 'POST /v1/checkout/sessions': { id: 'cs_x', url: 'https://checkout.stripe.com/c/pay/cs_x' } });
+            await quinn.post('/billing/checkout', { plan: 'solo', interval: 'month' });
+            assert.equal(new URLSearchParams(stripeCalls[0].body).get('discounts[0][coupon]'), 'coupon_founding_40');
+        });
     });
 });

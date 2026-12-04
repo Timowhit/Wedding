@@ -30,6 +30,8 @@ const PLAN_FEATURES = Object.freeze({
 });
 /** Stripe subscription statuses that keep planner features writable (past_due while Stripe retries). */
 const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'past_due']);
+/** Stripe subscription statuses that are final: a new subscription may replace one of these. */
+const ENDED_SUBSCRIPTION_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
 
 /** Colour themes. Values are stored in users.theme_palette / brand_palette and theme_mode. */
 const PALETTES = Object.freeze(['rose', 'sage', 'navy', 'champagne', 'slate']);
@@ -346,6 +348,7 @@ export {
     TRIAL_DAYS,
     PLAN_FEATURES,
     WRITABLE_SUBSCRIPTION_STATUSES,
+    ENDED_SUBSCRIPTION_STATUSES,
     PALETTES,
     THEME_MODES,
     CUSTOM_PALETTE,

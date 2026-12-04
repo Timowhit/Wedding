@@ -1,5 +1,5 @@
 import { isStripeConfigured } from '../services/stripe.js';
-import { foundingDiscountPct, hasFeature, planAccess } from '../utils/billing.js';
+import { hasFeature, planAccess } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 
 const READ_METHODS = new Set(['GET', 'HEAD']);
@@ -14,13 +14,13 @@ const exposePlanAccess = (req, res, next) => {
     const access = req.session.user ? planAccess(req.session.user, { configured: isStripeConfigured() }) : null;
     req.planAccess = access;
     res.locals.planAccess = access;
-    res.locals.foundingPct = foundingDiscountPct(req.session.user?.foundingNumber);
+    res.locals.foundingPct = req.session.user?.foundingPct ?? 0;
     next();
 };
 
 /**
  * Planner pages stay readable without a plan, but changes need a trial or a subscription: any
- * other request goes to /billing with a note. Must run after requirePlanner.
+ * other request goes to /billing with a note. Couples always pass (their access can always write).
  * @type {import('express').RequestHandler}
  */
 const requirePlannerWrite = (req, res, next) => {

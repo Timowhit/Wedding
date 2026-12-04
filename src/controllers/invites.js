@@ -82,6 +82,11 @@ const processAcceptHandover = async (req, res, invite) => {
         setFlash(req, 'error', 'invite.ownHandover');
         return res.redirect(backToInvite);
     }
+    // Taking over a wedding is planner work, so it needs a trial or a plan.
+    if (req.planAccess && !req.planAccess.canWrite) {
+        setFlash(req, 'error', 'billing.readOnly');
+        return res.redirect('/billing');
+    }
 
     const { outcome, foundingNumber } = await acceptHandover(invite, req.session.user.id);
     if (outcome === 'unavailable') {

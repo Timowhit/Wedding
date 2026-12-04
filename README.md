@@ -20,9 +20,9 @@ There is no frontend framework, bundler or TypeScript. `public/js/app.js` is a s
 
 ## Features
 
-- **Landing page** (`/` when signed out): written for planners, with the founding offer (40% off for life for the first 300 planners and the live number of spots left), real screenshots and a "Coming next" list. Every call to action says "Start now".
+- **Landing page** (`/` when signed out): written for planners, with the founding offer (a lifetime discount for the first 100 planners: 40% for the first 20, 30% for the next 30, 20% for the next 50) and the live number of spots left, real screenshots and a "Coming next" list. Every call to action says "Start now".
 - **Planner accounts**: an all-weddings dashboard (next deadlines, open and returned decisions, budget status, confirmed guests, overdue tasks, search and filters, monthly workload), client weddings, a business name and a brand palette clients see
-- **Founding planners**: the first 300 planners get a numbered founding spot when they add their first client wedding (or take one over)
+- **Founding planners**: the first 100 planners get a numbered founding spot when they add their first client wedding (or take one over)
 - **Handover**: a couple who started on their own can bring in a planner, who becomes the owner while the couple stay on as clients
 - **Decisions**: the planner asks, the couple approve or send back with a note
 - **Event-day schedule**: times, places, vendors with tap-to-call numbers, setup notes and a plan B per item; an end time earlier than the start (a party until 1 AM) ends the next day, up to 12 hours on; printable
@@ -367,7 +367,7 @@ tests/
 
 ```
 users              (id PK, email UNIQUE, password_hash NULL, google_id UNIQUE, display_name, avatar_url, language,
-                    account_type couple|planner, founding_number 1..300 UNIQUE NULL, business_name,
+                    account_type couple|planner, founding_number 1..300 UNIQUE NULL, founding_pct, business_name,
                     theme_palette, theme_mode, brand_palette NULL, ...)
 founding_counter   (id TRUE PK, next_number)  -- one row; locked to hand out founding numbers in order
 weddings           (id PK, name, wedding_date, created_by FK users, planner_managed)
@@ -428,7 +428,7 @@ Deleting a wedding cascades to its members, invites and (since migration 007) al
 - **Third-party data:** the forms that save songs and photos send only an id. The server looks the details up from Spotify or Unsplash and accepts image URLs only on their expected hosts, so a forged form cannot store arbitrary URLs. API keys never reach the browser.
 - **Uploads:** the file type comes from the file's first bytes (no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox` and `inline` only for images and PDFs. Multipart forms are parsed only on `/files` after the login and editor checks, then their CSRF token is checked (`middleware/upload.js`); the global CSRF check refuses any other multipart POST.
 - **Payments:** every payment query is scoped by `wedding_id`; adding a payment checks the vendor's wedding in the same statement, so a forged vendor or payment id from another wedding changes nothing (404). Contract links must be `https://`, are shown as escaped links that open in a new tab with `rel="noopener noreferrer"`, and are never fetched by the server.
-- **Founding numbers:** handed out inside the transaction that creates a planner's first planner wedding (or accepts a handover). The single `founding_counter` row is locked with `SELECT … FOR UPDATE`, so concurrent claims take turns; `users.founding_number` is `UNIQUE` and limited to 1–300 as the final guard. Tests run five simultaneous claims for the last spot.
+- **Founding numbers:** handed out inside the transaction that creates a planner's first planner wedding (or accepts a handover). The single `founding_counter` row is locked with `SELECT … FOR UPDATE`, so concurrent claims take turns; `users.founding_number` is `UNIQUE` and limited to 1–300 by the database (new numbers stop at 100, `FOUNDING_SPOTS`; earlier numbers above it stay valid) as the final guard. The discount is stored in `users.founding_pct` when the number is claimed, so numbers handed out before the 40/30/20 tiers keep their 40%. Tests run five simultaneous claims for the last spot.
 - **Handover:** only the owner of a couple's own wedding can create one (after an explicit confirmation), only a planner account can accept it, the inviter cannot accept their own, and accepting is one transaction that keeps exactly one owner.
 - **Open redirects:** `return_to` values and post-login destinations must be same-site paths (`isLocalPath`).
 - **Rate limiting:** failed logins (10 per 15 minutes per IP), registrations (10 per hour), wrong current passwords (10 per 15 minutes), invites (20 per hour) and searches (60 per 15 minutes). Counters are kept in server memory, so they reset on restart and are not shared between instances.

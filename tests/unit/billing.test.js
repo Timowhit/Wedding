@@ -78,6 +78,16 @@ describe('plan access', () => {
         assert.equal(canceled.canWrite, false);
     });
 
+    it('treats a live subscription on an unknown price as Solo, not as lapsed', () => {
+        const access = planAccess(
+            planner({ trialEndsAt: new Date(NOW - DAY).toISOString(), subscriptionStatus: 'active' }),
+            { configured: true, now: NOW }
+        );
+        assert.equal(access.status, 'active');
+        assert.equal(access.plan, 'solo');
+        assert.equal(access.canWrite, true);
+    });
+
     it('never locks anyone out while billing is not set up', () => {
         const access = planAccess(planner({ trialEndsAt: new Date(NOW - DAY).toISOString() }), {
             configured: false,

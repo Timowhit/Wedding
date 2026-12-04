@@ -1,5 +1,6 @@
 import db from './db.js';
 import { FOUNDING_SPOTS } from '../constants.js';
+import { foundingDiscountPct } from '../utils/billing.js';
 
 /**
  * Founding planner numbers (1..FOUNDING_SPOTS). One row in founding_counter holds the next number;
@@ -26,7 +27,12 @@ const claimFoundingNumber = async (client, userId) => {
     const number = counter.rows[0].next_number;
     if (number > FOUNDING_SPOTS) return null;
 
-    await client.query('UPDATE users SET founding_number = $2 WHERE id = $1;', [userId, number]);
+    // The discount is fixed now, so a later change to the tiers never takes back what was promised.
+    await client.query('UPDATE users SET founding_number = $2, founding_pct = $3 WHERE id = $1;', [
+        userId,
+        number,
+        foundingDiscountPct(number)
+    ]);
     await client.query('UPDATE founding_counter SET next_number = $1;', [number + 1]);
     return number;
 };

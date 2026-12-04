@@ -1,4 +1,10 @@
-import { BILLING_INTERVALS, PLAN_PRICES_USD, PLANS, WRITABLE_SUBSCRIPTION_STATUSES } from '../constants.js';
+import {
+    BILLING_INTERVALS,
+    ENDED_SUBSCRIPTION_STATUSES,
+    PLAN_PRICES_USD,
+    PLANS,
+    WRITABLE_SUBSCRIPTION_STATUSES
+} from '../constants.js';
 import { recordStripeEvent, saveSubscription, stripeEventSeen } from '../models/billing.js';
 import { ServiceError } from '../services/http.js';
 import {
@@ -12,7 +18,6 @@ import {
     verifyStripeSignature
 } from '../services/stripe.js';
 import { appUrl } from '../utils/app-url.js';
-import { foundingDiscountPct } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
 
@@ -45,7 +50,14 @@ const billingFailed = (req, res, error) => {
  */
 const syncCheckoutSession = async (req, sessionId) => {
     const session = await retrieveCheckoutSession(sessionId);
-    if (session.client_reference_id !== req.session.user.id || typeof session.subscription !== 'object') return false;
+    // An unfinished session has no subscription yet; only a completed one is saved.
+    if (
+        session.client_reference_id !== req.session.user.id ||
+        session.status !== 'complete' ||
+        !session.subscription?.id
+    ) {
+        return false;
+    }
     const values = subscriptionValues(session.subscription);
     return saveSubscription({ ...values, userId: req.session.user.id }, new Date());
 };
@@ -69,7 +81,7 @@ const showBilling = async (req, res) => {
         configured: isStripeConfigured(),
         plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
         intervals: BILLING_INTERVALS,
-        foundingPct: foundingDiscountPct(user.foundingNumber),
+        foundingPct: user.foundingPct ?? 0,
         subscribed: WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus),
         hasCustomer: Boolean(user.stripeCustomerId)
     });
@@ -85,8 +97,13 @@ const processCheckout = async (req, res) => {
         setFlash(req, 'error', 'billing.choosePlan');
         return res.redirect('/billing');
     }
-    // A live subscription changes plan in the customer portal, so nobody pays twice.
-    if (WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus) && user.stripeCustomerId) {
+    // A subscription Stripe still holds (live, unpaid or incomplete) is changed or fixed in the
+    // customer portal, so nobody pays twice.
+    if (
+        user.subscriptionId &&
+        user.stripeCustomerId &&
+        !ENDED_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus)
+    ) {
         setFlash(req, 'info', 'billing.useManage');
         return res.redirect('/billing');
     }
@@ -96,7 +113,7 @@ const processCheckout = async (req, res) => {
             email: user.email,
             customerId: user.stripeCustomerId,
             priceId,
-            couponId: couponFor(foundingDiscountPct(user.foundingNumber)),
+            couponId: couponFor(user.foundingPct ?? 0),
             successUrl: `${appUrl(req)}/billing?session_id={CHECKOUT_SESSION_ID}`,
             cancelUrl: `${appUrl(req)}/billing`
         });
@@ -142,8 +159,11 @@ const processWebhook = async (req, res, next) => {
     if (!id || (await stripeEventSeen(id))) return res.json({ received: true });
 
     if (SUBSCRIPTION_EVENTS.has(type) && Number.isInteger(event.created)) {
+        const values = subscriptionValues(event.data?.object);
+        // A price the app has no setting for still counts as a paid plan (Solo); see planAccess.
+        if (!values.plan) console.warn(`Stripe event ${id}: price is not one of the configured plans`);
         try {
-            await saveSubscription(subscriptionValues(event.data?.object), new Date(event.created * MS_PER_SECOND));
+            await saveSubscription(values, new Date(event.created * MS_PER_SECOND));
         } catch (error) {
             // A customer already linked to another account: retrying would never succeed.
             if (error.code !== PG_UNIQUE_VIOLATION) throw error;

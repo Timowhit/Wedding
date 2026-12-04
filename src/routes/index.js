@@ -319,7 +319,8 @@ router.get('/calendar/feed/:token.ics', calendarFeedLimiter, showCalendarFeed);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
-router.post('/weddings', requireLogin, processNewWedding);
+// requirePlannerWrite only limits planners: a planner whose plan ended starts no new weddings.
+router.post('/weddings', requireLogin, requirePlannerWrite, processNewWedding);
 router.post('/wedding/switch', requireLogin, processSwitchWedding);
 router.post('/invites/join', requireLogin, requireRealAccount, processJoinByLink);
 router.post('/invite/:token/accept', requireLogin, requireRealAccount, processAcceptInvite);
@@ -333,7 +334,8 @@ router.post('/billing/portal', billingPage, processPortal);
 // Stripe's own calls: the signature is the only way in (no session, no CSRF token).
 router.post('/billing/webhook', processWebhook);
 router.post('/planner/weddings', planner, requireRealAccount, processNewClientWedding);
-router.post('/planner/weddings/:id/open', planner, processOpenWedding);
+// Opening a wedding only switches to it, so it stays open to a planner whose plan ended.
+router.post('/planner/weddings/:id/open', billingPage, processOpenWedding);
 // Time tracking: each planner's own hours, on their weddings (never one where they are a vendor).
 router.get('/time', planner, showTime);
 router.post('/time', planner, processNewTimeEntry);

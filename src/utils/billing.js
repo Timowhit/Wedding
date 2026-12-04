@@ -3,6 +3,7 @@ import { FOUNDING_TIERS, PLAN_FEATURES, WRITABLE_SUBSCRIPTION_STATUSES } from '.
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // A trial gives Professional features.
 const TRIAL_PLAN = 'professional';
+const FALLBACK_PLAN = 'solo';
 
 /**
  * The lifetime discount for a founding number (40% for 1-20, 30% for 21-50, 20% for 51-100).
@@ -25,9 +26,10 @@ const foundingDiscountPct = (number) => {
 const planAccess = (user, { configured, now = Date.now() }) => {
     if (!user?.isPlanner) return { status: 'couple', plan: null, canWrite: true, daysLeft: null };
     if (!configured) return { status: 'free', plan: null, canWrite: true, daysLeft: null };
-    if (WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus) && user.plan) {
+    if (WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus)) {
         const status = user.subscriptionStatus === 'past_due' ? 'past_due' : 'active';
-        return { status, plan: user.plan, canWrite: true, daysLeft: null };
+        // A paying planner on a price the app has no setting for (an old or custom price) gets Solo.
+        return { status, plan: user.plan ?? FALLBACK_PLAN, canWrite: true, daysLeft: null };
     }
     const trialEnd = user.trialEndsAt ? new Date(user.trialEndsAt).getTime() : 0;
     if (trialEnd > now) {
