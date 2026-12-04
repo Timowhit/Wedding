@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'packages.edit' }) %>
+    <section class="card">
+        <%- include('partials/form-errors', { errors, id: 'package-errors' }) %>
+        <form method="post" action="/library/packages/<%= id %>/edit" class="form-grid">
+            <%- include('partials/csrf-field') %>
+            <%- include('partials/package-fields', { values, errors, errorsId: 'package-errors', limits }) %>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+                <a class="btn btn-ghost" href="/library"><%= t('action.cancel') %></a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

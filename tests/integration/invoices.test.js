@@ -1,0 +1,235 @@
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+
+const PASSWORD = 'correct horse battery';
+const PAST = '2020-01-15';
+const FUTURE = '2099-06-01';
+
+const textOf = (html) =>
+    html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ');
+
+describe('invoices and client payments', { skip: skipWithoutDb }, () => {
+    let app;
+    let planner;
+    let client;
+    let viewer;
+    let weddingId;
+    let invoiceId;
+    const q = (sql, params) => app.pool.query(sql, params);
+    const count = async (table, where = 'TRUE', params = []) =>
+        (await q(`SELECT count(*)::int AS n FROM ${table} WHERE ${where};`, params)).rows[0].n;
+
+    const invite = async (role) => {
+        await planner.get('/settings');
+        const before = new Set(
+            [...(await planner.get('/settings')).body.matchAll(/\/invite\/([0-9a-f-]{36})/g)].map((m) => m[1])
+        );
+        await planner.post('/settings/invites', { email: '', role });
+        return [...(await planner.get('/settings')).body.matchAll(/\/invite\/([0-9a-f-]{36})/g)]
+            .map((m) => m[1])
+            .find((token) => !before.has(token));
+    };
+    const join = async (person, token) => {
+        await person.get(`/invite/${token}`);
+        await person.post(`/invite/${token}/accept`);
+    };
+
+    before(async () => {
+        app = await startTestApp();
+        planner = new TestClient(app.baseUrl);
+        await planner.get('/register?as=planner');
+        await planner.post('/register', {
+            as: 'planner',
+            name: 'Pat',
+            email: 'pat@example.com',
+            business_name: 'Pat Plans',
+            password: PASSWORD,
+            confirm_password: PASSWORD
+        });
+        await planner.get('/planner');
+        await planner.post('/planner/weddings', { name: 'Cora & Ben', wedding_date: '' });
+        weddingId = (await q(`SELECT id FROM weddings WHERE name = 'Cora & Ben';`)).rows[0].id;
+        const clientToken = await invite('client');
+        const viewerToken = await invite('viewer');
+        client = await registeredClient(app.baseUrl, 'Cora', 'cora@example.com');
+        await join(client, clientToken);
+        viewer = await registeredClient(app.baseUrl, 'Vic', 'vic@example.com');
+        await join(viewer, viewerToken);
+    });
+    after(() => app?.close());
+
+    it('a planner keeps service packages in their library; couples have none', async () => {
+        await planner.get('/library');
+        const bad = await planner.post('/library/packages', { name: '', description: '', price: 'abc' });
+        assert.equal(bad.status, 400);
+        await planner.post('/library/packages', {
+            name: 'Full planning',
+            description: 'From the first meeting to the last dance',
+            price: '6000'
+        });
+        await planner.post('/library/packages', { name: 'Day-of coordination', description: '', price: '1800.50' });
+        const library = textOf((await planner.get('/library')).body);
+        assert.match(library, /Full planning/);
+        assert.match(library, /\$6,000\.00/);
+        assert.match(library, /\$1,800\.50/);
+
+        await client.get('/library');
+        assert.doesNotMatch((await client.get('/library')).body, /action="\/library\/packages"/);
+        const refused = await client.post('/library/packages', { name: 'Sneaky', description: '', price: '1' });
+        assert.notEqual(refused.status, 200);
+        assert.equal(await count('service_packages', `name = 'Sneaky'`), 0);
+    });
+
+    it('the planner starts an invoice from a package, numbered per planner', async () => {
+        const packageId = (await q(`SELECT id FROM service_packages WHERE name = 'Full planning';`)).rows[0].id;
+        await planner.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        const list = await planner.get('/invoices');
+        assert.equal(list.status, 200);
+        const created = await planner.post('/invoices', {
+            title: 'Wedding planning',
+            package_id: packageId,
+            issued_on: '2027-01-05'
+        });
+        invoiceId = (await q(`SELECT id FROM invoices WHERE title = 'Wedding planning';`)).rows[0].id;
+        assert.equal(created.location, `/invoices/${invoiceId}`);
+        const page = textOf((await planner.get(`/invoices/${invoiceId}`)).body);
+        assert.match(page, /INV-0001/);
+        assert.match(page, /Full planning/);
+        assert.match(page, /\$6,000\.00/);
+
+        await planner.post('/invoices', { title: 'Extras', package_id: '', issued_on: '2027-01-06' });
+        assert.match(textOf((await planner.get('/invoices')).body), /INV-0002/);
+    });
+
+    it('lines, a deposit-and-installments schedule, payments and refunds give the balance', async () => {
+        const base = `/invoices/${invoiceId}`;
+        await planner.post(`${base}/lines`, {
+            description: 'Rehearsal coordination',
+            quantity: '2',
+            unit_price: '150'
+        });
+        const zero = await planner.post(`${base}/installments`, { label: 'Deposit', amount: '0', due_on: PAST });
+        assert.equal(zero.status, 400);
+        await planner.post(`${base}/installments`, { label: 'Deposit', amount: '1500', due_on: PAST });
+        await planner.post(`${base}/installments`, { label: 'Final balance', amount: '4800', due_on: FUTURE });
+        await planner.post(`${base}/payments`, {
+            kind: 'payment',
+            amount: '1000',
+            received_on: '2027-01-10',
+            method: 'bank',
+            note: 'Wire'
+        });
+        await planner.post(`${base}/payments`, {
+            kind: 'refund',
+            amount: '100',
+            received_on: '2027-01-12',
+            method: 'bank',
+            note: ''
+        });
+        const page = textOf((await planner.get(base)).body);
+        assert.match(page, /Total \$6,300\.00/);
+        assert.match(page, /Paid \$900\.00/);
+        assert.match(page, /Balance \$5,400\.00/);
+        assert.match(page, /Overdue/);
+        assert.match(page, /Refund/);
+        assert.match(page, /INV-0001-R1/);
+
+        const listing = textOf((await planner.get('/invoices')).body);
+        assert.match(listing, /\$5,400\.00/);
+    });
+
+    it('the couple sees invoices and receipts read-only; viewers and couples without a planner do not', async () => {
+        await client.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        const page = await client.get(`/invoices/${invoiceId}`);
+        assert.equal(page.status, 200);
+        assert.match(textOf(page.body), /Balance \$5,400\.00/);
+        assert.doesNotMatch(page.body, /<form method="post" action="\/invoices/);
+        assert.match((await client.get('/')).body, /href="\/invoices"/, 'in the couple’s menu');
+
+        const paymentId = (await q(`SELECT id FROM invoice_payments WHERE kind = 'payment';`)).rows[0].id;
+        const receipt = await client.get(`/invoices/${invoiceId}/payments/${paymentId}/receipt`);
+        assert.equal(receipt.status, 200);
+        assert.match(textOf(receipt.body), /INV-0001-R1/);
+        assert.match(textOf(receipt.body), /Pat Plans/);
+        assert.match(textOf(receipt.body), /\$1,000\.00/);
+        const print = await client.get(`/invoices/${invoiceId}/print`);
+        assert.equal(print.status, 200);
+        assert.match(textOf(print.body), /Cora & Ben/);
+
+        const refused = await client.post(`/invoices/${invoiceId}/payments`, {
+            kind: 'payment',
+            amount: '5400',
+            received_on: '2027-01-20',
+            method: 'card',
+            note: ''
+        });
+        assert.equal(refused.status, 302);
+        assert.equal(await count('invoice_payments'), 2, 'clients cannot record payments');
+
+        await viewer.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        assert.equal((await viewer.get('/invoices')).status, 404);
+        assert.equal((await viewer.get(`/invoices/${invoiceId}`)).status, 404);
+
+        const couple = await registeredClient(app.baseUrl, 'Dee', 'dee@example.com');
+        assert.equal((await couple.get('/invoices')).status, 404, 'only planner weddings have invoices');
+        assert.equal((await couple.get(`/invoices/${invoiceId}`)).status, 404);
+    });
+
+    it('a planner whose plan ended still reads invoices but records nothing', async () => {
+        await q(`UPDATE users SET trial_ends_at = now() - interval '1 day' WHERE email = 'pat@example.com';`);
+        process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+        process.env.STRIPE_WEBHOOK_SECRET = 'whsec_x';
+        for (const plan of ['SOLO', 'PROFESSIONAL', 'AGENCY']) {
+            for (const interval of ['MONTH', 'YEAR']) process.env[`STRIPE_PRICE_${plan}_${interval}`] = 'price_x';
+        }
+        try {
+            assert.equal((await planner.get(`/invoices/${invoiceId}`)).status, 200);
+            await planner.post(`/invoices/${invoiceId}/payments`, {
+                kind: 'payment',
+                amount: '10',
+                received_on: '2027-02-01',
+                method: 'cash',
+                note: ''
+            });
+            assert.equal(await count('invoice_payments'), 2);
+        } finally {
+            for (const key of Object.keys(process.env).filter((k) => k.startsWith('STRIPE_'))) delete process.env[key];
+            await q(`UPDATE users SET trial_ends_at = now() + interval '14 days' WHERE email = 'pat@example.com';`);
+        }
+    });
+
+    it('the couple is reminded of an overdue installment in their morning email', async () => {
+        const { findReminderDigest } = await import('../../src/models/reminders.js');
+        const coraId = (await q(`SELECT id FROM users WHERE email = 'cora@example.com';`)).rows[0].id;
+        const digest = await findReminderDigest(coraId, '2027-02-01', { days: 7, kinds: ['invoices'] });
+        assert.equal(digest.length, 1);
+        assert.deepEqual(
+            digest[0].invoices.map((i) => [i.number, i.label, i.owed, i.overdue]),
+            [['INV-0001', 'Deposit', 600, true]]
+        );
+    });
+
+    it('an invoice with payments is voided, not deleted; one without can be deleted', async () => {
+        const blocked = await planner.post(`/invoices/${invoiceId}/delete`, {});
+        assert.equal(blocked.location, `/invoices/${invoiceId}`);
+        assert.equal(await count('invoices', 'id = $1', [invoiceId]), 1);
+
+        await planner.post(`/invoices/${invoiceId}/void`, { reason: 'Wedding cancelled' });
+        const page = textOf((await planner.get(`/invoices/${invoiceId}`)).body);
+        assert.match(page, /Void/);
+        assert.match(page, /Wedding cancelled/);
+        assert.match(page, /Balance \$0\.00/);
+
+        const extras = (await q(`SELECT id FROM invoices WHERE title = 'Extras';`)).rows[0].id;
+        assert.equal((await planner.post(`/invoices/${extras}/delete`, {})).location, '/invoices');
+        assert.equal(await count('invoices', 'id = $1', [extras]), 0);
+
+        const missing = await planner.get('/invoices/00000000-0000-4000-8000-000000000000');
+        assert.equal(missing.status, 404);
+    });
+});

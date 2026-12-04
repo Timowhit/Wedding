@@ -37,3 +37,39 @@ describe('reminder email: appointments', () => {
         assert.match(html, /Menu tasting/);
     });
 });
+
+describe('reminder email: invoices', () => {
+    it('lists an installment still owed, with its invoice number, and marks it overdue', () => {
+        const { text } = buildReminderMessage(
+            {
+                id: '00000000-0000-4000-8000-000000000002',
+                email: 'c@example.com',
+                language: 'en',
+                account_type: 'couple'
+            },
+            [
+                {
+                    id: 'w',
+                    name: 'Cora & Ben',
+                    payments: [],
+                    tasks: [],
+                    decisions: [],
+                    appointments: [],
+                    hotels: [],
+                    invoices: [
+                        {
+                            number: 'INV-0001',
+                            title: 'Planning',
+                            label: 'Deposit',
+                            owed: 600,
+                            due_on: '2027-01-15',
+                            overdue: true
+                        }
+                    ]
+                }
+            ]
+        );
+        assert.match(text, /Invoices/);
+        assert.match(text, /- INV-0001: Deposit, \$600\.00, due Friday, January 15, 2027 \(overdue\)/);
+    });
+});

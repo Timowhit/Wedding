@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<%- include('partials/offline-banner') %>
+<main id="main-content">
+    <p class="print-hide print-switch">
+        <a href="/invoices/<%= invoice.id %>"><%= t('invoices.backToInvoice') %></a>
+        <button type="button" class="btn btn-primary btn-small" data-print hidden><%= t('schedule.printNow') %></button>
+    </p>
+    <header class="page-header">
+        <h1><%= t('invoices.documentTitle') %> <%= invoice.label %></h1>
+        <p class="subtitle"><%= invoice.title %></p>
+    </header>
+    <%- include('partials/invoice-document', { invoice, editable: false }) %>
+    <% if (invoice.payments.length > 0) { %>
+        <section aria-labelledby="print-payments-heading">
+            <h2 class="section-heading" id="print-payments-heading"><%= t('invoices.payments') %></h2>
+            <div class="table-scroll">
+                <table class="invoice-table">
+                    <thead><tr>
+                        <th scope="col"><%= t('invoices.receipt') %></th>
+                        <th scope="col"><%= t('field.paid_on') %></th>
+                        <th scope="col"><%= t('field.method') %></th>
+                        <th scope="col" class="num"><%= t('invoices.amount') %></th>
+                    </tr></thead>
+                    <tbody>
+                        <% invoice.payments.forEach((payment) => { %>
+                            <tr>
+                                <td><%= payment.receipt %><% if (payment.kind === 'refund') { %> (<%= t('invoices.kind.refund') %>)<% } %></td>
+                                <td><%= formatShortDate(payment.received_on) %></td>
+                                <td><%= t(`invoices.method.${payment.method}`) %></td>
+                                <td class="num"><%= payment.kind === 'refund' ? '−' : '' %><%= formatCurrency(payment.amount) %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    <% } %>
+</main>
+</body>
+</html>

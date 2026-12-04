@@ -36,7 +36,8 @@
         ] },
         { key: 'nav.group.money', items: [
             { href: '/budget', key: 'nav.budget', hidden: !hasWedding },
-            { href: '/vendors', key: 'nav.vendors', hidden: !hasWedding }
+            { href: '/vendors', key: 'nav.vendors', hidden: !hasWedding },
+            { href: '/invoices', key: 'nav.invoices', hidden: !locals.canViewInvoices }
         ] },
         { key: 'nav.group.guests', items: [
             { href: '/guests', key: 'nav.guests', hidden: !hasWedding },

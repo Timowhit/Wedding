@@ -1532,11 +1532,17 @@ textarea {
     --status-color: var(--success);
 }
 
+.status--paid {
+    --status-color: var(--success);
+}
+
+.status--overdue,
 .status--declined,
 .status--expired {
     --status-color: var(--danger);
 }
 
+.status--upcoming,
 .status--pending,
 .status--contacted {
     --status-color: var(--accent);
@@ -4568,4 +4574,53 @@ input[type='color'] {
 
 .legal-agree {
     margin: 0;
+}
+
+/* Invoices --------------------------------------------------------------------------------------- */
+.invoice-parties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+}
+
+.invoice-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin: var(--space-4) 0;
+}
+
+.invoice-totals dt {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+.invoice-totals dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.invoice-totals__overdue dd {
+    color: var(--danger);
+}
+
+.invoice-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.invoice-table th,
+.invoice-table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.invoice-table .num {
+    text-align: right;
+    font-variant-numeric: lining-nums tabular-nums;
+    white-space: nowrap;
 }

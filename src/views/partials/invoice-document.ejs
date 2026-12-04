@@ -1,0 +1,101 @@
+<%# The invoice itself, as the couple reads it on screen and on paper.
+    Usage: include('partials/invoice-document', { invoice, editable }) – editable shows the planner's delete buttons. %>
+<% const s = invoice.summary; %>
+<div class="invoice-parties">
+    <p><span class="hint"><%= t('invoices.from') %></span><br><strong><%= invoice.issuer_name || t('invoices.formerPlanner') %></strong><% if (invoice.issuer_email) { %><br><%= invoice.issuer_email %><% } %></p>
+    <p><span class="hint"><%= t('invoices.to') %></span><br><strong><%= wedding.name %></strong></p>
+    <p><span class="hint"><%= t('field.issued_on') %></span><br><%= formatDate(invoice.issued_on) %></p>
+</div>
+
+<% if (invoice.voided) { %>
+    <p class="notice"><strong><%= t('invoices.status.void') %></strong><% if (invoice.void_reason) { %> · <%= invoice.void_reason %><% } %></p>
+<% } %>
+
+<dl class="invoice-totals">
+    <div><dt><%= t('invoices.total') %></dt><dd><%= formatCurrency(s.total) %></dd></div>
+    <div><dt><%= t('invoices.paid') %></dt><dd><%= formatCurrency(s.paid) %></dd></div>
+    <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(s.balance) %></dd></div>
+    <% if (s.overdue > 0) { %><div class="invoice-totals__overdue"><dt><%= t('invoices.overdueTotal') %></dt><dd><%= formatCurrency(s.overdue) %></dd></div><% } %>
+</dl>
+
+<section aria-labelledby="lines-heading">
+    <h2 class="section-heading" id="lines-heading"><%= t('invoices.lines') %></h2>
+    <% if (invoice.lines.length === 0) { %>
+        <p class="hint"><%= t('invoices.noLines') %></p>
+    <% } else { %>
+        <div class="table-scroll">
+            <table class="invoice-table">
+                <thead><tr>
+                    <th scope="col"><%= t('field.description') %></th>
+                    <th scope="col" class="num"><%= t('field.quantity') %></th>
+                    <th scope="col" class="num"><%= t('field.unit_price') %></th>
+                    <th scope="col" class="num"><%= t('invoices.amount') %></th>
+                    <% if (editable) { %><th scope="col"><span class="visually-hidden"><%= t('action.delete') %></span></th><% } %>
+                </tr></thead>
+                <tbody>
+                    <% invoice.lines.forEach((line) => { %>
+                        <tr>
+                            <td><%= line.description %></td>
+                            <td class="num"><%= Number(line.quantity) %></td>
+                            <td class="num"><%= formatCurrency(line.unit_price) %></td>
+                            <td class="num"><%= formatCurrency(line.amount) %></td>
+                            <% if (editable) { %><td>
+                                <form method="post" action="/invoices/<%= invoice.id %>/lines/<%= line.id %>/delete" data-confirm="<%= t('invoices.confirmDeleteItem', { name: line.description }) %>">
+                                    <%- include('csrf-field') %>
+                                    <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: line.description }) %>"><%= t('action.delete') %></button>
+                                </form>
+                            </td><% } %>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</section>
+
+<section aria-labelledby="schedule-heading">
+    <h2 class="section-heading" id="schedule-heading"><%= t('invoices.schedule') %></h2>
+    <% if (s.schedule.length === 0) { %>
+        <p class="hint"><%= t('invoices.noSchedule') %></p>
+    <% } else { %>
+        <div class="table-scroll">
+            <table class="invoice-table">
+                <thead><tr>
+                    <th scope="col"><%= t('field.label') %></th>
+                    <th scope="col"><%= t('field.due_on') %></th>
+                    <th scope="col" class="num"><%= t('invoices.amount') %></th>
+                    <th scope="col" class="num"><%= t('invoices.owed') %></th>
+                    <th scope="col"><%= t('invoices.state') %></th>
+                    <% if (editable) { %><th scope="col"><span class="visually-hidden"><%= t('action.delete') %></span></th><% } %>
+                </tr></thead>
+                <tbody>
+                    <% s.schedule.forEach((item) => { %>
+                        <tr>
+                            <td><%= item.label %></td>
+                            <td><%= formatShortDate(item.due_on) %></td>
+                            <td class="num"><%= formatCurrency(item.amount) %></td>
+                            <td class="num"><%= formatCurrency(item.owed) %></td>
+                            <td><span class="status status--<%= item.status %>"><%= t(`invoices.status.${item.status}`) %></span><% if (item.partlyPaid) { %> <span class="hint"><%= t('invoices.partlyPaid') %></span><% } %></td>
+                            <% if (editable) { %><td>
+                                <form method="post" action="/invoices/<%= invoice.id %>/installments/<%= item.id %>/delete" data-confirm="<%= t('invoices.confirmDeleteItem', { name: item.label }) %>">
+                                    <%- include('csrf-field') %>
+                                    <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: item.label }) %>"><%= t('action.delete') %></button>
+                                </form>
+                            </td><% } %>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+    <% if (!invoice.voided && s.unscheduled !== 0 && s.schedule.length > 0) { %>
+        <p class="hint"><%= t(s.unscheduled > 0 ? 'invoices.unscheduled' : 'invoices.overScheduled', { amount: formatCurrency(Math.abs(s.unscheduled)) }) %></p>
+    <% } %>
+</section>
+
+<% if (invoice.notes) { %>
+    <section aria-labelledby="invoice-notes-heading">
+        <h2 class="section-heading" id="invoice-notes-heading"><%= t('field.notes') %></h2>
+        <p class="preserve-lines"><%= invoice.notes %></p>
+    </section>
+<% } %>
