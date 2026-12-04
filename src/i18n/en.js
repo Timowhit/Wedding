@@ -9,6 +9,8 @@ export default {
     'nav.skip': 'Skip to main content',
     'nav.label': 'Main',
     'nav.menu': 'Menu',
+    'nav.hideMenu': 'Hide menu',
+    'nav.showMenu': 'Show menu',
     'nav.dashboard': 'Dashboard',
     'nav.budget': 'Budget',
     'nav.guests': 'Guests',

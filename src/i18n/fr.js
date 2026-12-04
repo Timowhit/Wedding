@@ -5,6 +5,8 @@ export default {
     'nav.skip': 'Aller au contenu principal',
     'nav.label': 'Principal',
     'nav.menu': 'Menu',
+    'nav.hideMenu': 'Masquer le menu',
+    'nav.showMenu': 'Afficher le menu',
     'nav.dashboard': 'Tableau de bord',
     'nav.budget': 'Budget',
     'nav.guests': 'Invités',
