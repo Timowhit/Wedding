@@ -13,6 +13,9 @@ const EXEMPT_PATHS = new Set(['/reminders/unsubscribe']);
 // Upload forms (multipart) can't be read here; these routes check the token themselves, after
 // parsing (middleware/upload.js). Any other multipart POST is refused.
 const UPLOAD_PATHS = new Set(['/files']);
+// Public forms that answer a failed token themselves, by showing the form again with what was
+// typed (and a fresh token) instead of a dead end. They must save nothing when req.csrfFailed.
+const RESUBMIT_PATHS = [/^\/inquire\/[^/]+$/];
 const isMultipart = (req) => /^multipart\/form-data/i.test(req.get('content-type') ?? '');
 
 /** Returns the session's token, creating it the first time a form needs one. */
@@ -46,6 +49,11 @@ const csrfProtection = (req, res, next) => {
     const submitted = req.body?.[FIELD_NAME];
 
     if (typeof expected === 'string' && typeof submitted === 'string' && tokensMatch(expected, submitted)) {
+        return next();
+    }
+
+    if (RESUBMIT_PATHS.some((pattern) => pattern.test(req.path))) {
+        req.csrfFailed = true;
         return next();
     }
 

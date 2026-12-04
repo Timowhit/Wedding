@@ -205,6 +205,8 @@ const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contr
 const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
 /** Leads still being worked on: their follow-up dates count as due. */
 const LEAD_OPEN_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract']);
+/** Form inquiries one planner takes in a rolling day: plenty for a business, a ceiling for a flood. */
+const INQUIRY_DAILY_LIMIT = 50;
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
 const TRIAL_WEDDING_DAYS_AHEAD = 180;
 // Custom fields: what they belong to, their types, and limits.
@@ -297,6 +299,7 @@ const ACTIVITY_SKIPPED_KEYS = Object.freeze([
 const ACTIVITY_PAGE_SIZE = 100;
 
 export {
+    INQUIRY_DAILY_LIMIT,
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,
     ACTIVITY_PAGE_SIZE,

@@ -51,6 +51,11 @@ const rsvpLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 30, messageKey
 /** Opening RSVP links: looser, but stops link scanners piling up sessions. */
 const rsvpViewLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60, messageKey: 'errors.tooManyRsvps' });
 
+/** Inquiries sent through planners' public forms: a few per address per hour (each is a new lead). */
+const inquiryLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 10, messageKey: 'errors.tooManyInquiries' });
+/** Opening inquiry forms: looser, but stops link scanners piling up sessions. */
+const inquiryViewLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60, messageKey: 'errors.tooManyInquiries' });
+
 /** Music and photo searches call third-party APIs with quotas: 60 per address per 15 minutes. */
 const searchLimiter = createLimiter({
     windowMs: 15 * MINUTE,
@@ -76,5 +81,7 @@ export {
     inviteLimiter,
     rsvpLimiter,
     rsvpViewLimiter,
+    inquiryLimiter,
+    inquiryViewLimiter,
     searchLimiter
 };

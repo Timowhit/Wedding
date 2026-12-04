@@ -15,6 +15,38 @@
         </form>
     <%- include('partials/add-panel-end') %>
 
+    <section class="card" aria-labelledby="inquiry-form-heading">
+        <h2 class="card-title" id="inquiry-form-heading"><%= t('inquiryForm.heading') %></h2>
+        <% if (inquiryUrl) { %>
+            <p class="hint"><%= t('inquiryForm.onHint') %></p>
+            <% if (inquiryFull) { %><p class="notice"><%= t('inquiryForm.full', { count: inquiryLimit }) %></p><% } %>
+            <label for="inquiry-form-url"><%= t('inquiryForm.link') %></label>
+            <div class="rsvp-link__row">
+                <input type="text" id="inquiry-form-url" class="rsvp-link__url" readonly value="<%= inquiryUrl %>">
+                <button type="button" class="btn btn-secondary btn-small" data-copy="inquiry-form-url" data-copied-label="<%= t('action.copied') %>" hidden><%= t('action.copy') %></button>
+            </div>
+            <div class="form-actions">
+                <form method="post" action="/leads/form" class="inline-form" data-confirm="<%= t('inquiryForm.newLinkConfirm') %>">
+                    <%- include('partials/csrf-field') %>
+                    <input type="hidden" name="action" value="new">
+                    <button type="submit" class="btn btn-secondary btn-small"><%= t('inquiryForm.newLink') %></button>
+                </form>
+                <form method="post" action="/leads/form" class="inline-form">
+                    <%- include('partials/csrf-field') %>
+                    <input type="hidden" name="action" value="off">
+                    <button type="submit" class="btn btn-ghost btn-small"><%= t('inquiryForm.turnOff') %></button>
+                </form>
+            </div>
+        <% } else { %>
+            <p class="hint"><%= t('inquiryForm.offHint') %></p>
+            <form method="post" action="/leads/form" class="inline-form">
+                <%- include('partials/csrf-field') %>
+                <input type="hidden" name="action" value="on">
+                <button type="submit" class="btn btn-secondary"><%= t('inquiryForm.turnOn') %></button>
+            </form>
+        <% } %>
+    </section>
+
     <% if (!hasLeads) { %>
         <p class="empty-state"><span aria-hidden="true">💌</span> <%= t('leads.empty') %></p>
     <% } else { %>
@@ -29,6 +61,7 @@
                             <% leads.forEach((lead) => { %>
                                 <li class="lead-card<%= lead.due ? ' lead--due' : '' %>">
                                     <p class="item-name"><a href="/leads/<%= lead.id %>"><%= lead.name %></a></p>
+                                    <% if (lead.via_form) { %><p class="item-meta"><span class="tag"><%= t('leads.fromForm') %></span></p><% } %>
                                     <p class="item-meta">
                                         <% if (lead.wedding_date) { %><span><%= formatDate(lead.wedding_date) %></span><% } %>
                                         <% if (lead.guests) { %><span><%= lead.guests === 1 ? t('leads.guestsOne') : t('leads.guests', { count: lead.guests }) %></span><% } %>
