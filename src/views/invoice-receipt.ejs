@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<%- include('partials/offline-banner') %>
+<main id="main-content">
+    <p class="print-hide print-switch">
+        <a href="/invoices/<%= invoice.id %>"><%= t('invoices.backToInvoice') %></a>
+        <button type="button" class="btn btn-primary btn-small" data-print hidden><%= t('schedule.printNow') %></button>
+    </p>
+    <header class="page-header">
+        <h1><%= t(payment.kind === 'refund' ? 'invoices.refundNote' : 'invoices.receipt') %> <%= payment.receipt %></h1>
+        <p class="subtitle"><%= t('invoices.forInvoice', { number: invoice.label, title: invoice.title }) %></p>
+    </header>
+    <div class="invoice-parties">
+        <p><span class="hint"><%= t('invoices.from') %></span><br><strong><%= invoice.issuer_name || t('invoices.formerPlanner') %></strong><% if (invoice.issuer_email) { %><br><%= invoice.issuer_email %><% } %></p>
+        <p><span class="hint"><%= t('invoices.to') %></span><br><strong><%= wedding.name %></strong></p>
+    </div>
+    <dl class="invoice-totals">
+        <div><dt><%= t(payment.kind === 'refund' ? 'invoices.refunded' : 'invoices.received') %></dt><dd><%= formatCurrency(payment.amount) %></dd></div>
+        <div><dt><%= t('field.paid_on') %></dt><dd><%= formatDate(payment.received_on) %></dd></div>
+        <div><dt><%= t('field.method') %></dt><dd><%= t(`invoices.method.${payment.method}`) %></dd></div>
+        <% if (payment.note) { %><div><dt><%= t('field.note') %></dt><dd><%= payment.note %></dd></div><% } %>
+        <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(invoice.summary.balance) %></dd></div>
+    </dl>
+    <p class="hint"><%= t('invoices.receiptThanks') %></p>
+</main>
+</body>
+</html>

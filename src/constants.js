@@ -167,6 +167,16 @@ const MESSAGE_KINDS = Object.freeze(['email', 'follow_up', 'proposal']);
 const QUESTION_TYPES = Object.freeze(['short', 'long', 'choice']);
 const MAX_MESSAGES_PER_USER = 100;
 const MAX_QUESTIONNAIRES_PER_USER = 50;
+/** A planner's service packages (their library). */
+const MAX_PACKAGES_PER_USER = 50;
+/** Lines, installments and recorded payments per invoice. */
+const MAX_INVOICE_LINES = 50;
+const MAX_INVOICE_INSTALLMENTS = 24;
+const MAX_INVOICE_PAYMENTS = 100;
+/** How a planner was paid (or refunded); stored in invoice_payments.method. */
+const INVOICE_PAYMENT_METHODS = Object.freeze(['bank', 'card', 'check', 'cash', 'other']);
+/** A recorded payment adds to what the couple paid; a refund takes it back. */
+const INVOICE_PAYMENT_KINDS = Object.freeze(['payment', 'refund']);
 // Questionnaires sent to one wedding (each is a copy, with its answers).
 const MAX_SENT_QUESTIONNAIRES = 30;
 const MAX_QUESTIONS = 30;
@@ -273,7 +283,7 @@ const REMINDER_FREQUENCIES = Object.freeze(['daily', 'weekly']);
 /** Weekly summaries go out on this ISO weekday (1 = Monday), in APP_TIME_ZONE. */
 const REMINDER_WEEKLY_DAY = 1;
 /** What a summary can include, in the order the email lists them. */
-const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments', 'hotels']);
+const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments', 'hotels', 'invoices']);
 /** A wedding that ended longer ago than this stops appearing in summaries (unticked leftovers would repeat forever). */
 const REMINDER_PAST_WEDDING_DAYS = 30;
 /** Roles that get the daily summary for a wedding (a viewer can't act on anything). */
@@ -291,6 +301,7 @@ const ACTIVITY_SECTIONS = Object.freeze({
     checklist: 'nav.checklist',
     colors: 'nav.colors',
     contract: 'nav.vendors',
+    invoices: 'nav.invoices',
     dashboard: 'nav.dashboard',
     dayof: 'nav.schedule',
     decisions: 'nav.decisions',
@@ -376,6 +387,12 @@ export {
     QUESTION_TYPES,
     MAX_MESSAGES_PER_USER,
     MAX_QUESTIONNAIRES_PER_USER,
+    MAX_PACKAGES_PER_USER,
+    MAX_INVOICE_LINES,
+    MAX_INVOICE_INSTALLMENTS,
+    MAX_INVOICE_PAYMENTS,
+    INVOICE_PAYMENT_METHODS,
+    INVOICE_PAYMENT_KINDS,
     MAX_SENT_QUESTIONNAIRES,
     MAX_QUESTIONS,
     MAX_CHOICE_OPTIONS,

@@ -20,6 +20,8 @@ import {
     CUSTOM_PALETTE,
     CUSTOM_BACKGROUNDS,
     TASK_PRIORITIES,
+    INVOICE_PAYMENT_KINDS,
+    INVOICE_PAYMENT_METHODS,
     MESSAGE_KINDS,
     QUESTION_TYPES,
     FILE_KINDS,
@@ -92,6 +94,9 @@ const dynamicKeys = () => [
     ...['wedding', 'task', 'payment', 'decision', 'appointment', 'hotel', 'event'].map((k) => `calendar.kind.${k}`),
     ...['guest', 'vendor', 'task', 'decision', 'schedule', 'appointment'].map((k) => `search.kind.${k}`),
     ...['daily', 'weekly'].map((k) => `reminderFrequency.${k}`),
+    ...['paid', 'overdue', 'upcoming', 'void'].map((s) => `invoices.status.${s}`),
+    ...INVOICE_PAYMENT_KINDS.map((k) => `invoices.kind.${k}`),
+    ...INVOICE_PAYMENT_METHODS.map((m) => `invoices.method.${m}`),
     ...['solo', 'professional', 'agency'].flatMap((p) => [
         `billing.plan.${p}`,
         `billing.planFor.${p}`,

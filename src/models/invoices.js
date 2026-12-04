@@ -1,0 +1,295 @@
+import { MAX_INVOICE_INSTALLMENTS, MAX_INVOICE_LINES, MAX_INVOICE_PAYMENTS } from '../constants.js';
+import db, { withTransaction } from './db.js';
+
+/**
+ * Invoices a planner sends a wedding's clients. Every query is scoped by wedding_id; lines,
+ * installments and payments are reached only through an invoice of that wedding. Totals are
+ * worked out by summarizeInvoice (utils/invoices.js), never in SQL.
+ */
+
+const INVOICE_COLUMNS = `i.id, i.wedding_id, i.number, i.title, to_char(i.issued_on, 'YYYY-MM-DD') AS issued_on,
+    i.notes, i.voided_at, i.void_reason, i.issuer_id,
+    COALESCE(NULLIF(u.business_name, ''), u.display_name) AS issuer_name, u.email AS issuer_email`;
+
+/** Loads the lines, installments and payments of the given invoices and attaches them. */
+const attachItems = async (invoices, client = db) => {
+    if (invoices.length === 0) return invoices;
+    const ids = invoices.map((invoice) => invoice.id);
+    const [lines, installments, payments] = await Promise.all([
+        client.query(
+            `SELECT id, invoice_id, description, quantity, unit_price FROM invoice_lines
+             WHERE invoice_id = ANY($1) ORDER BY created_at, id;`,
+            [ids]
+        ),
+        client.query(
+            `SELECT id, invoice_id, label, amount, to_char(due_on, 'YYYY-MM-DD') AS due_on FROM invoice_installments
+             WHERE invoice_id = ANY($1) ORDER BY due_on, created_at, id;`,
+            [ids]
+        ),
+        client.query(
+            `SELECT id, invoice_id, receipt_no, kind, amount, to_char(received_on, 'YYYY-MM-DD') AS received_on,
+                    method, note
+             FROM invoice_payments WHERE invoice_id = ANY($1) ORDER BY received_on, receipt_no;`,
+            [ids]
+        )
+    ]);
+    const of = (rows, id) => rows.filter((row) => row.invoice_id === id);
+    return invoices.map((invoice) => ({
+        ...invoice,
+        voided: invoice.voided_at !== null,
+        lines: of(lines.rows, invoice.id),
+        installments: of(installments.rows, invoice.id),
+        payments: of(payments.rows, invoice.id)
+    }));
+};
+
+/**
+ * A wedding's invoices, newest first, each with its lines, installments and payments.
+ * @param {string} weddingId
+ * @returns {Promise<Array<Object>>}
+ */
+const findInvoices = async (weddingId) => {
+    const result = await db.query(
+        `SELECT ${INVOICE_COLUMNS} FROM invoices i LEFT JOIN users u ON u.id = i.issuer_id
+         WHERE i.wedding_id = $1 ORDER BY i.issued_on DESC, i.number DESC;`,
+        [weddingId]
+    );
+    return attachItems(result.rows);
+};
+
+/**
+ * One invoice of the wedding with its items and the issuing planner's business name.
+ * @param {string} id
+ * @param {string} weddingId
+ * @returns {Promise<Object|null>}
+ */
+const findInvoice = async (id, weddingId) => {
+    const result = await db.query(
+        `SELECT ${INVOICE_COLUMNS} FROM invoices i LEFT JOIN users u ON u.id = i.issuer_id
+         WHERE i.id = $1 AND i.wedding_id = $2;`,
+        [id, weddingId]
+    );
+    const [invoice] = await attachItems(result.rows);
+    return invoice ?? null;
+};
+
+/**
+ * Who issues a wedding's invoices: its owner when that is a planner account (assistants and the
+ * couple's own accounts never issue in their own name). Null when the owner is not a planner.
+ * @param {string} weddingId
+ * @returns {Promise<string|null>} The issuing planner's user id.
+ */
+const findInvoiceIssuer = async (weddingId) => {
+    const result = await db.query(
+        `SELECT u.id FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+         WHERE wm.wedding_id = $1 AND wm.role = 'owner' AND u.account_type = 'planner';`,
+        [weddingId]
+    );
+    return result.rows[0]?.id ?? null;
+};
+
+/**
+ * Creates an invoice numbered from the issuing planner's own sequence, with a first line (from a
+ * package) if given. The planner's row is locked while the number is taken, so two invoices
+ * never share one.
+ * @param {string} weddingId
+ * @param {string} issuerId
+ * @param {{title: string, issuedOn: string, notes: string|null, line: {description: string, quantity: number, unitPrice: number}|null}} invoice
+ * @returns {Promise<{id: string, number: number}>}
+ */
+const createInvoice = (weddingId, issuerId, { title, issuedOn, notes, line }) =>
+    withTransaction(async (client) => {
+        const counter = await client.query(
+            `UPDATE users SET next_invoice_number = next_invoice_number + 1 WHERE id = $1
+             RETURNING next_invoice_number - 1 AS number;`,
+            [issuerId]
+        );
+        const { number } = counter.rows[0];
+        const created = await client.query(
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, notes)
+             VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;`,
+            [weddingId, issuerId, number, title, issuedOn, notes]
+        );
+        const { id } = created.rows[0];
+        if (line) {
+            await client.query(
+                `INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES ($1, $2, $3, $4);`,
+                [id, line.description, line.quantity, line.unitPrice]
+            );
+        }
+        return { id, number };
+    });
+
+/**
+ * Changes an open invoice's title, date and notes.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {{title: string, issuedOn: string, notes: string|null}} invoice
+ * @returns {Promise<boolean>} False when it is missing or void.
+ */
+const updateInvoice = async (id, weddingId, { title, issuedOn, notes }) => {
+    const result = await db.query(
+        `UPDATE invoices SET title = $3, issued_on = $4, notes = $5, updated_at = NOW()
+         WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL;`,
+        [id, weddingId, title, issuedOn, notes]
+    );
+    return result.rowCount > 0;
+};
+
+// An item is added only to an open invoice of this wedding, and only below its limit.
+const OPEN_INVOICE = `EXISTS (SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL)`;
+
+/**
+ * @param {string} invoiceId
+ * @param {string} weddingId
+ * @param {{description: string, quantity: number, unitPrice: number}} line
+ * @returns {Promise<boolean>} False when the invoice is missing, void or full.
+ */
+const addInvoiceLine = async (invoiceId, weddingId, { description, quantity, unitPrice }) => {
+    const result = await db.query(
+        `INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price)
+         SELECT $1, $3, $4, $5
+         WHERE ${OPEN_INVOICE} AND (SELECT COUNT(*) FROM invoice_lines WHERE invoice_id = $1) < $6;`,
+        [invoiceId, weddingId, description, quantity, unitPrice, MAX_INVOICE_LINES]
+    );
+    return result.rowCount > 0;
+};
+
+/**
+ * @param {string} invoiceId
+ * @param {string} weddingId
+ * @param {{label: string, amount: number, dueOn: string}} installment
+ * @returns {Promise<boolean>} False when the invoice is missing, void or full.
+ */
+const addInstallment = async (invoiceId, weddingId, { label, amount, dueOn }) => {
+    const result = await db.query(
+        `INSERT INTO invoice_installments (invoice_id, label, amount, due_on)
+         SELECT $1, $3, $4, $5
+         WHERE ${OPEN_INVOICE} AND (SELECT COUNT(*) FROM invoice_installments WHERE invoice_id = $1) < $6;`,
+        [invoiceId, weddingId, label, amount, dueOn, MAX_INVOICE_INSTALLMENTS]
+    );
+    return result.rowCount > 0;
+};
+
+/**
+ * Records a payment received (or a refund given), numbered for its receipt. Refunds are also
+ * recorded on a void invoice, since a cancelled wedding is when money goes back.
+ * @param {string} invoiceId
+ * @param {string} weddingId
+ * @param {{kind: 'payment'|'refund', amount: number, receivedOn: string, method: string, note: string|null}} payment
+ * @returns {Promise<{id: string, receiptNo: number}|null>} Null when the invoice is missing,
+ *   full, or void (for a payment).
+ */
+const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, method, note }) =>
+    withTransaction(async (client) => {
+        const invoice = await client.query(
+            `SELECT voided_at FROM invoices WHERE id = $1 AND wedding_id = $2 FOR UPDATE;`,
+            [invoiceId, weddingId]
+        );
+        const row = invoice.rows[0];
+        if (!row || (row.voided_at && kind === 'payment')) return null;
+        const existing = await client.query(`SELECT COUNT(*)::int AS n FROM invoice_payments WHERE invoice_id = $1;`, [
+            invoiceId
+        ]);
+        if (existing.rows[0].n >= MAX_INVOICE_PAYMENTS) return null;
+        // The invoice's own counter, so a deleted payment's receipt number is never given out again.
+        const counter = await client.query(
+            `UPDATE invoices SET next_receipt_no = next_receipt_no + 1 WHERE id = $1
+             RETURNING next_receipt_no - 1 AS receipt_no;`,
+            [invoiceId]
+        );
+        const receiptNo = counter.rows[0].receipt_no;
+        const created = await client.query(
+            `INSERT INTO invoice_payments (invoice_id, receipt_no, kind, amount, received_on, method, note)
+             VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id;`,
+            [invoiceId, receiptNo, kind, amount, receivedOn, method, note]
+        );
+        return { id: created.rows[0].id, receiptNo };
+    });
+
+/** Builds a delete for one kind of item, reached through an invoice of the wedding. */
+const deleteItem = (table) => async (itemId, invoiceId, weddingId) => {
+    const result = await db.query(
+        `DELETE FROM ${table} t USING invoices i
+         WHERE t.id = $1 AND t.invoice_id = $2 AND i.id = t.invoice_id AND i.wedding_id = $3
+           AND i.voided_at IS NULL;`,
+        [itemId, invoiceId, weddingId]
+    );
+    return result.rowCount > 0;
+};
+
+/**
+ * Removes a line, an installment or a recorded payment (a mistake), on an open invoice only.
+ * @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<boolean>}
+ */
+const deleteInvoiceLine = deleteItem('invoice_lines');
+/** @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<boolean>} */
+const deleteInstallment = deleteItem('invoice_installments');
+/** @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<boolean>} */
+const deleteInvoicePayment = deleteItem('invoice_payments');
+
+/**
+ * Voids an invoice (a cancelled booking): it then owes nothing and changes no more, but stays on
+ * record with its payments, and refunds can still be recorded.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {string|null} reason
+ * @returns {Promise<boolean>}
+ */
+const voidInvoice = async (id, weddingId, reason) => {
+    const result = await db.query(
+        `UPDATE invoices SET voided_at = NOW(), void_reason = $3, updated_at = NOW()
+         WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL;`,
+        [id, weddingId, reason]
+    );
+    return result.rowCount > 0;
+};
+
+/**
+ * Deletes an invoice that has no recorded payments (one with payments is voided instead, so the
+ * record of money received is kept).
+ * @param {string} id
+ * @param {string} weddingId
+ * @returns {Promise<'deleted'|'has-payments'|'missing'>}
+ */
+const deleteInvoice = async (id, weddingId) => {
+    const result = await db.query(
+        `DELETE FROM invoices i WHERE i.id = $1 AND i.wedding_id = $2
+           AND NOT EXISTS (SELECT 1 FROM invoice_payments p WHERE p.invoice_id = i.id);`,
+        [id, weddingId]
+    );
+    if (result.rowCount > 0) return 'deleted';
+    const exists = await db.query(`SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2;`, [id, weddingId]);
+    return exists.rowCount > 0 ? 'has-payments' : 'missing';
+};
+
+/**
+ * Open invoices of the given weddings with their items, for the reminder emails.
+ * @param {string[]} weddingIds
+ * @returns {Promise<Array<Object>>}
+ */
+const findOpenInvoicesFor = async (weddingIds) => {
+    const result = await db.query(
+        `SELECT ${INVOICE_COLUMNS} FROM invoices i LEFT JOIN users u ON u.id = i.issuer_id
+         WHERE i.wedding_id = ANY($1) AND i.voided_at IS NULL ORDER BY i.number;`,
+        [weddingIds]
+    );
+    return attachItems(result.rows);
+};
+
+export {
+    findInvoiceIssuer,
+    findInvoices,
+    findInvoice,
+    createInvoice,
+    updateInvoice,
+    addInvoiceLine,
+    addInstallment,
+    addInvoicePayment,
+    deleteInvoiceLine,
+    deleteInstallment,
+    deleteInvoicePayment,
+    voidInvoice,
+    deleteInvoice,
+    findOpenInvoicesFor
+};

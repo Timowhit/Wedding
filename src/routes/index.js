@@ -126,6 +126,7 @@ import {
     loadActiveWedding,
     loadOptionalWedding,
     requireDecisionRight,
+    requireInvoiceRight,
     ownVendorOnly,
     refuseVendor,
     requireEditor,
@@ -188,14 +189,18 @@ import {
 import {
     processAnswers,
     processDeleteMessage,
+    processDeletePackage,
     processDeleteQuestionnaire,
     processDeleteSent,
     processEditMessage,
+    processEditPackage,
     processEditQuestionnaire,
     processNewMessage,
+    processNewPackage,
     processNewQuestionnaire,
     processSendQuestionnaire,
     showEditMessage,
+    showEditPackage,
     showEditQuestionnaire,
     showLibrary,
     showNewQuestionnaire,
@@ -203,6 +208,22 @@ import {
     showSentQuestionnaire,
     showUseMessage
 } from '../controllers/library.js';
+import {
+    processDeleteInstallment,
+    processDeleteInvoice,
+    processDeleteLine,
+    processDeletePayment as processDeleteInvoicePayment,
+    processEditInvoice,
+    processNewInstallment,
+    processNewInvoice,
+    processNewLine,
+    processNewPayment as processNewInvoicePayment,
+    processVoid,
+    showInvoice,
+    showInvoicePrint,
+    showInvoices,
+    showReceipt
+} from '../controllers/invoices.js';
 import { downloadFile, processDeleteFile, processUpload, showFiles } from '../controllers/files.js';
 import { parseUpload, verifyUploadCsrf } from '../middleware/upload.js';
 import { processArchive, processWrapUpTasks } from '../controllers/wrapup.js';
@@ -531,6 +552,11 @@ router.get('/library/messages/:id/edit', account, showEditMessage);
 router.post('/library/messages/:id/edit', account, processEditMessage);
 router.post('/library/messages/:id/delete', account, processDeleteMessage);
 router.get('/library/messages/:id/use', editor, showUseMessage);
+// Service packages are a planner's own (the planner chain: a lapsed plan changes nothing).
+router.post('/library/packages', planner, processNewPackage);
+router.get('/library/packages/:id/edit', planner, showEditPackage);
+router.post('/library/packages/:id/edit', planner, processEditPackage);
+router.post('/library/packages/:id/delete', planner, processDeletePackage);
 router.get('/library/questionnaires/new', account, showNewQuestionnaire);
 router.post('/library/questionnaires', account, processNewQuestionnaire);
 router.get('/library/questionnaires/:id/edit', account, showEditQuestionnaire);
@@ -555,6 +581,25 @@ router.post('/calendar/sync', account, requireRealAccount, processCalendarSync);
 router.get('/search', account, searchLimiter, showSearch);
 router.post('/templates/:id/rename', account, processRenameTemplate);
 router.post('/templates/:id/delete', account, processDeleteTemplate);
+
+/* Invoices (planner weddings only): the planner side manages them, the couple reads them, and
+   anyone else gets a 404 (see invoicePermissions). ------------------------------------------- */
+const invoiceReader = [...member, requireInvoiceRight('view')];
+const invoiceManager = [...member, requireInvoiceRight('manage')];
+router.get('/invoices', invoiceReader, showInvoices);
+router.post('/invoices', invoiceManager, processNewInvoice);
+router.get('/invoices/:id', invoiceReader, showInvoice);
+router.get('/invoices/:id/print', invoiceReader, showInvoicePrint);
+router.get('/invoices/:id/payments/:pid/receipt', invoiceReader, showReceipt);
+router.post('/invoices/:id/edit', invoiceManager, processEditInvoice);
+router.post('/invoices/:id/lines', invoiceManager, processNewLine);
+router.post('/invoices/:id/lines/:lineId/delete', invoiceManager, processDeleteLine);
+router.post('/invoices/:id/installments', invoiceManager, processNewInstallment);
+router.post('/invoices/:id/installments/:iid/delete', invoiceManager, processDeleteInstallment);
+router.post('/invoices/:id/payments', invoiceManager, processNewInvoicePayment);
+router.post('/invoices/:id/payments/:pid/delete', invoiceManager, processDeleteInvoicePayment);
+router.post('/invoices/:id/void', invoiceManager, processVoid);
+router.post('/invoices/:id/delete', invoiceManager, processDeleteInvoice);
 
 /* Vendor payments --------------------------------------------------------------------------------- */
 router.get('/payments/:id/edit', editor, showEditPayment);

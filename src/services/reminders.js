@@ -12,7 +12,8 @@ const GROUP_HEADINGS = Object.freeze({
     appointments: 'reminders.appointments',
     hotels: 'reminders.hotels',
     tasks: 'reminders.tasks',
-    decisions: 'reminders.decisions'
+    decisions: 'reminders.decisions',
+    invoices: 'reminders.invoices'
 });
 
 const appUrl = () => (process.env.APP_URL || 'http://localhost:3000').replace(/\/+$/, '');
@@ -54,6 +55,16 @@ const linesFor = (wedding, t, lang) => [
         group: 'decisions',
         overdue: false,
         text: t(d.status === 'open' ? 'reminders.decisionOpen' : 'reminders.decisionSentBack', { title: d.title })
+    })),
+    ...(wedding.invoices ?? []).map((item) => ({
+        group: 'invoices',
+        overdue: item.overdue,
+        text: t('reminders.invoiceLine', {
+            number: item.number,
+            label: item.label,
+            amount: formatCurrency(item.owed, lang),
+            date: formatDate(item.due_on, lang)
+        })
     }))
 ];
 

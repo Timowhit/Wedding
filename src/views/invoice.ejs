@@ -1,0 +1,179 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<% const open = !invoice.voided; const manage = canManageInvoices; %>
+
+<main id="main-content">
+    <p class="back-link"><a href="/invoices"><%= t('invoices.back') %></a></p>
+    <header class="page-header">
+        <h1><%= invoice.label %> · <%= invoice.title %></h1>
+        <p class="subtitle"><a href="/invoices/<%= invoice.id %>/print"><%= t('invoices.printable') %></a></p>
+    </header>
+    <%- include('partials/flash') %>
+
+    <%- include('partials/invoice-document', { invoice, editable: manage && open }) %>
+
+    <% if (manage && open) { %>
+        <%- include('partials/add-panel-start', { id: 'add-line', labelKey: 'invoices.addLine', open: forms.line.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: forms.line.errors, id: 'line-errors' }) %>
+            <form method="post" action="/invoices/<%= invoice.id %>/lines" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field field--wide">
+                    <label for="line-description"><%= t('field.description') %></label>
+                    <input type="text" id="line-description" name="description" required maxlength="<%= limits.lineDescription %>" value="<%= forms.line.values.description %>"
+                           <%- fieldState(forms.line.errors, 'description', 'line-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="line-quantity"><%= t('field.quantity') %></label>
+                    <input type="text" inputmode="decimal" id="line-quantity" name="quantity" required maxlength="9" value="<%= forms.line.values.quantity %>"
+                           <%- fieldState(forms.line.errors, 'quantity', 'line-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="line-price"><%= t('field.unit_price') %></label>
+                    <input type="text" inputmode="decimal" id="line-price" name="unit_price" required maxlength="13" value="<%= forms.line.values.unit_price %>"
+                           <%- fieldState(forms.line.errors, 'unit_price', 'line-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('invoices.addLine') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+
+        <%- include('partials/add-panel-start', { id: 'add-installment', labelKey: 'invoices.addInstallment', open: forms.installment.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: forms.installment.errors, id: 'installment-errors' }) %>
+            <form method="post" action="/invoices/<%= invoice.id %>/installments" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="installment-label"><%= t('field.label') %></label>
+                    <input type="text" id="installment-label" name="label" required maxlength="<%= limits.installmentLabel %>" value="<%= forms.installment.values.label %>"
+                           placeholder="<%= t('invoices.installmentPlaceholder') %>" <%- fieldState(forms.installment.errors, 'label', 'installment-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="installment-amount"><%= t('field.amount') %></label>
+                    <input type="text" inputmode="decimal" id="installment-amount" name="amount" required maxlength="13" value="<%= forms.installment.values.amount %>"
+                           <%- fieldState(forms.installment.errors, 'amount', 'installment-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="installment-due"><%= t('field.due_on') %></label>
+                    <input type="date" id="installment-due" name="due_on" required min="1900-01-01" max="2100-12-31" value="<%= forms.installment.values.due_on %>"
+                           <%- fieldState(forms.installment.errors, 'due_on', 'installment-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('invoices.addInstallment') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+    <% } %>
+
+    <section aria-labelledby="payments-heading">
+        <h2 class="section-heading" id="payments-heading"><%= t('invoices.payments') %></h2>
+        <% if (invoice.payments.length === 0) { %>
+            <p class="hint"><%= t('invoices.noPayments') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% invoice.payments.forEach((payment) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= t(`invoices.kind.${payment.kind}`) %> · <%= formatCurrency(payment.amount) %></p>
+                            <p class="item-meta"><%= payment.receipt %> · <%= formatShortDate(payment.received_on) %> · <%= t(`invoices.method.${payment.method}`) %><% if (payment.note) { %> · <%= payment.note %><% } %></p>
+                            <div class="row-actions">
+                                <a class="link-action" href="/invoices/<%= invoice.id %>/payments/<%= payment.id %>/receipt" aria-label="<%= t('invoices.receiptNamed', { number: payment.receipt }) %>"><%= t(payment.kind === 'refund' ? 'invoices.refundNote' : 'invoices.receipt') %></a>
+                                <% if (manage && open) { %>
+                                    <form method="post" action="/invoices/<%= invoice.id %>/payments/<%= payment.id %>/delete" data-confirm="<%= t('invoices.confirmDeleteItem', { name: payment.receipt }) %>">
+                                        <%- include('partials/csrf-field') %>
+                                        <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: payment.receipt }) %>"><%= t('action.delete') %></button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+
+        <% if (manage) { %>
+            <%- include('partials/add-panel-start', { id: 'record-payment', labelKey: open ? 'invoices.recordPayment' : 'invoices.recordRefund', open: forms.payment.errors.length > 0 }) %>
+                <%- include('partials/form-errors', { errors: forms.payment.errors, id: 'payment-errors' }) %>
+                <form method="post" action="/invoices/<%= invoice.id %>/payments" class="form-grid">
+                    <%- include('partials/csrf-field') %>
+                    <div class="field">
+                        <label for="payment-kind"><%= t('field.kind') %></label>
+                        <select id="payment-kind" name="kind" <%- fieldState(forms.payment.errors, 'kind', 'payment-errors') %>>
+                            <% kinds.filter((kind) => open || kind === 'refund').forEach((kind) => { %>
+                                <option value="<%= kind %>" <%= kind === forms.payment.values.kind ? 'selected' : '' %>><%= t(`invoices.kind.${kind}`) %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="payment-amount"><%= t('field.amount') %></label>
+                        <input type="text" inputmode="decimal" id="payment-amount" name="amount" required maxlength="13" value="<%= forms.payment.values.amount %>"
+                               <%- fieldState(forms.payment.errors, 'amount', 'payment-errors') %>>
+                    </div>
+                    <div class="field">
+                        <label for="payment-received"><%= t('field.paid_on') %></label>
+                        <input type="date" id="payment-received" name="received_on" required min="1900-01-01" max="2100-12-31" value="<%= forms.payment.values.received_on %>"
+                               <%- fieldState(forms.payment.errors, 'received_on', 'payment-errors') %>>
+                    </div>
+                    <div class="field">
+                        <label for="payment-method"><%= t('field.method') %></label>
+                        <select id="payment-method" name="method" <%- fieldState(forms.payment.errors, 'method', 'payment-errors') %>>
+                            <% methods.forEach((method) => { %>
+                                <option value="<%= method %>" <%= method === forms.payment.values.method ? 'selected' : '' %>><%= t(`invoices.method.${method}`) %></option>
+                            <% }); %>
+                        </select>
+                    </div>
+                    <div class="field field--wide">
+                        <label for="payment-note"><%= t('field.note') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="payment-note" name="note" maxlength="<%= limits.paymentNote %>" value="<%= forms.payment.values.note %>"
+                               <%- fieldState(forms.payment.errors, 'note', 'payment-errors') %>>
+                    </div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('invoices.record') %></button></div>
+                </form>
+            <%- include('partials/add-panel-end') %>
+        <% } %>
+    </section>
+
+    <% if (manage && open) { %>
+        <section class="card" aria-labelledby="invoice-details-heading">
+            <h2 class="card-title" id="invoice-details-heading"><%= t('invoices.details') %></h2>
+            <%- include('partials/form-errors', { errors: forms.edit.errors, id: 'edit-errors' }) %>
+            <form method="post" action="/invoices/<%= invoice.id %>/edit" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="edit-title"><%= t('field.invoiceTitle') %></label>
+                    <input type="text" id="edit-title" name="title" required maxlength="<%= limits.title %>" value="<%= forms.edit.values.title %>"
+                           <%- fieldState(forms.edit.errors, 'title', 'edit-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="edit-issued"><%= t('field.issued_on') %></label>
+                    <input type="date" id="edit-issued" name="issued_on" required min="1900-01-01" max="2100-12-31" value="<%= forms.edit.values.issued_on %>"
+                           <%- fieldState(forms.edit.errors, 'issued_on', 'edit-errors') %>>
+                </div>
+                <div class="field field--wide">
+                    <label for="edit-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <textarea id="edit-notes" name="notes" rows="2" maxlength="<%= limits.notes %>"
+                              <%- fieldState(forms.edit.errors, 'notes', 'edit-errors') %>><%= forms.edit.values.notes %></textarea>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('action.save') %></button></div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="invoice-close-heading">
+            <h2 class="card-title" id="invoice-close-heading"><%= t('invoices.closeHeading') %></h2>
+            <p class="hint"><%= t('invoices.voidHint') %></p>
+            <%- include('partials/form-errors', { errors: forms.void.errors, id: 'void-errors' }) %>
+            <form method="post" action="/invoices/<%= invoice.id %>/void" class="form-grid" data-confirm="<%= t('invoices.confirmVoid', { number: invoice.label }) %>">
+                <%- include('partials/csrf-field') %>
+                <div class="field field--wide">
+                    <label for="void-reason"><%= t('field.reason') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="text" id="void-reason" name="reason" maxlength="<%= limits.voidReason %>" value="<%= forms.void.values.reason %>"
+                           <%- fieldState(forms.void.errors, 'reason', 'void-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-secondary"><%= t('invoices.void') %></button></div>
+            </form>
+            <% if (invoice.payments.length === 0) { %>
+                <form method="post" action="/invoices/<%= invoice.id %>/delete" data-confirm="<%= t('invoices.confirmDelete', { number: invoice.label }) %>">
+                    <%- include('partials/csrf-field') %>
+                    <button type="submit" class="btn btn-ghost btn-danger"><%= t('invoices.delete') %></button>
+                </form>
+            <% } %>
+        </section>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

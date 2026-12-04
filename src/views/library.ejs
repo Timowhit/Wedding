@@ -44,6 +44,42 @@
         </section>
     <% }); %>
 
+    <% if (isPlanner) { %>
+    <section aria-labelledby="packages-heading">
+        <h2 class="section-heading" id="packages-heading"><%= t('packages.heading') %></h2>
+        <p class="hint"><%= t('packages.intro') %></p>
+        <%- include('partials/add-panel-start', { id: 'add-package', labelKey: 'packages.add', open: packageForm.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: packageForm.errors, id: 'package-errors' }) %>
+            <form method="post" action="/library/packages" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/package-fields', { values: packageForm.values, errors: packageForm.errors, errorsId: 'package-errors', limits: packageLimits }) %>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('packages.save') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+        <% if (packages.length === 0) { %>
+            <p class="hint"><%= t('packages.empty') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% packages.forEach((pkg) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= pkg.name %> · <%= formatCurrency(pkg.price) %></p>
+                            <% if (pkg.description) { %><p class="item-meta"><%= pkg.description %></p><% } %>
+                            <div class="row-actions">
+                                <a class="link-action" href="/library/packages/<%= pkg.id %>/edit" aria-label="<%= t('action.editNamed', { name: pkg.name }) %>"><%= t('action.edit') %></a>
+                                <form method="post" action="/library/packages/<%= pkg.id %>/delete" data-confirm="<%= t('library.confirmDelete', { name: pkg.name }) %>">
+                                    <%- include('partials/csrf-field') %>
+                                    <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: pkg.name }) %>"><%= t('action.delete') %></button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
+    <% } %>
+
     <section aria-labelledby="questionnaires-heading">
         <h2 class="section-heading" id="questionnaires-heading"><%= t('library.questionnaires') %></h2>
         <p><a class="btn btn-secondary btn-small" href="/library/questionnaires/new"><%= t('library.newQuestionnaire') %></a></p>

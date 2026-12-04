@@ -1,0 +1,16 @@
+<%# Usage: include('partials/package-fields', { values, errors, errorsId, limits }) %>
+<div class="field">
+    <label for="package-name"><%= t('field.name') %></label>
+    <input type="text" id="package-name" name="name" required maxlength="<%= limits.packageName %>" value="<%= values.name %>"
+           placeholder="<%= t('packages.namePlaceholder') %>" <%- fieldState(errors, 'name', errorsId) %>>
+</div>
+<div class="field">
+    <label for="package-price"><%= t('field.price') %></label>
+    <input type="text" inputmode="decimal" id="package-price" name="price" required maxlength="13" value="<%= values.price %>"
+           <%- fieldState(errors, 'price', errorsId) %>>
+</div>
+<div class="field field--wide">
+    <label for="package-description"><%= t('field.description') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <textarea id="package-description" name="description" rows="3" maxlength="<%= limits.packageDescription %>"
+              <%- fieldState(errors, 'description', errorsId) %>><%= values.description %></textarea>
+</div>

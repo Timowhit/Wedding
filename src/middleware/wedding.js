@@ -21,6 +21,20 @@ const decisionPermissions = (wedding) => {
 };
 
 /**
+ * Who sees and who changes a wedding's invoices. Only planner weddings have them: the planner
+ * side (owner and editors, not the clients) manages them, the couple (clients) read them, and a
+ * planner whose plan ended (demoted to viewer, `planLapsed`) still reads them. Other viewers and
+ * vendors never see them.
+ * @param {{role: string, planner_managed: boolean, planLapsed?: boolean}} wedding
+ * @returns {{canView: boolean, canManage: boolean}}
+ */
+const invoicePermissions = (wedding) => {
+    if (!wedding?.planner_managed) return { canView: false, canManage: false };
+    const canManage = (ROLE_RANK[wedding.role] ?? 0) >= ROLE_RANK.editor && wedding.role !== 'client';
+    return { canView: canManage || wedding.role === 'client' || wedding.planLapsed === true, canManage };
+};
+
+/**
  * Finds the user's active wedding: the one remembered in the session if they are still a member,
  * otherwise their first. Re-checked against wedding_members on every request, so removing
  * someone takes effect immediately.
@@ -67,6 +81,9 @@ const exposeWedding = (req, res, foundWedding, weddings) => {
     res.locals.isPlannerWedding = wedding?.planner_managed === true;
     res.locals.canAskDecisions = decisions.canAsk;
     res.locals.canAnswerDecisions = decisions.canAnswer;
+    const invoices = wedding ? invoicePermissions(wedding) : { canView: false, canManage: false };
+    res.locals.canViewInvoices = invoices.canView;
+    res.locals.canManageInvoices = invoices.canManage;
 };
 
 /**
@@ -142,6 +159,24 @@ const requireDecisionRight = (action) => {
     };
 };
 
+/**
+ * Builds middleware for invoices (see invoicePermissions). Someone who may not see them gets a 404,
+ * as if the page did not exist; someone who may see but not manage them is sent back to the
+ * invoice with a message (a lapsed planner is told why).
+ * @param {'view'|'manage'} action
+ * @returns {import('express').RequestHandler}
+ */
+const requireInvoiceRight = (action) => {
+    if (action !== 'view' && action !== 'manage') throw new Error('requireInvoiceRight needs "view" or "manage"');
+    return (req, res, next) => {
+        const rights = invoicePermissions(req.wedding);
+        if (!rights.canView) return next('router');
+        if (action === 'view' || rights.canManage) return next();
+        setFlash(req, 'error', req.wedding.planLapsed ? 'billing.readOnlyWedding' : 'invoices.cannotManage');
+        res.redirect(req.params.id ? `/invoices/${req.params.id}` : '/invoices');
+    };
+};
+
 const requireEditor = requireWeddingRole('editor');
 const requireOwner = requireWeddingRole('owner');
 
@@ -179,6 +214,8 @@ const requireEditorOrVendor = (req, res, next) => {
 export {
     ROLE_RANK,
     decisionPermissions,
+    invoicePermissions,
+    requireInvoiceRight,
     loadActiveWedding,
     loadOptionalWedding,
     requireWeddingRole,

@@ -1,0 +1,77 @@
+/**
+ * Invoice arithmetic, kept pure so the invoice page, the printable copies and the reminder emails
+ * all agree. Amounts arrive as NUMERIC strings from PostgreSQL and are added in whole cents, so
+ * 3 × 33.33 is 99.99 and not 99.98999.
+ */
+
+const CENTS = 100;
+const NUMBER_DIGITS = 4;
+
+const toCents = (value) => Math.round(Number(value) * CENTS);
+const toAmount = (cents) => cents / CENTS;
+const lineCents = (line) => Math.round(Number(line.quantity) * toCents(line.unit_price));
+
+/**
+ * What one invoice line comes to (quantity × price of one), rounded to the cent.
+ * @param {{quantity: string|number, unit_price: string|number}} line
+ * @returns {number}
+ */
+const lineAmount = (line) => toAmount(lineCents(line));
+
+/**
+ * Totals for an invoice and the state of each installment. Payments (net of refunds) are applied
+ * to installments in due-date order, so the earliest is settled first; an installment past its
+ * due date that is not fully covered is overdue. A voided invoice owes nothing.
+ * @param {{lines: Array<{quantity: string|number, unit_price: string|number}>, installments: Array<{id: string, amount: string|number, due_on: string|Date, position?: number}>, payments: Array<{kind: 'payment'|'refund', amount: string|number}>, voided: boolean}} invoice
+ * @param {string} today - YYYY-MM-DD (todayIso()).
+ * @returns {{total: number, paid: number, balance: number, scheduled: number, unscheduled: number, overdue: number, nextDue: Object|null, schedule: Array<Object>}}
+ *   Each schedule item is the installment plus `status` ('paid'|'overdue'|'upcoming'|'void'), `owed` and `partlyPaid`.
+ */
+const summarizeInvoice = ({ lines, installments, payments, voided }, today) => {
+    const total = lines.reduce((sum, line) => sum + lineCents(line), 0);
+    const paid = payments.reduce(
+        (sum, payment) => sum + (payment.kind === 'refund' ? -1 : 1) * toCents(payment.amount),
+        0
+    );
+    const isoDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value));
+
+    let left = Math.max(paid, 0);
+    let overdue = 0;
+    const schedule = [...installments]
+        .sort((a, b) => isoDate(a.due_on).localeCompare(isoDate(b.due_on)) || (a.position ?? 0) - (b.position ?? 0))
+        .map((installment) => {
+            const amount = toCents(installment.amount);
+            const applied = Math.min(amount, left);
+            left -= applied;
+            const owed = voided ? 0 : amount - applied;
+            let status = 'upcoming';
+            if (voided) status = 'void';
+            else if (owed === 0) status = 'paid';
+            else if (isoDate(installment.due_on) < today) status = 'overdue';
+            if (status === 'overdue') overdue += owed;
+            return { ...installment, status, owed: toAmount(owed), partlyPaid: applied > 0 && owed > 0 };
+        });
+    const scheduled = installments.reduce((sum, installment) => sum + toCents(installment.amount), 0);
+
+    return {
+        total: toAmount(total),
+        paid: toAmount(paid),
+        balance: voided ? 0 : toAmount(total - paid),
+        scheduled: toAmount(scheduled),
+        unscheduled: toAmount(total - scheduled),
+        overdue: toAmount(overdue),
+        nextDue: schedule.find((item) => item.status === 'overdue' || item.status === 'upcoming') ?? null,
+        schedule
+    };
+};
+
+/**
+ * How an invoice (and one of its receipts) is numbered on screen and on paper.
+ * @param {number} number - The planner's invoice number.
+ * @param {number} [receipt] - The payment's number within the invoice, for a receipt.
+ * @returns {string} e.g. INV-0007, or INV-0007-R2.
+ */
+const invoiceNumberLabel = (number, receipt) =>
+    `INV-${String(number).padStart(NUMBER_DIGITS, '0')}${receipt ? `-R${receipt}` : ''}`;
+
+export { summarizeInvoice, lineAmount, invoiceNumberLabel };

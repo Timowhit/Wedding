@@ -1,0 +1,259 @@
+import { INVOICE_PAYMENT_KINDS, INVOICE_PAYMENT_METHODS } from '../constants.js';
+import {
+    addInstallment,
+    addInvoiceLine,
+    addInvoicePayment,
+    createInvoice,
+    deleteInstallment,
+    deleteInvoice,
+    deleteInvoiceLine,
+    deleteInvoicePayment,
+    findInvoice,
+    findInvoiceIssuer,
+    findInvoices,
+    updateInvoice,
+    voidInvoice
+} from '../models/invoices.js';
+import { findPackage, findPackages } from '../models/packages.js';
+import { setFlash } from '../utils/flash.js';
+import { invoiceNumberLabel, lineAmount, summarizeInvoice } from '../utils/invoices.js';
+import { todayIso } from '../utils/today.js';
+import { isUuid } from '../validators/common.js';
+import {
+    INVOICE_LIMITS,
+    validateInstallment,
+    validateInvoice,
+    validateInvoiceLine,
+    validateInvoicePayment,
+    validateVoid
+} from '../validators/invoices.js';
+
+/** The invoice with its on-screen number and totals, as every invoice view shows it. */
+const present = (invoice, today) => ({
+    ...invoice,
+    label: invoiceNumberLabel(invoice.number),
+    summary: summarizeInvoice(invoice, today),
+    lines: invoice.lines.map((line) => ({ ...line, amount: lineAmount(line) })),
+    payments: invoice.payments.map((payment) => ({
+        ...payment,
+        receipt: invoiceNumberLabel(invoice.number, payment.receipt_no)
+    }))
+});
+
+/** The invoice named in the URL, in the active wedding, or null (then the route answers 404). */
+const loadInvoice = (req) => (isUuid(req.params.id) ? findInvoice(req.params.id, req.wedding.id) : null);
+
+const blankForm = (values) => ({ values, errors: [] });
+
+const emptyForms = (invoice, today) => ({
+    edit: blankForm({ title: invoice.title, issued_on: invoice.issued_on, notes: invoice.notes ?? '' }),
+    line: blankForm({ description: '', quantity: '1', unit_price: '' }),
+    installment: blankForm({ label: '', amount: '', due_on: '' }),
+    payment: blankForm({ kind: 'payment', amount: '', received_on: today, method: 'bank', note: '' }),
+    void: blankForm({ reason: '' })
+});
+
+/**
+ * Invoices go out in the name and number sequence of the wedding's planner (its owner), even when
+ * an assistant writes them; the person signed in issues them only if the owner is not a planner.
+ */
+const issuerOf = async (req) => (await findInvoiceIssuer(req.wedding.id)) ?? req.session.user.id;
+
+// ---------- The list ----------
+
+const renderInvoices = async (req, res, { status = 200, form } = {}) => {
+    const today = todayIso();
+    const manage = res.locals.canManageInvoices;
+    const issuerId = manage ? await issuerOf(req) : null;
+    const [invoices, packages] = await Promise.all([
+        findInvoices(req.wedding.id),
+        issuerId ? findPackages(issuerId) : []
+    ]);
+    res.status(status).render('invoices', {
+        title: req.t('invoices.title'),
+        invoices: invoices.map((invoice) => present(invoice, today)),
+        packages,
+        limits: INVOICE_LIMITS,
+        form: form ?? blankForm({ title: '', issued_on: today, notes: '', package_id: '' })
+    });
+};
+
+/** GET /invoices: the wedding's invoices (planner weddings only). */
+const showInvoices = (req, res) => renderInvoices(req, res);
+
+/** POST /invoices: a new invoice, started from one of the planner's packages or empty. */
+const processNewInvoice = async (req, res) => {
+    const { values, data, errors } = validateInvoice(req.body);
+    const issuerId = await issuerOf(req);
+    // The package is looked up by id among the issuing planner's own, never taken from the form.
+    const pkg = data.packageId && errors.length === 0 ? await findPackage(data.packageId, issuerId) : null;
+    if (data.packageId && !pkg && errors.length === 0) errors.push({ field: 'package_id', key: 'validation.choice' });
+    if (errors.length > 0) return renderInvoices(req, res, { status: 400, form: { values, errors } });
+    const created = await createInvoice(req.wedding.id, issuerId, {
+        title: data.title,
+        issuedOn: data.issuedOn,
+        notes: data.notes,
+        line: pkg ? { description: pkg.name, quantity: 1, unitPrice: Number(pkg.price) } : null
+    });
+    setFlash(req, 'success', 'invoices.created', { number: invoiceNumberLabel(created.number) });
+    res.redirect(`/invoices/${created.id}`);
+};
+
+// ---------- One invoice ----------
+
+const renderInvoice = (req, res, invoice, { status = 200, view = 'invoice', forms = {} } = {}) => {
+    const today = todayIso();
+    const shown = present(invoice, today);
+    res.status(status).render(view, {
+        title: `${shown.label} · ${invoice.title}`,
+        invoice: shown,
+        methods: INVOICE_PAYMENT_METHODS,
+        kinds: INVOICE_PAYMENT_KINDS,
+        limits: INVOICE_LIMITS,
+        forms: { ...emptyForms(invoice, today), ...forms },
+        ...(view === 'invoice-print' ? { bodyClass: 'print-view print-mono', forceLightMode: true } : {})
+    });
+};
+
+/** GET /invoices/:id */
+const showInvoice = async (req, res, next) => {
+    const invoice = await loadInvoice(req);
+    if (!invoice) return next();
+    renderInvoice(req, res, invoice);
+};
+
+/** GET /invoices/:id/print: the invoice on a plain page, to print or save as PDF. */
+const showInvoicePrint = async (req, res, next) => {
+    const invoice = await loadInvoice(req);
+    if (!invoice) return next();
+    renderInvoice(req, res, invoice, { view: 'invoice-print' });
+};
+
+/** GET /invoices/:id/payments/:pid/receipt: a receipt (or refund note) for one recorded payment. */
+const showReceipt = async (req, res, next) => {
+    const invoice = await loadInvoice(req);
+    const payment = invoice?.payments.find((p) => p.id === req.params.pid);
+    if (!payment) return next();
+    const shown = present(invoice, todayIso());
+    const receipt = invoiceNumberLabel(invoice.number, payment.receipt_no);
+    res.render('invoice-receipt', {
+        title: receipt,
+        invoice: shown,
+        payment: { ...payment, receipt },
+        bodyClass: 'print-view print-mono',
+        forceLightMode: true
+    });
+};
+
+/**
+ * Builds a POST handler that validates one of the invoice page's forms and saves it, or shows the
+ * page again with what was typed. `save` returns false when the invoice is void or full.
+ */
+const invoiceForm =
+    ({ form, validate, save, success }) =>
+    async (req, res, next) => {
+        const invoice = await loadInvoice(req);
+        if (!invoice) return next();
+        const { values, data, errors } = validate(req.body);
+        if (errors.length > 0) {
+            return renderInvoice(req, res, invoice, { status: 400, forms: { [form]: { values, errors } } });
+        }
+        const saved = await save(invoice, data);
+        if (saved) {
+            const [key, vars] = success(invoice, data, saved);
+            setFlash(req, 'success', key, vars);
+        } else setFlash(req, 'error', invoice.voided ? 'invoices.isVoid' : 'invoices.full');
+        res.redirect(`/invoices/${invoice.id}`);
+    };
+
+const numberOf = (invoice) => ({ number: invoiceNumberLabel(invoice.number) });
+
+/** POST /invoices/:id/edit: title, date and notes of an open invoice. */
+const processEditInvoice = invoiceForm({
+    form: 'edit',
+    validate: validateInvoice,
+    save: (invoice, data) => updateInvoice(invoice.id, invoice.wedding_id, data),
+    success: (invoice) => ['invoices.saved', numberOf(invoice)]
+});
+
+/** POST /invoices/:id/lines */
+const processNewLine = invoiceForm({
+    form: 'line',
+    validate: validateInvoiceLine,
+    save: (invoice, data) => addInvoiceLine(invoice.id, invoice.wedding_id, data),
+    success: (invoice) => ['invoices.lineAdded', numberOf(invoice)]
+});
+
+/** POST /invoices/:id/installments */
+const processNewInstallment = invoiceForm({
+    form: 'installment',
+    validate: validateInstallment,
+    save: (invoice, data) => addInstallment(invoice.id, invoice.wedding_id, data),
+    success: (invoice) => ['invoices.installmentAdded', numberOf(invoice)]
+});
+
+/** POST /invoices/:id/payments: a payment the planner received, or a refund they gave. */
+const processNewPayment = invoiceForm({
+    form: 'payment',
+    validate: validateInvoicePayment,
+    save: (invoice, data) => addInvoicePayment(invoice.id, invoice.wedding_id, data),
+    success: (invoice, data, saved) => [
+        data.kind === 'refund' ? 'invoices.refundRecorded' : 'invoices.paymentRecorded',
+        { number: invoiceNumberLabel(invoice.number, saved.receiptNo) }
+    ]
+});
+
+/** POST /invoices/:id/void: the invoice owes nothing more but stays on record. */
+const processVoid = invoiceForm({
+    form: 'void',
+    validate: validateVoid,
+    save: (invoice, data) => voidInvoice(invoice.id, invoice.wedding_id, data.reason),
+    success: (invoice) => ['invoices.voided', numberOf(invoice)]
+});
+
+/** Builds a POST handler that removes one line, installment or payment (a mistake). */
+const deleteItemHandler = (remove, param, key) => async (req, res, next) => {
+    const invoice = await loadInvoice(req);
+    const itemId = req.params[param];
+    if (!invoice || !isUuid(itemId)) return next();
+    if (await remove(itemId, invoice.id, req.wedding.id)) setFlash(req, 'success', key, numberOf(invoice));
+    else setFlash(req, 'error', 'invoices.isVoid');
+    res.redirect(`/invoices/${invoice.id}`);
+};
+
+/** POST /invoices/:id/lines/:lineId/delete */
+const processDeleteLine = deleteItemHandler(deleteInvoiceLine, 'lineId', 'invoices.lineDeleted');
+/** POST /invoices/:id/installments/:iid/delete */
+const processDeleteInstallment = deleteItemHandler(deleteInstallment, 'iid', 'invoices.installmentDeleted');
+/** POST /invoices/:id/payments/:pid/delete */
+const processDeletePayment = deleteItemHandler(deleteInvoicePayment, 'pid', 'invoices.paymentDeleted');
+
+/** POST /invoices/:id/delete: only an invoice with no recorded payments; others are voided. */
+const processDeleteInvoice = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const result = await deleteInvoice(req.params.id, req.wedding.id);
+    if (result === 'missing') return next();
+    if (result === 'has-payments') {
+        setFlash(req, 'error', 'invoices.hasPayments');
+        return res.redirect(`/invoices/${req.params.id}`);
+    }
+    setFlash(req, 'success', 'invoices.deleted');
+    res.redirect('/invoices');
+};
+
+export {
+    showInvoices,
+    processNewInvoice,
+    showInvoice,
+    showInvoicePrint,
+    showReceipt,
+    processEditInvoice,
+    processNewLine,
+    processNewInstallment,
+    processNewPayment,
+    processVoid,
+    processDeleteLine,
+    processDeleteInstallment,
+    processDeletePayment,
+    processDeleteInvoice
+};

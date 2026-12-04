@@ -1,0 +1,78 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'invoices.heading', subtitle: canManageInvoices ? 'invoices.subtitle' : 'invoices.subtitleClient' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (canManageInvoices) { %>
+    <%- include('partials/add-panel-start', { id: 'new-invoice', labelKey: 'invoices.add', open: invoices.length === 0 || form.errors.length > 0 }) %>
+        <%- include('partials/form-errors', { errors: form.errors, id: 'invoice-errors' }) %>
+        <form method="post" action="/invoices" class="form-grid">
+            <%- include('partials/csrf-field') %>
+            <div class="field">
+                <label for="invoice-title"><%= t('field.invoiceTitle') %></label>
+                <input type="text" id="invoice-title" name="title" required maxlength="<%= limits.title %>" value="<%= form.values.title %>"
+                       placeholder="<%= t('invoices.titlePlaceholder') %>" <%- fieldState(form.errors, 'title', 'invoice-errors') %>>
+            </div>
+            <div class="field">
+                <label for="invoice-issued"><%= t('field.issued_on') %></label>
+                <input type="date" id="invoice-issued" name="issued_on" required min="1900-01-01" max="2100-12-31" value="<%= form.values.issued_on %>"
+                       <%- fieldState(form.errors, 'issued_on', 'invoice-errors') %>>
+            </div>
+            <div class="field">
+                <label for="invoice-package"><%= t('field.package_id') %> <span class="optional"><%= t('form.optional') %></span></label>
+                <select id="invoice-package" name="package_id" <%- fieldState(form.errors, 'package_id', 'invoice-errors', 'package-hint') %>>
+                    <option value=""><%= t('invoices.noPackage') %></option>
+                    <% packages.forEach((pkg) => { %>
+                        <option value="<%= pkg.id %>" <%= pkg.id === form.values.package_id ? 'selected' : '' %>><%= pkg.name %> · <%= formatCurrency(pkg.price) %></option>
+                    <% }); %>
+                </select>
+                <p class="hint" id="package-hint"><a href="/library#packages-heading"><%= t('invoices.packagesHint') %></a></p>
+            </div>
+            <div class="field field--wide">
+                <label for="invoice-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+                <textarea id="invoice-notes" name="notes" rows="2" maxlength="<%= limits.notes %>" placeholder="<%= t('invoices.notesPlaceholder') %>"
+                          <%- fieldState(form.errors, 'notes', 'invoice-errors') %>><%= form.values.notes %></textarea>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('invoices.create') %></button></div>
+        </form>
+    <%- include('partials/add-panel-end') %>
+    <% } %>
+
+    <% if (invoices.length === 0) { %>
+        <p class="empty-state"><span aria-hidden="true">🧾</span> <%= t(canManageInvoices ? 'invoices.empty' : 'invoices.emptyClient') %></p>
+    <% } else { %>
+        <div class="table-scroll">
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th scope="col"><%= t('invoices.number') %></th>
+                        <th scope="col"><%= t('field.invoiceTitle') %></th>
+                        <th scope="col"><%= t('invoices.total') %></th>
+                        <th scope="col"><%= t('invoices.balance') %></th>
+                        <th scope="col"><%= t('invoices.nextDue') %></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% invoices.forEach((invoice) => { const s = invoice.summary; %>
+                        <tr>
+                            <th scope="row"><a href="/invoices/<%= invoice.id %>"><%= invoice.label %></a></th>
+                            <td><%= invoice.title %></td>
+                            <td class="num"><%= formatCurrency(s.total) %></td>
+                            <td class="num"><%= formatCurrency(s.balance) %></td>
+                            <td>
+                                <% if (invoice.voided) { %><span class="status status--void"><%= t('invoices.status.void') %></span>
+                                <% } else if (s.nextDue) { %><%= formatShortDate(s.nextDue.due_on) %> · <%= formatCurrency(s.nextDue.owed) %><% if (s.nextDue.status === 'overdue') { %> <span class="status status--overdue"><%= t('invoices.status.overdue') %></span><% } %>
+                                <% } else if (s.total > 0 && s.balance <= 0) { %><span class="status status--paid"><%= t('invoices.status.paid') %></span>
+                                <% } else { %>—<% } %>
+                            </td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

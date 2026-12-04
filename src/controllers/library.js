@@ -17,6 +17,7 @@ import {
     updateMessage,
     updateQuestionnaire
 } from '../models/library.js';
+import { createPackage, deletePackage, findPackage, findPackages, updatePackage } from '../models/packages.js';
 import { findMembers } from '../models/weddings.js';
 import { setFlash } from '../utils/flash.js';
 import { daysUntil, formatDate } from '../utils/format.js';
@@ -30,6 +31,7 @@ import {
     validateMessage,
     validateQuestionnaire
 } from '../validators/library.js';
+import { INVOICE_LIMITS, validatePackage } from '../validators/invoices.js';
 
 const EMPTY_MESSAGE = Object.freeze({ kind: 'email', name: '', subject: '', body: '' });
 const DUPLICATE_NAME = { field: 'name', key: 'library.nameTaken' };
@@ -39,10 +41,22 @@ const MAILTO_SAFE_LENGTH = 2000;
 
 // ---------- The library page ----------
 
-const renderLibrary = async (req, res, { status = 200, messageForm } = {}) => {
+const EMPTY_PACKAGE = Object.freeze({ name: '', description: '', price: '' });
+const DUPLICATE_PACKAGE = { field: 'name', key: 'packages.nameTaken' };
+
+const renderLibrary = async (req, res, { status = 200, messageForm, packageForm } = {}) => {
     const userId = req.session.user.id;
-    const [messages, questionnaires] = await Promise.all([findMessages(userId), findQuestionnaires(userId)]);
+    const isPlanner = req.session.user.isPlanner;
+    const [messages, questionnaires, packages] = await Promise.all([
+        findMessages(userId),
+        findQuestionnaires(userId),
+        isPlanner ? findPackages(userId) : []
+    ]);
     res.status(status).render('library', {
+        isPlanner,
+        packages,
+        packageLimits: INVOICE_LIMITS,
+        packageForm: packageForm ?? { values: EMPTY_PACKAGE, errors: [] },
         title: req.t('library.title'),
         kinds: MESSAGE_KINDS,
         groups: MESSAGE_KINDS.map((kind) => ({ kind, messages: messages.filter((m) => m.kind === kind) })),
@@ -53,6 +67,67 @@ const renderLibrary = async (req, res, { status = 200, messageForm } = {}) => {
 
 /** GET /library: the person's message templates and questionnaires. */
 const showLibrary = (req, res) => renderLibrary(req, res);
+
+// ---------- Service packages (planners: the lines their invoices start from) ----------
+
+/** POST /library/packages */
+const processNewPackage = async (req, res) => {
+    const { values, data, errors } = validatePackage(req.body);
+    if (errors.length === 0) {
+        try {
+            const created = await createPackage(req.session.user.id, data);
+            if (created) setFlash(req, 'success', 'packages.saved', { name: data.name });
+            else setFlash(req, 'error', 'packages.limit');
+            return res.redirect('/library');
+        } catch (error) {
+            if (error.code !== PG_ERRORS.UNIQUE_VIOLATION) throw error;
+            errors.push(DUPLICATE_PACKAGE);
+        }
+    }
+    renderLibrary(req, res, { status: 400, packageForm: { values, errors } });
+};
+
+const loadPackage = (req) => (isUuid(req.params.id) ? findPackage(req.params.id, req.session.user.id) : null);
+
+const renderEditPackage = (req, res, { status = 200, id, values, errors = [] }) =>
+    res
+        .status(status)
+        .render('edit-package', { title: req.t('packages.edit'), id, values, errors, limits: INVOICE_LIMITS });
+
+/** GET /library/packages/:id/edit */
+const showEditPackage = async (req, res, next) => {
+    const pkg = await loadPackage(req);
+    if (!pkg) return next();
+    renderEditPackage(req, res, {
+        id: pkg.id,
+        values: { name: pkg.name, description: pkg.description ?? '', price: pkg.price }
+    });
+};
+
+/** POST /library/packages/:id/edit */
+const processEditPackage = async (req, res, next) => {
+    const pkg = await loadPackage(req);
+    if (!pkg) return next();
+    const { values, data, errors } = validatePackage(req.body);
+    if (errors.length === 0) {
+        try {
+            await updatePackage(pkg.id, req.session.user.id, data);
+            setFlash(req, 'success', 'packages.saved', { name: data.name });
+            return res.redirect('/library');
+        } catch (error) {
+            if (error.code !== PG_ERRORS.UNIQUE_VIOLATION) throw error;
+            errors.push(DUPLICATE_PACKAGE);
+        }
+    }
+    renderEditPackage(req, res, { status: 400, id: pkg.id, values, errors });
+};
+
+/** POST /library/packages/:id/delete: invoices keep their own copy of the line. */
+const processDeletePackage = async (req, res, next) => {
+    if (!isUuid(req.params.id) || !(await deletePackage(req.params.id, req.session.user.id))) return next();
+    setFlash(req, 'success', 'library.deleted');
+    res.redirect('/library');
+};
 
 /** POST /library/messages */
 const processNewMessage = async (req, res) => {
@@ -315,6 +390,10 @@ export {
     showEditMessage,
     processEditMessage,
     processDeleteMessage,
+    processNewPackage,
+    showEditPackage,
+    processEditPackage,
+    processDeletePackage,
     showUseMessage,
     showNewQuestionnaire,
     processNewQuestionnaire,

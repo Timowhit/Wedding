@@ -1,0 +1,170 @@
+import { INVOICE_PAYMENT_KINDS, INVOICE_PAYMENT_METHODS } from '../constants.js';
+import { checkText, collectErrors, isUuid, isValidDate, parseMoney, readChoice, readText } from './common.js';
+
+/** Longest values kept (characters). */
+const INVOICE_LIMITS = Object.freeze({
+    packageName: 120,
+    packageDescription: 1000,
+    title: 120,
+    notes: 1000,
+    lineDescription: 200,
+    installmentLabel: 80,
+    paymentNote: 300,
+    voidReason: 300
+});
+// Quantities such as 1, 2.5 or 12 (hours, items); NUMERIC(8,2) in the database.
+const QUANTITY_PATTERN = /^\d{1,6}(\.\d{1,2})?$/;
+
+/** Empty text is stored as NULL so "not filled in" has one representation. */
+const orNull = (text) => (text === '' ? null : text);
+
+/** Reads a required amount greater than 0 into `data`, or records the error. */
+const positiveAmount = (fail, field, text) => {
+    const amount = parseMoney(text);
+    if (amount === null || amount === 0) {
+        fail(field, 'validation.positiveAmount');
+        return null;
+    }
+    return amount;
+};
+
+const requiredDate = (fail, field, text) => {
+    if (!isValidDate(text)) fail(field, text === '' ? 'validation.required' : 'validation.date');
+};
+
+/**
+ * Validates a service package in a planner's library.
+ * @param {object} [body] - req.body
+ * @returns {{values: {name: string, description: string, price: string}, data: {name: string, description: string|null, price: number|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validatePackage = (body = {}) => {
+    const values = {
+        name: readText(body.name),
+        description: readText(body.description),
+        price: readText(body.price)
+    };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'name', values.name, { required: true, max: INVOICE_LIMITS.packageName });
+    checkText(fail, 'description', values.description, { max: INVOICE_LIMITS.packageDescription });
+    const price = parseMoney(values.price);
+    if (price === null) fail('price', 'validation.amount');
+    return { values, data: { name: values.name, description: orNull(values.description), price }, errors };
+};
+
+/**
+ * Validates a new invoice (or a change to one): title, issue date, notes and an optional package
+ * to start from (looked up by id on the server, never trusted from the form).
+ * @param {object} [body] - req.body
+ * @returns {{values: {title: string, issued_on: string, notes: string, package_id: string}, data: {title: string, issuedOn: string, notes: string|null, packageId: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateInvoice = (body = {}) => {
+    const values = {
+        title: readText(body.title),
+        issued_on: readText(body.issued_on),
+        notes: readText(body.notes),
+        package_id: readText(body.package_id)
+    };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'title', values.title, { required: true, max: INVOICE_LIMITS.title });
+    requiredDate(fail, 'issued_on', values.issued_on);
+    checkText(fail, 'notes', values.notes, { max: INVOICE_LIMITS.notes });
+    if (values.package_id !== '' && !isUuid(values.package_id)) fail('package_id', 'validation.choice');
+    return {
+        values,
+        data: {
+            title: values.title,
+            issuedOn: values.issued_on,
+            notes: orNull(values.notes),
+            packageId: orNull(values.package_id)
+        },
+        errors
+    };
+};
+
+/**
+ * Validates an invoice line: what it is, how many and the price of one.
+ * @param {object} [body] - req.body
+ * @returns {{values: {description: string, quantity: string, unit_price: string}, data: {description: string, quantity: number|null, unitPrice: number|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateInvoiceLine = (body = {}) => {
+    const values = {
+        description: readText(body.description),
+        quantity: readText(body.quantity) || '1',
+        unit_price: readText(body.unit_price)
+    };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'description', values.description, { required: true, max: INVOICE_LIMITS.lineDescription });
+    const quantity = QUANTITY_PATTERN.test(values.quantity) ? Number(values.quantity) : null;
+    if (!quantity) fail('quantity', 'invoices.validation.quantity');
+    const unitPrice = parseMoney(values.unit_price);
+    if (unitPrice === null) fail('unit_price', 'validation.amount');
+    return { values, data: { description: values.description, quantity, unitPrice }, errors };
+};
+
+/**
+ * Validates one installment of the schedule (a deposit, an installment or the final balance).
+ * @param {object} [body] - req.body
+ * @returns {{values: {label: string, amount: string, due_on: string}, data: {label: string, amount: number|null, dueOn: string}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateInstallment = (body = {}) => {
+    const values = { label: readText(body.label), amount: readText(body.amount), due_on: readText(body.due_on) };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'label', values.label, { required: true, max: INVOICE_LIMITS.installmentLabel });
+    const amount = positiveAmount(fail, 'amount', values.amount);
+    requiredDate(fail, 'due_on', values.due_on);
+    return { values, data: { label: values.label, amount, dueOn: values.due_on }, errors };
+};
+
+/**
+ * Validates a payment the planner received, or a refund they gave.
+ * @param {object} [body] - req.body
+ * @returns {{values: {kind: string, amount: string, received_on: string, method: string, note: string}, data: {kind: string, amount: number|null, receivedOn: string, method: string, note: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateInvoicePayment = (body = {}) => {
+    const values = {
+        kind: readText(body.kind) || 'payment',
+        amount: readText(body.amount),
+        received_on: readText(body.received_on),
+        method: readText(body.method),
+        note: readText(body.note)
+    };
+    const { errors, fail } = collectErrors();
+    if (!readChoice(values.kind, INVOICE_PAYMENT_KINDS)) fail('kind', 'validation.choice');
+    const amount = positiveAmount(fail, 'amount', values.amount);
+    requiredDate(fail, 'received_on', values.received_on);
+    if (!readChoice(values.method, INVOICE_PAYMENT_METHODS)) fail('method', 'validation.choice');
+    checkText(fail, 'note', values.note, { max: INVOICE_LIMITS.paymentNote });
+    return {
+        values,
+        data: {
+            kind: values.kind,
+            amount,
+            receivedOn: values.received_on,
+            method: values.method,
+            note: orNull(values.note)
+        },
+        errors
+    };
+};
+
+/**
+ * Reads the optional reason an invoice is voided.
+ * @param {object} [body] - req.body
+ * @returns {{values: {reason: string}, data: {reason: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateVoid = (body = {}) => {
+    const values = { reason: readText(body.reason) };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'reason', values.reason, { max: INVOICE_LIMITS.voidReason });
+    return { values, data: { reason: orNull(values.reason) }, errors };
+};
+
+export {
+    INVOICE_LIMITS,
+    validatePackage,
+    validateInvoice,
+    validateInvoiceLine,
+    validateInstallment,
+    validateInvoicePayment,
+    validateVoid
+};

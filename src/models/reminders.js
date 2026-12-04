@@ -7,7 +7,32 @@ import {
     REMINDER_WEEKLY_DAY,
     REMINDER_WINDOW_DAYS
 } from '../constants.js';
-import { decisionPermissions } from '../middleware/wedding.js';
+import { decisionPermissions, invoicePermissions } from '../middleware/wedding.js';
+import { invoiceNumberLabel, summarizeInvoice } from '../utils/invoices.js';
+import { findOpenInvoicesFor } from './invoices.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const addDays = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * Installments still owed on open invoices that are overdue or fall due within the window, worked
+ * out by summarizeInvoice so the email agrees with the invoice page.
+ */
+const invoiceItems = (invoices, today, days) => {
+    const last = addDays(today, days);
+    return invoices.flatMap((invoice) =>
+        summarizeInvoice(invoice, today)
+            .schedule.filter((item) => (item.status === 'overdue' || item.status === 'upcoming') && item.due_on <= last)
+            .map((item) => ({
+                number: invoiceNumberLabel(invoice.number),
+                title: invoice.title,
+                label: item.label,
+                owed: item.owed,
+                due_on: item.due_on,
+                overdue: item.status === 'overdue'
+            }))
+    );
+};
 
 /**
  * People who may get today's summary: switched on, not yet sent today, daily (or weekly and
@@ -45,7 +70,7 @@ const findReminderCandidates = async (today) => {
  * @param {string} today - YYYY-MM-DD in APP_TIME_ZONE.
  * @param {{days?: number, kinds?: string[]}} [prefs] - The person's choices: days ahead (the
  *        window) and which kinds to list; kinds left out come back as empty lists.
- * @returns {Promise<Array<{id: string, name: string, payments: Array<{vendor_name: string, label: string|null, amount: number, due_date: Date, overdue: boolean}>, tasks: Array<{text: string, due_date: Date, overdue: boolean}>, decisions: Array<{title: string, status: string}>, appointments: Array<{title: string, starts_on: Date, starts_at: string|null, location: string|null}>, hotels: Array<{name: string, book_by: Date}>}>>}
+ * @returns {Promise<Array<{id: string, name: string, payments: Array<{vendor_name: string, label: string|null, amount: number, due_date: Date, overdue: boolean}>, tasks: Array<{text: string, due_date: Date, overdue: boolean}>, decisions: Array<{title: string, status: string}>, appointments: Array<{title: string, starts_on: Date, starts_at: string|null, location: string|null}>, hotels: Array<{name: string, book_by: Date}>, invoices: Array<{number: string, title: string, label: string, owed: number, due_on: string, overdue: boolean}>}>>}
  *   Only weddings with at least one item, by name.
  */
 const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, kinds = REMINDER_KINDS } = {}) => {
@@ -62,8 +87,11 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
     ).rows;
     if (weddings.length === 0) return [];
     const ids = weddings.map((w) => w.id);
+    const invoiceWeddings = kinds.includes('invoices')
+        ? weddings.filter((w) => invoicePermissions(w).canView).map((w) => w.id)
+        : [];
 
-    const [payments, tasks, decisions, appointments, hotels] = await Promise.all([
+    const [payments, tasks, decisions, appointments, hotels, invoices] = await Promise.all([
         db.query(
             `SELECT p.wedding_id, v.name AS vendor_name, p.label, p.amount::float AS amount, p.due_date,
                     p.due_date < $2::date AS overdue
@@ -100,7 +128,8 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
              WHERE wedding_id = ANY($1) AND book_by BETWEEN $2::date AND $2::date + $3::int
              ORDER BY book_by ASC, name ASC;`,
             [ids, today, days]
-        )
+        ),
+        invoiceWeddings.length > 0 ? findOpenInvoicesFor(invoiceWeddings) : []
     ]);
 
     return weddings
@@ -131,11 +160,20 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
                 hotels: chosen(
                     'hotels',
                     mine(hotels.rows).map(({ wedding_id: _id, ...row }) => row)
-                )
+                ),
+                // Only the weddings whose invoices this person may see were loaded.
+                invoices: invoiceItems(mine(invoices), today, days)
             };
         })
         .filter(
-            (w) => w.payments.length + w.tasks.length + w.decisions.length + w.appointments.length + w.hotels.length > 0
+            (w) =>
+                w.payments.length +
+                    w.tasks.length +
+                    w.decisions.length +
+                    w.appointments.length +
+                    w.hotels.length +
+                    w.invoices.length >
+                0
         );
 };
 
