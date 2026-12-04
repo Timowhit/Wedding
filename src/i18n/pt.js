@@ -1097,6 +1097,91 @@ export default {
         'Seus clientes entram por um link enviado por você, nas cores da sua marca. Casais sem cerimonialista também podem planejar o casamento aqui de graça.',
     'landing.comingHeading': 'Em breve',
     'landing.finalHeading': 'Organize seu próximo casamento aqui',
+    'landing.outcomesHeading': 'O que muda quando seus casamentos estão aqui',
+    'landing.outcome.answers.title': 'Respostas sem precisar cobrar',
+    'landing.outcome.answers.body':
+        'Os casais aprovam decisões com um clique, e você para de procurar um sim no meio de e-mails.',
+    'landing.outcome.deadlines.title': 'Nada fica para trás',
+    'landing.outcome.deadlines.body':
+        'Cada prazo, pagamento e pergunta em aberto de todos os seus casamentos aparece em um só painel e em um e-mail toda manhã.',
+    'landing.outcome.clients.title': 'Clientes que se sentem bem cuidados',
+    'landing.outcome.clients.body':
+        'Os casais têm um espaço compartilhado e tranquilo com as cores da sua marca, e acompanham o progresso sem precisar perguntar a você.',
+    'landing.pricingHeading': 'Preços simples para assessores',
+    'landing.pricingLead':
+        'Todos os planos começam com um teste grátis de {days} dias com os recursos do Professional. Não precisa de cartão para começar.',
+    'landing.pricingNote':
+        'Preços em dólares americanos. No pagamento anual, você paga 10 meses e leva 12. Assessores fundadores mantêm o desconto para sempre, e os casais sempre usam o Forever Planner de graça.',
+    'landing.startPlan': 'Começar agora com {plan}',
+    'legal.footerNav': 'Informações legais',
+    'legal.agree': 'Ao criar uma conta, você concorda com nossos termos e nossa política de privacidade:',
+    'legal.updatedOn': 'Última atualização: {date}',
+    'legal.draftNotice':
+        'Isto é um rascunho: o nome da empresa, o e-mail de contato e a lei aplicável ainda precisam ser preenchidos.',
+    'legal.contactHeading': 'Contato',
+    'legal.contactBody': 'Dúvidas sobre estas páginas? Escreva para {business} em',
+    'legal.terms.title': 'Termos de uso',
+    'legal.terms.heading': 'Termos de *uso*',
+    'legal.terms.intro':
+        'Estes termos são um acordo entre você e {business} para usar o Forever Planner. Ao criar uma conta ou usar o serviço, você concorda com eles.',
+    'legal.terms.service.heading': 'O que é o Forever Planner',
+    'legal.terms.service.body':
+        'O Forever Planner é um software on-line para planejar casamentos. Assessores o usam para cuidar dos casamentos dos clientes; casais, para planejar o próprio casamento ou trabalhar com o assessor.',
+    'legal.terms.accounts.heading': 'Sua conta',
+    'legal.terms.accounts.body':
+        'Informe dados corretos, não compartilhe sua senha e nos avise em {email} se achar que outra pessoa usou sua conta. Você é responsável pelo que acontece na sua conta.',
+    'legal.terms.plans.heading': 'Planos para assessores e teste grátis',
+    'legal.terms.plans.body':
+        'Contas de assessor começam com um teste grátis de 14 dias. Depois disso, os recursos de assessor precisam de um plano pago (Solo, Professional ou Agency), cobrado antecipadamente todo mês ou todo ano pela Stripe até você cancelar. Sem plano, seus casamentos continuam disponíveis para leitura, mas as alterações de assessor ficam pausadas. Você pode mudar ou cancelar o plano a qualquer momento em Cobrança; um plano cancelado vale até o fim do período já pago, e os pagamentos não são reembolsados, a menos que a lei exija. Casais usam o Forever Planner de graça.',
+    'legal.terms.content.heading': 'Seu conteúdo',
+    'legal.terms.content.body':
+        'O que você adiciona (casamentos, convidados, fornecedores, arquivos e anotações) continua sendo seu. Você autoriza {business} a armazenar, copiar e exibir esse conteúdo apenas no necessário para oferecer o serviço a você e às pessoas com quem você o compartilha.',
+    'legal.terms.clients.heading': 'Informações de outras pessoas',
+    'legal.terms.clients.body':
+        'Ao adicionar convidados, clientes ou fornecedores, confirme que você pode compartilhar os dados deles conosco e use-os apenas para planejar o casamento. Assessores são responsáveis pelas informações que adicionam sobre seus clientes.',
+    'legal.terms.use.heading': 'Uso aceitável',
+    'legal.terms.use.body':
+        'Não use o Forever Planner para violar a lei, enviar spam, enviar arquivos nocivos, acessar dados de outras pessoas ou sobrecarregar o serviço. Podemos suspender contas que fizerem isso.',
+    'legal.terms.availability.heading': 'Mudanças e disponibilidade',
+    'legal.terms.availability.body':
+        'Trabalhamos para manter o Forever Planner funcionando e seus dados seguros, mas o serviço é oferecido como está, sem garantia de que estará sempre disponível ou livre de erros. Podemos mudar ou melhorar recursos, e avisaremos você antes de uma mudança que retire algo pelo qual você paga.',
+    'legal.terms.liability.heading': 'Limites de responsabilidade',
+    'legal.terms.liability.body':
+        'Na medida permitida pela lei, {business} não se responsabiliza por perdas indiretas ou consequentes, e sua responsabilidade total se limita ao que você pagou nos 12 meses anteriores à reclamação.',
+    'legal.terms.ending.heading': 'Encerrar sua conta',
+    'legal.terms.ending.body':
+        'Você pode deixar de usar o Forever Planner a qualquer momento e nos pedir em {email} que excluamos sua conta. Podemos encerrar contas que violem estes termos, com aviso prévio sempre que for razoavelmente possível.',
+    'legal.terms.law.heading': 'Lei aplicável e alterações',
+    'legal.terms.law.body':
+        'Estes termos são regidos pelas leis de {jurisdiction}. Se os alterarmos, atualizaremos a data no topo e, em mudanças importantes, avisaremos você no aplicativo ou por e-mail.',
+    'legal.privacy.title': 'Política de privacidade',
+    'legal.privacy.heading': 'Política de *privacidade*',
+    'legal.privacy.intro':
+        'Esta política explica o que {business} coleta quando você usa o Forever Planner, por quê, e quais escolhas você tem.',
+    'legal.privacy.collect.heading': 'O que coletamos',
+    'legal.privacy.collect.body':
+        'Os dados da sua conta (nome, e-mail, idioma e sua senha, guardada apenas como um hash seguro), as informações do casamento que você e as pessoas com quem trabalha adicionam, os arquivos que você envia e registros técnicos básicos, como endereços IP e erros. Os pagamentos são processados pela Stripe; nunca vemos nem guardamos números completos de cartão.',
+    'legal.privacy.use.heading': 'Como usamos',
+    'legal.privacy.use.body':
+        'Para oferecer o serviço: mostrar seus casamentos às pessoas com quem você os compartilha, enviar os e-mails que você pede (convites e lembretes), receber pagamentos e manter o serviço seguro. Não vendemos suas informações nem as usamos para publicidade.',
+    'legal.privacy.share.heading': 'Com quem compartilhamos',
+    'legal.privacy.share.body':
+        'Apenas com os fornecedores que fazem o serviço funcionar: nosso provedor de hospedagem e banco de dados, nosso provedor de e-mail, a Stripe para pagamentos e o Google, se você entrar com o Google. As buscas nas páginas de música e inspiração são enviadas ao Spotify e ao Unsplash. Também compartilhamos informações quando a lei exige.',
+    'legal.privacy.cookies.heading': 'Cookies',
+    'legal.privacy.cookies.body':
+        'Usamos um único cookie para manter você conectado e proteger os formulários. Não há cookies de publicidade ou rastreamento, nem análise de terceiros.',
+    'legal.privacy.keep.heading': 'Por quanto tempo guardamos',
+    'legal.privacy.keep.body':
+        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, em até 30 dias, exceto o que a lei nos obriga a manter, como registros de cobrança.',
+    'legal.privacy.rights.heading': 'Seus direitos',
+    'legal.privacy.rights.body':
+        'Você pode ver e corrigir a maior parte das suas informações em Configurações. Para receber uma cópia ou pedir a exclusão, escreva para {email}. Dependendo de onde você mora, pode ter outros direitos, como se opor ao uso das suas informações ou reclamar a uma autoridade de proteção de dados.',
+    'legal.privacy.children.heading': 'Crianças',
+    'legal.privacy.children.body':
+        'O Forever Planner não é destinado a menores de 16 anos, e não coletamos intencionalmente informações deles.',
+    'legal.privacy.changes.heading': 'Alterações nesta política',
+    'legal.privacy.changes.body':
+        'Se alterarmos esta política, atualizaremos a data no topo e, em mudanças importantes, avisaremos você no aplicativo ou por e-mail.',
     'vendor.back': 'Todos os fornecedores',
     'vendor.editVendor': 'Editar dados do fornecedor',
     'vendor.stillOwed': 'Ainda a pagar: {amount}',

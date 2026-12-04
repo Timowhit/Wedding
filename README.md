@@ -20,7 +20,8 @@ There is no frontend framework, bundler or TypeScript. `public/js/app.js` is a s
 
 ## Features
 
-- **Landing page** (`/` when signed out): written for planners, with the founding offer (a lifetime discount for the first 100 planners: 40% for the first 20, 30% for the next 30, 20% for the next 50) and the live number of spots left, real screenshots and a "Coming next" list. Every call to action says "Start now".
+- **Landing page** (`/` when signed out): written for planners, with the founding offer (a lifetime discount for the first 100 planners: 40% for the first 20, 30% for the next 30, 20% for the next 50) and the live number of spots left, what changes for a planner (answers without chasing, nothing slipping, looked-after clients), real screenshots, a pricing section (`#pricing`) with the three plans and the free trial, and a "Coming next" list. Every call to action says "Start now".
+- **Terms and Privacy** (`/terms`, `/privacy`): public pages linked from every footer and from the sign-up form. The business name, contact email and governing law come from `LEGAL_*` settings; until all three are set the pages show placeholders and say they are a draft.
 - **Planner accounts**: an all-weddings dashboard (next deadlines, open and returned decisions, budget status, confirmed guests, overdue tasks, search and filters, monthly workload), client weddings, a business name and a brand palette clients see
 - **Founding planners**: the first 100 planners get a numbered founding spot when they add their first client wedding (or take one over)
 - **Handover**: a couple who started on their own can bring in a planner, who becomes the owner while the couple stay on as clients
@@ -102,6 +103,9 @@ cp .env.example .env
 | `STRIPE_WEBHOOK_SECRET`    | No            | Signing secret of the `/billing/webhook` endpoint in Stripe                                           |
 | `STRIPE_PRICE_*`           | No            | `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`: the Stripe price id of each plan and period   |
 | `STRIPE_COUPON_{40,30,20}` | No            | Stripe coupons (percent off, duration forever) for the founding tiers                                 |
+| `LEGAL_BUSINESS_NAME`      | No            | The business named in the Terms and Privacy pages (placeholder `[Business name]` until set)           |
+| `LEGAL_CONTACT_EMAIL`      | No            | The contact address on those pages (placeholder `[Contact email]` until set)                          |
+| `LEGAL_JURISDICTION`       | No            | The governing law in the Terms, e.g. `Oregon, USA` (placeholder `[State/Country]` until set)          |
 
 Generate a session secret with:
 
@@ -150,6 +154,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | Method | Path                                                           | Access                             | Description                                                                                     |
 | ------ | -------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
 | GET    | `/`                                                            | Public                             | Landing page when signed out; dashboard when signed in                                          |
+| GET    | `/terms`, `/privacy`                                           | Public                             | Terms of service and privacy policy (business details from the `LEGAL_*` settings)              |
 | POST   | `/checklist/template`, `/schedule/template`                    | Editor                             | Save the list as one of your templates (same name replaces)                                     |
 | POST   | `/checklist/from-template`, `/schedule/from-template`          | Editor                             | Add one of your templates to the active wedding                                                 |
 | GET    | `/templates`                                                   | Account                            | Your templates                                                                                  |

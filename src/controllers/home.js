@@ -1,4 +1,4 @@
-import { FOUNDING_DISCOUNT_PCT, FOUNDING_SPOTS } from '../constants.js';
+import { FOUNDING_DISCOUNT_PCT, FOUNDING_SPOTS, PLAN_PRICES_USD, PLANS, TRIAL_DAYS } from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
 
 /** Screenshots shown on the landing page (public/images, made by scripts/screenshots.cjs). */
@@ -9,6 +9,9 @@ const FEATURES = Object.freeze([
     { key: 'seating', image: '/images/landing-seating.jpg' },
     { key: 'budget', image: '/images/landing-budget.jpg' }
 ]);
+
+/** What a planner gets out of it, shown right under the hero (landing.outcome.<key>.title/body). */
+const OUTCOMES = Object.freeze(['answers', 'deadlines', 'clients']);
 
 /** Ideas from notes.txt that are planned but not built yet; listed under "Coming next" only. */
 // What the landing page lists as coming next (none right now: custom fields and templates shipped).
@@ -27,8 +30,11 @@ const showLanding = async (req, res, next) => {
         foundingSpots: FOUNDING_SPOTS,
         discountPct: FOUNDING_DISCOUNT_PCT,
         features: FEATURES,
-        comingNext: COMING_NEXT
+        comingNext: COMING_NEXT,
+        outcomes: OUTCOMES,
+        plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
+        trialDays: TRIAL_DAYS
     });
 };
 
-export { showLanding, FEATURES, COMING_NEXT };
+export { showLanding, FEATURES, COMING_NEXT, OUTCOMES };

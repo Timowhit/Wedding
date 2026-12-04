@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<% const vars = { business: legal.businessName, email: legal.contactEmail, jurisdiction: legal.jurisdiction }; %>
+
+<main id="main-content" class="legal">
+    <%- include('partials/page-header', { heading: `legal.${page}.heading` }) %>
+    <p class="hint"><%= t('legal.updatedOn', { date: formatDate(legal.updatedOn) }) %></p>
+    <% if (legal.isDraft) { %>
+        <p class="notice" role="note"><%= t('legal.draftNotice') %></p>
+    <% } %>
+
+    <article class="card legal__body">
+        <p><%= t(`legal.${page}.intro`, vars) %></p>
+        <% sections.forEach((section) => { %>
+            <section aria-labelledby="legal-<%= section %>">
+                <h2 class="section-heading" id="legal-<%= section %>"><%= t(`legal.${page}.${section}.heading`) %></h2>
+                <p><%= t(`legal.${page}.${section}.body`, vars) %></p>
+            </section>
+        <% }); %>
+        <section aria-labelledby="legal-contact">
+            <h2 class="section-heading" id="legal-contact"><%= t('legal.contactHeading') %></h2>
+            <p>
+                <%= t('legal.contactBody', { business: legal.businessName }) %>
+                <% if (legal.hasEmail) { %><a href="mailto:<%= legal.contactEmail %>"><%= legal.contactEmail %></a><% } else { %><%= legal.contactEmail %><% } %>
+            </p>
+        </section>
+        <p><a href="<%= page === 'terms' ? '/privacy' : '/terms' %>"><%= t(page === 'terms' ? 'legal.privacy.title' : 'legal.terms.title') %></a></p>
+    </article>
+</main>
+
+<%- include('partials/footer') %>

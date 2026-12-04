@@ -490,4 +490,5 @@ What I'd improve:
 2. Explain what the 40% lifetime discount actually applies to.
 3. Add a short reassurance below the button: "No credit card required."
 4. Consider adding a link to your Terms of Service and Privacy Policy.
+[x] Built (homepage and legal PR): Terms and Privacy pages with placeholders, linked from every footer and the sign-up form; the landing page leads with outcomes and has a pricing section ("No card needed to start"). Before launch: set LEGAL_BUSINESS_NAME, LEGAL_CONTACT_EMAIL and LEGAL_JURISDICTION and have the text reviewed by a lawyer. Still open: a walkthrough video, a spreadsheets-vs-Forever-Planner comparison, and a way to delete your own account from Settings (the privacy policy says to email for now).
 5. Make sure the founding-member count is dynamically calculated and truthful.

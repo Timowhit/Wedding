@@ -16,6 +16,18 @@
         <img class="hero__image" src="<%= features[0].image %>" alt="<%= t('landing.feature.dashboard.alt') %>" width="1200" height="750">
     </section>
 
+    <section class="outcomes" aria-labelledby="outcomes-heading">
+        <h2 id="outcomes-heading" class="landing__heading"><%= t('landing.outcomesHeading') %></h2>
+        <ul class="outcomes__list">
+            <% outcomes.forEach((outcome) => { %>
+                <li class="outcome">
+                    <h3><%= t(`landing.outcome.${outcome}.title`) %></h3>
+                    <p><%= t(`landing.outcome.${outcome}.body`) %></p>
+                </li>
+            <% }); %>
+        </ul>
+    </section>
+
     <section class="founding-band" aria-labelledby="founding-heading">
         <% if (spotsLeft > 0) { %>
             <h2 id="founding-heading" class="founding-band__title"><%= t('landing.foundingTitle', { pct: discountPct }) %></h2>
@@ -43,6 +55,27 @@
                 </li>
             <% }); %>
         </ul>
+    </section>
+
+    <section id="pricing" class="landing__pricing" aria-labelledby="pricing-heading">
+        <h2 id="pricing-heading" class="landing__heading"><%= t('landing.pricingHeading') %></h2>
+        <p class="landing__pricing-lead"><%= t('landing.pricingLead', { days: trialDays }) %></p>
+        <ul class="plan-grid">
+            <% plans.forEach(({ plan, prices }) => { %>
+                <li class="card plan-card<%= plan === 'professional' ? ' plan-card--featured' : '' %>">
+                    <h3 class="plan-card__name"><%= t(`billing.plan.${plan}`) %></h3>
+                    <p class="plan-card__for"><%= t(`billing.planFor.${plan}`) %></p>
+                    <p class="plan-card__price"><strong><%= t('billing.perMonth', { amount: prices.month }) %></strong></p>
+                    <p class="hint"><%= t('billing.perYear', { amount: prices.year }) %></p>
+                    <ul class="plan-card__features">
+                        <% [1, 2, 3].forEach((n) => { %><li><%= t(`billing.feature.${plan}.${n}`) %></li><% }); %>
+                    </ul>
+                    <a class="btn <%= plan === 'professional' ? 'btn-primary' : 'btn-secondary' %>" href="/register?as=planner"
+                       aria-label="<%= t('landing.startPlan', { plan: t(`billing.plan.${plan}`) }) %>"><%= t('auth.createAccount') %></a>
+                </li>
+            <% }); %>
+        </ul>
+        <p class="hint"><%= t('landing.pricingNote') %></p>
     </section>
 
     <section class="card landing__couples" aria-labelledby="couples-heading">

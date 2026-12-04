@@ -49,6 +49,9 @@
                 <input type="password" id="confirm_password" name="confirm_password" required minlength="8" maxlength="200"
                        autocomplete="new-password" <%- fieldState(errors, 'confirm_password') %>>
             </div>
+            <p class="hint legal-agree"><%= t('legal.agree') %>
+                <a href="/terms"><%= t('legal.terms.title') %></a> ·
+                <a href="/privacy"><%= t('legal.privacy.title') %></a></p>
             <button type="submit" class="btn btn-primary btn-full"><%= t('auth.createAccount') %></button>
         </form>
         <p class="form-footnote"><%= t('auth.haveAccount') %> <a href="/login"><%= t('auth.signIn') %></a></p>

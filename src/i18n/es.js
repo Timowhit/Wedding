@@ -1153,6 +1153,91 @@ export default {
         'Tus clientes se unen con un enlace tuyo, con los colores de tu marca. Las parejas sin organizador también pueden planificar su boda aquí gratis.',
     'landing.comingHeading': 'Próximamente',
     'landing.finalHeading': 'Organiza aquí tu próxima boda',
+    'landing.outcomesHeading': 'Lo que cambia cuando tus bodas están aquí',
+    'landing.outcome.answers.title': 'Respuestas sin perseguir a nadie',
+    'landing.outcome.answers.body':
+        'Las parejas aprueban decisiones con un clic, así dejas de buscar un sí entre hilos de correo.',
+    'landing.outcome.deadlines.title': 'Nada se escapa',
+    'landing.outcome.deadlines.body':
+        'Cada plazo, pago y pregunta pendiente de todas tus bodas está en un solo panel y en un correo cada mañana.',
+    'landing.outcome.clients.title': 'Clientes que se sienten cuidados',
+    'landing.outcome.clients.body':
+        'Las parejas tienen un espacio compartido y tranquilo con los colores de tu marca, y ven su progreso sin tener que preguntarte.',
+    'landing.pricingHeading': 'Precios sencillos para organizadores',
+    'landing.pricingLead':
+        'Todos los planes empiezan con una prueba gratuita de {days} días con las funciones de Professional. No hace falta tarjeta para empezar.',
+    'landing.pricingNote':
+        'Precios en dólares estadounidenses. El pago anual cuesta 10 meses por 12. Los organizadores fundadores conservan su descuento de por vida, y las parejas siempre usan Forever Planner gratis.',
+    'landing.startPlan': 'Empieza ahora con {plan}',
+    'legal.footerNav': 'Legal',
+    'legal.agree': 'Al crear una cuenta aceptas nuestros términos y nuestra política de privacidad:',
+    'legal.updatedOn': 'Última actualización: {date}',
+    'legal.draftNotice':
+        'Esto es un borrador: aún faltan el nombre de la empresa, el correo de contacto y la ley aplicable.',
+    'legal.contactHeading': 'Contacto',
+    'legal.contactBody': '¿Preguntas sobre estas páginas? Escribe a {business} en',
+    'legal.terms.title': 'Términos del servicio',
+    'legal.terms.heading': 'Términos del *servicio*',
+    'legal.terms.intro':
+        'Estos términos son un acuerdo entre tú y {business} para usar Forever Planner. Al crear una cuenta o usar el servicio, los aceptas.',
+    'legal.terms.service.heading': 'Qué es Forever Planner',
+    'legal.terms.service.body':
+        'Forever Planner es un software en línea para planificar bodas. Los organizadores lo usan para llevar las bodas de sus clientes; las parejas, para planificar su propia boda o trabajar con su organizador.',
+    'legal.terms.accounts.heading': 'Tu cuenta',
+    'legal.terms.accounts.body':
+        'Da datos correctos, no compartas tu contraseña y avísanos en {email} si crees que otra persona ha usado tu cuenta. Eres responsable de lo que ocurra con tu cuenta.',
+    'legal.terms.plans.heading': 'Planes para organizadores y prueba gratuita',
+    'legal.terms.plans.body':
+        'Las cuentas de organizador empiezan con una prueba gratuita de 14 días. Después, las funciones de organizador necesitan un plan de pago (Solo, Professional o Agency), cobrado por adelantado cada mes o cada año a través de Stripe hasta que lo canceles. Sin plan, tus bodas se pueden seguir leyendo, pero los cambios de organizador quedan en pausa. Puedes cambiar o cancelar tu plan cuando quieras desde Facturación; un plan cancelado dura hasta el final del periodo ya pagado y los pagos no se reembolsan salvo que la ley lo exija. Las parejas usan Forever Planner gratis.',
+    'legal.terms.content.heading': 'Tu contenido',
+    'legal.terms.content.body':
+        'Lo que añades (bodas, invitados, proveedores, archivos y notas) sigue siendo tuyo. Das permiso a {business} para guardarlo, copiarlo y mostrarlo solo en la medida necesaria para prestarte el servicio a ti y a las personas con quienes lo compartes.',
+    'legal.terms.clients.heading': 'Información de otras personas',
+    'legal.terms.clients.body':
+        'Cuando añades invitados, clientes o proveedores, asegúrate de que puedes compartir sus datos con nosotros y úsalos solo para planificar la boda. Los organizadores son responsables de la información que añaden sobre sus clientes.',
+    'legal.terms.use.heading': 'Uso aceptable',
+    'legal.terms.use.body':
+        'No uses Forever Planner para infringir la ley, enviar spam, subir archivos dañinos, acceder a datos de otras personas o sobrecargar el servicio. Podemos suspender las cuentas que lo hagan.',
+    'legal.terms.availability.heading': 'Cambios y disponibilidad',
+    'legal.terms.availability.body':
+        'Trabajamos para que Forever Planner funcione y tus datos estén seguros, pero el servicio se ofrece tal cual, sin garantía de que esté siempre disponible o libre de errores. Podemos cambiar o mejorar funciones, y te avisaremos antes de un cambio que quite algo por lo que pagas.',
+    'legal.terms.liability.heading': 'Límites de responsabilidad',
+    'legal.terms.liability.body':
+        'En la medida en que la ley lo permita, {business} no responde de pérdidas indirectas o consecuentes, y su responsabilidad total se limita a lo que pagaste en los 12 meses anteriores a la reclamación.',
+    'legal.terms.ending.heading': 'Cerrar tu cuenta',
+    'legal.terms.ending.body':
+        'Puedes dejar de usar Forever Planner cuando quieras y pedirnos en {email} que eliminemos tu cuenta. Podemos cerrar cuentas que incumplan estos términos, avisando cuando sea razonablemente posible.',
+    'legal.terms.law.heading': 'Ley aplicable y cambios',
+    'legal.terms.law.body':
+        'Estos términos se rigen por las leyes de {jurisdiction}. Si los cambiamos, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la aplicación o por correo.',
+    'legal.privacy.title': 'Política de privacidad',
+    'legal.privacy.heading': 'Política de *privacidad*',
+    'legal.privacy.intro':
+        'Esta política explica qué recoge {business} cuando usas Forever Planner, para qué y qué opciones tienes.',
+    'legal.privacy.collect.heading': 'Qué recogemos',
+    'legal.privacy.collect.body':
+        'Los datos de tu cuenta (nombre, correo, idioma y tu contraseña, guardada solo como un hash seguro), la información de la boda que añaden tú y las personas con quienes trabajas, los archivos que subes y registros técnicos básicos, como direcciones IP y errores. Los pagos los gestiona Stripe; nunca vemos ni guardamos números completos de tarjeta.',
+    'legal.privacy.use.heading': 'Cómo lo usamos',
+    'legal.privacy.use.body':
+        'Para prestar el servicio: mostrar tus bodas a las personas con quienes las compartes, enviar los correos que pides (invitaciones y recordatorios), cobrar y mantener el servicio seguro. No vendemos tu información ni la usamos para publicidad.',
+    'legal.privacy.share.heading': 'Con quién la compartimos',
+    'legal.privacy.share.body':
+        'Solo con los proveedores que hacen funcionar el servicio: nuestro proveedor de alojamiento y base de datos, nuestro proveedor de correo, Stripe para los pagos y Google si inicias sesión con Google. Las búsquedas en las páginas de música e inspiración se envían a Spotify y Unsplash. También compartimos información cuando la ley lo exige.',
+    'legal.privacy.cookies.heading': 'Cookies',
+    'legal.privacy.cookies.body':
+        'Usamos una cookie para mantener tu sesión iniciada y proteger los formularios. No hay cookies de publicidad ni de seguimiento, ni analítica de terceros.',
+    'legal.privacy.keep.heading': 'Cuánto tiempo la guardamos',
+    'legal.privacy.keep.body':
+        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, en un plazo de 30 días, salvo lo que la ley nos obligue a conservar, como los registros de facturación.',
+    'legal.privacy.rights.heading': 'Tus derechos',
+    'legal.privacy.rights.body':
+        'Puedes ver y corregir la mayor parte de tu información en Configuración. Para obtener una copia o pedir que la eliminemos, escribe a {email}. Según dónde vivas, puedes tener más derechos, como oponerte a cómo usamos tu información o reclamar ante una autoridad de protección de datos.',
+    'legal.privacy.children.heading': 'Menores',
+    'legal.privacy.children.body':
+        'Forever Planner no está pensado para menores de 16 años y no recogemos conscientemente su información.',
+    'legal.privacy.changes.heading': 'Cambios en esta política',
+    'legal.privacy.changes.body':
+        'Si cambiamos esta política, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la aplicación o por correo.',
     'vendor.back': 'Todos los proveedores',
     'vendor.editVendor': 'Editar datos del proveedor',
     'vendor.stillOwed': 'Pendiente {amount}',
