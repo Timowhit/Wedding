@@ -1,0 +1,175 @@
+import { NAV_GROUPS } from '../constants.js';
+import { collectErrors, checkText, readText } from './common.js';
+
+/** Limits on the menu choices. `order` is the highest position number the form takes. */
+const NAV_LIMITS = { label: 30, order: 99 };
+
+/** A shortcut is "g" then one letter or digit; "g" itself starts every shortcut, so it is never one. */
+const SHORTCUT_PATTERN = /^[a-z0-9]$/;
+const SHORTCUT_PREFIX = 'g';
+
+const GROUP_IDS = NAV_GROUPS.map((group) => group.id);
+const ITEM_IDS = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id));
+const ORDER_PATTERN = /^\d{1,2}$/;
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The known ids from `list`, once each, in their order. */
+const knownIds = (list, known) =>
+    Array.isArray(list) ? [...new Set(list.filter((id) => typeof id === 'string' && known.includes(id)))] : [];
+
+/** The entries of `map` whose key is known and whose value is a name of the allowed length. */
+const knownLabels = (map, known) =>
+    Object.fromEntries(
+        Object.entries(isObject(map) ? map : {})
+            .filter(([id]) => known.includes(id))
+            .map(([id, label]) => [id, typeof label === 'string' ? label.trim() : ''])
+            .filter(([, label]) => label.length > 0 && label.length <= NAV_LIMITS.label)
+    );
+
+const isUsableShortcut = (key) => typeof key === 'string' && SHORTCUT_PATTERN.test(key) && key !== SHORTCUT_PREFIX;
+
+/**
+ * Cleans stored menu choices (users.nav_prefs) before they are used or shown: unknown pages and
+ * groups, repeats, unusable or shared shortcuts and over-long names are dropped, so a page removed
+ * from the app (or a hand-edited row) can never break the menu.
+ * @param {unknown} raw - The stored JSON.
+ * @returns {{groups: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>}}
+ */
+const normaliseNavPrefs = (raw) => {
+    const prefs = isObject(raw) ? raw : {};
+    const placed = new Set();
+    const layout = {};
+    for (const [groupId, list] of Object.entries(isObject(prefs.layout) ? prefs.layout : {})) {
+        if (!GROUP_IDS.includes(groupId)) continue;
+        // A page sits in one group: the first group that lists it wins.
+        const items = knownIds(list, ITEM_IDS).filter((id) => !placed.has(id));
+        items.forEach((id) => placed.add(id));
+        if (items.length > 0) layout[groupId] = items;
+    }
+    const taken = new Set();
+    const keys = {};
+    for (const [id, key] of Object.entries(isObject(prefs.keys) ? prefs.keys : {})) {
+        if (!ITEM_IDS.includes(id) || !isUsableShortcut(key) || taken.has(key)) continue;
+        taken.add(key);
+        keys[id] = key;
+    }
+    return {
+        groups: knownIds(prefs.groups, GROUP_IDS),
+        layout,
+        hidden: knownIds(prefs.hidden, ITEM_IDS),
+        pinned: knownIds(prefs.pinned, ITEM_IDS),
+        labels: knownLabels(prefs.labels, ITEM_IDS),
+        groupLabels: knownLabels(prefs.groupLabels, GROUP_IDS),
+        keys
+    };
+};
+
+/** Sorts `entries` ({id, order}) by the typed position, keeping the earlier order for ties. */
+const byPosition = (entries) =>
+    entries
+        .map((entry, index) => ({ ...entry, index }))
+        .sort((a, b) => a.order - b.order || a.index - b.index)
+        .map((entry) => entry.id);
+
+/**
+ * The menu settings form. Each page the person can open has `label_<id>`, `group_<id>`,
+ * `order_<id>`, `show_<id>`, `pin_<id>` and `key_<id>`; each group has `group_order_<id>` and
+ * `group_label_<id>`. Choices for pages and groups not on the form (ones the person cannot open
+ * right now, e.g. planner pages without a wedding) are kept as they were.
+ * @param {object} body - req.body
+ * @param {{items: Array<{id: string, group: string}>, current: unknown}} options - The pages on the form
+ *   (from navItemsFor, in default order) and the stored choices.
+ * @returns {{values: {items: Object, groups: Object}, data: ReturnType<typeof normaliseNavPrefs>, errors: Array}}
+ */
+const validateNavPrefs = (body = {}, { items, current }) => {
+    const before = normaliseNavPrefs(current);
+    const groupIds = GROUP_IDS.filter((id) => items.some((item) => item.group === id));
+    const formIds = new Set(items.map((item) => item.id));
+    const { errors, fail } = collectErrors();
+
+    const readOrder = (field) => {
+        const text = readText(body[field]);
+        if (ORDER_PATTERN.test(text) && Number(text) <= NAV_LIMITS.order) return Number(text);
+        fail(field, 'navSettings.badOrder', { max: NAV_LIMITS.order });
+        return NAV_LIMITS.order + 1;
+    };
+
+    const groups = {};
+    for (const id of groupIds) {
+        const label = readText(body[`group_label_${id}`]);
+        groups[id] = { label, order: readText(body[`group_order_${id}`]) };
+        checkText(fail, `group_label_${id}`, label, { max: NAV_LIMITS.label });
+        groups[id].position = readOrder(`group_order_${id}`);
+    }
+
+    // Shortcuts kept for pages that are not on the form still count as taken.
+    const taken = new Map(
+        Object.entries(before.keys)
+            .filter(([id]) => !formIds.has(id))
+            .map(([id, key]) => [key, id])
+    );
+    const values = {};
+    for (const item of items) {
+        const { id } = item;
+        const field = (name) => `${name}_${id}`;
+        const entry = {
+            label: readText(body[field('label')]),
+            group: readText(body[field('group')]),
+            order: readText(body[field('order')]),
+            show: body[field('show')] === 'on',
+            pin: body[field('pin')] === 'on',
+            key: readText(body[field('key')]).toLowerCase()
+        };
+        values[id] = entry;
+        checkText(fail, field('label'), entry.label, { max: NAV_LIMITS.label });
+        if (!groupIds.includes(entry.group)) fail(field('group'), 'validation.choice');
+        entry.position = readOrder(field('order'));
+        if (entry.key === '') continue;
+        if (entry.key === SHORTCUT_PREFIX) fail(field('key'), 'navSettings.keyReserved');
+        else if (!SHORTCUT_PATTERN.test(entry.key)) fail(field('key'), 'navSettings.badKey');
+        else if (taken.has(entry.key)) fail(field('key'), 'navSettings.keyTaken');
+        else taken.set(entry.key, id);
+    }
+
+    const shownValues = {
+        items: Object.fromEntries(Object.entries(values).map(([id, { position: _position, ...rest }]) => [id, rest])),
+        groups: Object.fromEntries(Object.entries(groups).map(([id, { position: _position, ...rest }]) => [id, rest]))
+    };
+    if (errors.length > 0) return { values: shownValues, data: before, errors };
+
+    const kept = (list) => list.filter((id) => !formIds.has(id));
+    const keptMap = (map) => Object.fromEntries(Object.entries(map).filter(([id]) => !formIds.has(id)));
+    const layout = {};
+    for (const groupId of GROUP_IDS) {
+        const placed = byPosition(
+            items
+                .filter((item) => values[item.id].group === groupId)
+                .map((item) => ({ id: item.id, order: values[item.id].position }))
+        );
+        const list = [...placed, ...kept(before.layout[groupId] ?? [])];
+        if (list.length > 0) layout[groupId] = list;
+    }
+    const pickIds = (test) => items.filter((item) => test(values[item.id])).map((item) => item.id);
+    const pickMap = (read) =>
+        Object.fromEntries(items.map((item) => [item.id, read(values[item.id])]).filter(([, value]) => value !== ''));
+
+    const data = normaliseNavPrefs({
+        groups: [
+            ...byPosition(groupIds.map((id) => ({ id, order: groups[id].position }))),
+            ...before.groups.filter((id) => !groupIds.includes(id))
+        ],
+        layout,
+        hidden: [...pickIds((entry) => !entry.show), ...kept(before.hidden)],
+        pinned: [...pickIds((entry) => entry.pin), ...kept(before.pinned)],
+        labels: { ...keptMap(before.labels), ...pickMap((entry) => entry.label) },
+        groupLabels: {
+            ...Object.fromEntries(Object.entries(before.groupLabels).filter(([id]) => !groupIds.includes(id))),
+            ...Object.fromEntries(groupIds.map((id) => [id, groups[id].label]).filter(([, label]) => label !== ''))
+        },
+        keys: { ...keptMap(before.keys), ...pickMap((entry) => entry.key) }
+    });
+    return { values: shownValues, data, errors };
+};
+
+export { NAV_LIMITS, SHORTCUT_PREFIX, normaliseNavPrefs, validateNavPrefs };

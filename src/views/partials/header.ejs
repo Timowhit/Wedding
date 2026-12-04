@@ -23,50 +23,13 @@
             ] }]
             : [])
     ];
-    const groups = locals.isVendor ? vendorGroups : [
-        { key: 'nav.group.planning', items: [
-            { href: '/', key: 'nav.dashboard', hidden: !hasWedding },
-            { href: '/calendar', key: 'nav.calendar', hidden: !hasWedding && !isPlanner },
-            { href: '/checklist', key: 'nav.checklist', hidden: !hasWedding },
-            { href: '/appointments', key: 'nav.appointments', hidden: !hasWedding },
-            { href: '/decisions', key: 'nav.decisions', hidden: !hasWedding },
-            { href: '/activity', key: 'nav.activity', hidden: !hasWedding },
-            { href: '/fields', key: 'nav.fields', hidden: !hasWedding },
-            { href: '/questionnaires', key: 'nav.questionnaires', hidden: !hasWedding || !(locals.isPlannerWedding || isPlanner) }
-        ] },
-        { key: 'nav.group.money', items: [
-            { href: '/budget', key: 'nav.budget', hidden: !hasWedding },
-            { href: '/vendors', key: 'nav.vendors', hidden: !hasWedding },
-            { href: '/invoices', key: 'nav.invoices', hidden: !locals.canViewInvoices }
-        ] },
-        { key: 'nav.group.guests', items: [
-            { href: '/guests', key: 'nav.guests', hidden: !hasWedding },
-            { href: '/seating', key: 'nav.seating', hidden: !hasWedding },
-            { href: '/gifts', key: 'nav.gifts', hidden: !hasWedding },
-            { href: '/layout', key: 'nav.layout', hidden: !hasWedding },
-            { href: '/hotels', key: 'nav.hotels', hidden: !hasWedding }
-        ] },
-        { key: 'nav.group.day', items: [
-            { href: '/schedule', key: 'nav.schedule', hidden: !hasWedding },
-            { href: '/website', key: 'nav.website', hidden: !hasWedding },
-            { href: '/files', key: 'nav.files', hidden: !hasWedding },
-            { href: '/colors', key: 'nav.colors', hidden: !hasWedding },
-            { href: '/music', key: 'nav.music', hidden: !hasWedding },
-            { href: '/inspiration', key: 'nav.inspiration', hidden: !hasWedding || !features.inspiration }
-        ] },
-        { key: 'nav.group.planner', items: [
-            { href: '/planner', key: 'nav.allWeddings', hidden: !isPlanner },
-            { href: '/time', key: 'nav.time', hidden: !isPlanner },
-            { href: '/leads', key: 'nav.leads', hidden: !isPlanner },
-            { href: '/templates', key: 'nav.templates', hidden: !isPlanner },
-            { href: '/library', key: 'nav.library', hidden: !isPlanner },
-            { href: '/billing', key: 'nav.billing', hidden: !isPlanner }
-        ] }
-    ]
-        .map((group) => ({ ...group, items: group.items.filter((item) => !item.hidden || currentPath === item.href) }))
-        .filter((group) => group.items.length > 0);
-    const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const hasNav = Boolean(locals.user && (hasWedding || isPlanner));
+    // Everyone else's menu is the default one arranged by their own choices (utils/nav.js,
+    // Settings > Menu): hidden, renamed, moved and pinned pages, and shortcuts ("g" then a key).
+    const groups = !hasNav ? [] : locals.isVendor
+        ? vendorGroups.map((group) => ({ ...group, label: null, items: group.items.map((item) => ({ ...item, label: null, shortcut: null })) }))
+        : mainNav();
+    const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });
     // Signed-in pages keep the menu in a side header on wide screens (CSS); it can be hidden to a
     // thin rail, and the choice is kept on the account (users.sidebar_collapsed).
@@ -135,10 +98,10 @@
                 <% groups.forEach((group) => { const current = group.items.some((item) => isCurrent(item.href)); %>
                     <li>
                         <details class="nav-group<%= current ? ' nav-group--current' : '' %>" data-dropdown>
-                            <summary class="nav-group__label"><%= t(group.key) %></summary>
+                            <summary class="nav-group__label"><%= group.label ?? t(group.key) %></summary>
                             <ul class="nav-group__items">
                                 <% group.items.forEach((item) => { %>
-                                    <li><a href="<%= item.href %>" <%- isCurrent(item.href) ? 'aria-current="page"' : '' %>><%= t(item.key) %></a></li>
+                                    <li><a href="<%= item.href %>"<% if (item.shortcut) { %> data-nav-key="<%= item.shortcut %>"<% } %><%- isCurrent(item.href) ? ' aria-current="page"' : '' %>><%= item.label ?? t(item.key) %></a></li>
                                 <% }); %>
                             </ul>
                         </details>

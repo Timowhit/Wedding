@@ -1,0 +1,101 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'navSettings.heading', subtitle: 'navSettings.subtitle' }) %>
+    <%- include('partials/flash') %>
+    <p><a href="/settings"><%= t('navSettings.back') %></a></p>
+
+    <%- include('partials/form-errors', { errors, id: 'nav-errors' }) %>
+    <%
+        // Columns of each group's table, and the label each control gets ("Name for Checklist").
+        const columns = ['label', 'group', 'order', 'show', 'pin', 'key'];
+        const columnName = { label: 'navSettings.colName', group: 'navSettings.colGroup', order: 'navSettings.colPosition', show: 'navSettings.colShow', pin: 'navSettings.colPin', key: 'navSettings.colShortcut' };
+        const fieldLabel = (column, pageName) => t('navSettings.fieldOf', { field: t(columnName[column]), page: pageName });
+        const groupName = (group) => t(group.key);
+    %>
+    <form method="post" action="/settings/navigation" class="nav-settings">
+        <%- include('partials/csrf-field') %>
+        <% groups.forEach((group) => { const g = values.groups[group.id]; %>
+            <fieldset class="card nav-settings__group">
+                <legend class="card-title"><%= groupName(group) %></legend>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="nav-group-label-<%= group.id %>"><%= t('navSettings.groupName') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="nav-group-label-<%= group.id %>" name="group_label_<%= group.id %>" value="<%= g.label %>" maxlength="<%= limits.label %>"
+                               placeholder="<%= groupName(group) %>" <%- fieldState(errors, `group_label_${group.id}`, 'nav-errors') %>>
+                    </div>
+                    <div class="field">
+                        <label for="nav-group-order-<%= group.id %>"><%= t('navSettings.groupPosition') %></label>
+                        <input type="number" id="nav-group-order-<%= group.id %>" name="group_order_<%= group.id %>" value="<%= g.order %>" min="0" max="<%= limits.order %>" step="1" inputmode="numeric"
+                               <%- fieldState(errors, `group_order_${group.id}`, 'nav-errors') %>>
+                    </div>
+                </div>
+                <% if (group.items.length === 0) { %>
+                    <p class="notice"><%= t('navSettings.emptyGroup') %></p>
+                <% } else { %>
+                    <div class="nav-settings__scroll">
+                        <table class="nav-settings__table">
+                            <thead>
+                                <tr>
+                                    <th scope="col"><%= t('navSettings.colPage') %></th>
+                                    <% columns.forEach((column) => { %><th scope="col"><%= t(columnName[column]) %></th><% }); %>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% group.items.forEach((item) => { const v = values.items[item.id]; const name = t(item.key); const id = (column) => `nav-${column}-${item.id}`; %>
+                                    <tr>
+                                        <th scope="row"><%= name %></th>
+                                        <td>
+                                            <label class="visually-hidden" for="<%= id('label') %>"><%= fieldLabel('label', name) %></label>
+                                            <input type="text" id="<%= id('label') %>" name="label_<%= item.id %>" value="<%= v.label %>" maxlength="<%= limits.label %>" placeholder="<%= name %>"
+                                                   <%- fieldState(errors, `label_${item.id}`, 'nav-errors') %>>
+                                        </td>
+                                        <td>
+                                            <label class="visually-hidden" for="<%= id('group') %>"><%= fieldLabel('group', name) %></label>
+                                            <select id="<%= id('group') %>" name="group_<%= item.id %>" <%- fieldState(errors, `group_${item.id}`, 'nav-errors') %>>
+                                                <% groups.forEach((option) => { %>
+                                                    <option value="<%= option.id %>" <%= option.id === v.group ? 'selected' : '' %>><%= groupName(option) %></option>
+                                                <% }); %>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <label class="visually-hidden" for="<%= id('order') %>"><%= fieldLabel('order', name) %></label>
+                                            <input type="number" id="<%= id('order') %>" name="order_<%= item.id %>" value="<%= v.order %>" min="0" max="<%= limits.order %>" step="1" inputmode="numeric" class="nav-settings__number"
+                                                   <%- fieldState(errors, `order_${item.id}`, 'nav-errors') %>>
+                                        </td>
+                                        <td>
+                                            <label class="visually-hidden" for="<%= id('show') %>"><%= fieldLabel('show', name) %></label>
+                                            <input type="checkbox" id="<%= id('show') %>" name="show_<%= item.id %>" <%= v.show ? 'checked' : '' %>>
+                                        </td>
+                                        <td>
+                                            <label class="visually-hidden" for="<%= id('pin') %>"><%= fieldLabel('pin', name) %></label>
+                                            <input type="checkbox" id="<%= id('pin') %>" name="pin_<%= item.id %>" <%= v.pin ? 'checked' : '' %>>
+                                        </td>
+                                        <td>
+                                            <label class="visually-hidden" for="<%= id('key') %>"><%= fieldLabel('key', name) %></label>
+                                            <input type="text" id="<%= id('key') %>" name="key_<%= item.id %>" value="<%= v.key %>" maxlength="1" autocomplete="off" class="nav-settings__key"
+                                                   <%- fieldState(errors, `key_${item.id}`, 'nav-errors', 'nav-shortcut-hint') %>>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </fieldset>
+        <% }); %>
+        <p class="field-hint" id="nav-shortcut-hint"><%= t('navSettings.shortcutHint') %></p>
+        <p class="field-hint"><%= t('navSettings.settingsStays') %></p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+        </div>
+    </form>
+
+    <form method="post" action="/settings/navigation/reset" class="nav-settings__reset" data-confirm="<%= t('navSettings.confirmReset') %>">
+        <%- include('partials/csrf-field') %>
+        <button type="submit" class="btn btn-ghost"><%= t('navSettings.reset') %></button>
+    </form>
+</main>
+
+<%- include('partials/footer') %>

@@ -337,6 +337,67 @@ const ACTIVITY_SKIPPED_KEYS = Object.freeze([
 /** Entries on one page of the activity log. */
 const ACTIVITY_PAGE_SIZE = 100;
 
+/**
+ * The main menu's groups and pages, in their default order. `needs` names who sees a page (the rules
+ * are in utils/nav.js); people can hide, rename, move, reorder, pin and add shortcuts to pages, and
+ * reorder and rename groups (users.nav_prefs). Ids are stored in those choices: never rename one.
+ */
+const NAV_GROUPS = [
+    {
+        id: 'planning',
+        items: [
+            { id: 'dashboard', href: '/', needs: 'wedding' },
+            { id: 'calendar', href: '/calendar', needs: 'weddingOrPlanner' },
+            { id: 'checklist', href: '/checklist', needs: 'wedding' },
+            { id: 'appointments', href: '/appointments', needs: 'wedding' },
+            { id: 'decisions', href: '/decisions', needs: 'wedding' },
+            { id: 'activity', href: '/activity', needs: 'wedding' },
+            { id: 'fields', href: '/fields', needs: 'wedding' },
+            { id: 'questionnaires', href: '/questionnaires', needs: 'questionnaires' }
+        ]
+    },
+    {
+        id: 'money',
+        items: [
+            { id: 'budget', href: '/budget', needs: 'wedding' },
+            { id: 'vendors', href: '/vendors', needs: 'wedding' },
+            { id: 'invoices', href: '/invoices', needs: 'invoices' }
+        ]
+    },
+    {
+        id: 'guests',
+        items: [
+            { id: 'guests', href: '/guests', needs: 'wedding' },
+            { id: 'seating', href: '/seating', needs: 'wedding' },
+            { id: 'gifts', href: '/gifts', needs: 'wedding' },
+            { id: 'layout', href: '/layout', needs: 'wedding' },
+            { id: 'hotels', href: '/hotels', needs: 'wedding' }
+        ]
+    },
+    {
+        id: 'day',
+        items: [
+            { id: 'schedule', href: '/schedule', needs: 'wedding' },
+            { id: 'website', href: '/website', needs: 'wedding' },
+            { id: 'files', href: '/files', needs: 'wedding' },
+            { id: 'colors', href: '/colors', needs: 'wedding' },
+            { id: 'music', href: '/music', needs: 'wedding' },
+            { id: 'inspiration', href: '/inspiration', needs: 'inspiration' }
+        ]
+    },
+    {
+        id: 'planner',
+        items: [
+            { id: 'allWeddings', href: '/planner', needs: 'planner' },
+            { id: 'time', href: '/time', needs: 'planner' },
+            { id: 'leads', href: '/leads', needs: 'planner' },
+            { id: 'templates', href: '/templates', needs: 'planner' },
+            { id: 'library', href: '/library', needs: 'planner' },
+            { id: 'billing', href: '/billing', needs: 'planner' }
+        ]
+    }
+];
+
 export {
     INQUIRY_DAILY_LIMIT,
     ACTIVITY_SECTIONS,
@@ -445,5 +506,6 @@ export {
     REMINDER_WEEKLY_DAY,
     REMINDER_KINDS,
     REMINDER_ROLES,
-    REMINDER_PAST_WEDDING_DAYS
+    REMINDER_PAST_WEDDING_DAYS,
+    NAV_GROUPS
 };
