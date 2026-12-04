@@ -1,0 +1,26 @@
+<%# Fields of an event added or edited on the calendar. Expects values, errors, errorsId. %>
+<div class="field field--wide">
+    <label for="event-title"><%= t('field.appointmentTitle') %></label>
+    <input type="text" id="event-title" name="title" required maxlength="200" value="<%= values.title %>"
+           placeholder="<%= t('calendar.eventTitlePlaceholder') %>" <%- fieldState(errors, 'title', errorsId) %>>
+</div>
+<div class="field">
+    <label for="event-starts_on"><%= t('field.date') %></label>
+    <input type="date" id="event-starts_on" name="starts_on" required value="<%= values.starts_on %>" <%- fieldState(errors, 'starts_on', errorsId) %>>
+</div>
+<div class="field">
+    <label for="event-starts_at"><%= t('field.starts_at') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="time" id="event-starts_at" name="starts_at" value="<%= values.starts_at %>" <%- fieldState(errors, 'starts_at', errorsId) %>>
+</div>
+<div class="field">
+    <label for="event-ends_at"><%= t('field.ends_at') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="time" id="event-ends_at" name="ends_at" value="<%= values.ends_at %>" <%- fieldState(errors, 'ends_at', errorsId) %>>
+</div>
+<div class="field">
+    <label for="event-location"><%= t('field.location') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" id="event-location" name="location" maxlength="200" value="<%= values.location %>" <%- fieldState(errors, 'location', errorsId) %>>
+</div>
+<div class="field field--wide">
+    <label for="event-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <textarea id="event-notes" name="notes" rows="2" maxlength="2000" <%- fieldState(errors, 'notes', errorsId) %>><%= values.notes %></textarea>
+</div>

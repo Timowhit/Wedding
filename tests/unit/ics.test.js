@@ -85,3 +85,41 @@ describe('appointment .ics files', () => {
         assert.ok(unfolded.includes(`SUMMARY:${'Dégustation '.repeat(20)}`));
     });
 });
+
+describe('calendar feeds', () => {
+    it('hold one VEVENT per event, each with its own UID, in a named calendar', async () => {
+        const { buildCalendarFeed } = await import('../../src/utils/ics.js');
+        const ics = buildCalendarFeed(
+            [
+                { uid: 'wedding-w1', title: 'Wedding day: Ana', starts_on: '2027-06-12' },
+                {
+                    uid: 'appointment-a1',
+                    title: 'Cake tasting',
+                    starts_on: '2027-03-22',
+                    starts_at: '15:00',
+                    ends_at: '16:00',
+                    location: 'Bakery',
+                    url: 'https://example.com/calendar'
+                }
+            ],
+            { name: 'Forever Planner', now: NOW }
+        );
+        const all = lines(ics);
+        assert.equal(all[0], 'BEGIN:VCALENDAR');
+        assert.ok(all.includes('X-WR-CALNAME:Forever Planner'));
+        assert.equal(all.filter((line) => line === 'BEGIN:VEVENT').length, 2);
+        assert.ok(all.includes('UID:wedding-w1@forever-planner'));
+        assert.ok(all.includes('UID:appointment-a1@forever-planner'));
+        assert.ok(all.includes('DTSTART;VALUE=DATE:20270612'));
+        assert.ok(all.includes('DTSTART:20270322T150000Z'));
+        assert.ok(all.includes('URL:https://example.com/calendar'));
+        assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
+    });
+
+    it('is a valid empty calendar with no events', async () => {
+        const { buildCalendarFeed } = await import('../../src/utils/ics.js');
+        const all = lines(buildCalendarFeed([], { name: 'Mine', now: NOW }));
+        assert.ok(all.includes('BEGIN:VCALENDAR') && all.includes('END:VCALENDAR'));
+        assert.ok(!all.includes('BEGIN:VEVENT'));
+    });
+});

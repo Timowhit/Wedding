@@ -56,6 +56,17 @@ const inquiryLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 10, message
 /** Opening inquiry forms: looser, but stops link scanners piling up sessions. */
 const inquiryViewLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60, messageKey: 'errors.tooManyInquiries' });
 
+/**
+ * Calendar feeds: counted per link, not per address, because calendar apps fetch every feed
+ * from a few shared servers. Apps poll about hourly, so 30 in 15 minutes is far above normal.
+ */
+const calendarFeedLimiter = createLimiter({
+    windowMs: 15 * MINUTE,
+    limit: 30,
+    keyGenerator: (req) => `feed:${req.params.token}`,
+    messageKey: 'errors.tooManyFeedRequests'
+});
+
 /** Music and photo searches call third-party APIs with quotas: 60 per address per 15 minutes. */
 const searchLimiter = createLimiter({
     windowMs: 15 * MINUTE,
@@ -83,5 +94,6 @@ export {
     rsvpViewLimiter,
     inquiryLimiter,
     inquiryViewLimiter,
+    calendarFeedLimiter,
     searchLimiter
 };

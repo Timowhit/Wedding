@@ -1481,7 +1481,8 @@ export default {
     'nav.calendar': 'Calendrier',
     'calendar.title': 'Calendrier',
     'calendar.heading': 'Votre *calendrier*',
-    'calendar.subtitle': 'Jours de mariage, tâches, paiements et décisions de tous vos mariages.',
+    'calendar.subtitle':
+        'Jours de mariage, tâches, paiements, décisions et rendez-vous de tous vos mariages, plus vos propres événements.',
     'calendar.months': 'Mois',
     'calendar.previous': 'Précédent',
     'calendar.next': 'Suivant',
@@ -1904,5 +1905,46 @@ export default {
     'leads.deleteHint': 'Supprime le prospect et ses notes.',
     'leads.deleteBookedHint': 'Supprime seulement le prospect. Son mariage reste.',
     'leads.deleteConfirm': 'Supprimer le prospect « {name} » ?',
-    'leads.delete': 'Supprimer'
+    'leads.delete': 'Supprimer',
+    'calendar.kind.event': 'Votre événement',
+    'calendar.addEvent': 'Ajouter un événement',
+    'calendar.addEventSubmit': 'Ajouter l’événement',
+    'calendar.eventTitlePlaceholder': 'ex. Salon du mariage',
+    'calendar.eventFor': 'Pour',
+    'calendar.justMe': 'Moi seul·e',
+    'calendar.eventForHint':
+        'Choisissez un mariage pour l’y ajouter comme rendez-vous, visible par tous dans ce mariage. « Moi seul·e » le garde dans votre propre calendrier.',
+    'calendar.deleteConfirm': 'Supprimer « {title} » ?',
+    'calendar.editTitle': 'Modifier l’événement',
+    'calendar.editHeading': 'Modifier l’*événement*',
+    'calendar.editSubtitle': 'Vous seul·e voyez cet événement.',
+    'calendar.inWedding': 'Un rendez-vous dans {name}.',
+    'calendar.deleteEvent': 'Supprimer l’événement',
+    'calendar.eventAdded': '« {title} » ajouté à votre calendrier.',
+    'calendar.eventSaved': '« {title} » enregistré.',
+    'calendar.eventDeleted': 'Événement supprimé.',
+    'calendar.syncHeading': 'Synchroniser avec votre agenda',
+    'calendar.syncOffHint':
+        'Obtenez un lien privé auquel Google Agenda, Calendrier Apple ou Outlook peuvent s’abonner. Ils afficheront vos jours de mariage, rendez-vous, vos propres événements et échéances, et vérifieront les changements toutes les quelques heures.',
+    'calendar.syncTurnOn': 'Obtenir un lien d’agenda',
+    'calendar.syncOnHint':
+        'Votre agenda peut s’abonner à ce lien. Les changements y arrivent à sa prochaine vérification, en général en quelques heures.',
+    'calendar.syncLink': 'Lien de l’agenda',
+    'calendar.syncOpen': 'Ouvrir dans mon agenda',
+    'calendar.syncGoogle': 'Google Agenda : Autres agendas, +, À partir de l’URL, puis collez le lien.',
+    'calendar.syncApple': 'Calendrier Apple : Fichier, Nouvel abonnement à un calendrier, puis collez le lien.',
+    'calendar.syncOutlook': 'Outlook : Ajouter un calendrier, S’abonner à partir du web, puis collez le lien.',
+    'calendar.syncPrivate':
+        'Toute personne ayant ce lien peut voir ces titres, dates et lieux (jamais les notes ni les montants). S’il a été partagé par erreur, obtenez un nouveau lien.',
+    'calendar.syncNew': 'Obtenir un nouveau lien',
+    'calendar.syncNewConfirm':
+        'Obtenir un nouveau lien ? L’ancien ne fonctionnera plus : les agendas qui l’utilisent auront besoin du nouveau.',
+    'calendar.syncTurnOff': 'Désactiver',
+    'calendar.syncOn': 'Votre lien d’agenda est prêt.',
+    'calendar.syncReplaced': 'Nouveau lien d’agenda créé. L’ancien ne fonctionne plus.',
+    'calendar.syncOff': 'Lien d’agenda désactivé. Le réactiver redonne le même lien.',
+    'calendar.feedName': 'Forever Planner',
+    'calendar.feedWeddingDay': 'Jour du mariage : {name}',
+    'calendar.feedEntry': '{kind} : {title} ({wedding})',
+    'errors.tooManyFeedRequests': 'Ce lien d’agenda a été consulté trop souvent. Réessayez plus tard.'
 };

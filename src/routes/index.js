@@ -119,7 +119,8 @@ import {
     searchLimiter,
     uploadLimiter,
     inquiryLimiter,
-    inquiryViewLimiter
+    inquiryViewLimiter,
+    calendarFeedLimiter
 } from '../middleware/rateLimit.js';
 import {
     loadActiveWedding,
@@ -207,6 +208,17 @@ import { parseUpload, verifyUploadCsrf } from '../middleware/upload.js';
 import { processArchive, processWrapUpTasks } from '../controllers/wrapup.js';
 import { showActivity } from '../controllers/activity.js';
 import { showCalendar, showSearch } from '../controllers/calendar.js';
+import {
+    processCalendarSync,
+    processDeleteCalendarAppointment,
+    processDeleteEvent,
+    processEditCalendarAppointment,
+    processEditEvent,
+    processNewEvent,
+    showCalendarFeed,
+    showEditCalendarAppointment,
+    showEditEvent
+} from '../controllers/calendar-events.js';
 import {
     processDeletePiece,
     processDeleteRoom,
@@ -297,6 +309,8 @@ router.get('/w/:slug', showPublicSite);
 // A planner's public inquiry form: the link's key is the only way in. Each inquiry becomes a lead.
 router.get('/inquire/:key', inquiryViewLimiter, showInquiry);
 router.post('/inquire/:key', inquiryLimiter, processInquiry);
+// A person's calendar for calendar apps: the link's token is the only way in (no session).
+router.get('/calendar/feed/:token.ics', calendarFeedLimiter, showCalendarFeed);
 
 /* Logged in, no wedding needed ------------------------------------------------------------------ */
 router.get('/welcome', requireLogin, showWelcome);
@@ -512,6 +526,16 @@ router.get('/questionnaires/:id', member, showSentQuestionnaire);
 router.post('/questionnaires/:id/answers', answerer, processAnswers);
 router.post('/questionnaires/:id/delete', asker, processDeleteSent);
 router.get('/calendar', account, showCalendar);
+// Events added on the calendar: personal ones (the person's own), or appointments in a wedding
+// they can edit (each controller checks the role in that wedding, not the one open in the header).
+router.post('/calendar/events', account, processNewEvent);
+router.get('/calendar/events/:id/edit', account, showEditEvent);
+router.post('/calendar/events/:id/edit', account, processEditEvent);
+router.post('/calendar/events/:id/delete', account, processDeleteEvent);
+router.get('/calendar/appointments/:id/edit', account, showEditCalendarAppointment);
+router.post('/calendar/appointments/:id/edit', account, processEditCalendarAppointment);
+router.post('/calendar/appointments/:id/delete', account, processDeleteCalendarAppointment);
+router.post('/calendar/sync', account, requireRealAccount, processCalendarSync);
 router.get('/search', account, searchLimiter, showSearch);
 router.post('/templates/:id/rename', account, processRenameTemplate);
 router.post('/templates/:id/delete', account, processDeleteTemplate);

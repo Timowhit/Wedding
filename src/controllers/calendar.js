@@ -1,4 +1,6 @@
-import { findCalendarEntries, searchWeddings } from '../models/calendar.js';
+import { ROLE_RANK } from '../middleware/wedding.js';
+import { findCalendarEntries, findCalendarToken, findEditableWeddings, searchWeddings } from '../models/calendar.js';
+import { appUrl } from '../utils/app-url.js';
 import { monthGrid, readMonth, shiftMonth } from '../utils/calendar.js';
 import { todayIso } from '../utils/today.js';
 import { isUuid, readText } from '../validators/common.js';
@@ -33,19 +35,50 @@ const monthName = (month, lang) =>
         new Date(`${month}-01T00:00:00Z`)
     );
 
-/** GET /calendar: a month of dated entries across the person's weddings. */
-const showCalendar = async (req, res) => {
+/** Roles that may add, change and delete a wedding's appointments (as on its Appointments page). */
+const EDIT_ROLES = Object.freeze(Object.keys(ROLE_RANK).filter((role) => ROLE_RANK[role] >= ROLE_RANK.editor));
+
+const EMPTY_EVENT = Object.freeze({
+    title: '',
+    starts_on: '',
+    starts_at: '',
+    ends_at: '',
+    location: '',
+    notes: '',
+    wedding_id: ''
+});
+
+/** The calendar link a person subscribes to, as https (to copy) and webcal (to open a calendar app). */
+const feedLinks = (req, token) => {
+    if (!token) return null;
+    const https = `${appUrl(req)}/calendar/feed/${token}.ics`;
+    return { https, webcal: https.replace(/^https?:/, 'webcal:') };
+};
+
+/**
+ * Renders /calendar for a month: the grid, the agenda (with edit controls where allowed), the
+ * "Add event" form and calendar sync.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {{status?: number, month?: string, eventForm?: {values: object, errors: Array}}} [options]
+ */
+const renderCalendar = async (req, res, { status = 200, month: shownMonth, eventForm } = {}) => {
     const today = todayIso();
-    const month = readMonth(req.query.month, today);
+    const month = shownMonth ?? readMonth(req.query.month, today);
     const weddingFilter = isUuid(req.query.wedding) ? req.query.wedding : null;
     const grid = monthGrid(month);
-    const entries = await findCalendarEntries(req.session.user.id, grid.from, grid.to, weddingFilter);
+    const userId = req.session.user.id;
+    const [entries, editableWeddings, token] = await Promise.all([
+        findCalendarEntries(userId, grid.from, grid.to, { weddingId: weddingFilter, editRoles: EDIT_ROLES }),
+        findEditableWeddings(userId, EDIT_ROLES),
+        findCalendarToken(userId)
+    ]);
     const byDay = new Map();
     for (const entry of entries) {
         if (!byDay.has(entry.day)) byDay.set(entry.day, []);
         byDay.get(entry.day).push({ ...entry, page: ENTRY_PAGES[entry.kind] });
     }
-    res.render('calendar', {
+    res.status(status).render('calendar', {
         title: req.t('calendar.title'),
         month,
         monthLabel: monthName(month, res.locals.lang),
@@ -56,9 +89,15 @@ const showCalendar = async (req, res) => {
         today,
         previous: shiftMonth(month, -1),
         next: shiftMonth(month, 1),
-        weddingFilter
+        weddingFilter,
+        editableWeddings,
+        eventForm: eventForm ?? { values: EMPTY_EVENT, errors: [] },
+        feed: feedLinks(req, token)
     });
 };
+
+/** GET /calendar: a month of dated entries across the person's weddings, and their own events. */
+const showCalendar = (req, res) => renderCalendar(req, res);
 
 /** GET /search?q=: guests, vendors, tasks, decisions and event-day items across the person's weddings. */
 const showSearch = async (req, res) => {
@@ -80,4 +119,4 @@ const showSearch = async (req, res) => {
     });
 };
 
-export { showCalendar, showSearch };
+export { showCalendar, showSearch, renderCalendar, EDIT_ROLES, EMPTY_EVENT };

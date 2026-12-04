@@ -1463,7 +1463,8 @@ export default {
     'nav.calendar': 'Calendário',
     'calendar.title': 'Calendário',
     'calendar.heading': 'Seu *calendário*',
-    'calendar.subtitle': 'Datas de casamento, tarefas, pagamentos e decisões de todos os seus casamentos.',
+    'calendar.subtitle':
+        'Datas de casamento, tarefas, pagamentos, decisões e compromissos de todos os seus casamentos, mais seus próprios eventos.',
     'calendar.months': 'Meses',
     'calendar.previous': 'Anterior',
     'calendar.next': 'Próximo',
@@ -1881,5 +1882,46 @@ export default {
     'leads.deleteHint': 'Remove o lead e suas anotações.',
     'leads.deleteBookedHint': 'Remove só o lead. O casamento continua.',
     'leads.deleteConfirm': 'Excluir o lead “{name}”?',
-    'leads.delete': 'Excluir lead'
+    'leads.delete': 'Excluir lead',
+    'calendar.kind.event': 'Seu evento',
+    'calendar.addEvent': 'Adicionar evento',
+    'calendar.addEventSubmit': 'Adicionar evento',
+    'calendar.eventTitlePlaceholder': 'ex.: Feira de noivas',
+    'calendar.eventFor': 'Para',
+    'calendar.justMe': 'Só eu',
+    'calendar.eventForHint':
+        'Escolha um casamento para adicioná-lo lá como compromisso, visível para todos nesse casamento. “Só eu” o mantém na sua própria agenda.',
+    'calendar.deleteConfirm': 'Excluir “{title}”?',
+    'calendar.editTitle': 'Editar evento',
+    'calendar.editHeading': 'Editar *evento*',
+    'calendar.editSubtitle': 'Só você vê este evento.',
+    'calendar.inWedding': 'Um compromisso em {name}.',
+    'calendar.deleteEvent': 'Excluir evento',
+    'calendar.eventAdded': '“{title}” adicionado à sua agenda.',
+    'calendar.eventSaved': '“{title}” salvo.',
+    'calendar.eventDeleted': 'Evento excluído.',
+    'calendar.syncHeading': 'Sincronizar com seu app de agenda',
+    'calendar.syncOffHint':
+        'Obtenha um link privado que o Google Agenda, o Calendário da Apple ou o Outlook podem assinar. Eles mostrarão suas datas de casamento, compromissos, seus próprios eventos e prazos, e buscarão mudanças a cada poucas horas.',
+    'calendar.syncTurnOn': 'Obter um link de agenda',
+    'calendar.syncOnHint':
+        'Seu app de agenda pode assinar este link. As mudanças chegam na próxima vez que ele verificar, normalmente em algumas horas.',
+    'calendar.syncLink': 'Link da agenda',
+    'calendar.syncOpen': 'Abrir no meu app de agenda',
+    'calendar.syncGoogle': 'Google Agenda: Outras agendas, +, Do URL e cole o link.',
+    'calendar.syncApple': 'Calendário da Apple: Arquivo, Nova Assinatura de Calendário e cole o link.',
+    'calendar.syncOutlook': 'Outlook: Adicionar calendário, Assinar da Web e cole o link.',
+    'calendar.syncPrivate':
+        'Qualquer pessoa com este link pode ver estes títulos, datas e locais (nunca notas ou valores). Se foi compartilhado por engano, obtenha um novo link.',
+    'calendar.syncNew': 'Obter um novo link',
+    'calendar.syncNewConfirm':
+        'Obter um novo link? O antigo para de funcionar, então os apps que o usam precisarão do novo.',
+    'calendar.syncTurnOff': 'Desativar',
+    'calendar.syncOn': 'Seu link de agenda está pronto.',
+    'calendar.syncReplaced': 'Novo link de agenda criado. O antigo não funciona mais.',
+    'calendar.syncOff': 'Link de agenda desativado. Ao ativá-lo de novo, o mesmo link volta.',
+    'calendar.feedName': 'Forever Planner',
+    'calendar.feedWeddingDay': 'Dia do casamento: {name}',
+    'calendar.feedEntry': '{kind}: {title} ({wedding})',
+    'errors.tooManyFeedRequests': 'Este link de agenda foi consultado vezes demais. Tente novamente mais tarde.'
 };

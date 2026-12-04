@@ -1,4 +1,7 @@
-/** iCalendar (RFC 5545) files for one appointment, so it can be added to a phone or desktop calendar. */
+/**
+ * iCalendar (RFC 5545): a file for one appointment, so it can be added to a phone or desktop
+ * calendar, and the feed a calendar app subscribes to for calendar sync.
+ */
 
 const CRLF = '\r\n';
 // RFC 5545 §3.1: lines longer than 75 octets are folded, continuing with a space.
@@ -101,6 +104,25 @@ const changeLines = ({ created_at: created, updated_at: updated }) => {
     return [`SEQUENCE:${sequence}`, `LAST-MODIFIED:${utcStamp(updated)}`];
 };
 
+/** One event's VEVENT lines. `uid` is unique and stable, so a calendar replaces its copy on change. */
+const eventLines = (event, { now, description, timeZone }) => {
+    const lines = [
+        'BEGIN:VEVENT',
+        `UID:${event.uid}@${UID_DOMAIN}`,
+        `DTSTAMP:${utcStamp(now)}`,
+        ...changeLines(event),
+        ...whenLines(event, timeZone),
+        `SUMMARY:${escapeText(event.title)}`
+    ];
+    if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`);
+    if (description) lines.push(`DESCRIPTION:${escapeText(description)}`);
+    if (event.url) lines.push(`URL:${event.url}`);
+    lines.push('END:VEVENT');
+    return lines;
+};
+
+const finish = (lines) => lines.map(fold).join(CRLF) + CRLF;
+
 /**
  * One appointment as an .ics file.
  * @param {{id: string, title: string, starts_on: string, starts_at: string|null, ends_at: string|null, location?: string|null, created_at?: Date, updated_at?: Date}} appointment
@@ -109,24 +131,41 @@ const changeLines = ({ created_at: created, updated_at: updated }) => {
  *        translated text; `timeZone` is the IANA zone the times are in (already validated; default UTC).
  * @returns {string} The file, with CRLF line ends.
  */
-const buildIcs = (appointment, { now = new Date(), description = null, timeZone = 'UTC' } = {}) => {
-    const lines = [
+const buildIcs = (appointment, { now = new Date(), description = null, timeZone = 'UTC' } = {}) =>
+    finish([
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'PRODID:-//Forever Planner//Appointments//EN',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
-        'BEGIN:VEVENT',
-        `UID:${appointment.id}@${UID_DOMAIN}`,
-        `DTSTAMP:${utcStamp(now)}`,
-        ...changeLines(appointment),
-        ...whenLines(appointment, timeZone),
-        `SUMMARY:${escapeText(appointment.title)}`
-    ];
-    if (appointment.location) lines.push(`LOCATION:${escapeText(appointment.location)}`);
-    if (description) lines.push(`DESCRIPTION:${escapeText(description)}`);
-    lines.push('END:VEVENT', 'END:VCALENDAR');
-    return lines.map(fold).join(CRLF) + CRLF;
-};
+        ...eventLines({ ...appointment, uid: appointment.id }, { now, description, timeZone }),
+        'END:VCALENDAR'
+    ]);
 
-export { buildIcs };
+/** How often a subscribed calendar is asked to check for changes (apps may check less often). */
+const REFRESH_INTERVAL = 'PT1H';
+
+/**
+ * A calendar feed: many events in one named calendar, for calendar apps to subscribe to.
+ * @param {Array<{uid: string, title: string, starts_on: string, starts_at?: string|null, ends_at?: string|null, location?: string|null, url?: string|null, created_at?: Date, updated_at?: Date}>} events
+ *        `uid` is stable per event (e.g. "appointment-<id>"); dates "YYYY-MM-DD", times "HH:MM".
+ * @param {{name: string, now?: Date, timeZone?: string}} options - `name` is shown by the calendar app.
+ * @returns {string} The feed, with CRLF line ends.
+ */
+const buildCalendarFeed = (events, { name, now = new Date(), timeZone = 'UTC' }) =>
+    finish([
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Forever Planner//Calendar//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        `X-WR-CALNAME:${escapeText(name)}`,
+        `REFRESH-INTERVAL;VALUE=DURATION:${REFRESH_INTERVAL}`,
+        `X-PUBLISHED-TTL:${REFRESH_INTERVAL}`,
+        ...events.flatMap((event) =>
+            eventLines({ starts_at: null, ends_at: null, ...event }, { now, description: null, timeZone })
+        ),
+        'END:VCALENDAR'
+    ]);
+
+export { buildIcs, buildCalendarFeed };
