@@ -422,7 +422,7 @@ Deleting a wedding cascades to its members, invites and (since migration 007) al
 - `public/sw.js` is a service worker, registered by `public/js/app.js` on signed-in pages only. It caches static files, and the event-day pages network-first: `/schedule` (with any query), `/layout`, `/vendors`, `/vendors/<id>` and `/offline`. Other pages are network-only and fall back to `/offline`. It only stores successful same-origin GETs, never a redirect to `/login`.
 - The schedule page asks the worker to save the event-day pages on every online visit, and when someone taps "Save for offline".
 - Each page carries `data-wedding`. When the active wedding changes, `app.js` asks the worker to drop the saved pages, so an offline copy is never another couple's day.
-- Sign-out sends `Clear-Site-Data: "cache", "storage"`, which removes the saved pages and the worker.
+- After sign-out, the sign-in page removes the saved pages and the worker (`data-signed-out`, handled in `app.js`). Not with `Clear-Site-Data`: browsers can hold the redirect while they clear their cache. Signed-in responses are `Cache-Control: private, no-store`, so Back after sign-out shows nothing private.
 - Bump `VERSION` in `sw.js` when what is cached changes meaning; old caches are deleted on activation.
 
 ## Money rules (contracts and payments)

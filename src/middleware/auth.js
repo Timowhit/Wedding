@@ -53,12 +53,16 @@ const refreshSessionUser = async (req, res, next) => {
 };
 
 /**
- * Exposes the logged-in user to every view as `user` (or null). Views only read it; access
- * checks always happen in requireLogin and the wedding middleware.
+ * Exposes the logged-in user to every view as `user` (or null), and marks a signed-in person's
+ * responses `no-store`. Views only read it; access checks always happen in requireLogin and the
+ * wedding middleware.
  * @type {import('express').RequestHandler}
  */
 const setCurrentUser = (req, res, next) => {
     res.locals.user = req.session.user ?? null;
+    // Signed-in pages stay out of the browser cache, so Back after sign-out can't show them.
+    // Responses that may be cached (custom colour stylesheets) set their own header.
+    if (res.locals.user) res.set('Cache-Control', 'private, no-store');
     next();
 };
 

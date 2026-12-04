@@ -67,13 +67,31 @@ describe('offline event day', { skip: skipWithoutDb }, () => {
         assert.doesNotMatch((await couple.get('/offline')).body, /data-offline-banner/);
     });
 
-    it('sign-out clears site data', async () => {
+    it('sign-out redirects at once, and the next sign-in page clears the offline copies in the browser', async () => {
         const temp = await registeredClient(app.baseUrl, 'Tem', 'tem@example.com');
         await temp.get('/');
         const response = await temp.post('/logout');
-        const header = response.headers.get('clear-site-data') ?? '';
-        assert.match(header, /"cache"/);
-        assert.match(header, /"storage"/);
+        // Clear-Site-Data can hold the redirect while the browser clears its cache, so the page seems stuck.
+        assert.equal(response.headers.get('clear-site-data'), null);
+        assert.equal(response.headers.get('location'), '/login');
+        assert.match((await temp.get('/login')).body, /<body[^>]* data-signed-out/);
+        assert.doesNotMatch((await temp.get('/login')).body, /data-signed-out/);
+    });
+
+    it("the worker's background saves don't use up the sign-out flag", async () => {
+        const temp = await registeredClient(app.baseUrl, 'Bea', 'bea@example.com');
+        await temp.get('/');
+        await temp.post('/logout');
+        await temp.request('/login', { headers: { 'X-FP-Background': '1' } });
+        assert.match((await temp.get('/login')).body, /<body[^>]* data-signed-out/);
+    });
+
+    it('signed-in pages are never kept in the browser cache, so Back after sign-out shows nothing private', async () => {
+        assert.match((await couple.get('/schedule')).headers.get('cache-control') ?? '', /no-store/);
+        assert.doesNotMatch(
+            (await new TestClient(app.baseUrl).get('/login')).headers.get('cache-control') ?? '',
+            /no-store/
+        );
     });
 
     it('pages name the active wedding, so app.js can clear an offline copy that belongs to another', async () => {
