@@ -47,7 +47,7 @@ Server-rendered Express 5 + EJS + PostgreSQL app. Read README.md for setup, rout
 ## Views
 
 - Link CSS and JS from `public/` through `asset('/css/main.css')` (`utils/assets.js`): it adds a hash of the file, so browsers and the offline worker never show a new page with an old stylesheet.
-- Navigation lives in `partials/header.ejs` as groups (`<details data-dropdown>`); add a page to the group it belongs to.
+- Navigation lives in `partials/header.ejs` as groups (`<details data-dropdown>`); add a page to the group it belongs to. Signed-in pages show it as a side header on wide screens (`.site-header--side`, CSS only; groups are open sections there, not dropdowns) and as the one-row header with a menu button on narrow ones. Hiding it to a rail is `users.sidebar_collapsed`, saved by `POST /settings/sidebar`. Banners go in `.page-banners` after the header, never inside it.
 - Escape with `<%= %>`. Use `<%- %>` only for `include()` and the helpers in `utils/view-helpers.js`.
 - Every form includes `partials/csrf-field`. Forms in list pages also include `partials/return-to` so filters survive.
 - No inline `<script>`, event handlers or `style=""` (the CSP blocks them, and tests check every page). Styles go in `public/css/main.css` using its tokens; behavior goes in `public/js/app.js`, and every feature must work without it.

@@ -4,6 +4,7 @@ import {
     findPasswordHash,
     setReminderPreferences,
     updateAppearance,
+    updateSidebar,
     updateBusiness,
     updatePasswordHash,
     updateProfile,
@@ -254,6 +255,20 @@ const processAppearance = async (req, res) => {
     res.redirect('/settings');
 };
 
+/**
+ * POST /settings/sidebar: hides or shows the side header and returns to the page it was used on.
+ * The page's script sends it in the background and gets JSON back.
+ */
+const processSidebar = async (req, res) => {
+    const collapsed = readText(req.body?.collapsed) === '1';
+    const updated = await updateSidebar(req.session.user.id, collapsed);
+    if (!updated) throw new Error('Current user disappeared during update');
+    req.session.user = toSessionUser(updated);
+    if (req.accepts(['html', 'json']) === 'json') return res.json({ collapsed });
+    const returnTo = readText(req.body?.return_to);
+    res.redirect(isLocalPath(returnTo) ? returnTo : '/');
+};
+
 /** "I'm a wedding planner": turns a couple account into a planner account. */
 const processBecomePlanner = async (req, res) => {
     if (req.session.user.isPlanner) return res.redirect('/planner');
@@ -398,6 +413,7 @@ export {
     processHandover,
     processBecomePlanner,
     processAppearance,
+    processSidebar,
     processReminders,
     processBusiness,
     showSettings,

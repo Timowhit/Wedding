@@ -67,6 +67,7 @@ import {
     processHandover,
     processBecomePlanner,
     processAppearance,
+    processSidebar,
     processReminders,
     processVendorInvite,
     processBusiness,
@@ -625,6 +626,7 @@ router.post('/inspiration/:id/delete', editor, processDeletePhoto);
 router.get('/settings', account, showSettings);
 router.post('/settings/profile', account, processProfile);
 router.post('/settings/appearance', account, processAppearance);
+router.post('/settings/sidebar', account, processSidebar);
 router.post('/settings/reminders', account, processReminders);
 
 /* Reminder emails: the link is signed (utils/unsubscribe.js), so no sign-in and no CSRF token */

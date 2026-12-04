@@ -68,10 +68,26 @@
     const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const hasNav = Boolean(locals.user && (hasWedding || isPlanner));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });
+    // Signed-in pages keep the menu in a side header on wide screens (CSS); it can be hidden to a
+    // thin rail, and the choice is kept on the account (users.sidebar_collapsed).
+    const collapsed = hasNav && user.sidebarCollapsed === true;
+    const headerClass = `site-header${hasNav ? ' site-header--side' : ''}${collapsed ? ' site-header--collapsed' : ''}`;
 %>
-<header class="site-header">
+<header class="<%= headerClass %>">
     <div class="site-header__bar">
         <a class="brand" href="/"><%- include('logo') %><span class="brand__name">Forever <em>Planner</em></span></a>
+        <% if (hasNav) { %>
+            <form method="post" action="/settings/sidebar" class="sidebar-toggle" data-sidebar-toggle>
+                <%- include('csrf-field') %>
+                <input type="hidden" name="return_to" value="<%= currentUrl %>">
+                <input type="hidden" name="collapsed" value="<%= collapsed ? '0' : '1' %>">
+                <button type="submit" class="sidebar-toggle__button" aria-controls="site-nav" aria-expanded="<%= collapsed ? 'false' : 'true' %>"
+                        aria-label="<%= t(collapsed ? 'nav.showMenu' : 'nav.hideMenu') %>" title="<%= t(collapsed ? 'nav.showMenu' : 'nav.hideMenu') %>"
+                        data-label-show="<%= t('nav.showMenu') %>" data-label-hide="<%= t('nav.hideMenu') %>">
+                    <span class="sidebar-toggle__icon" aria-hidden="true"></span>
+                </button>
+            </form>
+        <% } %>
 
         <% if (hasNav && hasWedding && weddings.length > 1) { %>
             <%# A styled menu instead of a <select> (whose list the browser draws): each wedding is a small switch form. %>
@@ -135,11 +151,14 @@
     <% } else if (locals.user) { %>
         <%- include('account') %>
     <% } %>
+    <% if (hasNav && hasWedding && !locals.isVendor) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
+</header>
+<%# Outside the header, so they span the page beside the side header rather than squeeze into it. %>
+<div class="page-banners">
     <% if (locals.user && user.isTrial) { %>
         <p class="trial-banner"><%= t('trial.banner') %> <a href="/register"><%= t('trial.bannerLink') %></a></p>
     <% } %>
     <%- include('plan-banner') %>
     <%- include('offline-banner') %>
-    <% if (hasNav && hasWedding && !locals.isVendor) { %><div class="task-badge-dock"><%- include('task-badge') %></div><% } %>
-</header>
+</div>
 <%- include('celebrate') %>

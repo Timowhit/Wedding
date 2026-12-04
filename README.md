@@ -266,6 +266,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/seating/tables`, `/seating/tables/:id/edit`, `/delete`       | Editor                             | Add, rename/resize or delete a table                                                            |
 | POST   | `/seating/guests/:id`                                          | Editor                             | Seat a guest at a table (`table_id` empty = unseat)                                             |
 | POST   | `/settings/appearance`                                         | Account                            | Save your palette (or own colours) and light/dark mode; JSON for `fetch`                        |
+| POST   | `/settings/sidebar`                                            | Account                            | Hide or show the side menu (kept on the account); back to `return_to`, JSON for `fetch`         |
 | GET    | `/css/custom/:key.css`                                         | Public                             | Stylesheet for a set of custom colours (immutable)                                              |
 | GET    | `/colors`                                                      | Member                             | The wedding's colour palette                                                                    |
 | POST   | `/colors`, `/colors/:id/delete`                                | Editor                             | Add or remove a swatch                                                                          |
