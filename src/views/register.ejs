@@ -12,6 +12,7 @@
         <% if (signupAs === 'planner' && spotsLeft > 0) { %>
             <p class="founding-note"><%= t('start.foundingNote', { left: spotsLeft }) %></p>
         <% } %>
+        <%- include('partials/legal-agree') %>
         <% if (googleEnabled) { %>
             <a class="btn btn-google btn-full" href="/auth/google<%= signupAs === 'planner' ? '?as=planner' : '' %>"><%= t('auth.signUpWithGoogle') %></a>
             <p class="divider"><span><%= t('auth.or') %></span></p>

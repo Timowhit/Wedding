@@ -4,7 +4,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DICTIONARIES, languageFromHeader, translate } from '../../src/i18n/index.js';
-import { COMING_NEXT, FEATURES } from '../../src/controllers/home.js';
+import { COMING_NEXT, FEATURES, OUTCOMES } from '../../src/controllers/home.js';
+import { LEGAL_SECTIONS } from '../../src/utils/legal.js';
 import { MILESTONES } from '../../src/utils/celebrate.js';
 import {
     BUDGET_CATEGORIES,
@@ -127,6 +128,13 @@ const dynamicKeys = () => [
     ].map((f) => `field.${f}`),
     ...FEATURES.flatMap(({ key }) => ['title', 'body', 'alt'].map((part) => `landing.feature.${key}.${part}`)),
     ...COMING_NEXT.map((item) => `landing.coming.${item}`),
+    ...OUTCOMES.flatMap((key) => ['title', 'body'].map((part) => `landing.outcome.${key}.${part}`)),
+    ...Object.entries(LEGAL_SECTIONS).flatMap(([page, sections]) => [
+        `legal.${page}.title`,
+        `legal.${page}.heading`,
+        `legal.${page}.intro`,
+        ...sections.flatMap((section) => ['heading', 'body'].map((part) => `legal.${page}.${section}.${part}`))
+    ]),
     ...THEME_MODES.map((m) => `themeMode.${m}`),
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
     ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),

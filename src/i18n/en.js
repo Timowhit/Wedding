@@ -1143,6 +1143,91 @@ export default {
         'Your clients join with a link from you, in your brand colours. Couples without a planner can plan their own wedding here for free, too.',
     'landing.comingHeading': 'Coming next',
     'landing.finalHeading': 'Run your next wedding here',
+    'landing.outcomesHeading': 'What changes when your weddings live here',
+    'landing.outcome.answers.title': 'Answers without the chase',
+    'landing.outcome.answers.body':
+        'Couples approve decisions in one click, so you stop digging through email threads for a yes.',
+    'landing.outcome.deadlines.title': 'Nothing slips',
+    'landing.outcome.deadlines.body':
+        'Every deadline, payment and open question across all your weddings is on one dashboard and in a morning email.',
+    'landing.outcome.clients.title': 'Clients who feel looked after',
+    'landing.outcome.clients.body':
+        'Couples get a calm, shared space in your brand colours and see their progress without having to ask you.',
+    'landing.pricingHeading': 'Simple pricing for planners',
+    'landing.pricingLead':
+        'Every plan starts with a {days}-day free trial with Professional features. No card needed to start.',
+    'landing.pricingNote':
+        "Prices in US dollars. Paying yearly costs 10 months' price for 12. Founding planners keep their discount for life, and couples always use Forever Planner free.",
+    'landing.startPlan': 'Start now with {plan}',
+    'legal.footerNav': 'Legal',
+    'legal.agree': 'By creating an account you agree to our terms and privacy policy:',
+    'legal.updatedOn': 'Last updated {date}',
+    'legal.draftNotice':
+        'This is a draft: the business name, contact email and governing law still need to be filled in.',
+    'legal.contactHeading': 'Contact',
+    'legal.contactBody': 'Questions about these pages? Write to {business} at',
+    'legal.terms.title': 'Terms of service',
+    'legal.terms.heading': 'Terms of *service*',
+    'legal.terms.intro':
+        'These terms are an agreement between you and {business} for using Forever Planner. By creating an account or using the service, you agree to them.',
+    'legal.terms.service.heading': 'What Forever Planner is',
+    'legal.terms.service.body':
+        "Forever Planner is online software for planning weddings. Planners use it to run their clients' weddings; couples use it to plan their own wedding or to work with their planner.",
+    'legal.terms.accounts.heading': 'Your account',
+    'legal.terms.accounts.body':
+        'Give accurate details, keep your password to yourself and tell us at {email} if you think someone else has used your account. You are responsible for what happens under your account.',
+    'legal.terms.plans.heading': 'Planner plans and the free trial',
+    'legal.terms.plans.body':
+        'Planner accounts start with a 14-day free trial. After it, planner features need a paid plan (Solo, Professional or Agency), billed monthly or yearly in advance through Stripe until you cancel. Without a plan your weddings stay readable, but planner changes are paused. You can change or cancel your plan at any time from Billing; a cancelled plan runs to the end of the period already paid, and payments are not refunded unless the law requires it. Couples use Forever Planner free.',
+    'legal.terms.content.heading': 'Your content',
+    'legal.terms.content.body':
+        'What you add (weddings, guests, vendors, files and notes) stays yours. You give {business} permission to store, copy and show it only as needed to run the service for you and the people you share it with.',
+    'legal.terms.clients.heading': "Other people's information",
+    'legal.terms.clients.body':
+        'When you add guests, clients or vendors, make sure you may share their details with us, and use them only to plan the wedding. Planners are responsible for the information they add about their clients.',
+    'legal.terms.use.heading': 'Acceptable use',
+    'legal.terms.use.body':
+        "Don't use Forever Planner to break the law, send spam, upload harmful files, reach other people's data or overload the service. We may suspend accounts that do.",
+    'legal.terms.availability.heading': 'Changes and availability',
+    'legal.terms.availability.body':
+        'We work to keep Forever Planner running and your data safe, but the service is provided as it is, with no promise that it will always be available or free of errors. We may change or improve features, and we will tell you before a change that takes away something you pay for.',
+    'legal.terms.liability.heading': 'Limits of liability',
+    'legal.terms.liability.body':
+        'As far as the law allows, {business} is not liable for indirect or consequential losses, and its total liability is limited to what you paid in the 12 months before the claim.',
+    'legal.terms.ending.heading': 'Ending your account',
+    'legal.terms.ending.body':
+        'You can stop using Forever Planner at any time and ask us at {email} to delete your account. We may close accounts that break these terms, with notice where we reasonably can.',
+    'legal.terms.law.heading': 'Governing law and changes',
+    'legal.terms.law.body':
+        'These terms are governed by the laws of {jurisdiction}. If we change them, we will update the date at the top and, for important changes, tell you in the app or by email.',
+    'legal.privacy.title': 'Privacy policy',
+    'legal.privacy.heading': 'Privacy *policy*',
+    'legal.privacy.intro':
+        'This policy explains what {business} collects when you use Forever Planner, why, and the choices you have.',
+    'legal.privacy.collect.heading': 'What we collect',
+    'legal.privacy.collect.body':
+        'Your account details (name, email, language and your password, stored only as a secure hash), the wedding information you and the people you work with add, the files you upload, and basic technical logs such as IP addresses and errors. Payments are handled by Stripe; we never see or store full card numbers.',
+    'legal.privacy.use.heading': 'How we use it',
+    'legal.privacy.use.body':
+        'To run the service: to show your weddings to the people you share them with, send the emails you ask for (invites and reminders), take payments and keep the service secure. We do not sell your information or use it for advertising.',
+    'legal.privacy.share.heading': 'Who we share it with',
+    'legal.privacy.share.body':
+        'Only the providers that run the service for us: our hosting and database provider, our email provider, Stripe for payments, and Google if you sign in with Google. Every page loads its fonts from Google Fonts, so your browser contacts Google. The music and inspiration pages send your searches to Spotify and Unsplash and show players and images from them. We also share information when the law requires it.',
+    'legal.privacy.cookies.heading': 'Cookies',
+    'legal.privacy.cookies.body':
+        'We set one cookie, to keep you signed in and protect forms, and use no advertising cookies or third-party analytics. The Spotify players on the music page may set Spotify’s own cookies.',
+    'legal.privacy.keep.heading': 'How long we keep it',
+    'legal.privacy.keep.body':
+        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, except what the law requires us to keep, such as billing records.',
+    'legal.privacy.rights.heading': 'Your rights',
+    'legal.privacy.rights.body':
+        'You can see and correct most of your information in Settings. For a copy of it, or to have it deleted, write to {email}. Depending on where you live you may have more rights, such as objecting to how we use your information or complaining to a data protection authority.',
+    'legal.privacy.children.heading': 'Children',
+    'legal.privacy.children.body':
+        'Forever Planner is not meant for children under 16, and we do not knowingly collect their information.',
+    'legal.privacy.changes.heading': 'Changes to this policy',
+    'legal.privacy.changes.body':
+        'If we change this policy, we will update the date at the top and, for important changes, tell you in the app or by email.',
     'vendor.back': 'All vendors',
     'vendor.editVendor': 'Edit vendor details',
     'vendor.stillOwed': 'Still owed {amount}',
