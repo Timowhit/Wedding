@@ -940,6 +940,8 @@ export default {
     'dayof.confirmReset': 'Sim, desmarcar tudo (por ex., depois do ensaio)',
     'dayof.resetNeedsConfirm': 'marque a caixa para confirmar.',
     'dayof.cleared': 'Tudo foi desmarcado.',
+    'schedule.endTooLate': 'Um horário de término antes do início é do dia seguinte, até 12 horas depois do início.',
+    'schedule.nextDay': 'dia seguinte',
     'schedule.endBeforeStart': 'O horário de término é antes do início.',
     'schedule.added': '“{title}” adicionado ao cronograma.',
     'schedule.saved': '“{title}” salvo.',

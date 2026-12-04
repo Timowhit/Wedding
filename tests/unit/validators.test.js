@@ -9,6 +9,7 @@ import {
 } from '../../src/validators/auth.js';
 import { extractInviteToken, validateInvite, validateWedding } from '../../src/validators/weddings.js';
 import { validateContract, validatePayment } from '../../src/validators/payments.js';
+import { validateScheduleItem } from '../../src/validators/schedule.js';
 import {
     validateExpense,
     validateGuest,
@@ -276,5 +277,27 @@ describe('validatePayment', () => {
                 ['note', 'validation.tooLong']
             ]
         );
+    });
+});
+
+describe('validateScheduleItem end times', () => {
+    const endError = (starts_at, ends_at) =>
+        validateScheduleItem({ starts_at, ends_at, title: 'Party' }).errors.find((error) => error.field === 'ends_at')
+            ?.key;
+
+    it('an earlier end time ends the next day, up to 12 hours after the start', () => {
+        assert.equal(endError('22:00', '01:30'), undefined);
+        assert.equal(endError('19:00', '07:00'), undefined);
+        assert.equal(endError('23:59', '00:00'), undefined);
+    });
+
+    it('refuses an earlier end time more than 12 hours on (a typo, not an overnight item)', () => {
+        assert.equal(endError('19:00', '07:01'), 'schedule.endTooLate');
+        assert.equal(endError('18:00', '17:00'), 'schedule.endTooLate');
+    });
+
+    it('keeps same-day end times as before', () => {
+        assert.equal(endError('15:00', '15:45'), undefined);
+        assert.equal(endError('15:00', '15:00'), undefined);
     });
 });
