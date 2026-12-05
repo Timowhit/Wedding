@@ -28,6 +28,9 @@ jobs:
       TEST_DB_URL: postgresql://postgres@localhost:5432/forever_planner_test
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history, so the shipped-migration check can find where the branch left main.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -35,5 +38,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - name: Shipped migrations unchanged
+        run: npm run check:migrations -- origin/${{ github.base_ref || 'main' }}
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high

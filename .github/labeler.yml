@@ -1,0 +1,13 @@
+# Path rules for .github/workflows/label.yml (actions/labeler v5 format).
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'docs/**', 'notes/**']
+database:
+  - changed-files:
+      - any-glob-to-any-file: ['src/db/**', 'src/models/**']
+translations:
+  - changed-files:
+      - any-glob-to-any-file: ['src/i18n/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', '.claude/**', 'eslint.config.js', 'scripts/check-*.js']

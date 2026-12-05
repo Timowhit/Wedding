@@ -1,6 +1,6 @@
 # Archive: completed and retired work
 
-Permanent historical record for Forever Planner. Active work lives in [actions.md](actions.md), requests and decisions in [notes.md](notes.md), open QA findings in [tester_findings.md](tester_findings.md), and standing instructions in [CLAUDE.md](CLAUDE.md).
+Permanent historical record for Forever Planner. Active work lives in [actions.md](actions.md), requests and decisions in [notes.md](notes.md), open QA findings in [tester_findings.md](tester_findings.md), and standing instructions in [CLAUDE.md](../CLAUDE.md) (at the repository root; it was `notes/CLAUDE.md` from commit `eb8a75b` until CLD-054).
 
 ## How to read this file
 
@@ -431,6 +431,17 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/integration/emergency.test.js` (save, replace, validation keeps input, escaping, viewer, vendor, another wedding, signed out); `validateEmergencyInfo` in `tests/unit/validators.test.js`; the Chromium run above filled the form and saw the card offline.
 - **Not verified:** real phones, screen readers, and Spanish, French and Portuguese wording by a native speaker.
 
+### Engineering process and tooling
+
+#### CLD-054: Engineering contract, architecture documentation, skills and guardrails
+
+- **Source:** the owner's request in the project chat ("CLAUDE.md Engineering Architecture Modernization", 2026-12-05). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-4adfvu`, pending merge).
+- **Objective:** turn `CLAUDE.md` into a concise engineering contract backed by architecture documents, reusable Claude Code skills and automated checks, without changing application behaviour.
+- **Implementation:** `CLAUDE.md` moved from `notes/` back to the repository root (Claude Code only loads a root `CLAUDE.md` at the start of a session) and rewritten: layers, data ownership and authorization table, engineering standards, impact assessment, testing rules; every detailed rule of the old file moved to one document in `docs/architecture/` (index, authorization and tenancy, database and migrations, billing and entitlements, financial calculations, offline and caching, integrations and notifications, frontend and accessibility, feature impact matrix, quality gates). Skills in `.claude/skills/`: `feature-development`, `security-audit`, `qa-regression`, `tester-triage`. Hooks in `.claude/settings.json` (`.claude/hooks/`): refuse edits to shipped migrations, `themes.css` and `package-lock.json`; Prettier check and short reminders after edits. Guardrails: ESLint layer rules (SQL only in models), `tests/helpers/test-db.js` (refuses a non-disposable `TEST_DB_URL`), `scripts/check-migrations.js` (`npm run check:migrations`, in `npm run check` and CI), unit tests `architecture-lint`, `route-access`, `views-csp`, `migrations`, `repo-hygiene`, `test-db-guard`, `claude-hooks`. CI checks out full history for the migration check; the labeler workflow moved to `actions/labeler@v5` with a `.github/labeler.yml`. No application code under `src/` or `public/` changed.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a local PostgreSQL 16 throwaway database; results are in the pull request. Each new check was also shown to fail on a deliberate violation (SQL in a controller, an edited shipped migration, an inline style, a forbidden file name, a hook edit to a shipped migration).
+- **Not verified:** the labeler run (it uses the workflow on `main`, so only a pull request opened after the merge shows it: ENG-009); the hooks inside a live Claude Code session on the owner's Windows computer.
+- **Open follow-ups:** CLD-055, ENG-009.
+
 ## 2. Resolved tester findings
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
@@ -448,7 +459,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 #### Retired working notes from the original files
 
 - `notes.txt` "Next up: building the new ideas at the bottom in order, one pull request each." Retired: every idea in that list has a pull request, except the follow-ups that are now CLD tasks.
-- `ACTIONS.md` "Nothing here stops me building" and "I remove each one once it's done". Retired as file text; the equivalent working agreement is in [CLAUDE.md](CLAUDE.md) "Documentation".
+- `ACTIONS.md` "Nothing here stops me building" and "I remove each one once it's done". Retired as file text; the equivalent working agreement is in [CLAUDE.md](../CLAUDE.md) "Documentation" (now "Where things are recorded").
 - `ACTIONS.md` owner tasks 1 and 2 (numbering starts at 3) had already been removed before this audit; their content is only in Git history (`git log --follow ACTIONS.md`).
 
 #### Retired: the feature-gap table of the advisor's review (snapshot, 2026-11)

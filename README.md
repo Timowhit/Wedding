@@ -341,8 +341,13 @@ Record ids are UUIDs checked by `isUuid` before any query. Every query is also s
 ## Project Structure
 
 ```
+CLAUDE.md                     # Engineering rules for every change (Claude Code loads it automatically)
+docs/architecture/            # How each system works, the feature impact matrix and the quality gates
+notes/                        # Task tracker, requests and decisions, tester findings, archive
+.claude/                      # Claude Code skills and hooks shared by everyone working in the repository
 server.js                     # Starts the server (refuses to start without the database)
 scripts/migrate.js            # npm run migrate
+scripts/check-migrations.js   # npm run check:migrations (shipped migrations never change)
 scripts/build-themes.js       # npm run build:themes (writes public/css/themes.css)
 scripts/screenshots.cjs       # Regenerates the landing-page screenshots (Playwright)
 src/
@@ -379,6 +384,7 @@ tests/
   unit/                       # No database needed
   integration/                # Real app + real PostgreSQL (TEST_DB_URL)
   helpers/app.js              # Test server and a cookie/CSRF-aware client
+  helpers/test-db.js          # Refuses to wipe a database that does not look disposable
 ```
 
 ### Architecture
@@ -524,7 +530,7 @@ Start the app against a throwaway database, then run `BASE_URL=http://localhost:
 npm test          # unit tests always; integration tests when TEST_DB_URL is set
 npm run lint      # ESLint
 npm run format    # Prettier (write); npm run format:check to verify
-npm run check     # all three, as CI runs them
+npm run check     # lint, format check, shipped-migration check and tests, as CI runs them
 ```
 
 Integration tests start the real app on a random port against a real database. Point `TEST_DB_URL` at an **empty database you do not care about**: each test file drops and recreates its `public` schema.
@@ -534,7 +540,7 @@ createdb forever_planner_test
 TEST_DB_URL=postgresql://localhost/forever_planner_test npm test
 ```
 
-Add `TEST_DB_SSL_DISABLE=false` if your test database requires TLS. Spotify and Unsplash are faked in the tests, so no keys or network access are needed. GitHub Actions runs lint, formatting, the full test suite against PostgreSQL 16, and `npm audit` on every push and pull request.
+The harness refuses a `TEST_DB_URL` whose database name does not contain `test` (set `TEST_DB_DISPOSABLE=true` only for a database you created to throw away) or that equals `DB_URL`. Add `TEST_DB_SSL_DISABLE=false` if your test database requires TLS. Spotify and Unsplash are faked in the tests, so no keys or network access are needed. GitHub Actions runs lint, formatting, the shipped-migration check, the full test suite against PostgreSQL 16, and `npm audit` on every push and pull request. What each check enforces is in [quality-gates.md](docs/architecture/quality-gates.md).
 
 ## Known Issues
 
@@ -558,7 +564,7 @@ Automated tests cover behavior. Before considering a UI change done, also check:
 ## Contributing
 
 - Small, focused commits with imperative messages (e.g. `Add vendor notes field`).
-- Follow `CLAUDE.md`: ESM with `.js` extensions on relative imports, 4-space indentation, JSDoc on exported models, validators, services and utilities, parameterized SQL scoped by `wedding_id`, translations for every user-facing string.
+- Follow [`CLAUDE.md`](CLAUDE.md) (rules for every change) and the [architecture documentation](docs/architecture/README.md) (how each system works, with a [feature impact matrix](docs/architecture/feature-impact-matrix.md)): ESM with `.js` extensions on relative imports, 4-space indentation, JSDoc on exported models, validators, services and utilities, parameterized SQL scoped by `wedding_id`, translations for every user-facing string.
 - Schema changes go in a new numbered file in `src/db/migrations/`, written to be safe to run more than once. Never edit a migration that has already shipped.
 - `npm run check` must pass.
 
