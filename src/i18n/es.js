@@ -10,13 +10,13 @@ export default {
     'meta.terms':
         'Los términos de servicio de Forever Planner, software de planificación de bodas para organizadores y parejas, que aceptas al crear una cuenta.',
     'meta.start':
-        'Empieza a planificar tu boda con Forever Planner: una cuenta de organizador para las bodas de tus clientes, o una cuenta gratis para tu propia boda.',
+        'Empieza con Forever Planner: una cuenta de organizador para las bodas de tus clientes, o una cuenta gratis para tu propia boda.',
     'meta.try':
-        'Prueba Forever Planner sin registrarte: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda si no te unes.',
+        'Prueba Forever Planner sin registrarte: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda si no te registras.',
     'meta.login':
         'Inicia sesión en Forever Planner para seguir planificando: tus bodas, tareas, presupuesto, invitados, proveedores y programa del día te esperan.',
     'meta.registerCouple':
-        'Crea una cuenta gratis en Forever Planner y planificad vuestra boda juntos: presupuesto, invitados, proveedores, tareas, música e inspiración.',
+        'Creen una cuenta gratis en Forever Planner y planifiquen su boda juntos: presupuesto, invitados, proveedores, tareas, música e inspiración.',
     'meta.registerPlanner':
         'Crea tu cuenta de organizador en Forever Planner y añade la boda de tu primer cliente: plazos, decisiones, presupuestos, invitados y mesas.',
     'nav.skip': 'Saltar al contenido principal',

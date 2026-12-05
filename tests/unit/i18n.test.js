@@ -39,6 +39,8 @@ import {
     VENDOR_AVAILABILITY
 } from '../../src/constants.js';
 
+/** A search description's length range: long enough to say something, short enough not to be cut. */
+const DESCRIPTION_LIMITS = { min: 70, max: 160 };
 const srcDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../src');
 const { en } = DICTIONARIES;
 const others = Object.entries(DICTIONARIES).filter(([code]) => code !== 'en');
@@ -173,13 +175,16 @@ describe('translations', () => {
         assert.deepEqual(unused, []);
     });
 
-    it('search descriptions (meta.*) are 70 to 160 characters in every language', () => {
+    it(`search descriptions (meta.*) are ${DESCRIPTION_LIMITS.min} to ${DESCRIPTION_LIMITS.max} characters in every language`, () => {
         const keys = Object.keys(en).filter((key) => key.startsWith('meta.'));
         assert.ok(keys.length >= 8, 'one per public page');
         for (const [code, dictionary] of [['en', en], ...others]) {
             for (const key of keys) {
                 const { length } = dictionary[key];
-                assert.ok(length >= 70 && length <= 160, `${code} ${key}: ${length} characters`);
+                assert.ok(
+                    length >= DESCRIPTION_LIMITS.min && length <= DESCRIPTION_LIMITS.max,
+                    `${code} ${key}: ${length} characters`
+                );
             }
         }
     });
