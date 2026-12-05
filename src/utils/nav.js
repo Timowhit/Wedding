@@ -1,5 +1,5 @@
 import { NAV_GROUPS } from '../constants.js';
-import { formGroupIds, groupOrderOf, normaliseNavPrefs } from '../validators/nav.js';
+import { formGroupIds, fullLayoutOf, groupOrderOf, isRemovable, normaliseNavPrefs } from '../validators/nav.js';
 
 /**
  * Who sees each kind of page (NAV_GROUPS `needs`). These only decide what the menu lists: the
@@ -97,6 +97,8 @@ const navFormRows = ({ prefs, context }) => {
     // Every group holding one of the person's pages is on the form (formGroupIds), so each row
     // shows the group the page is really in, and saving keeps it there.
     const order = formGroupIds(p, items);
+    const full = fullLayoutOf(p);
+    const formIds = new Set(items.map((item) => item.id));
     const arranged = buildNav({ prefs: { ...p, hidden: [], pinned: [] }, context, currentPath: '' });
     const members = new Map(order.map((id) => [id, []]));
     for (const group of arranged) members.get(group.id)?.push(...group.items.map((item) => item.id));
@@ -115,6 +117,8 @@ const navFormRows = ({ prefs, context }) => {
         });
     });
     return {
+        // Removed built-in groups, which the add form can bring back.
+        removed: items.length > 0 ? p.removed : [],
         groups: order.map((groupId) => {
             const custom = p.custom.includes(groupId);
             return {
@@ -123,8 +127,8 @@ const navFormRows = ({ prefs, context }) => {
                 // Its own name for a group of the person's own (built-in groups show their usual name).
                 label: custom ? p.groupLabels[groupId] : null,
                 custom,
-                // None of the person's pages is in it, so removing it loses nothing.
-                removable: members.get(groupId).length === 0,
+                // Removing it loses nothing (see isRemovable).
+                removable: isRemovable(groupId, full[groupId], formIds, p),
                 items: members.get(groupId).map((id) => ({ id, key: `nav.${id}` }))
             };
         }),

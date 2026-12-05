@@ -1870,6 +1870,10 @@ export default {
     'navSettings.groupAdded': 'Groupe ajouté. Déplacez-y des pages avec leur menu Groupe.',
     'navSettings.tooManyGroups':
         'Vous pouvez avoir jusqu’à {max} groupes à vous. Retirez-en un pour en ajouter un autre.',
+    'navSettings.removedGroups': 'Groupes retirés',
+    'navSettings.restoreGroup': 'Rétablir {name}',
+    'navSettings.groupRestored':
+        'Le groupe est de retour dans le formulaire. Déplacez-y des pages avec leur menu Groupe.',
     'navSettings.nothingHere':
         'Rien à organiser ici : dans ce mariage, votre menu dépend de votre rôle. Passez à un autre mariage pour organiser votre propre menu.',
     'library.removeQuestionN': 'Retirer la question {n}',

@@ -92,7 +92,11 @@ const groupOrderOf = (prefs) => [
     ...[...GROUP_IDS, ...prefs.custom].filter((id) => !prefs.groups.includes(id))
 ];
 
-/** Every page in every group (whoever may open it), as the person's choices arrange them. */
+/**
+ * Every page in every group (whoever may open it), as the person's choices arrange them.
+ * @param {ReturnType<typeof normaliseNavPrefs>} prefs - Cleaned choices.
+ * @returns {Object<string, string[]>} Page ids by group id.
+ */
 const fullLayoutOf = (prefs) => {
     const placed = new Set(Object.values(prefs.layout).flat());
     return Object.fromEntries(
@@ -121,9 +125,24 @@ const formGroupIds = (prefs, items) => {
     return groupOrderOf(p).filter((groupId) =>
         p.removed.includes(groupId)
             ? holdsFormPage(groupId)
-            : p.custom.includes(groupId) || items.some((item) => item.group === groupId) || holdsFormPage(groupId)
+            : // Groups of one's own only where there are pages to arrange (not as a vendor here).
+              (p.custom.includes(groupId) && items.length > 0) ||
+              items.some((item) => item.group === groupId) ||
+              holdsFormPage(groupId)
     );
 };
+
+/**
+ * Whether a group holding `pages` can be removed: none of the person's pages (`formIds`) is in it,
+ * and, for a group of their own (which is deleted), no page at all.
+ * @param {string} groupId
+ * @param {string[]} pages - Every page in the group (whoever may open it).
+ * @param {Set<string>} formIds - The pages the person can arrange now.
+ * @param {ReturnType<typeof normaliseNavPrefs>} prefs - Cleaned choices.
+ * @returns {boolean}
+ */
+const isRemovable = (groupId, pages, formIds, prefs) =>
+    prefs.custom.includes(groupId) ? pages.length === 0 : !pages.some((id) => formIds.has(id));
 
 /**
  * Puts `replacements` into the places `list` gave to entries on the form, keeping every other entry
@@ -230,12 +249,13 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     const pickMap = (read) =>
         Object.fromEntries(items.map((item) => [item.id, read(values[item.id])]).filter(([, value]) => value !== ''));
 
-    // A group is removed only once none of the person's pages is in it after this save. Pages they
-    // cannot open right now stay where they are: in a removed built-in group (which comes back if
-    // they can open one later), or back in their usual group if it was a group of their own.
+    // A group is removed only once none of the person's pages is in it after this save. A removed
+    // built-in group keeps pages they cannot open right now (and comes back if they can open one
+    // later); a group of their own is deleted, so it must hold no page at all, or those pages would
+    // silently go back to their usual group.
     const removing = groupIds.filter((id) => groups[id].remove);
     for (const id of removing) {
-        if (layout[id].some((pageId) => formIds.has(pageId))) fail(`remove_group_${id}`, 'navSettings.groupNotEmpty');
+        if (!isRemovable(id, layout[id], formIds, before)) fail(`remove_group_${id}`, 'navSettings.groupNotEmpty');
     }
     if (errors.length > 0) return { values: shownValues, data: before, errors };
 
@@ -264,8 +284,9 @@ const validateNavPrefs = (body = {}, { items, current }) => {
 
 /**
  * Adds a group of the person's own to their menu, named as typed, after the others. It starts
- * empty (so it is not in the menu until a page is moved into it on the menu form).
- * @param {object} body - req.body (`label`)
+ * empty (so it is not in the menu until a page is moved into it on the menu form). With `restore`,
+ * brings back a removed built-in group instead.
+ * @param {object} body - req.body (`label`, or `restore`: a removed built-in group's id)
  * @param {{current: unknown}} options - The stored choices.
  * @returns {{values: {label: string}, data: ReturnType<typeof normaliseNavPrefs>, errors: Array, id: string|null}}
  */
@@ -273,6 +294,16 @@ const addNavGroup = (body = {}, { current }) => {
     const before = normaliseNavPrefs(current);
     const label = readText(body.label);
     const { errors, fail } = collectErrors();
+    // Bringing back a removed built-in group (the form no longer offers it to move pages into).
+    if (body.restore !== undefined) {
+        const restore = readText(body.restore);
+        if (!before.removed.includes(restore)) {
+            fail('restore', 'validation.choice');
+            return { values: { label }, data: before, errors, id: null };
+        }
+        const data = normaliseNavPrefs({ ...before, removed: before.removed.filter((id) => id !== restore) });
+        return { values: { label }, data, errors, id: restore };
+    }
     if (
         checkText(fail, 'label', label, { required: true, max: NAV_LIMITS.label }) &&
         before.custom.length >= NAV_LIMITS.customGroups
@@ -293,4 +324,14 @@ const addNavGroup = (body = {}, { current }) => {
     return { values: { label }, data, errors, id };
 };
 
-export { NAV_LIMITS, addNavGroup, SHORTCUT_PREFIX, formGroupIds, groupOrderOf, normaliseNavPrefs, validateNavPrefs };
+export {
+    NAV_LIMITS,
+    addNavGroup,
+    isRemovable,
+    fullLayoutOf,
+    SHORTCUT_PREFIX,
+    formGroupIds,
+    groupOrderOf,
+    normaliseNavPrefs,
+    validateNavPrefs
+};

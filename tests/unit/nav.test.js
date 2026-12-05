@@ -425,3 +425,49 @@ describe('menu groups of your own, and removing empty groups', () => {
         assert.deepEqual(data.removed, ['money']);
     });
 });
+
+describe('menu groups (review fixes)', () => {
+    const plannerNoWedding = { ...planner, hasWedding: false, isPlannerWedding: false, canViewInvoices: false };
+    const dayOf = { custom: ['c1'], groupLabels: { c1: 'Day-of' }, layout: { c1: ['schedule', 'files'] } };
+
+    it('a group of your own holding pages you cannot open right now is not offered for removal, nor removed', () => {
+        const form = navFormRows({ prefs: dayOf, context: plannerNoWedding });
+        const c1 = form.groups.find((group) => group.id === 'c1');
+        assert.equal(c1.removable, false);
+        const fields = { group_label_c1: 'Day-of', group_order_c1: '9', remove_group_c1: 'on' };
+        for (const [id, v] of Object.entries(form.values.items)) {
+            Object.assign(fields, { [`group_${id}`]: v.group, [`order_${id}`]: v.order, [`show_${id}`]: 'on' });
+        }
+        for (const [id, v] of Object.entries(form.values.groups)) {
+            fields[`group_order_${id}`] = v.order;
+            fields[`group_label_${id}`] = v.label;
+        }
+        const { errors } = validateNavPrefs(fields, { items: navItemsFor(plannerNoWedding), current: dayOf });
+        assert.deepEqual(
+            errors.map((error) => error.key),
+            ['navSettings.groupNotEmpty']
+        );
+    });
+
+    it('with no pages to arrange (a vendor in this wedding) groups of your own are not offered either', () => {
+        const vendor = navContext({ wedding: { id: 'w' }, isVendor: true, user: { isPlanner: false }, features: {} });
+        assert.deepEqual(navFormRows({ prefs: dayOf, context: vendor }).groups, []);
+    });
+
+    it('a removed built-in group can be brought back without resetting the menu', () => {
+        const current = {
+            removed: ['money'],
+            layout: { planning: ['budget', 'vendors'] },
+            labels: { budget: 'Spend' }
+        };
+        const { data, errors } = addNavGroup({ restore: 'money' }, { current });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data.removed, []);
+        assert.equal(data.labels.budget, 'Spend', 'other choices kept');
+        assert.ok(navFormRows({ prefs: data, context: couple }).groups.some((group) => group.id === 'money'));
+        assert.deepEqual(
+            addNavGroup({ restore: 'guests' }, { current }).errors.map((error) => error.key),
+            ['validation.choice']
+        );
+    });
+});

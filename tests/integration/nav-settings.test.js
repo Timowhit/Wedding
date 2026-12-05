@@ -214,6 +214,13 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
             assert.equal(groupLinks(html, 'Suppliers'), null);
             const after = (await ana.get('/settings/navigation')).body;
             assert.doesNotMatch(after, /name="group_label_money"|name="group_label_c1"/);
+
+            // A removed built-in group can be brought back from the add form, keeping other choices.
+            assert.match(after, /<button type="submit" name="restore" value="money"[^>]*>Bring back Money<\/button>/);
+            const restored = await ana.post('/settings/navigation/groups', { restore: 'money' });
+            assert.equal(restored.location, '/settings/navigation#nav-group-money');
+            assert.deepEqual((await prefsOf()).removed, []);
+            assert.match((await ana.get('/settings/navigation')).body, /name="group_label_money"/);
         });
 
         it('a group that still has pages is not removed, and the form says why', async () => {

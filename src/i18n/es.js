@@ -1898,6 +1898,9 @@ export default {
     'navSettings.addGroupSubmit': 'Añadir grupo',
     'navSettings.groupAdded': 'Grupo añadido. Pasa páginas a él con su menú Grupo.',
     'navSettings.tooManyGroups': 'Puedes tener hasta {max} grupos propios. Quita uno para añadir otro.',
+    'navSettings.removedGroups': 'Grupos quitados',
+    'navSettings.restoreGroup': 'Recuperar {name}',
+    'navSettings.groupRestored': 'El grupo vuelve al formulario. Mueve páginas a él con su menú Grupo.',
     'navSettings.nothingHere':
         'Aquí no hay nada que ordenar: en esta boda tu menú depende de tu rol. Cambia a otra boda para ordenar tu propio menú.',
     'library.removeQuestionN': 'Quitar la pregunta {n}',

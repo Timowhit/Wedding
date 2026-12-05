@@ -1848,6 +1848,9 @@ export default {
     'navSettings.addGroupSubmit': 'Adicionar grupo',
     'navSettings.groupAdded': 'Grupo adicionado. Mova páginas para ele com o menu Grupo.',
     'navSettings.tooManyGroups': 'Você pode ter até {max} grupos próprios. Remova um para adicionar outro.',
+    'navSettings.removedGroups': 'Grupos removidos',
+    'navSettings.restoreGroup': 'Trazer de volta {name}',
+    'navSettings.groupRestored': 'O grupo voltou ao formulário. Mova páginas para ele com o menu Grupo.',
     'navSettings.nothingHere':
         'Nada para organizar aqui: neste casamento, seu menu depende do seu papel. Troque para outro casamento para organizar seu próprio menu.',
     'library.removeQuestionN': 'Remover a pergunta {n}',

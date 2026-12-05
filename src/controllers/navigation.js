@@ -42,6 +42,7 @@ const renderNavigation = (req, res, { status = 200, values = null, errors = [], 
         groups: form.groups,
         values: values ?? form.values,
         errors: labelErrors(req, errors, form.groups),
+        removedGroups: form.removed.map((id) => ({ id, name: req.t(`nav.group.${id}`) })),
         newGroup: {
             values: newGroup?.values ?? { label: '' },
             errors: (newGroup?.errors ?? []).map((error) => ({ ...error, label: req.t('navSettings.groupName') }))
@@ -69,11 +70,15 @@ const processNavigation = async (req, res) => {
     return saveAndReturn(req, res, data, 'navSettings.saved');
 };
 
-/** POST /settings/navigation/groups: a group of the person's own, empty, after the others. */
+/**
+ * POST /settings/navigation/groups: a group of the person's own, empty, after the others; or, with
+ * `restore`, a removed built-in group back on the form.
+ */
 const processAddNavGroup = async (req, res) => {
     const { values, data, errors, id } = addNavGroup(req.body, { current: req.session.user.navPrefs });
     if (errors.length > 0) return renderNavigation(req, res, { status: 400, newGroup: { values, errors } });
-    return saveAndReturn(req, res, data, 'navSettings.groupAdded', `/settings/navigation#nav-group-${id}`);
+    const flashKey = req.body.restore === undefined ? 'navSettings.groupAdded' : 'navSettings.groupRestored';
+    return saveAndReturn(req, res, data, flashKey, `/settings/navigation#nav-group-${id}`);
 };
 
 /** POST /settings/navigation/reset: the menu as it started. */

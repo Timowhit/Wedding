@@ -118,6 +118,15 @@
         <div class="form-actions">
             <button type="submit" class="btn btn-secondary"><%= t('navSettings.addGroupSubmit') %></button>
         </div>
+        <% if (removedGroups.length > 0) { %>
+            <%# The form no longer offers a removed group to move pages into, so it is brought back here. %>
+            <h3 class="nav-settings__removed-title"><%= t('navSettings.removedGroups') %></h3>
+            <div class="nav-settings__restore">
+                <% removedGroups.forEach((group) => { %>
+                    <button type="submit" name="restore" value="<%= group.id %>" class="btn btn-ghost btn-small" formnovalidate><%= t('navSettings.restoreGroup', { name: group.name }) %></button>
+                <% }); %>
+            </div>
+        <% } %>
     </form>
 
     <form method="post" action="/settings/navigation/reset" class="nav-settings__reset" data-confirm="<%= t('navSettings.confirmReset') %>">

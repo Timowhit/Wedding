@@ -274,7 +274,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/settings/navigation`                                         | Account                            | Your menu: hide, rename, move, reorder and pin pages, rename groups, shortcuts                  |
 | POST   | `/settings/navigation`                                         | Account                            | Save the menu choices (kept on the account, only for you); also removes groups with no pages    |
 | POST   | `/settings/navigation/reset`                                   | Account                            | Put the menu back as it started                                                                 |
-| POST   | `/settings/navigation/groups`                                  | Account                            | Add a group of your own to the menu (empty until pages are moved into it)                       |
+| POST   | `/settings/navigation/groups`                                  | Account                            | Add a group of your own (empty until pages are moved in), or bring back a removed group         |
 | GET    | `/css/custom/:key.css`                                         | Public                             | Stylesheet for a set of custom colours (immutable)                                              |
 | GET    | `/colors`                                                      | Member                             | The wedding's colour palette                                                                    |
 | POST   | `/colors`, `/colors/:id/delete`                                | Editor                             | Add or remove a swatch                                                                          |
