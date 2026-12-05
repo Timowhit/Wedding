@@ -1,0 +1,45 @@
+<%# The arrange form: what drag and drop does, without JavaScript (and what app.js sends after a
+    drop, filled in from the page). Positions are numbers; equal numbers keep the current order. %>
+<details class="disclosure settings-arrange" id="arrange"<%= layoutForm.errors.length > 0 ? ' open' : '' %>>
+    <summary><%= t('settingsLayout.arrange') %></summary>
+    <p class="hint"><%= t('settingsLayout.arrangeHelp') %></p>
+    <%- include('../partials/form-errors', { errors: layoutForm.errors, id: 'layout-errors' }) %>
+    <form method="post" action="/settings/layout" class="settings-arrange__form" data-layout-form>
+        <%- include('../partials/csrf-field') %>
+        <% layout.forEach((section) => { const sectionName = t(section.key); %>
+            <fieldset class="settings-arrange__section">
+                <legend><%= sectionName %></legend>
+                <div class="field settings-arrange__position">
+                    <label for="layout-section-order-<%= section.id %>"><%= t('settingsLayout.sectionPosition') %></label>
+                    <input type="number" id="layout-section-order-<%= section.id %>" name="section_order_<%= section.id %>" value="<%= layoutForm.values.sections[section.id].order %>" min="0" max="<%= layoutLimits.order %>" step="1" inputmode="numeric" data-layout-section-order="<%= section.id %>"
+                           <%- fieldState(layoutForm.errors, `section_order_${section.id}`, 'layout-errors') %>>
+                </div>
+                <% section.cards.forEach((card) => { const v = layoutForm.values.cards[card]; const cardName = t(cardTitles[card]); %>
+                    <div class="settings-arrange__card">
+                        <p class="settings-arrange__name"><%= cardName %></p>
+                        <div class="field">
+                            <label for="layout-card-section-<%= card %>"><%= t('settingsLayout.cardSection', { name: cardName }) %></label>
+                            <select id="layout-card-section-<%= card %>" name="card_section_<%= card %>" data-layout-card-section="<%= card %>" <%- fieldState(layoutForm.errors, `card_section_${card}`, 'layout-errors') %>>
+                                <% sectionIds.forEach((id) => { %>
+                                    <option value="<%= id %>"<%= id === v.section ? ' selected' : '' %>><%= t(`settingsSection.${id}`) %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="field settings-arrange__position">
+                            <label for="layout-card-order-<%= card %>"><%= t('settingsLayout.cardPosition', { name: cardName }) %></label>
+                            <input type="number" id="layout-card-order-<%= card %>" name="card_order_<%= card %>" value="<%= v.order %>" min="0" max="<%= layoutLimits.order %>" step="1" inputmode="numeric" data-layout-card-order="<%= card %>"
+                                   <%- fieldState(layoutForm.errors, `card_order_${card}`, 'layout-errors') %>>
+                        </div>
+                    </div>
+                <% }); %>
+            </fieldset>
+        <% }); %>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-secondary"><%= t('settingsLayout.save') %></button>
+        </div>
+    </form>
+    <form method="post" action="/settings/layout/reset" class="settings-arrange__reset" data-confirm="<%= t('settingsLayout.confirmReset') %>">
+        <%- include('../partials/csrf-field') %>
+        <button type="submit" class="btn btn-ghost btn-small"><%= t('settingsLayout.reset') %></button>
+    </form>
+</details>

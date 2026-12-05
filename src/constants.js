@@ -342,6 +342,34 @@ const ACTIVITY_PAGE_SIZE = 100;
  * are in utils/nav.js); people can hide, rename, move, reorder, pin and add shortcuts to pages, and
  * reorder and rename groups (users.nav_prefs). Ids are stored in those choices: never rename one.
  */
+/**
+ * The Settings page's sections and the cards each holds by default. Each person can fold
+ * sections, reorder them, and move cards within and between them (users.settings_layout); only
+ * the cards they can use are shown. Ids are stored in people's choices, so never rename one.
+ * Each card's name for the arrange controls is `SETTINGS_CARD_TITLES[id]`.
+ */
+const SETTINGS_SECTIONS = Object.freeze([
+    Object.freeze({ id: 'wedding', cards: Object.freeze(['details', 'members', 'invite', 'delete', 'leave']) }),
+    Object.freeze({ id: 'account', cards: Object.freeze(['profile', 'password', 'becomePlanner']) }),
+    Object.freeze({ id: 'preferences', cards: Object.freeze(['reminders', 'appearance', 'menu', 'business']) }),
+    Object.freeze({ id: 'weddings', cards: Object.freeze(['weddings']) })
+]);
+const SETTINGS_CARD_TITLES = Object.freeze({
+    details: 'settings.weddingDetails',
+    members: 'settings.members',
+    invite: 'settings.invite',
+    delete: 'settings.deleteWedding',
+    leave: 'settings.leave',
+    profile: 'settings.profile',
+    password: 'settings.passwordTitle',
+    becomePlanner: 'settings.areYouPlanner',
+    reminders: 'settings.reminders',
+    appearance: 'settings.appearance',
+    menu: 'navSettings.cardTitle',
+    business: 'settings.business',
+    weddings: 'settings.yourWeddings'
+});
+
 const NAV_GROUPS = [
     {
         id: 'planning',
@@ -507,5 +535,7 @@ export {
     REMINDER_KINDS,
     REMINDER_ROLES,
     REMINDER_PAST_WEDDING_DAYS,
-    NAV_GROUPS
+    NAV_GROUPS,
+    SETTINGS_SECTIONS,
+    SETTINGS_CARD_TITLES
 };

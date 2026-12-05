@@ -2,11 +2,13 @@ import { appUrl } from '../utils/app-url.js';
 import { createHandoverInvite, createInvite, deleteInvite, findInvitesForWedding } from '../models/invites.js';
 import {
     findPasswordHash,
+    findSettingsLayout,
     setReminderPreferences,
     updateAppearance,
     updateBusiness,
     updatePasswordHash,
     updateProfile,
+    updateSettingsLayout,
     upgradeToPlanner
 } from '../models/users.js';
 import {
@@ -15,8 +17,12 @@ import {
     REMINDER_DAY_CHOICES,
     REMINDER_FREQUENCIES,
     REMINDER_KINDS,
+    SETTINGS_CARD_TITLES,
+    SETTINGS_SECTIONS,
     THEME_MODES
 } from '../constants.js';
+import { buildSettingsLayout } from '../utils/settings-layout.js';
+import { SETTINGS_LAYOUT_LIMITS, validateSettingsLayout } from '../validators/settings-layout.js';
 import { parseColorsKey, resolveTheme } from '../themes.js';
 import {
     assignableRoles,
@@ -77,19 +83,84 @@ const themeSource = (user, wedding) => {
  * Renders the settings page. Every form on the page can be re-rendered with its own errors;
  * `forms` holds the values/errors for each one.
  */
+/** Which card each form on the page belongs to, so a mistake in it opens that card's section. */
+const FORM_CARDS = Object.freeze({
+    wedding: 'details',
+    invite: 'invite',
+    handover: 'invite',
+    profile: 'profile',
+    password: 'password',
+    reminders: 'reminders',
+    appearance: 'appearance',
+    business: 'business',
+    delete: 'delete'
+});
+
+/**
+ * The Settings cards this person can use here, in no particular order (the page and the arrange
+ * form show only these). Mirrors who may use each card's forms; the routes still enforce it.
+ * @returns {string[]}
+ */
+const availableCards = (req, res) => {
+    const { wedding } = req;
+    const user = req.session.user;
+    const inWedding = Boolean(wedding) && res.locals.isVendor !== true;
+    const isOwner = wedding?.role === 'owner';
+    const usable = {
+        details: inWedding,
+        members: inWedding,
+        invite: inWedding && isOwner,
+        delete: Boolean(wedding) && isOwner,
+        leave: Boolean(wedding) && !isOwner,
+        profile: true,
+        password: true,
+        becomePlanner: !user.isPlanner,
+        reminders: true,
+        appearance: true,
+        // Nothing to arrange for a vendor in this wedding (their menu is fixed).
+        menu: navItemsFor(navContext(res.locals)).length > 0,
+        business: user.isPlanner,
+        weddings: (res.locals.weddings ?? []).length > 0
+    };
+    return Object.keys(usable).filter((id) => usable[id]);
+};
+
+/** The arrange form's values for an arrangement: positions counted from 1. */
+const layoutFormValues = (layout) => ({
+    sections: Object.fromEntries(layout.map((section, index) => [section.id, { order: String(index + 1) }])),
+    cards: Object.fromEntries(
+        layout.flatMap((section) =>
+            section.cards.map((card, index) => [card, { section: section.id, order: String(index + 1) }])
+        )
+    )
+});
+
 const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     // A planner may have no wedding yet; then only the account sections are shown.
     const wedding = req.wedding;
     const isOwner = wedding?.role === 'owner';
-    const [members, invites, passwordHash] = await Promise.all([
+    const [members, invites, passwordHash, storedLayout] = await Promise.all([
         wedding && wedding.role !== 'vendor' ? findMembers(wedding.id) : [],
         isOwner ? findInvitesForWedding(wedding.id) : [],
-        findPasswordHash(req.session.user.id)
+        findPasswordHash(req.session.user.id),
+        findSettingsLayout(req.session.user.id)
     ]);
+    const layout = buildSettingsLayout({ prefs: storedLayout, available: availableCards(req, res) });
+    // Every section starts folded, except one holding a form that needs fixing.
+    const cardsWithErrors = Object.entries(forms)
+        .filter(([name, form]) => FORM_CARDS[name] && form.errors?.length > 0)
+        .map(([name]) => FORM_CARDS[name]);
+    const openSections = layout
+        .filter((section) => section.cards.some((card) => cardsWithErrors.includes(card)))
+        .map((section) => section.id);
 
     res.status(status).render('settings', {
-        // Nothing to arrange for a vendor in this wedding (their menu is fixed).
-        canArrangeMenu: navItemsFor(navContext(res.locals)).length > 0,
+        layout,
+        openSections,
+        layoutForm: forms.layout ?? { values: layoutFormValues(layout), errors: [] },
+        layoutLimits: SETTINGS_LAYOUT_LIMITS,
+        cardTitles: SETTINGS_CARD_TITLES,
+        sectionIds: SETTINGS_SECTIONS.map((section) => section.id),
         title: req.t('settings.title'),
         members,
         invites: invites.map((invite) => ({ ...invite, url: inviteUrlFor(req, invite.token) })),
@@ -415,6 +486,34 @@ const processDeleteWedding = async (req, res) => {
     res.redirect('/');
 };
 
+/**
+ * POST /settings/layout: the arrange form, or the page's drag and drop (which fills that form in
+ * and gets JSON back). Saves where each section and card goes on this person's Settings page.
+ */
+const processSettingsLayout = async (req, res) => {
+    const userId = req.session.user.id;
+    const { values, data, errors } = validateSettingsLayout(req.body, {
+        available: availableCards(req, res),
+        current: await findSettingsLayout(userId)
+    });
+    const wantsJson = req.accepts(['html', 'json']) === 'json';
+    if (errors.length > 0) {
+        if (wantsJson) return res.status(400).json({ saved: false });
+        return renderSettings(req, res, { status: 400, forms: { layout: { values, errors } } });
+    }
+    await updateSettingsLayout(userId, data);
+    if (wantsJson) return res.json({ saved: true });
+    setFlash(req, 'success', 'settingsLayout.saved');
+    res.redirect('/settings');
+};
+
+/** POST /settings/layout/reset: the Settings page as it started. */
+const processResetSettingsLayout = async (req, res) => {
+    await updateSettingsLayout(req.session.user.id, {});
+    setFlash(req, 'success', 'settingsLayout.wasReset');
+    res.redirect('/settings');
+};
+
 const processLeaveWedding = async (req, res) => {
     const left = await removeMember(req.wedding.id, req.session.user.id);
     if (!left) {
@@ -442,5 +541,7 @@ export {
     processMemberRole,
     processRemoveMember,
     processLeaveWedding,
-    processDeleteWedding
+    processDeleteWedding,
+    processSettingsLayout,
+    processResetSettingsLayout
 };

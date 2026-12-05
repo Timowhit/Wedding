@@ -73,6 +73,8 @@ import {
     processInvite,
     processLeaveWedding,
     processDeleteWedding,
+    processSettingsLayout,
+    processResetSettingsLayout,
     processMemberRole,
     processPassword,
     processProfile,
@@ -631,6 +633,8 @@ router.post('/inspiration/:id/delete', editor, processDeletePhoto);
 router.get('/settings', account, showSettings);
 router.post('/settings/profile', account, processProfile);
 router.post('/settings/appearance', account, processAppearance);
+router.post('/settings/layout', account, processSettingsLayout);
+router.post('/settings/layout/reset', account, processResetSettingsLayout);
 router.get('/settings/navigation', account, showNavigation);
 router.post('/settings/navigation', account, processNavigation);
 router.post('/settings/navigation/reset', account, processResetNavigation);

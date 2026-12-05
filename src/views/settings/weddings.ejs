@@ -1,0 +1,45 @@
+<section class="card settings-card" data-settings-card="weddings" aria-labelledby="weddings-heading">
+    <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.weddings) }) }) %>
+    <h3 class="card-title" id="weddings-heading"><%= t('settings.yourWeddings') %></h3>
+    <ul class="item-list">
+        <% weddings.forEach((w) => { %>
+            <li class="item-card">
+                <div class="item-info">
+                    <p class="item-name"><%= w.name %><% if (w.id === wedding.id) { %> <span class="tag"><%= t('settings.current') %></span><% } %></p>
+                    <p class="item-meta"><%= t(`role.${w.role}`) %><% if (w.wedding_date) { %> · <%= formatDate(w.wedding_date) %><% } %></p>
+                </div>
+                <% if (w.id !== wedding.id) { %>
+                    <form method="post" action="/wedding/switch">
+                        <%- include('../partials/csrf-field') %>
+                        <input type="hidden" name="wedding_id" value="<%= w.id %>">
+                        <input type="hidden" name="return_to" value="/settings">
+                        <button type="submit" class="btn btn-ghost btn-small"><%= t('settings.switchTo') %></button>
+                    </form>
+                <% } %>
+            </li>
+        <% }); %>
+    </ul>
+
+    <details class="disclosure">
+        <summary><%= t('settings.newWedding') %></summary>
+        <form method="post" action="/weddings" class="form-grid">
+            <%- include('../partials/csrf-field') %>
+            <div class="field field--wide">
+                <label for="new-wedding-name"><%= t('field.name') %></label>
+                <input type="text" id="new-wedding-name" name="name" required maxlength="200">
+            </div>
+            <div class="field">
+                <label for="new-wedding-date"><%= t('field.wedding_date') %> <span class="optional"><%= t('form.optional') %></span></label>
+                <input type="date" id="new-wedding-date" name="wedding_date" min="1900-01-01" max="2100-12-31">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-secondary"><%= t('welcome.createSubmit') %></button>
+            </div>
+        </form>
+    </details>
+
+    <details class="disclosure">
+        <summary><%= t('join.heading') %></summary>
+        <%- include('../partials/join-form') %>
+    </details>
+</section>

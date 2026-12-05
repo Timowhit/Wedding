@@ -1,0 +1,25 @@
+<%# Deleting needs the wedding's name typed: a confirmation that works without JavaScript. %>
+<section class="card settings-card danger-zone" data-settings-card="delete" aria-labelledby="delete-heading">
+    <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.delete) }) }) %>
+    <h3 class="card-title" id="delete-heading"><%= t('settings.deleteWedding') %></h3>
+    <p><%= t('settings.deleteWeddingHelp', { name: wedding.name }) %></p>
+    <%- include('../partials/form-errors', { errors: deleteForm.errors, id: 'delete-errors' }) %>
+    <form method="post" action="/settings/wedding/delete" class="form-grid">
+        <%- include('../partials/csrf-field') %>
+        <div class="field field--wide">
+            <label for="delete-confirm-name"><%= t('settings.deleteConfirmLabel', { name: wedding.name }) %></label>
+            <input type="text" id="delete-confirm-name" name="confirm_name" value="<%= deleteForm.values.confirm_name %>" autocomplete="off" required
+                   <%- fieldState(deleteForm.errors, 'confirm_name', 'delete-errors') %>>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger"><%= t('settings.deleteSubmit') %></button>
+        </div>
+    </form>
+    <% if (!wedding.archived_at) { %>
+        <form method="post" action="/wedding/archive" class="danger-zone__alternative">
+            <%- include('../partials/csrf-field') %>
+            <p class="hint"><%= t('settings.archiveInstead') %></p>
+            <button type="submit" class="btn btn-ghost btn-small"><%= t('wrapup.archive') %></button>
+        </form>
+    <% } %>
+</section>
