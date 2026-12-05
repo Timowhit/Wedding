@@ -14,10 +14,13 @@ import {
     updateInvoice,
     voidInvoice
 } from '../models/invoices.js';
+import { findEmailsAbout } from '../models/email-log.js';
 import { findPackage, findPackages } from '../models/packages.js';
+import { isEmailConfigured } from '../services/email.js';
+import { sendInvoice } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { invoiceNumberLabel, lineAmount, summarizeInvoice } from '../utils/invoices.js';
-import { todayIso } from '../utils/today.js';
+import { dayIso, todayIso } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import {
     INVOICE_LIMITS,
@@ -101,12 +104,17 @@ const processNewInvoice = async (req, res) => {
 
 // ---------- One invoice ----------
 
-const renderInvoice = (req, res, invoice, { status = 200, view = 'invoice', forms = {} } = {}) => {
+const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice', forms = {} } = {}) => {
     const today = todayIso();
     const shown = present(invoice, today);
+    // Who it was emailed to is the planner side's business, and only shown on the invoice page.
+    const emails =
+        view === 'invoice' && res.locals.canManageInvoices ? await findEmailsAbout(invoice.id, req.wedding.id) : [];
     res.status(status).render(view, {
         title: `${shown.label} · ${invoice.title}`,
         invoice: shown,
+        emails: emails.map((email) => ({ ...email, day: dayIso(email.created_at) })),
+        emailEnabled: isEmailConfigured(),
         methods: INVOICE_PAYMENT_METHODS,
         kinds: INVOICE_PAYMENT_KINDS,
         limits: INVOICE_LIMITS,
@@ -119,14 +127,14 @@ const renderInvoice = (req, res, invoice, { status = 200, view = 'invoice', form
 const showInvoice = async (req, res, next) => {
     const invoice = await loadInvoice(req);
     if (!invoice) return next();
-    renderInvoice(req, res, invoice);
+    return renderInvoice(req, res, invoice);
 };
 
 /** GET /invoices/:id/print: the invoice on a plain page, to print or save as PDF. */
 const showInvoicePrint = async (req, res, next) => {
     const invoice = await loadInvoice(req);
     if (!invoice) return next();
-    renderInvoice(req, res, invoice, { view: 'invoice-print' });
+    return renderInvoice(req, res, invoice, { view: 'invoice-print' });
 };
 
 /** GET /invoices/:id/payments/:pid/receipt: a receipt (or refund note) for one recorded payment. */
@@ -211,6 +219,31 @@ const processVoid = invoiceForm({
     success: (invoice) => ['invoices.voided', numberOf(invoice)]
 });
 
+/**
+ * POST /invoices/:id/send: emails the invoice to the wedding's clients (CLD-034). Refused for a
+ * void or empty invoice, and when no client has joined the wedding yet.
+ */
+const processSendInvoice = async (req, res, next) => {
+    const invoice = await loadInvoice(req);
+    if (!invoice) return next();
+    const back = `/invoices/${invoice.id}`;
+    const refuse = (key) => {
+        setFlash(req, 'error', key, numberOf(invoice));
+        res.redirect(back);
+    };
+    if (invoice.voided) return refuse('invoices.isVoid');
+    if (invoice.lines.length === 0) return refuse('invoices.sendEmpty');
+    if (!isEmailConfigured()) return refuse('invoices.emailOff');
+    const { recipients, sent } = await sendInvoice({ id: req.wedding.id, name: req.wedding.name }, invoice);
+    if (recipients === 0) return refuse('invoices.noClients');
+    if (sent === 0) return refuse('invoices.sendFailed');
+    setFlash(req, 'success', sent === 1 ? 'invoices.emailedOne' : 'invoices.emailed', {
+        ...numberOf(invoice),
+        count: sent
+    });
+    res.redirect(back);
+};
+
 /** Builds a POST handler that removes one line, installment or payment (a mistake). */
 const deleteItemHandler = (remove, param, key) => async (req, res, next) => {
     const invoice = await loadInvoice(req);
@@ -252,6 +285,7 @@ export {
     processNewInstallment,
     processNewPayment,
     processVoid,
+    processSendInvoice,
     processDeleteLine,
     processDeleteInstallment,
     processDeletePayment,

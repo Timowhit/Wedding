@@ -321,6 +321,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/layout/reset',
             'POST /settings/navigation',
             'POST /settings/navigation/reset',
+            'POST /settings/notifications',
             'POST /settings/navigation/groups',
             'POST /settings/password',
             'POST /settings/profile',

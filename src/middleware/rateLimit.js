@@ -46,6 +46,12 @@ const passwordLimiter = createLimiter({
 
 /** Invites can send email: 20 per address per hour. */
 const inviteLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 20, messageKey: 'errors.tooManyInvites' });
+/** Emailing an invoice to a wedding's clients: 20 sends per address per hour. */
+const invoiceEmailLimiter = createLimiter({
+    windowMs: 60 * MINUTE,
+    limit: 20,
+    messageKey: 'errors.tooManyInvoiceEmails'
+});
 /** Guests answering through their RSVP links: plenty for a household, too few to hammer tokens. */
 const rsvpLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 30, messageKey: 'errors.tooManyRsvps' });
 /** Opening RSVP links: looser, but stops link scanners piling up sessions. */
@@ -90,6 +96,7 @@ export {
     trialLimiter,
     passwordLimiter,
     inviteLimiter,
+    invoiceEmailLimiter,
     rsvpLimiter,
     rsvpViewLimiter,
     inquiryLimiter,

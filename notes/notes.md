@@ -50,7 +50,7 @@ As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
 | ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
 | Secure organization-level data isolation | Critical   | Scoped queries by design (see CLAUDE.md); no dedicated cross-planner audit yet: CLD-046                |
 | Role-based access control                | Critical   | Built (`ROLE_RANK`, vendor refusal test); full matrix audit: CLD-046                                   |
-| Subscription lifecycle management        | Critical   | Built (Checkout, webhook, read-only after lapse); emails missing: CLD-019                              |
+| Subscription lifecycle management        | Critical   | Built (Checkout, webhook, read-only after lapse, trial-ending and failed-payment emails)               |
 | Payment webhook verification             | Critical   | Built (`/billing/webhook` with raw body signature check, per CLAUDE.md); idempotence leftover: CLD-021 |
 | Database backups and recovery            | Critical   | Not documented anywhere in the repository: ENG-008                                                     |
 | Account deletion and data export         | High       | Deletion: CLD-029. Data export: no route and no task yet; the owner decides whether to request it      |

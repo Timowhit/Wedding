@@ -29,6 +29,7 @@ There is no frontend framework, bundler or TypeScript. `public/js/app.js` is a s
 - **Event-day schedule**: times, places, vendors with tap-to-call numbers, setup notes and a plan B per item; an end time earlier than the start (a party until 1 AM) ends the next day, up to 12 hours on; printable
 - **Seating chart**: tables with seat counts (plus-ones included), guest groups, a table picker per guest and drag and drop
 - **Reminder emails**: one morning summary per person, only when something needs attention: booked vendors' payments and checklist tasks that are overdue or due within 7 days, and decisions waiting on them, across every wedding where they are owner, editor or client. Switch it off in Settings or with the one-click unsubscribe link in every email. Sent by `npm run reminders` from a daily scheduled job
+- **Event emails** (with email set up): the planner hears about each new inquiry; a wedding's owners hear when a guest answers or changes their RSVP; whoever asked a decision hears when it is approved or sent back (with the comment). Each person turns these off in Settings > Email notifications. Invoices can be emailed to the wedding's clients from the invoice page (replies go to the planner, and the page lists each send). Planners get a notice 3 days before their trial ends, when a payment fails and when a paid subscription ends. Every email the app sends is recorded in `email_log` (who, what kind, when, sent or failed; never the subject or text)
 - **Templates**: save a wedding's checklist or event-day timeline as your own template, then add it to another wedding in two taps. Checklist due dates are stored as days before the wedding and worked out again from each wedding's date; tasks already on the list are skipped. Timeline templates keep times, places, notes and plan B, but not the vendor or contact. Whole-wedding templates keep a wedding's tasks, schedule, budget categories and plans, vendors (name and kind) and custom fields; add one to the active wedding, or start a planner's new client wedding from it. Manage them at `/templates`
 - **Custom fields** (`/fields`): a wedding's own fields for guests, vendors and tasks (text, number, yes/no or a choice, up to 10 each), filled in on their forms and shown in the lists
 - **Offline event day**: once the event-day schedule has been opened online, the schedule (and its print view), the vendor list and the vendors on the schedule keep working with no connection, with tap-to-call numbers and a banner showing when the copy was saved. Other pages show a friendly offline page. Signing out removes everything saved on the device
@@ -81,32 +82,32 @@ Copy `.env.example` to `.env` (it is gitignored, so never commit it) and fill it
 cp .env.example .env
 ```
 
-| Variable                   | Required      | Purpose                                                                                               |
-| -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
-| `DB_URL`                   | Yes           | PostgreSQL connection string: `postgresql://user:pass@host:port/db`                                   |
-| `SESSION_SECRET`           | Yes           | At least 32 random characters; signs the session cookie. The server refuses to start without it       |
-| `APP_URL`                  | In production | Public base URL, e.g. `https://planner.example.com`. Used in invite links and Google sign-in          |
-| `NODE_ENV`                 | No            | `development` or `production` (defaults to `production`)                                              |
-| `PORT`                     | No            | Port the server listens on (defaults to `3000`)                                                       |
-| `FROM_EMAIL`               | No            | Sender address for invite and reminder emails (default `noreply@localhost`)                           |
-| `APP_TIME_ZONE`            | No            | IANA time zone for day-based rules such as overdue payments, e.g. `America/New_York` (default `UTC`)  |
-| `ENABLE_SQL_LOGGING`       | No            | `true` logs every query with timing. Only takes effect when `NODE_ENV=development`                    |
-| `DB_CA`                    | No            | Your database provider's CA certificate (PEM text; `\n` sequences are converted to newlines)          |
-| `DB_SSL_INSECURE`          | No            | `true` keeps TLS encryption but skips certificate verification                                        |
-| `DB_SSL_DISABLE`           | No            | `true` connects without TLS, for a local database. Refused when `NODE_ENV=production`                 |
-| `GOOGLE_CLIENT_ID`         | No            | Enables "Continue with Google" (with `GOOGLE_CLIENT_SECRET`)                                          |
-| `GOOGLE_CLIENT_SECRET`     | No            | See above                                                                                             |
-| `SPOTIFY_CLIENT_ID`        | No            | Enables music search (with `SPOTIFY_CLIENT_SECRET`)                                                   |
-| `SPOTIFY_CLIENT_SECRET`    | No            | See above                                                                                             |
-| `UNSPLASH_ACCESS_KEY`      | No            | Enables inspiration photo search                                                                      |
-| `SMTP_HOST`                | No            | Enables invite emails. Also `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL`        |
-| `STRIPE_SECRET_KEY`        | No            | Turns on planner billing, with `STRIPE_WEBHOOK_SECRET` and the six `STRIPE_PRICE_*` ids (see Billing) |
-| `STRIPE_WEBHOOK_SECRET`    | No            | Signing secret of the `/billing/webhook` endpoint in Stripe                                           |
-| `STRIPE_PRICE_*`           | No            | `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`: the Stripe price id of each plan and period   |
-| `STRIPE_COUPON_{40,30,20}` | No            | Stripe coupons (percent off, duration forever) for the founding tiers                                 |
-| `LEGAL_BUSINESS_NAME`      | No            | The business named in the Terms and Privacy pages (placeholder `[Business name]` until set)           |
-| `LEGAL_CONTACT_EMAIL`      | No            | The contact address on those pages (placeholder `[Contact email]` until set)                          |
-| `LEGAL_JURISDICTION`       | No            | The governing law in the Terms, e.g. `Oregon, USA` (placeholder `[State/Country]` until set)          |
+| Variable                   | Required      | Purpose                                                                                                                        |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `DB_URL`                   | Yes           | PostgreSQL connection string: `postgresql://user:pass@host:port/db`                                                            |
+| `SESSION_SECRET`           | Yes           | At least 32 random characters; signs the session cookie. The server refuses to start without it                                |
+| `APP_URL`                  | In production | Public base URL, e.g. `https://planner.example.com`. Used in invite links and Google sign-in                                   |
+| `NODE_ENV`                 | No            | `development` or `production` (defaults to `production`)                                                                       |
+| `PORT`                     | No            | Port the server listens on (defaults to `3000`)                                                                                |
+| `FROM_EMAIL`               | No            | Sender address for every email the app sends (default `noreply@localhost`)                                                     |
+| `APP_TIME_ZONE`            | No            | IANA time zone for day-based rules such as overdue payments, e.g. `America/New_York` (default `UTC`)                           |
+| `ENABLE_SQL_LOGGING`       | No            | `true` logs every query with timing. Only takes effect when `NODE_ENV=development`                                             |
+| `DB_CA`                    | No            | Your database provider's CA certificate (PEM text; `\n` sequences are converted to newlines)                                   |
+| `DB_SSL_INSECURE`          | No            | `true` keeps TLS encryption but skips certificate verification                                                                 |
+| `DB_SSL_DISABLE`           | No            | `true` connects without TLS, for a local database. Refused when `NODE_ENV=production`                                          |
+| `GOOGLE_CLIENT_ID`         | No            | Enables "Continue with Google" (with `GOOGLE_CLIENT_SECRET`)                                                                   |
+| `GOOGLE_CLIENT_SECRET`     | No            | See above                                                                                                                      |
+| `SPOTIFY_CLIENT_ID`        | No            | Enables music search (with `SPOTIFY_CLIENT_SECRET`)                                                                            |
+| `SPOTIFY_CLIENT_SECRET`    | No            | See above                                                                                                                      |
+| `UNSPLASH_ACCESS_KEY`      | No            | Enables inspiration photo search                                                                                               |
+| `SMTP_HOST`                | No            | Enables all emails (invites, reminders, event emails). Also `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL` |
+| `STRIPE_SECRET_KEY`        | No            | Turns on planner billing, with `STRIPE_WEBHOOK_SECRET` and the six `STRIPE_PRICE_*` ids (see Billing)                          |
+| `STRIPE_WEBHOOK_SECRET`    | No            | Signing secret of the `/billing/webhook` endpoint in Stripe                                                                    |
+| `STRIPE_PRICE_*`           | No            | `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`: the Stripe price id of each plan and period                            |
+| `STRIPE_COUPON_{40,30,20}` | No            | Stripe coupons (percent off, duration forever) for the founding tiers                                                          |
+| `LEGAL_BUSINESS_NAME`      | No            | The business named in the Terms and Privacy pages (placeholder `[Business name]` until set)                                    |
+| `LEGAL_CONTACT_EMAIL`      | No            | The contact address on those pages (placeholder `[Contact email]` until set)                                                   |
+| `LEGAL_JURISDICTION`       | No            | The governing law in the Terms, e.g. `Oregon, USA` (placeholder `[State/Country]` until set)                                   |
 
 Generate a session secret with:
 
@@ -116,7 +117,7 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 **TLS behavior** (see `src/models/db.js`): connections are strict by default. If you hit certificate errors, prefer setting `DB_CA` to your provider's CA. Use `DB_SSL_INSECURE=true` only for troubleshooting, and `DB_SSL_DISABLE=true` only for a database on your own machine.
 
-**Optional services:** every optional integration degrades gracefully. Without Spotify or Unsplash keys, Music and Inspiration are left out of the navigation and dashboard, and their pages (still reachable by URL) explain that search is off; without SMTP, invites are still created and the owner copies the link from the Settings page; without Google keys the Google button is hidden.
+**Optional services:** every optional integration degrades gracefully. Without Spotify or Unsplash keys, Music and Inspiration are left out of the navigation and dashboard, and their pages (still reachable by URL) explain that search is off; without SMTP, invites are still created and the owner copies the link from the Settings page, event emails are skipped and the invoice page suggests printing instead; without Google keys the Google button is hidden.
 
 **Google sign-in:** in the Google Cloud console, add `<APP_URL>/auth/google/callback` as an authorized redirect URI.
 
@@ -166,6 +167,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/fields`                                                      | Member                             | The wedding's custom fields                                                                     |
 | POST   | `/fields`, `/fields/:id/delete`                                | Editor                             | Add a custom field / delete one with its values                                                 |
 | POST   | `/settings/reminders`                                          | Account                            | Daily summary email on or off                                                                   |
+| POST   | `/settings/notifications`                                      | Account                            | Which event emails arrive (new inquiry, RSVP, answered decision)                                |
 | GET    | `/reminders/unsubscribe?u=&t=`                                 | Public (signed link)               | Asks to confirm unsubscribing                                                                   |
 | POST   | `/reminders/unsubscribe?u=&t=`                                 | Public (signed link)               | Unsubscribes (also mail clients' one-click; no CSRF token)                                      |
 | GET    | `/offline`                                                     | Public                             | Shown by the service worker when a page isn't saved for offline                                 |
@@ -246,6 +248,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/invoices`, `/invoices/:id/edit`                              | Planner side                       | New invoice (optionally from a package; numbered per planner) / edit it                         |
 | POST   | `/invoices/:id/lines`, `/installments`, `/payments`            | Planner side                       | Add a line, installment, payment or refund (`/:itemId/delete` removes one)                      |
 | POST   | `/invoices/:id/void`, `/invoices/:id/delete`                   | Planner side                       | Void (kept on record; refunds still allowed) / delete one with no payments                      |
+| POST   | `/invoices/:id/send`                                           | Planner side                       | Email the invoice to the wedding's clients (20 per hour)                                        |
 | POST   | `/library/packages`, `/:id/edit`, `/:id/delete`                | Planner                            | Add, edit or delete a service package (GET `/:id/edit` shows the form)                          |
 | GET    | `/leads`, `/leads/:id`                                         | Planner                            | Your leads by stage / one lead, to edit or book                                                 |
 | POST   | `/leads`, `/leads/:id/edit`, `/leads/:id/stage`                | Planner                            | Add a lead / save it / move it to another stage (never to booked)                               |
@@ -409,6 +412,9 @@ guests             (id PK, wedding_id, name, rsvp CHECK, diet, plus_one, group_n
 vendors            (id PK, wedding_id, name, category, phone, email, website, status CHECK, notes,
                     contract_total >= 0 NULL, contract_signed_on, contract_url, contract_includes, contract_cancellation)
 users (reminders)  reminder_emails BOOLEAN DEFAULT TRUE, reminders_sent_on DATE
+users (042)        notify_kinds TEXT[] DEFAULT {inquiries,rsvps,decisions}  -- event emails a person wants
+email_log (042)    (id PK, kind, user_id FK CASCADE NULL, wedding_id FK CASCADE NULL, ref_id NULL, to_email,
+                    status pending|sent|failed, error code NULL, dedupe_key UNIQUE NULL, created_at, sent_at)
 templates          (id PK, user_id FK CASCADE, kind checklist|schedule|wedding, name 1..120, items JSONB,
                     UNIQUE (user_id, kind, name))  -- a person's own; never shared with the wedding
 users (appearance) theme_colors NULL  -- custom colours key, e.g. a85a73-4f7a59-b8862b-p (see src/themes.js)
@@ -461,6 +467,7 @@ Deleting a wedding cascades to its members, invites and (since migration 007) al
 - `npm run reminders` (`scripts/send-reminders.js`) sends today's summaries and exits. Run it once a day from a scheduler. On Render: **New → Cron Job**, same repository and environment variables as the web service, build command `npm install`, command `npm run reminders`, schedule e.g. `30 12 * * *`. Render's schedule is in UTC and doesn't follow daylight saving: 12:30 UTC is 7:30 in New York in winter and 8:30 in summer. Cron Jobs are a paid Render instance type. Put the shared variables in a Render **Environment Group** used by both services, so `SESSION_SECRET` and `APP_URL` can't drift apart; the job refuses to run without them. It exits with an error only when nothing could be sent, not when one address is refused.
 - It needs `DB_URL`, `SESSION_SECRET` (signs the unsubscribe links: use the same value as the web service), `APP_URL`, `APP_TIME_ZONE` and the `SMTP_*`/`FROM_EMAIL` settings. Without SMTP it logs that email isn't configured and sends nothing.
 - Each person gets at most one email per day in `APP_TIME_ZONE` (`users.reminders_sent_on`); running it twice sends nothing new. A failure for one person is logged and retried the next day, and doesn't stop the others.
+- The same run then sends the trial-ending notice to planners whose trial ends within 3 days (once per trial; `email_log.dedupe_key`).
 - `users.reminder_emails` (default on) is the switch in Settings. Unsubscribe links carry `HMAC-SHA256(SESSION_SECRET, user id)`; changing `SESSION_SECRET` invalidates old links (people can still switch off in Settings).
 
 ## Offline event day

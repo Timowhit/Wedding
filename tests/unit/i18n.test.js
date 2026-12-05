@@ -15,6 +15,7 @@ import {
     PALETTES,
     PLANNER_PAYMENT_FILTERS,
     LEAD_STAGES,
+    NOTIFY_KINDS,
     TEMPLATE_KINDS,
     THEME_MODES,
     NAV_GROUPS,
@@ -152,6 +153,7 @@ const dynamicKeys = () => [
     ...NAV_GROUPS.flatMap((group) => group.items.map((item) => `nav.${item.id}`)),
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
     ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),
+    ...NOTIFY_KINDS.map((kind) => `notify.kind.${kind}`),
     ...TEMPLATE_KINDS.flatMap((k) =>
         ['kind', 'empty', 'count', 'countOne', 'namePlaceholder', 'saveHint', 'option', 'optionOne', 'addHint'].map(
             (part) => `templates.${part}.${k}`
