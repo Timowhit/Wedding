@@ -719,6 +719,8 @@ export default {
     'settings.deleteConfirmLabel': 'Type “{name}” to confirm',
     'settings.deleteSubmit': 'Delete wedding',
     'settings.deleteNameMismatch': 'Type the wedding’s name, “{name}”, to delete it.',
+    'settings.deleteHasTime':
+        '“{name}” has logged time, so it was kept: that work can still be billed. You can archive it instead.',
     'settings.deleteHasInvoices':
         '“{name}” has invoices, so it was kept: invoice records are never deleted. You can archive it instead.',
     'settings.weddingDeleted': 'You deleted “{name}”.',

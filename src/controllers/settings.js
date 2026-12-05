@@ -404,8 +404,10 @@ const processDeleteWedding = async (req, res) => {
     if (errors.length > 0) return renderSettings(req, res, { status: 400, forms: { delete: { values, errors } } });
 
     const outcome = await deleteWedding(id);
-    if (outcome === 'hasInvoices') {
-        setFlash(req, 'error', 'settings.deleteHasInvoices', { name });
+    if (outcome === 'hasInvoices' || outcome === 'hasTime') {
+        setFlash(req, 'error', outcome === 'hasInvoices' ? 'settings.deleteHasInvoices' : 'settings.deleteHasTime', {
+            name
+        });
         return res.redirect('/settings');
     }
     if (req.session.activeWeddingId === id) delete req.session.activeWeddingId;

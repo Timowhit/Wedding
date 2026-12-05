@@ -688,6 +688,8 @@ export default {
     'settings.deleteConfirmLabel': 'Digite “{name}” para confirmar',
     'settings.deleteSubmit': 'Excluir casamento',
     'settings.deleteNameMismatch': 'Digite o nome do casamento, “{name}”, para excluí-lo.',
+    'settings.deleteHasTime':
+        '“{name}” tem horas registradas, então foi mantido: esse trabalho ainda pode ser cobrado. Você pode arquivá-lo.',
     'settings.deleteHasInvoices':
         '“{name}” tem faturas, então foi mantido: faturas nunca são excluídas. Você pode arquivá-lo.',
     'settings.weddingDeleted': 'Você excluiu “{name}”.',

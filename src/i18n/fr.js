@@ -695,6 +695,8 @@ export default {
     'settings.deleteConfirmLabel': 'Saisissez « {name} » pour confirmer',
     'settings.deleteSubmit': 'Supprimer le mariage',
     'settings.deleteNameMismatch': 'Saisissez le nom du mariage, « {name} », pour le supprimer.',
+    'settings.deleteHasTime':
+        '« {name} » a du temps enregistré, il a donc été conservé : ce travail peut encore être facturé. Vous pouvez l’archiver.',
     'settings.deleteHasInvoices':
         '« {name} » a des factures, il a donc été conservé : les factures ne sont jamais supprimées. Vous pouvez l’archiver.',
     'settings.weddingDeleted': '« {name} » a été supprimé.',

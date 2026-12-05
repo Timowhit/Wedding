@@ -722,6 +722,8 @@ export default {
     'settings.deleteConfirmLabel': 'Escribe “{name}” para confirmar',
     'settings.deleteSubmit': 'Eliminar boda',
     'settings.deleteNameMismatch': 'Escribe el nombre de la boda, “{name}”, para eliminarla.',
+    'settings.deleteHasTime':
+        '«{name}» tiene horas registradas, así que se conservó: ese trabajo todavía se puede facturar. Puedes archivarla.',
     'settings.deleteHasInvoices':
         '“{name}” tiene facturas, así que se ha conservado: las facturas nunca se eliminan. Puedes archivarla.',
     'settings.weddingDeleted': 'Eliminaste “{name}”.',

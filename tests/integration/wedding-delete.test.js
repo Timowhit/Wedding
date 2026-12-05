@@ -73,6 +73,20 @@ describe('deleting or leaving a wedding', { skip: skipWithoutDb }, () => {
         await q('DELETE FROM invoices WHERE id = $1;', [invoice.rows[0].id]);
     });
 
+    it("a wedding with someone's logged hours is kept: that time can still be billed", async () => {
+        const { id } = await weddingOf('ana@example.com');
+        const entry = await q(
+            `INSERT INTO time_entries (user_id, wedding_id, worked_on, minutes, note)
+             SELECT id, $1, '2026-12-01', 90, 'Venue visit' FROM users WHERE email = 'eli@example.com' RETURNING id;`,
+            [id]
+        );
+        const response = await owner.post('/settings/wedding/delete', { confirm_name: 'Ana & Luis' });
+        assert.equal(response.location, '/settings');
+        assert.ok(await exists(id));
+        assert.match((await owner.get('/settings')).body, /logged time/i);
+        await q('DELETE FROM time_entries WHERE id = $1;', [entry.rows[0].id]);
+    });
+
     it('typing the name deletes the wedding for everyone, and its members carry on without it', async () => {
         const { id } = await weddingOf('ana@example.com');
         const response = await owner.post('/settings/wedding/delete', { confirm_name: '  ana & luis ' });

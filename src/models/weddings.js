@@ -190,22 +190,28 @@ const removeMember = async (weddingId, userId) => {
 };
 
 /**
- * Deletes a wedding and everything in it, unless it has invoices: those are financial records
- * (numbered in the planner's sequence) and are kept, so the wedding is kept with them.
+ * Deletes a wedding and everything in it, unless it holds records kept for billing: invoices
+ * (numbered in the planner's sequence) or anyone's logged time (which belongs to each planner and
+ * is kept so the work can still be billed). Then the wedding is kept with them.
+ * The wedding row is locked first, so an invoice or time entry added at the same moment either
+ * blocks the delete or waits for it; it is never removed by it.
  * @param {string} weddingId
- * @returns {Promise<'deleted'|'hasInvoices'|'missing'>}
+ * @returns {Promise<'deleted'|'hasInvoices'|'hasTime'|'missing'>}
  */
-const deleteWedding = async (weddingId) => {
-    const result = await db.query(
-        `WITH blocked AS (SELECT EXISTS (SELECT 1 FROM invoices WHERE wedding_id = $1) AS has_invoices),
-              removed AS (DELETE FROM weddings WHERE id = $1 AND NOT (SELECT has_invoices FROM blocked) RETURNING id)
-         SELECT (SELECT has_invoices FROM blocked) AS has_invoices, (SELECT COUNT(*) FROM removed)::int AS deleted;`,
-        [weddingId]
-    );
-    const { has_invoices: hasInvoices, deleted } = result.rows[0];
-    if (deleted > 0) return 'deleted';
-    return hasInvoices ? 'hasInvoices' : 'missing';
-};
+const deleteWedding = (weddingId) =>
+    withTransaction(async (client) => {
+        const locked = await client.query('SELECT id FROM weddings WHERE id = $1 FOR UPDATE;', [weddingId]);
+        if (locked.rowCount === 0) return 'missing';
+        const { rows } = await client.query(
+            `SELECT EXISTS (SELECT 1 FROM invoices WHERE wedding_id = $1) AS has_invoices,
+                    EXISTS (SELECT 1 FROM time_entries WHERE wedding_id = $1) AS has_time;`,
+            [weddingId]
+        );
+        if (rows[0].has_invoices) return 'hasInvoices';
+        if (rows[0].has_time) return 'hasTime';
+        await client.query('DELETE FROM weddings WHERE id = $1;', [weddingId]);
+        return 'deleted';
+    });
 
 /**
  * Archives a wedding (archived = true) or brings it back. Archived weddings leave the planner's
