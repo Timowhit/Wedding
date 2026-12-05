@@ -32,7 +32,7 @@
                 <% const details = !isVendor || item.vendor_id === ownVendorId; %>
                 <% const phone = details ? item.contact || item.vendor_phone : null; %>
                 <% const isNext = item.id === nextId; %>
-                <li id="item-<%= item.id %>" tabindex="-1" data-item-id="<%= item.id %>" data-title="<%= item.title %>" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
+                <li id="item-<%= item.id %>" tabindex="-1" data-item-id="<%= item.id %>" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
                     <div class="dayof__body">
                         <% if (isNext) { %><p class="dayof__badge"><%= t('dayof.next') %></p><% } %>
                         <p class="dayof__time"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% if (item.ends_at < item.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %><% } %></p>

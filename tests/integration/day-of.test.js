@@ -150,7 +150,7 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
         it('tick forms are marked for the queue, with the words app.js needs to redraw the list', async () => {
             const body = (await ana.get('/schedule/day')).body;
             assert.match(body, /<form method="post" action="\/schedule\/[^"]+\/done"[^>]*data-offline-queue/);
-            assert.match(body, new RegExp(`data-item-id="${ceremony}" data-title="Ceremony"`));
+            assert.match(body, new RegExp(`data-item-id="${ceremony}"`));
             assert.match(body, /data-dayof-list[^>]*data-pending="Waiting to send"/);
             assert.match(body, /data-dayof-progress="\{done\} of \{total\} done"/);
             assert.match(body, /data-queue-text="Saved for offline\./);

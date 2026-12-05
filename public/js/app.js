@@ -767,7 +767,9 @@
             const view = tickQueue.applyQueue(pageState, readQueue());
             view.items.forEach((item, index) => {
                 const row = rows[index];
-                const name = row.getAttribute('data-title') || '';
+                const title = row.querySelector('.dayof__title');
+                // The title's own text, before any Done or "Waiting to send" chip.
+                const name = title && title.firstChild ? title.firstChild.textContent.trim() : '';
                 const isNext = item.id === view.nextId;
                 row.classList.toggle('dayof__item--done', item.done);
                 row.classList.toggle('dayof__item--next', isNext);
@@ -781,7 +783,6 @@
                     badge.textContent = list.getAttribute('data-next');
                     bodyEl.prepend(badge);
                 } else if (!isNext && badge) badge.remove();
-                const title = row.querySelector('.dayof__title');
                 if (title) {
                     tagIn(title, 'tag--done', item.done ? list.getAttribute('data-done') : '');
                     tagIn(title, 'tag--pending', item.pending ? list.getAttribute('data-pending') : '');
