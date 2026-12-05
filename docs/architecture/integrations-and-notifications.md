@@ -6,18 +6,19 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 ## 2. Components and files
 
-| Concern                        | Where                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| HTTP helper                    | `src/services/http.js`: `fetchJson` (5-second timeout), `ServiceError` (`not-configured`, `unavailable`, `not-found`), `httpsUrlOnHost` |
-| Stripe                         | `src/services/stripe.js`                                                                                          |
-| Google sign-in                 | `src/services/google.js` (Passport, `state` parameter), `src/controllers/auth.js`                                 |
-| Spotify (music)                | `src/services/spotify.js` (`ARTWORK_HOSTS`, client credentials)                                                   |
-| Unsplash (inspiration)         | `src/services/unsplash.js` (`UNSPLASH_IMAGE_HOSTS`); feature hidden when not configured (`res.locals.features`)  |
-| Email                          | `src/services/email.js` (`isEmailConfigured`, `sendInviteEmail`, `sendReminderEmail`, `escapeHtml`), nodemailer   |
-| Reminder emails                | `scripts/send-reminders.js` → `src/services/reminders.js` (`runReminders`, `buildReminderMessage`) → `src/models/reminders.js`; `src/services/reminder-config.js`; `src/utils/unsubscribe.js`; `src/controllers/reminders.js` |
-| Trial cleanup                  | `scripts/cleanup-trials.js` → `deleteExpiredTrials` in `src/models/trials.js`                                     |
-| Calendar exports               | `src/utils/ics.js`, `src/controllers/appointments.js` (`/appointments/:id/calendar.ics`), `src/controllers/calendar-events.js` (`/calendar/feed/:token.ics`) |
-| Activity log                   | `src/middleware/activity.js`, `src/models/activity.js`, `ACTIVITY_SECTIONS`/`ACTIVITY_SKIPPED_KEYS` in `src/constants.js` |
+| Concern                | Where                                                                                                                                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP helper            | `src/services/http.js`: `fetchJson` (5-second timeout), `ServiceError` (`not-configured`, `unavailable`, `not-found`), `httpsUrlOnHost`                                                                                       |
+| Stripe                 | `src/services/stripe.js`                                                                                                                                                                                                      |
+| Google sign-in         | `src/services/google.js` (Passport, `state` parameter), `src/controllers/auth.js`                                                                                                                                             |
+| Spotify (music)        | `src/services/spotify.js` (`ARTWORK_HOSTS`, client credentials)                                                                                                                                                               |
+| Unsplash (inspiration) | `src/services/unsplash.js` (`UNSPLASH_IMAGE_HOSTS`); feature hidden when not configured (`res.locals.features`)                                                                                                               |
+| Email                  | `src/services/email.js` (`sendLoggedEmail`, `sendInBackground`, `settleEmails`, `setEmailTransport`, `sendInviteEmail`, `sendReminderEmail`, `escapeHtml`), `src/models/email-log.js`, nodemailer                             |
+| Event emails           | `src/services/notifications.js` (`notifyInquiry`, `notifyRsvp`, `notifyDecisionAnswered`, `sendInvoice`, `notifyBilling`, `runTrialNotices`), `src/models/notifications.js`, `NOTIFY_KINDS`                                   |
+| Reminder emails        | `scripts/send-reminders.js` → `src/services/reminders.js` (`runReminders`, `buildReminderMessage`) → `src/models/reminders.js`; `src/services/reminder-config.js`; `src/utils/unsubscribe.js`; `src/controllers/reminders.js` |
+| Trial cleanup          | `scripts/cleanup-trials.js` → `deleteExpiredTrials` in `src/models/trials.js`                                                                                                                                                 |
+| Calendar exports       | `src/utils/ics.js`, `src/controllers/appointments.js` (`/appointments/:id/calendar.ics`), `src/controllers/calendar-events.js` (`/calendar/feed/:token.ics`)                                                                  |
+| Activity log           | `src/middleware/activity.js`, `src/models/activity.js`, `ACTIVITY_SECTIONS`/`ACTIVITY_SKIPPED_KEYS` in `src/constants.js`                                                                                                     |
 
 ## 3. Current implementation and data flow
 
@@ -30,13 +31,16 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 ### Email
 
-- `isEmailConfigured()` is `SMTP_HOST` being set. Without it, invite links are shown on Settings instead and reminders send nothing.
-- Invite emails are sent inside the request (`await sendInviteEmail`). User-supplied text is escaped with `escapeHtml`; email HTML may use inline styles (email clients need them; the CSP rule is for app pages).
-- The nodemailer transport sets no explicit timeouts, so an unreachable SMTP server can hold an invite request for nodemailer's defaults (follow-up: CLD-052).
+- `isEmailConfigured()` is `SMTP_HOST` being set (or a test transport). Without it, invite links are shown on Settings instead and no email is sent.
+- Every email goes through `sendLoggedEmail` in `services/email.js`, which writes a row in `email_log` (never the subject or text) and never throws for a failed delivery (it throws only if the log itself cannot be written). The nodemailer transport has 15-second connection, greeting and socket timeouts (`SMTP_TIMEOUT_MS`).
+- Event emails (inquiry, RSVP, decision, invoice, billing) are built in `services/notifications.js` in the recipient's language; the recipient queries in `models/notifications.js` skip playground trials and people who turned that kind off (`users.notify_kinds`, `NOTIFY_KINDS`, Settings > Notifications).
+- Emails triggered by a public form or a webhook go through `sendInBackground` so the response does not wait for SMTP. A notice that must go out once per event passes a `dedupeKey`. Invite emails are sent inside the owner's request.
+- User-supplied text is escaped with `escapeHtml`; email HTML may use inline styles (email clients need them; the CSP rule is for app pages).
+- Tests replace the transport with `setEmailTransport` and wait with `settleEmails`. Email `kind` values have no dot, so the translation test does not take them for keys.
 
 ### Reminder emails (scheduled job)
 
-- `npm run reminders` runs once a day from a scheduler (Render Cron Job, ENG-001). It refuses to run without `SESSION_SECRET` (32+ characters, same as the web service) and an `http(s)` `APP_URL` (`reminderConfigProblems`).
+- `npm run reminders` runs once a day from a scheduler (Render Cron Job, ENG-001): today's digests, then the trial-ending notices (`runTrialNotices`, one per trial). It refuses to run without `SESSION_SECRET` (32+ characters, same as the web service) and an `http(s)` `APP_URL` (`reminderConfigProblems`).
 - `models/reminders.js` builds each person's digest across their weddings with the same scoping as the calendar (memberships, no vendor role, no archived weddings), the same status rules as Payments due, decision and invoice permissions, and installments of open invoices.
 - Each person gets at most one email a day in `APP_TIME_ZONE` (`users.reminders_sent_on`); running twice sends nothing new. A failure for one person is logged, not marked, and retried the next day; the job exits non-zero only when nothing could be sent (`exitCodeFor`).
 - `send` is injectable, so tests never send email.
@@ -58,8 +62,9 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 2. Never trust URLs, prices or ids from a form for external data; look them up server-side by id.
 3. Jobs are idempotent per day, isolate per-person failures, and use `todayIso()`.
 4. Every outgoing message is in the recipient's language, escapes user text, and respects the person's opt-out.
-5. Tests inject `send` and fake `fetch`; they never reach SMTP, Stripe, Google, Spotify or Unsplash.
+5. Tests inject `send` or `setEmailTransport` and fake `fetch`; they never reach SMTP, Stripe, Google, Spotify or Unsplash.
 6. Never log tokens, email bodies, guest data or payment data.
+7. A new email goes through `sendLoggedEmail` (with a `dedupeKey` when it must go out once), respects `notify_kinds`, and is sent with `sendInBackground` when a public form or webhook triggers it.
 
 ## 5. Dependencies
 
@@ -74,18 +79,19 @@ Authorization (digest and feed scoping), financial calculations (amounts in dige
 
 ## 7. Failure scenarios and recovery
 
-| Failure                                   | Behaviour                                                                 |
-| ----------------------------------------- | ------------------------------------------------------------------------- |
-| Spotify or Unsplash down, slow or 404     | translated message on the page; nothing saved                             |
-| Integration not configured                | feature hidden or a "not configured" message                              |
-| SMTP missing                              | invite link shown on Settings; reminders log and send nothing             |
-| One reminder address refused              | logged; retried tomorrow; others still sent                               |
-| Activity log write fails                  | logged; the change and redirect still happen                              |
-| Webhook problems                          | see [billing-and-entitlements.md](billing-and-entitlements.md#7-failure-scenarios-and-recovery) |
+| Failure                               | Behaviour                                                                                       |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Spotify or Unsplash down, slow or 404 | translated message on the page; nothing saved                                                   |
+| Integration not configured            | feature hidden or a "not configured" message                                                    |
+| SMTP missing                          | invite link shown on Settings; reminders and notices send nothing                               |
+| SMTP down or slow                     | 15-second timeout; `email_log` row marked failed; the request or job carries on                 |
+| One reminder address refused          | logged; retried tomorrow; others still sent                                                     |
+| Activity log write fails              | logged; the change and redirect still happen                                                    |
+| Webhook problems                      | see [billing-and-entitlements.md](billing-and-entitlements.md#7-failure-scenarios-and-recovery) |
 
 ## 8. Tests and verification
 
-`tests/integration/services.test.js`, `tests/integration/reminders.test.js`, `tests/integration/reminder-choices.test.js`, `tests/unit/reminder-message.test.js`, `tests/unit/ics.test.js`, `tests/integration/appointment-ics.test.js`, `tests/integration/calendar-feed.test.js`, `tests/integration/activity.test.js`, `tests/unit/activity-middleware.test.js`, `tests/integration/dj.test.js`. Manual device checks of calendar files are owner tasks (ENG-005).
+`tests/integration/services.test.js`, `tests/integration/email-notifications.test.js`, `tests/integration/reminders.test.js`, `tests/integration/reminder-choices.test.js`, `tests/unit/reminder-message.test.js`, `tests/unit/ics.test.js`, `tests/integration/appointment-ics.test.js`, `tests/integration/calendar-feed.test.js`, `tests/integration/activity.test.js`, `tests/unit/activity-middleware.test.js`, `tests/integration/dj.test.js`. Manual device checks of calendar files are owner tasks (ENG-005).
 
 ## 9. Related documentation
 

@@ -46,20 +46,20 @@ As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
 
 ### SaaS readiness (the advisor's checklist, status from the code)
 
-| Requirement                              | Importance | Status                                                                                                 |
-| ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
-| Secure organization-level data isolation | Critical   | Scoped queries by design (see CLAUDE.md); no dedicated cross-planner audit yet: CLD-046                |
-| Role-based access control                | Critical   | Built (`ROLE_RANK`, vendor refusal test); full matrix audit: CLD-046                                   |
-| Subscription lifecycle management        | Critical   | Built (Checkout, webhook, read-only after lapse, trial-ending and failed-payment emails)               |
-| Payment webhook verification             | Critical   | Built (`/billing/webhook` with raw body signature check, per CLAUDE.md); idempotence leftover: CLD-021 |
-| Database backups and recovery            | Critical   | Not documented anywhere in the repository: ENG-008                                                     |
-| Account deletion and data export         | High       | Deletion: CLD-029. Data export: no route and no task yet; the owner decides whether to request it      |
-| Audit logs for important changes         | High       | Built per wedding (REQ-059); coverage gaps: CLD-011                                                    |
-| Email delivery reliability               | High       | Sending exists once SMTP is set (ENG-001); no bounce or delivery monitoring and no task                |
-| Error monitoring and logging             | High       | No monitoring service in `package.json`; only `console` logging. No task yet                           |
-| Privacy policy and terms of service      | High       | Built as drafts; launch details: ENG-007, CLD-031                                                      |
-| Rate limiting and abuse prevention       | High       | Built (`express-rate-limit`, inquiry trap field and limits); follow-ups in CLD-027                     |
-| Mobile responsiveness                    | High       | Built; real-phone testing: ENG-006                                                                     |
+| Requirement                              | Importance | Status                                                                                                                                                                       |
+| ---------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Secure organization-level data isolation | Critical   | Scoped queries by design (see [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md)); no dedicated cross-planner audit yet: CLD-046              |
+| Role-based access control                | Critical   | Built (`ROLE_RANK`, vendor refusal test); full matrix audit: CLD-046                                                                                                         |
+| Subscription lifecycle management        | Critical   | Built (Checkout, webhook, read-only after lapse, trial-ending and failed-payment emails)                                                                                     |
+| Payment webhook verification             | Critical   | Built (`/billing/webhook` with raw body signature check, see [billing-and-entitlements.md](../docs/architecture/billing-and-entitlements.md)); idempotence leftover: CLD-021 |
+| Database backups and recovery            | Critical   | Not documented anywhere in the repository: ENG-008                                                                                                                           |
+| Account deletion and data export         | High       | Deletion: CLD-029. Data export: no route and no task yet; the owner decides whether to request it                                                                            |
+| Audit logs for important changes         | High       | Built per wedding (REQ-059); coverage gaps: CLD-011                                                                                                                          |
+| Email delivery reliability               | High       | Sending exists once SMTP is set (ENG-001); no bounce or delivery monitoring and no task                                                                                      |
+| Error monitoring and logging             | High       | No monitoring service in `package.json`; only `console` logging. No task yet                                                                                                 |
+| Privacy policy and terms of service      | High       | Built as drafts; launch details: ENG-007, CLD-031                                                                                                                            |
+| Rate limiting and abuse prevention       | High       | Built (`express-rate-limit`, inquiry trap field and limits); follow-ups in CLD-027                                                                                           |
+| Mobile responsiveness                    | High       | Built; real-phone testing: ENG-006                                                                                                                                           |
 
 ## 4. Important decisions
 
@@ -73,11 +73,11 @@ Still shape future work. Most recent first within each group.
   - **Professional (the advisor's recommended starting target):** everything in Solo, more team members, advanced automation, CRM and lead pipeline, advanced templates, calendar integrations, advanced reports.
   - **Agency (planning companies):** everything in Professional, multiple planner accounts, advanced permissions, team workload management, custom branding, centralized business reporting. Only some of these exist; see CLD-018.
 - **Founding-member discount (built, as the advisor restructured it):** planners 1 to 20 get 40%, 21 to 50 get 30%, 51 to 100 get 20%, for life. It applies to future price increases, and stays on the account if the planner cancels and comes back. Applied as Stripe coupons at checkout. (`FOUNDING_TIERS`.)
-- **Billing model:** 14-day trial with Professional access, then planner features turn read-only; couple features keep working; wedding data is never deleted on expiry. Subscription state is written only from Stripe, never from a form. (CLAUDE.md "Billing".)
+- **Billing model:** 14-day trial with Professional access, then planner features turn read-only; couple features keep working; wedding data is never deleted on expiry. Subscription state is written only from Stripe, never from a form. ([billing-and-entitlements.md](../docs/architecture/billing-and-entitlements.md).)
 - **Two separate payment systems:** planners pay Forever Planner (Stripe Billing, built); planners collecting from their clients is invoicing (built, tracking only). Stripe Connect for taking card payments between couples and planners is to be evaluated (CLD-033).
 - **My defaults:** where the owner did not answer a question, Claude chose defaults and said so: appointments, vendor availability and proposals, reminder choices (PR #25). The owner can still change them.
 - **Vendors see real seating table names** on the venue layout (the owner's call, PR #26; REQ-047).
-- **Vendors are refused everywhere by default** and only reach the pages on the `team` route chain, each limited to their own vendor (CLAUDE.md "Vendors").
+- **Vendors are refused everywhere by default** and only reach the pages on the `team` route chain, each limited to their own vendor ([authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md) "Vendors").
 
 ### Positioning and marketing
 
@@ -91,9 +91,10 @@ Still shape future work. Most recent first within each group.
 
 ### Engineering decisions
 
-- The architecture and conventions are in [CLAUDE.md](CLAUDE.md). Notable ones: server-rendered Express 5 with EJS and PostgreSQL; roles compared through `ROLE_RANK`; money only from `src/models/payments.js`; search engines told through `noindex` and `X-Robots-Tag`, not `robots.txt`.
+- The rules for every change are in [CLAUDE.md](../CLAUDE.md) and how each system works in [docs/architecture](../docs/architecture/README.md). Notable ones: server-rendered Express 5 with EJS and PostgreSQL; roles compared through `ROLE_RANK`; money only from `src/models/payments.js`; search engines told through `noindex` and `X-Robots-Tag`, not `robots.txt`.
 - Multi-tenancy must be enforced in the database queries and server authorization, never only by hiding things in the interface (the advisor's one explicit warning). Tracked as CLD-046.
-- A completed pull request updates these documents in the same change (see CLAUDE.md "Documentation").
+- A completed pull request updates these documents in the same change (see CLAUDE.md "Where things are recorded").
+- 2026-12-05, documentation layout (CLD-054): `CLAUDE.md` stays at the repository root, because Claude Code loads only a root `CLAUDE.md` when a session starts (inside `notes/` it was read only when a file in `notes/` was opened). It holds the rules for every change; how each system works lives in `docs/architecture/`, workflows in `.claude/skills/`, and automated checks are listed in `docs/architecture/quality-gates.md`. Owner-only work stays as `ENG-`/`SHR-` tasks in [actions.md](actions.md) rather than a separate `ACTIONS.md`.
 - Subscription implementation checklist from the advisor (all built unless a task says otherwise): store subscription status in the database; verify webhook signatures; make webhook processing idempotent (leftover: CLD-021); never rely on the frontend to decide whether an account is paid; support upgrades, downgrades, cancellation and failed payments; provide a billing management page (`/billing`, `/billing/portal`); handle expiry without deleting wedding data.
 - Signup page review (the advisor): what works is the clear split between planners and couples, a visible founding offer, an optional business name, explained password rules, a sign-in link and a separate couple path. Its four improvements are tracked in REQ-006 (button text, explain the 40% discount, "No credit card required") and built in REQ-076 (Terms and Privacy link, a truthful dynamic founding count).
 - Intended lead pipeline (built, REQ-062): New inquiry (website submissions), Consultation (scheduled meetings), Proposal sent (services and pricing), Contract pending (awaiting signature), Booked wedding (converted, creating the wedding project from the lead so nothing is re-entered).

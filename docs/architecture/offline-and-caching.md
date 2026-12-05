@@ -6,20 +6,21 @@ How the event-day pages keep working with a weak or missing connection, how save
 
 ## 2. Components and files
 
-| Concern                                      | Where                                                                                                                  |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Service worker                               | `public/sw.js` (`VERSION`, `EVENT_PATHS`, `routeFor`, `strategyFor`, `shouldStore`, `weddingAction`, `markSavedCopy`, `savePages`) |
-| Registration, save requests, banners, forms  | `public/js/app.js` (`[data-needs-connection]`, `data-signed-out`, `data-offline`, the "Save for offline" button)        |
-| Wedding header on every render               | `src/app.js` (`X-FP-Wedding`, skipped when `res.locals.publicPage`; background saves send `X-FP-Background` and keep the flash) |
-| Offline page                                 | `src/controllers/offline.js`, `src/views/offline.ejs`, `src/views/partials/offline-banner.ejs`                          |
-| Day-of mode                                  | `src/views/day-of.ejs`, `src/controllers/schedule.js` (`DAY_OF_FRESH = 'updated=1'`)                                     |
-| Signed-in `no-store`                         | `src/middleware/auth.js` `setCurrentUser`                                                                              |
-| Hashed asset URLs                            | `src/utils/assets.js` `assetUrl` (exposed to views as `asset()`)                                                        |
+| Concern                                     | Where                                                                                                                                    |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Service worker                              | `public/sw.js` (`VERSION`, `EVENT_PATHS`, `routeFor`, `strategyFor`, `shouldStore`, `weddingAction`, `markSavedCopy`, `savePages`)       |
+| Registration, save requests, banners, forms | `public/js/app.js` (`[data-needs-connection]`, `[data-offline-queue]`, `data-signed-out`, `data-offline`, the "Save for offline" button) |
+| Offline tick queue                          | `public/js/tick-queue.js` (precached)                                                                                                    |
+| Wedding header on every render              | `src/app.js` (`X-FP-Wedding`, skipped when `res.locals.publicPage`; background saves send `X-FP-Background` and keep the flash)          |
+| Offline page                                | `src/controllers/offline.js`, `src/views/offline.ejs`, `src/views/partials/offline-banner.ejs`                                           |
+| Day-of mode                                 | `src/views/day-of.ejs`, `src/controllers/schedule.js` (`DAY_OF_FRESH = 'updated=1'`)                                                     |
+| Signed-in `no-store`                        | `src/middleware/auth.js` `setCurrentUser`                                                                                                |
+| Hashed asset URLs                           | `src/utils/assets.js` `assetUrl` (exposed to views as `asset()`)                                                                         |
 
 ## 3. Current implementation and data flow
 
 - `sw.js` is registered by `app.js` on signed-in pages only.
-- **Static files** (`/css/`, `/js/`, `/images/`): stale-while-revalidate from `fp-static-<VERSION>`; `main.css`, `themes.css` and `app.js` are precached with the offline page on install.
+- **Static files** (`/css/`, `/js/`, `/images/`): stale-while-revalidate from `fp-static-<VERSION>`; `main.css`, `themes.css`, `tick-queue.js` and `app.js` are precached with the offline page on install.
 - **Event-day pages** (`EVENT_PATHS`: `/schedule`, `/schedule/day`, `/layout`, `/vendors`, `/vendors/<uuid>`, `/offline`): network first with a 4-second timeout (`NETWORK_TIMEOUT_MS`), then the last good copy, marked with `data-saved-copy` so the page always shows the "offline copy" banner, even on venue Wi-Fi without internet. Only pages read on the day belong in that list.
 - **Every other page**: network only, with `/offline` when the network fails. A form sent offline also gets `/offline`.
 - `shouldStore` keeps only `200`, same-origin, non-redirected responses that are not `/login`.
@@ -27,6 +28,7 @@ How the event-day pages keep working with a weak or missing connection, how save
 - **Privacy across weddings and people:** every rendered page names its wedding in `X-FP-Wedding` (`none` when signed out or without one). When that changes, the worker drops its saved pages (`weddingAction`), so an offline copy never outlives a wedding switch, a sign-in as someone else or an expired session. After sign-out, the sign-in page (`data-signed-out`) removes the saved pages and the worker; not with `Clear-Site-Data`, because browsers can hold the redirect while they clear their cache.
 - **Freshness after a change:** a page loaded right after a change carries `?updated=1`, so it is never served from, or stored in, the cache with its one-off flash.
 - **Forms on saved pages** carry `data-needs-connection`: disabled on a saved copy or offline.
+- **Day-of ticks are the one exception** (`data-offline-queue`): `app.js` keeps a tick made offline in `localStorage` per wedding (helpers in `public/js/tick-queue.js`, ids and true/false only) and posts it to the same route later with a fresh CSRF token, using `fetch`, which the worker leaves alone. That route must therefore stay a "set to" operation, never a toggle. Sign-out clears the queue.
 - Signed-in responses are `Cache-Control: private, no-store`, so Back after sign-out shows nothing private. Downloads (files, `.ics`) also send `private, no-store`.
 - Assets are linked through `asset('/css/main.css')`, which adds a hash of the file, so browsers and the worker never show a new page with an old stylesheet.
 - Old caches (`fp-*` not of the current `VERSION`) are deleted on activation.
@@ -36,7 +38,7 @@ How the event-day pages keep working with a weak or missing connection, how save
 1. Bump `VERSION` in `sw.js` when what is cached changes meaning (new cached path, changed page structure the cache relies on, changed storage rules).
 2. Add a path to `EVENT_PATHS` only if it is read on the day and safe to show stale; it must still send `X-FP-Wedding`, and its forms need `data-needs-connection`.
 3. Never cache POST responses, redirects, error pages, `/login`, public pages or another person's data. Never imply that unsaved work is available offline.
-4. Ticking day-of items needs a connection today; an offline queue is CLD-015 (P1), not built.
+4. Only the day-of tick is queued offline. Any other offline write needs the same design: idempotent "set to" route, per-wedding storage of ids and values only, fresh token on replay, cleared on sign-out.
 5. Every page must keep working without the worker and without JavaScript.
 
 ## 5. Dependencies
@@ -52,18 +54,18 @@ Authorization (the saved copy is only as private as the `X-FP-Wedding` signal), 
 
 ## 7. Failure scenarios and recovery
 
-| Situation                                        | Behaviour                                                          |
-| ------------------------------------------------ | ------------------------------------------------------------------ |
+| Situation                                        | Behaviour                                                            |
+| ------------------------------------------------ | -------------------------------------------------------------------- |
 | No signal                                        | saved event-day page with the offline banner; other pages `/offline` |
-| Weak signal (over 4 s)                           | saved copy now, refreshed in the background                        |
-| Captive portal or Wi-Fi without internet         | `data-saved-copy` keeps the banner visible                         |
-| Wedding switched, other person signs in, expired | saved pages dropped on the next rendered response                  |
-| Signed out                                       | sign-in page removes the caches and the worker                     |
-| Nothing saved yet and offline                    | `/offline` (precached) or a plain 503 text response                |
+| Weak signal (over 4 s)                           | saved copy now, refreshed in the background                          |
+| Captive portal or Wi-Fi without internet         | `data-saved-copy` keeps the banner visible                           |
+| Wedding switched, other person signs in, expired | saved pages dropped on the next rendered response                    |
+| Signed out                                       | sign-in page removes the caches and the worker                       |
+| Nothing saved yet and offline                    | `/offline` (precached) or a plain 503 text response                  |
 
 ## 8. Tests and verification
 
-`tests/unit/sw.test.js` (routing, storage rules, wedding changes, saved-copy marking, offline POST), `tests/integration/offline.test.js`, `tests/integration/day-of.test.js`, `tests/unit/assets.test.js`. Manual: on a phone, load `/schedule`, go offline (airplane mode), reopen `/schedule`, `/schedule/day` and a vendor page, then switch weddings and sign out (ENG-006).
+`tests/unit/sw.test.js` (routing, storage rules, wedding changes, saved-copy marking, offline POST), `tests/unit/tick-queue.test.js`, `tests/integration/offline.test.js`, `tests/integration/day-of.test.js`, `tests/integration/emergency.test.js`, `tests/unit/assets.test.js`. Manual: on a phone, load `/schedule`, go offline (airplane mode), reopen `/schedule`, `/schedule/day` and a vendor page, then switch weddings and sign out (ENG-006).
 
 ## 9. Related documentation
 

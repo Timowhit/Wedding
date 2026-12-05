@@ -8,17 +8,17 @@ This file holds the rules that apply to every change. How each system works, and
 
 Each fact lives in exactly one place.
 
-| What                                                                          | Where                                                                       |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Rules for every change (this file)                                            | `CLAUDE.md`                                                                 |
-| How a system works, its invariants and its tests                              | [docs/architecture/](docs/architecture/README.md)                           |
-| Which systems to check when you change one                                    | [Feature impact matrix](docs/architecture/feature-impact-matrix.md)         |
-| What each automated check enforces                                            | [Quality gates](docs/architecture/quality-gates.md)                         |
-| Open work for everyone (`ENG-` owner, `CLD-` Claude, `SHR-` shared, `REQ-`)   | [notes/actions.md](notes/actions.md), the only task tracker                 |
-| Requests, plans, decisions, open questions (refer to tasks by ID, no status) | [notes/notes.md](notes/notes.md)                                            |
-| QA findings (`QA-` IDs; Defect, Improvement, Enhancement)                     | [notes/tester_findings.md](notes/tester_findings.md)                        |
-| Completed, superseded and retired work (append only)                         | [notes/archive.notes.md](notes/archive.notes.md)                            |
-| Reusable workflows                                                            | `.claude/skills/` (feature development, security audit, QA, tester triage) |
+| What                                                                         | Where                                                                      |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Rules for every change (this file)                                           | `CLAUDE.md`                                                                |
+| How a system works, its invariants and its tests                             | [docs/architecture/](docs/architecture/README.md)                          |
+| Which systems to check when you change one                                   | [Feature impact matrix](docs/architecture/feature-impact-matrix.md)        |
+| What each automated check enforces                                           | [Quality gates](docs/architecture/quality-gates.md)                        |
+| Open work for everyone (`ENG-` owner, `CLD-` Claude, `SHR-` shared, `REQ-`)  | [notes/actions.md](notes/actions.md), the only task tracker                |
+| Requests, plans, decisions, open questions (refer to tasks by ID, no status) | [notes/notes.md](notes/notes.md)                                           |
+| QA findings (`QA-` IDs; Defect, Improvement, Enhancement)                    | [notes/tester_findings.md](notes/tester_findings.md)                       |
+| Completed, superseded and retired work (append only)                         | [notes/archive.notes.md](notes/archive.notes.md)                           |
+| Reusable workflows                                                           | `.claude/skills/` (feature development, security audit, QA, tester triage) |
 
 Owner-only work (Render settings, secrets, browser and device checks, legal review, business decisions) is an `ENG-` or `SHR-` task in `notes/actions.md`; there is no separate `ACTIONS.md`. Tell the owner what is needed and never mark it done for them.
 
@@ -49,17 +49,17 @@ Working agreements:
 
 ## Layers
 
-| Layer                                | Responsibility                                                                                                                                                                                       |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/routes/index.js`                | The single list of routes. Every route states its access chain (`team`, `member`, `editor`, `owner`, `account`, `planner`, `asker`/`answerer`, `invoiceReader`/`invoiceManager`, or public).       |
-| `src/middleware/`                    | Session user, wedding loading and role checks, plan access, CSRF, uploads, rate limits, activity log.                                                                                                |
-| `src/controllers/`                   | Validate, then call models and services, then render or redirect. **No SQL.** On success `setFlash` then redirect (post/redirect/get). On validation errors re-render with status 400 and the values. |
-| `src/validators/`                    | Pure functions returning `{ values, data, errors }`; errors are `{ field, key, vars? }` with an i18n `key`. No database or network.                                                                  |
-| `src/models/`                        | All SQL: parameterized, scoped to the owner of the data, explicit column lists (never `SELECT *` on `users`: it would load `password_hash`). `withTransaction` for multi-step writes.             |
-| `src/services/`                      | Third-party APIs through `fetchJson` (timeouts), failures as `ServiceError`. Never trust URLs from forms: look details up by id on the server.                                                     |
-| `src/utils/`                         | Shared pure helpers (dates, money, formatting, view helpers).                                                                                                                                        |
-| `src/db/migrations/`                 | Schema: a new numbered, idempotent file per change. **Never edit a shipped migration.**                                                                                                              |
-| `src/views/`, `public/`              | EJS pages and partials; `public/js/app.js` is progressive enhancement only.                                                                                                                         |
+| Layer                   | Responsibility                                                                                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/routes/index.js`   | The single list of routes. Every route states its access chain (`team`, `member`, `editor`, `owner`, `account`, `planner`, `asker`/`answerer`, `invoiceReader`/`invoiceManager`, or public).          |
+| `src/middleware/`       | Session user, wedding loading and role checks, plan access, CSRF, uploads, rate limits, activity log.                                                                                                 |
+| `src/controllers/`      | Validate, then call models and services, then render or redirect. **No SQL.** On success `setFlash` then redirect (post/redirect/get). On validation errors re-render with status 400 and the values. |
+| `src/validators/`       | Pure functions returning `{ values, data, errors }`; errors are `{ field, key, vars? }` with an i18n `key`. No database or network.                                                                   |
+| `src/models/`           | All SQL: parameterized, scoped to the owner of the data, explicit column lists (never `SELECT *` on `users`: it would load `password_hash`). `withTransaction` for multi-step writes.                 |
+| `src/services/`         | Third-party APIs through `fetchJson` (timeouts), failures as `ServiceError`. Never trust URLs from forms: look details up by id on the server.                                                        |
+| `src/utils/`            | Shared pure helpers (dates, money, formatting, view helpers).                                                                                                                                         |
+| `src/db/migrations/`    | Schema: a new numbered, idempotent file per change. **Never edit a shipped migration.**                                                                                                               |
+| `src/views/`, `public/` | EJS pages and partials; `public/js/app.js` is progressive enhancement only.                                                                                                                           |
 
 ESLint enforces the SQL boundary: outside `src/models` and `src/db`, nothing imports `pg`, calls `.query()`, or takes the pool from `models/db.js` (controllers may use `withTransaction` and `PG_ERRORS` and pass the client to models).
 
@@ -67,13 +67,13 @@ ESLint enforces the SQL boundary: outside `src/models` and `src/db`, nothing imp
 
 Every read, insert, update, delete, export, download, background job and integration call must be scoped to an owner the signed-in person may act for. A record id from a form, URL or query string is never proof of access: look the record up _through_ its owner. Details and the role matrix: [authorization-and-tenancy.md](docs/architecture/authorization-and-tenancy.md).
 
-| Ownership                                  | Examples                                                                                                                                | Scope every query by                                                                                                                                          |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wedding-owned                              | guests, vendors, payments, budget, checklist, schedule, layout, files, decisions, invoices, appointments, sent questionnaires        | `wedding_id` of `req.wedding` (loaded by `loadActiveWedding`, membership re-checked every request); child rows through a parent of that wedding           |
-| Account-owned                              | templates, message templates, questionnaires, service packages, leads, time entries and rates, personal calendar events, preferences | `user_id` of `req.session.user`                                                                                                                               |
-| Vendor-member                              | a `vendor` member's own vendor page, files and proposals                                                                                | `wedding_id` and `wedding_members.vendor_id` (`ownVendorOnly` or a controller check); vendors are refused everywhere else                                    |
-| Cross-wedding views                        | calendar, search, planner dashboard, payments due, reminder digests                                                                     | the person's memberships (`MY_WEDDINGS` in `models/calendar.js`), skipping `role = 'vendor'`; a change checks the role in _that_ wedding                     |
-| Public links (no session)                  | RSVP, invite, inquiry form, calendar feed, published website, unsubscribe                                                               | the unguessable token, key, slug or signature only, rate-limited, `noindex`, and showing no more than the link is for                                         |
+| Ownership                 | Examples                                                                                                                             | Scope every query by                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wedding-owned             | guests, vendors, payments, budget, checklist, schedule, layout, files, decisions, invoices, appointments, sent questionnaires        | `wedding_id` of `req.wedding` (loaded by `loadActiveWedding`, membership re-checked every request); child rows through a parent of that wedding |
+| Account-owned             | templates, message templates, questionnaires, service packages, leads, time entries and rates, personal calendar events, preferences | `user_id` of `req.session.user`                                                                                                                 |
+| Vendor-member             | a `vendor` member's own vendor page, files and proposals                                                                             | `wedding_id` and `wedding_members.vendor_id` (`ownVendorOnly` or a controller check); vendors are refused everywhere else                       |
+| Cross-wedding views       | calendar, search, planner dashboard, payments due, reminder digests                                                                  | the person's memberships (`MY_WEDDINGS` in `models/calendar.js`), skipping `role = 'vendor'`; a change checks the role in _that_ wedding        |
+| Public links (no session) | RSVP, invite, inquiry form, calendar feed, published website, unsubscribe                                                            | the unguessable token, key, slug or signature only, rate-limited, `noindex`, and showing no more than the link is for                           |
 
 - Compare roles with `ROLE_RANK` (`middleware/wedding.js`); never test role strings for "can edit". Use the canonical helpers: `decisionPermissions`, `invoicePermissions`, `assignableRoles`, `planAccess`/`requireFeature`.
 - A route that loads a wedding refuses vendors unless it is on the vendor allow-list; a route without `requireLogin` must be on the public-route list. Tests fail otherwise.

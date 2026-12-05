@@ -6,15 +6,15 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 ## 2. Components and files
 
-| Concern                               | Where                                                                                                   |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Plans, prices, features, statuses     | `src/constants.js`: `PLANS`, `PLAN_PRICES_USD`, `BILLING_INTERVALS`, `PLAN_FEATURES`, `TRIAL_DAYS`, `WRITABLE_SUBSCRIPTION_STATUSES`, `ENDED_SUBSCRIPTION_STATUSES`, `FOUNDING_TIERS`, `FOUNDING_SPOTS` |
-| Access decision (pure)                | `src/utils/billing.js`: `planAccess`, `hasFeature`, `foundingDiscountPct`                               |
-| Middleware                            | `src/middleware/billing.js`: `exposePlanAccess`, `requirePlannerWrite`, `requireFeature`; `applyPlanAccess` in `src/middleware/wedding.js` |
-| Stripe REST client                    | `src/services/stripe.js`: `isStripeConfigured`, `priceIdFor`, `planForPrice`, `couponFor`, `createCheckoutSession`, `retrieveCheckoutSession`, `createPortalSession`, `verifyStripeSignature`, `readSubscription` |
-| Persistence                           | `src/models/billing.js`: `stripeEventSeen`, `recordStripeEvent`, `saveSubscription`; `src/models/founding.js` |
-| Pages and webhook                     | `src/controllers/billing.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook` |
-| Schema                                | `src/db/migrations/037_billing.sql` (subscription columns, `stripe_events`, the trial trigger), `008_planner_release.sql` (founding counter) |
+| Concern                           | Where                                                                                                                                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plans, prices, features, statuses | `src/constants.js`: `PLANS`, `PLAN_PRICES_USD`, `BILLING_INTERVALS`, `PLAN_FEATURES`, `TRIAL_DAYS`, `WRITABLE_SUBSCRIPTION_STATUSES`, `ENDED_SUBSCRIPTION_STATUSES`, `FOUNDING_TIERS`, `FOUNDING_SPOTS`           |
+| Access decision (pure)            | `src/utils/billing.js`: `planAccess`, `hasFeature`, `foundingDiscountPct`                                                                                                                                         |
+| Middleware                        | `src/middleware/billing.js`: `exposePlanAccess`, `requirePlannerWrite`, `requireFeature`; `applyPlanAccess` in `src/middleware/wedding.js`                                                                        |
+| Stripe REST client                | `src/services/stripe.js`: `isStripeConfigured`, `priceIdFor`, `planForPrice`, `couponFor`, `createCheckoutSession`, `retrieveCheckoutSession`, `createPortalSession`, `verifyStripeSignature`, `readSubscription` |
+| Persistence                       | `src/models/billing.js`: `stripeEventSeen`, `recordStripeEvent`, `saveSubscription`; `src/models/founding.js`                                                                                                     |
+| Pages and webhook                 | `src/controllers/billing.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook`                                                                                                       |
+| Schema                            | `src/db/migrations/037_billing.sql` (subscription columns, `stripe_events`, the trial trigger), `008_planner_release.sql` (founding counter)                                                                      |
 
 ## 3. Current implementation and data flow
 
@@ -22,14 +22,14 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 `exposePlanAccess` computes `req.planAccess` on every request from the freshly loaded user, so a trial ending or a webhook landing applies at once:
 
-| `status`   | When                                                              | `canWrite` | Plan used for features                          |
-| ---------- | ----------------------------------------------------------------- | ---------- | ----------------------------------------------- |
-| `couple`   | not a planner                                                     | yes        | all (couples are never limited)                 |
-| `free`     | Stripe not configured                                             | yes        | all (nobody is limited)                         |
-| `active`   | subscription `active` or `trialing`                               | yes        | stored plan, or Solo for an unknown price       |
-| `past_due` | Stripe is retrying a failed payment                               | yes        | stored plan                                     |
-| `trial`    | `users.trial_ends_at` in the future                               | yes        | Professional                                    |
-| `lapsed`   | anything else                                                     | **no**     | none; reads stay open, nothing is deleted       |
+| `status`   | When                                | `canWrite` | Plan used for features                    |
+| ---------- | ----------------------------------- | ---------- | ----------------------------------------- |
+| `couple`   | not a planner                       | yes        | all (couples are never limited)           |
+| `free`     | Stripe not configured               | yes        | all (nobody is limited)                   |
+| `active`   | subscription `active` or `trialing` | yes        | stored plan, or Solo for an unknown price |
+| `past_due` | Stripe is retrying a failed payment | yes        | stored plan                               |
+| `trial`    | `users.trial_ends_at` in the future | yes        | Professional                              |
+| `lapsed`   | anything else                       | **no**     | none; reads stay open, nothing is deleted |
 
 A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
 
@@ -73,14 +73,14 @@ Authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-a
 
 ## 7. Failure scenarios and recovery
 
-| Failure                                    | Behaviour                                                                                   |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Stripe down or slow (5 s timeout)          | `ServiceError` → flash `billing.unavailable` on `/billing`; nothing saved                   |
-| Bad webhook signature or JSON              | 400; nothing saved                                                                          |
-| Duplicate or out-of-order webhook          | skipped by `stripe_events` and the `reportedAt` comparison                                   |
-| Customer id already on another account     | logged, event recorded, nothing changed                                                     |
-| Price not configured                       | warning logged; the planner gets Solo features                                              |
-| Known gaps                                 | CLD-021 (same-second events, inquiry leads while lapsed, concurrent checkouts), CLD-019 (billing emails) |
+| Failure                                | Behaviour                                                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Stripe down or slow (5 s timeout)      | `ServiceError` → flash `billing.unavailable` on `/billing`; nothing saved                                |
+| Bad webhook signature or JSON          | 400; nothing saved                                                                                       |
+| Duplicate or out-of-order webhook      | skipped by `stripe_events` and the `reportedAt` comparison                                               |
+| Customer id already on another account | logged, event recorded, nothing changed                                                                  |
+| Price not configured                   | warning logged; the planner gets Solo features                                                           |
+| Known gaps                             | CLD-021 (same-second events, inquiry leads while lapsed, concurrent checkouts), CLD-019 (billing emails) |
 
 ## 8. Tests and verification
 

@@ -6,17 +6,17 @@ Where every money figure in the app comes from: vendor contracts and payments, t
 
 ## 2. Components and files
 
-| Concern                                  | Where                                                                                                                            |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Vendor and budget figures                | `src/models/payments.js`: `vendorMoneySql`, `findVendorMoney`, `findMoneySummary`, `findCommittedByWedding`, `findBudgetCategoryTotals`, `findPaymentsDue`, `findPlannerPaymentsDue`, `countPlannerOverdue`, payment CRUD |
-| Status rules                             | `src/constants.js`: `COUNTED_STATUS` (Booked), `PAID_ONLY_STATUS` (Declined), `VENDOR_BUDGET_CATEGORY`, `PAYMENT_DUE_WINDOW_DAYS`   |
-| Amount parsing                           | `src/validators/common.js` `parseMoney` (`MONEY_PATTERN`, `MONEY_MAX`); `src/validators/payments.js`, `src/validators/invoices.js` |
-| Invoice arithmetic (pure)                | `src/utils/invoices.js`: `summarizeInvoice`, `lineAmount`, `invoiceNumberLabel`                                                  |
-| Invoice persistence and numbering        | `src/models/invoices.js` (`findInvoiceIssuer`, `voidInvoice`, `deleteInvoice`, `findOpenInvoicesFor`); `src/models/packages.js`   |
-| "What if" budget                         | `src/validators/what-if.js` (`validateWhatIf`), `whatIfTotals` in `src/models/payments.js`, `src/controllers/what-if.js`       |
-| Display                                  | `src/utils/format.js` (currency through `Intl.NumberFormat`, USD for every language)                                              |
-| Today                                    | `src/utils/today.js` `todayIso()` in `APP_TIME_ZONE`                                                                             |
-| Schema                                   | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)   |
+| Concern                           | Where                                                                                                                                                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendor and budget figures         | `src/models/payments.js`: `vendorMoneySql`, `findVendorMoney`, `findMoneySummary`, `findCommittedByWedding`, `findBudgetCategoryTotals`, `findPaymentsDue`, `findPlannerPaymentsDue`, `countPlannerOverdue`, payment CRUD |
+| Status rules                      | `src/constants.js`: `COUNTED_STATUS` (Booked), `PAID_ONLY_STATUS` (Declined), `VENDOR_BUDGET_CATEGORY`, `PAYMENT_DUE_WINDOW_DAYS`                                                                                         |
+| Amount parsing                    | `src/validators/common.js` `parseMoney` (`MONEY_PATTERN`, `MONEY_MAX`); `src/validators/payments.js`, `src/validators/invoices.js`                                                                                        |
+| Invoice arithmetic (pure)         | `src/utils/invoices.js`: `summarizeInvoice`, `lineAmount`, `invoiceNumberLabel`                                                                                                                                           |
+| Invoice persistence and numbering | `src/models/invoices.js` (`findInvoiceIssuer`, `voidInvoice`, `deleteInvoice`, `findOpenInvoicesFor`); `src/models/packages.js`                                                                                           |
+| "What if" budget                  | `src/validators/what-if.js` (`validateWhatIf`), `whatIfTotals` in `src/models/payments.js`, `src/controllers/what-if.js`                                                                                                  |
+| Display                           | `src/utils/format.js` (currency through `Intl.NumberFormat`, USD for every language)                                                                                                                                      |
+| Today                             | `src/utils/today.js` `todayIso()` in `APP_TIME_ZONE`                                                                                                                                                                      |
+| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                                           |
 
 ## 3. Current implementation and data flow
 
@@ -31,6 +31,7 @@ All vendor and budget figures come from `models/payments.js`, so the vendor page
 - Remaining = budget limit − vendor commitments − expenses; it is not "owed" (QA-002, CLD-048).
 - Contracts count in the budget category mapped from the vendor's category (`VENDOR_BUDGET_CATEGORY`).
 - "Today" (overdue, due within `PAYMENT_DUE_WINDOW_DAYS`, the date "Mark paid" records) is `todayIso()`, never `new Date()` or `CURRENT_DATE`.
+- **Becoming Booked has side effects.** A change that makes a vendor Booked (add, edit, status button, accepting a proposal at its amount) calls `addBookedVendorTasks`, which adds `BOOKED_VENDOR_TASKS` through `bookedVendorTasks` (`utils/vendor-tasks.js`). It needs the vendor's previous status, so any new way of booking a vendor returns `previous_status` from its UPDATE and calls it too.
 
 Totals that are compared or summed stay `NUMERIC` inside SQL (`vendorMoneySql(..., { exact: true })`, `findMoneySummary`) and are cast to `float` only for display: adding floats in JavaScript can push 1000.01 + 500.10 over a 1500.11 budget.
 
@@ -39,6 +40,7 @@ Totals that are compared or summed stay `NUMERIC` inside SQL (`vendorMoneySql(..
 Only in planner weddings; who sees and changes them is `invoicePermissions` ([authorization-and-tenancy.md](authorization-and-tenancy.md)), enforced by `requireInvoiceRight`. Every query is scoped by `wedding_id`; lines, installments and payments are reached through an invoice of that wedding.
 
 - Totals, balances and overdue installments come only from `summarizeInvoice` (whole cents: 3 × 33.33 = 99.99). Payments net of refunds are applied to installments in due-date order; an installment past due and not fully covered is overdue; a voided invoice owes nothing.
+- Sending an invoice by email (`POST /invoices/:id/send`, `invoiceEmailLimiter`) goes through `sendInvoice` in `services/notifications.js`.
 - Numbers come from `invoiceNumberLabel` (`INV-0007`, receipts `INV-0007-R2`). Invoices are issued in the name and number sequence of the wedding's planner owner (`findInvoiceIssuer`), even when an assistant writes them. Numbers run per planner (`users.next_invoice_number`) and receipt numbers per invoice (`invoices.next_receipt_no`, never reused).
 - An invoice with payments is voided, never deleted; a void one only takes refunds. Payment and refund changes lock the invoice row (`FOR UPDATE`); line and installment limits do not yet (CLD-036).
 - Service packages are a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.

@@ -6,17 +6,17 @@ How Forever Planner decides who may read or change which data: sessions, route a
 
 ## 2. Components and files
 
-| Concern                          | Where                                                                                                                         |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Route list and access chains     | `src/routes/index.js` (`team`, `member`, `editor`, `owner`, `account`, `planner`, `billingPage`, `asker`, `answerer`, `invoiceReader`, `invoiceManager`) |
-| Session user                     | `src/middleware/auth.js` (`refreshSessionUser`, `setCurrentUser`, `requireLogin`, `requirePlanner`, `requireRealAccount`)   |
-| Wedding loading and roles        | `src/middleware/wedding.js` (`ROLE_RANK`, `loadActiveWedding`, `loadOptionalWedding`, `requireEditor`, `requireOwner`, `refuseVendor`, `ownVendorOnly`, `requireEditorOrVendor`, `decisionPermissions`, `invoicePermissions`, `requireDecisionRight`, `requireInvoiceRight`) |
-| Plan access                      | `src/middleware/billing.js`, `src/utils/billing.js`                                                                          |
-| Membership queries               | `src/models/weddings.js` (`findWeddingsForUser`, `findWeddingForMember`, `assignableRoles`, `deleteWedding`)                 |
-| Cross-wedding queries            | `src/models/calendar.js` (`MY_WEDDINGS`), `src/models/planner.js`, `src/models/reminders.js`                                  |
-| Public-link resources            | `src/models/rsvp.js`, `src/models/invites.js`, `src/controllers/inquiry.js`, `src/controllers/calendar-events.js`, `src/controllers/websites.js`, `src/utils/unsubscribe.js` |
-| Files                            | `src/models/files.js`, `src/controllers/files.js`, `src/middleware/upload.js`, `src/utils/file-types.js`                     |
-| Rate limits                      | `src/middleware/rateLimit.js`                                                                                                 |
+| Concern                      | Where                                                                                                                                                                                                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Route list and access chains | `src/routes/index.js` (`team`, `member`, `editor`, `owner`, `account`, `planner`, `billingPage`, `asker`, `answerer`, `invoiceReader`, `invoiceManager`)                                                                                                                     |
+| Session user                 | `src/middleware/auth.js` (`refreshSessionUser`, `setCurrentUser`, `requireLogin`, `requirePlanner`, `requireRealAccount`)                                                                                                                                                    |
+| Wedding loading and roles    | `src/middleware/wedding.js` (`ROLE_RANK`, `loadActiveWedding`, `loadOptionalWedding`, `requireEditor`, `requireOwner`, `refuseVendor`, `ownVendorOnly`, `requireEditorOrVendor`, `decisionPermissions`, `invoicePermissions`, `requireDecisionRight`, `requireInvoiceRight`) |
+| Plan access                  | `src/middleware/billing.js`, `src/utils/billing.js`                                                                                                                                                                                                                          |
+| Membership queries           | `src/models/weddings.js` (`findWeddingsForUser`, `findWeddingForMember`, `assignableRoles`, `deleteWedding`)                                                                                                                                                                 |
+| Cross-wedding queries        | `src/models/calendar.js` (`MY_WEDDINGS`), `src/models/planner.js`, `src/models/reminders.js`                                                                                                                                                                                 |
+| Public-link resources        | `src/models/rsvp.js`, `src/models/invites.js`, `src/controllers/inquiry.js`, `src/controllers/calendar-events.js`, `src/controllers/websites.js`, `src/utils/unsubscribe.js`                                                                                                 |
+| Files                        | `src/models/files.js`, `src/controllers/files.js`, `src/middleware/upload.js`, `src/utils/file-types.js`                                                                                                                                                                     |
+| Rate limits                  | `src/middleware/rateLimit.js`                                                                                                                                                                                                                                                |
 
 ## 3. Current implementation and data flow
 
@@ -28,18 +28,18 @@ How Forever Planner decides who may read or change which data: sessions, route a
 
 ### Roles
 
-`ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 }`. Compare ranks; never test role strings for "can edit". `client` (the couple in a planner wedding) ranks with `editor`. Offer roles through `assignableRoles(wedding)`, so `client` only appears in planner weddings.
+`ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 }`. Compare ranks; never test role strings for "can edit". `client` (the couple in a planner wedding) ranks with `editor`. Offer roles through `assignableRoles(wedding)`, so `client` only appears in planner weddings. Who asks and answers decisions comes from `decisionPermissions(wedding)`, which depends on `weddings.planner_managed`; who sees and manages invoices from `invoicePermissions(wedding)`.
 
-| Capability                                              | owner | editor | client | viewer | vendor                     |
-| ------------------------------------------------------- | ----- | ------ | ------ | ------ | -------------------------- |
-| Read wedding pages (`member` chain)                     | yes   | yes    | yes    | yes    | no (404)                   |
-| Change planning data (`editor` chain)                   | yes   | yes    | yes    | no     | no                         |
-| Wedding details, date, archive, delete, invites, members, handover (`owner` chain) | yes | no | no | no | no |
-| Ask decisions / send questionnaires (`asker`)           | see `decisionPermissions`: planner side in planner weddings; owner and editors in a couple's own wedding |
-| Answer decisions / questionnaires (`answerer`)          | clients in planner weddings; owner and editors in a couple's own wedding |
-| See invoices (`invoiceReader`)                          | planner weddings only: planner side, clients, and a lapsed planner (read-only) |
-| Manage invoices (`invoiceManager`)                      | planner side only (owner and editors, not clients)                       |
-| Event-day pages, own vendor page, own files and proposals, leave (`team` chain) | yes | yes | yes | yes | yes, limited to their own vendor |
+| Capability                                                                         | owner                                                                                                    | editor | client | viewer | vendor                           |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------ | ------ | ------ | -------------------------------- |
+| Read wedding pages (`member` chain)                                                | yes                                                                                                      | yes    | yes    | yes    | no (404)                         |
+| Change planning data (`editor` chain)                                              | yes                                                                                                      | yes    | yes    | no     | no                               |
+| Wedding details, date, archive, delete, invites, members, handover (`owner` chain) | yes                                                                                                      | no     | no     | no     | no                               |
+| Ask decisions / send questionnaires (`asker`)                                      | see `decisionPermissions`: planner side in planner weddings; owner and editors in a couple's own wedding |
+| Answer decisions / questionnaires (`answerer`)                                     | clients in planner weddings; owner and editors in a couple's own wedding                                 |
+| See invoices (`invoiceReader`)                                                     | planner weddings only: planner side, clients, and a lapsed planner (read-only)                           |
+| Manage invoices (`invoiceManager`)                                                 | planner side only (owner and editors, not clients)                                                       |
+| Event-day pages, own vendor page, own files and proposals, leave (`team` chain)    | yes                                                                                                      | yes    | yes    | yes    | yes, limited to their own vendor |
 
 A planner whose plan lapsed is demoted to `viewer` (with `planLapsed: true`) in planner weddings by `applyPlanAccess`, so every editor guard refuses them with the "read-only" message; the couple keeps full use.
 
@@ -53,13 +53,13 @@ A `vendor` member is linked to one vendor (`wedding_members.vendor_id`) and is r
 
 These belong to a person, not a wedding, and every query is scoped by `user_id`:
 
-- **Templates** (`models/templates.js`): stored items are re-checked with the normalisers in `validators/templates.js` before they are applied.
+- **Templates** (`models/templates.js`): stored items are re-checked with the normalisers in `validators/templates.js` before they are applied. A planner's default whole-wedding template is `users.default_template_id`; new client weddings pick their template through `chosenWeddingTemplate` (no `template_id` field means the default, an empty one means none).
 - **Library**: message templates and questionnaires belong to a person (`user_id`), like templates. A questionnaire sent to a wedding is a copy in `wedding_questionnaires` (scoped by `wedding_id`). Stored questions go through `normaliseQuestions` before use; only decision answerers save answers.
 - **Service packages** (`models/packages.js`): a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.
 - **Time tracking** (`models/time.js`): entries belong to a planner (`user_id`) and only to weddings where they are not a vendor; the hourly rate is in `time_rates` (per planner and wedding). Nobody else sees them, and both stay after the planner leaves the wedding, so the work can still be billed.
 - **Leads** (`models/leads.js`): a planner's own sales pipeline, scoped by `user_id`. Stages are `LEAD_STAGES` in `constants.js`; "booked" is never picked from a form (`LEAD_PICKABLE_STAGES`): only `bookLead` sets it, creating the client wedding in the same transaction (`createClientWedding` with its client). Deleting a lead never deletes its wedding. A booked lead whose wedding was deleted (`wedding_id` NULL) can change again.
 - **Personal calendar events** (`calendar_events`): scoped by `user_id`.
-- **Preferences** (`users.nav_prefs`, `users.settings_layout`, theme, reminders): the signed-in user's row only.
+- **Preferences** (`users.nav_prefs`, `users.settings_layout`, theme, reminders, `users.notify_kinds`): the signed-in user's row only.
 
 ### Cross-wedding views
 
@@ -67,15 +67,15 @@ Calendar and search (`models/calendar.js`) start from the person's memberships (
 
 ### Public links (no session)
 
-| Resource                         | Key                                                           | Notes                                                                                                 |
-| -------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `/rsvp/:token`                   | `guests.rsvp_token` (`randomBytes`, base64url)                 | Rate-limited (`rsvpViewLimiter`, `rsvpLimiter`); `noindex`, `private, no-store`                       |
-| `/invite/:token`                 | `wedding_invites.token` (UUID)                                 | Email invites are single use and only for the invited email; share links reuse until expiry (7 days); accepting is one transaction. Links use `APP_URL`, never `Host` |
-| `/inquire/:key`                  | `users.inquiry_key`, shown while `inquiry_on`                  | Turning it off keeps the key. Creates leads only through `createFormLead` (`INQUIRY_DAILY_LIMIT`); a filled trap field (`isTrapped`) is thanked and never saved. In `RESUBMIT_PATHS`: a failed CSRF token reaches the controller as `req.csrfFailed`, which re-shows the form with what was typed and saves nothing |
-| `/calendar/feed/:token.ics`      | `users.calendar_token` (32 random bytes), while `calendar_sync_on` | Carries titles, dates, times and places only: never notes, amounts or anything a viewer of the person's calendar page could not see |
-| `/w/:slug`                       | wedding website slug, only once published                       | Like RSVP and the inquiry form, sets `res.locals.publicPage`, so the page sends no `X-FP-Wedding` header and a signed-in visitor's offline copies are kept |
-| `/reminders/unsubscribe`         | `HMAC-SHA256(SESSION_SECRET, user id)`                          | CSRF-exempt (mail clients' one-click POST)                                                            |
-| `/billing/webhook`               | Stripe signature                                               | CSRF-exempt, raw body                                                                                 |
+| Resource                    | Key                                                                | Notes                                                                                                                                                                                                                                                                                                               |
+| --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/rsvp/:token`              | `guests.rsvp_token` (`randomBytes`, base64url)                     | Rate-limited (`rsvpViewLimiter`, `rsvpLimiter`); `noindex`, `private, no-store`                                                                                                                                                                                                                                     |
+| `/invite/:token`            | `wedding_invites.token` (UUID)                                     | Email invites are single use and only for the invited email; share links reuse until expiry (7 days); accepting is one transaction. Links use `APP_URL`, never `Host`                                                                                                                                               |
+| `/inquire/:key`             | `users.inquiry_key`, shown while `inquiry_on`                      | Turning it off keeps the key. Creates leads only through `createFormLead` (`INQUIRY_DAILY_LIMIT`); a filled trap field (`isTrapped`) is thanked and never saved. In `RESUBMIT_PATHS`: a failed CSRF token reaches the controller as `req.csrfFailed`, which re-shows the form with what was typed and saves nothing |
+| `/calendar/feed/:token.ics` | `users.calendar_token` (32 random bytes), while `calendar_sync_on` | Carries titles, dates, times and places only: never notes, amounts or anything a viewer of the person's calendar page could not see                                                                                                                                                                                 |
+| `/w/:slug`                  | wedding website slug, only once published                          | Like RSVP and the inquiry form, sets `res.locals.publicPage`, so the page sends no `X-FP-Wedding` header and a signed-in visitor's offline copies are kept                                                                                                                                                          |
+| `/reminders/unsubscribe`    | `HMAC-SHA256(SESSION_SECRET, user id)`                             | CSRF-exempt (mail clients' one-click POST)                                                                                                                                                                                                                                                                          |
+| `/billing/webhook`          | Stripe signature                                                   | CSRF-exempt, raw body                                                                                                                                                                                                                                                                                               |
 
 Private public pages send `X-Robots-Tag: noindex` (see [frontend-and-accessibility.md](frontend-and-accessibility.md#search-engines-and-legal-pages)).
 

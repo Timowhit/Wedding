@@ -6,15 +6,15 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 
 ## 2. Components and files
 
-| Concern                    | Where                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Pool and helpers           | `src/models/db.js`: default export `{ query }`, `pool`, `withTransaction`, `testConnection`, `PG_ERRORS` |
-| Models (all SQL)           | `src/models/*.js`, one file per area                                                                     |
-| Migration runner           | `src/db/migrate.js` (`migrate(pool)`), `scripts/migrate.js` (`npm run migrate`)                          |
-| Migrations                 | `src/db/migrations/NNN_name.sql`, applied in file-name order, recorded in `schema_migrations`           |
-| Shipped-migration check    | `scripts/check-migrations.js` (`npm run check:migrations`, CI), `tests/unit/migrations.test.js`         |
-| Sessions                   | `session` table (migration 007), `connect-pg-simple` in `src/app.js`                                    |
-| Test harness               | `tests/helpers/app.js` (`startTestApp`, `TestClient`), `tests/helpers/test-db.js` (disposable-database guard) |
+| Concern                 | Where                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Pool and helpers        | `src/models/db.js`: default export `{ query }`, `pool`, `withTransaction`, `testConnection`, `PG_ERRORS`      |
+| Models (all SQL)        | `src/models/*.js`, one file per area                                                                          |
+| Migration runner        | `src/db/migrate.js` (`migrate(pool)`), `scripts/migrate.js` (`npm run migrate`)                               |
+| Migrations              | `src/db/migrations/NNN_name.sql`, applied in file-name order, recorded in `schema_migrations`                 |
+| Shipped-migration check | `scripts/check-migrations.js` (`npm run check:migrations`, CI), `tests/unit/migrations.test.js`               |
+| Sessions                | `session` table (migration 007), `connect-pg-simple` in `src/app.js`                                          |
+| Test harness            | `tests/helpers/app.js` (`startTestApp`, `TestClient`), `tests/helpers/test-db.js` (disposable-database guard) |
 
 ## 3. Current implementation and data flow
 
@@ -46,14 +46,14 @@ From README "Known Issues": legacy `user_id` columns on feature tables are unrea
 
 ## 7. Failure scenarios and recovery
 
-| Failure                                | Behaviour                                                                                       |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Database unreachable at start          | `server.js` refuses to start (`testConnection`)                                                 |
-| Database error during a request        | Express 5 forwards the rejection to the error handler: generic translated 500, details in the log |
-| Constraint violation                   | models or controllers map `PG_ERRORS` codes to a form error (duplicate name, missing parent)   |
-| Error inside `withTransaction`         | rolled back, rethrown                                                                           |
-| Migration fails                        | that file is rolled back; earlier files stay applied; the run stops                             |
-| Idle client error                      | logged by the pool's `error` listener; the process keeps running                                |
+| Failure                         | Behaviour                                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Database unreachable at start   | `server.js` refuses to start (`testConnection`)                                                   |
+| Database error during a request | Express 5 forwards the rejection to the error handler: generic translated 500, details in the log |
+| Constraint violation            | models or controllers map `PG_ERRORS` codes to a form error (duplicate name, missing parent)      |
+| Error inside `withTransaction`  | rolled back, rethrown                                                                             |
+| Migration fails                 | that file is rolled back; earlier files stay applied; the run stops                               |
+| Idle client error               | logged by the pool's `error` listener; the process keeps running                                  |
 
 ## 8. Tests and verification
 

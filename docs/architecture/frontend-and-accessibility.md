@@ -6,18 +6,18 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 
 ## 2. Components and files
 
-| Concern                    | Where                                                                                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Views                      | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/` |
-| View helpers               | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`      |
-| Behaviour                  | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js` |
-| Styles                     | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                     |
-| Themes                     | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`) |
-| Navigation                 | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation` |
-| Settings arrangement       | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`) |
-| Venue layout               | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js` |
-| Translations               | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js` |
-| SEO and legal              | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs` |
+| Concern              | Where                                                                                                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Views                | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/`                                                   |
+| View helpers         | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`                                                                                                                             |
+| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js`                                                                                                        |
+| Styles               | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                                                                                                                                            |
+| Themes               | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`)                                                            |
+| Navigation           | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation`                         |
+| Settings arrangement | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`) |
+| Venue layout         | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js`                                                              |
+| Translations         | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js`                                                                                                               |
+| SEO and legal        | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs`                                                                                 |
 
 ## 3. Current implementation and rules
 
@@ -53,7 +53,7 @@ A wedding has one or more rooms (`venue_rooms`; `findRooms` creates the first). 
 ### Translations
 
 - Every user-facing string goes through `t()` with a key in **every** language file: `en.js`, `es.js`, `fr.js` and `pt.js` (Brazilian Portuguese). Tests fail on missing, unused or mismatched keys, placeholders and `*emphasis*` marks.
-- Values stored in the database (categories, statuses) are translated with prefixed keys, e.g. `` t(`rsvp.${guest.rsvp}`) ``.
+- Values stored in the database (categories, statuses) are translated with prefixed keys, e.g. ``t(`rsvp.${guest.rsvp}`)``.
 - `*word*` in a heading string is rendered as `<em>`; translations must not contain HTML.
 - Dates, times, numbers and money are formatted for the language by `utils/format.js` and the formatters `middleware/i18n.js` exposes. Currency is USD in every language.
 

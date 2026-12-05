@@ -14,10 +14,7 @@ describe('integration-test database guard', () => {
     });
 
     it('accepts any name only when TEST_DB_DISPOSABLE=true', () => {
-        assert.equal(
-            unsafeTestDbReason('postgresql://u:p@host/scratch', { TEST_DB_DISPOSABLE: 'true' }),
-            null
-        );
+        assert.equal(unsafeTestDbReason('postgresql://u:p@host/scratch', { TEST_DB_DISPOSABLE: 'true' }), null);
         assert.notEqual(unsafeTestDbReason('postgresql://u:p@host/scratch', { TEST_DB_DISPOSABLE: '1' }), null);
     });
 
