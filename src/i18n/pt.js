@@ -1841,6 +1841,16 @@ export default {
     'navSettings.cardText':
         'Escolha quais páginas aparecem no menu, como se chamam, onde ficam e seus atalhos de teclado.',
     'navSettings.link': 'Personalizar o menu',
+    'navSettings.removeGroup': 'Remover este grupo',
+    'navSettings.groupNotEmpty': 'Primeiro mova as páginas dele para outro grupo.',
+    'navSettings.addGroup': 'Adicionar um grupo',
+    'navSettings.addGroupHelp': 'Ele começa vazio. Mova páginas para ele com o menu Grupo de cada uma acima e salve.',
+    'navSettings.addGroupSubmit': 'Adicionar grupo',
+    'navSettings.groupAdded': 'Grupo adicionado. Mova páginas para ele com o menu Grupo.',
+    'navSettings.tooManyGroups': 'Você pode ter até {max} grupos próprios. Remova um para adicionar outro.',
+    'navSettings.removedGroups': 'Grupos removidos',
+    'navSettings.restoreGroup': 'Trazer de volta {name}',
+    'navSettings.groupRestored': 'O grupo voltou ao formulário. Mova páginas para ele com o menu Grupo.',
     'navSettings.nothingHere':
         'Nada para organizar aqui: neste casamento, seu menu depende do seu papel. Troque para outro casamento para organizar seu próprio menu.',
     'library.removeQuestionN': 'Remover a pergunta {n}',

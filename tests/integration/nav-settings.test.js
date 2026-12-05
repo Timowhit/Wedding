@@ -145,4 +145,95 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.match(page.body, /Nothing to arrange here/);
         assert.doesNotMatch((await flo.get('/settings')).body, /href="\/settings\/navigation"/);
     });
+
+    describe('menu settings: groups of your own, and removing empty groups', () => {
+        let ana;
+        const prefsOf = async () =>
+            (await app.pool.query(`SELECT nav_prefs FROM users WHERE email = 'bea@example.com';`)).rows[0].nav_prefs;
+
+        before(async () => {
+            ana = await registeredClient(app.baseUrl, 'Bea', 'bea@example.com');
+        });
+
+        it('a group can be added by name, and shows on the form, empty, with a remove choice', async () => {
+            const page = (await ana.get('/settings/navigation')).body;
+            assert.match(page, /<form method="post" action="\/settings\/navigation\/groups"/);
+            assert.match(page, /<label for="nav-new-group">/);
+
+            const added = await ana.post('/settings/navigation/groups', { label: 'Suppliers' });
+            assert.equal(added.status, 302);
+            assert.equal(added.location, '/settings/navigation#nav-group-c1');
+            const prefs = await prefsOf();
+            assert.deepEqual(prefs.custom, ['c1']);
+
+            const form = (await ana.get('/settings/navigation')).body;
+            assert.match(
+                form,
+                /<fieldset class="card nav-settings__group" id="nav-group-c1">\s*<legend class="card-title">Suppliers<\/legend>/
+            );
+            assert.match(form, /<option value="c1"\s*>Suppliers<\/option>/);
+            assert.match(form, /id="nav-remove-c1" name="remove_group_c1"/);
+            assert.doesNotMatch(form, /name="remove_group_planning"/, 'a group with pages offers no remove');
+        });
+
+        it('a nameless group is refused with the form shown again', async () => {
+            const response = await ana.post('/settings/navigation/groups', { label: ' ' });
+            assert.equal(response.status, 400);
+            assert.match(response.body, /id="nav-new-group" name="label"[^>]*aria-invalid="true"/);
+            assert.deepEqual((await prefsOf()).custom, ['c1']);
+        });
+
+        it('pages moved into it show under its name; emptied, both it and a built-in group can be removed', async () => {
+            await ana.post('/settings/navigation', {
+                ...defaultForm(),
+                group_label_c1: 'Suppliers',
+                group_order_c1: '9',
+                group_budget: 'c1',
+                group_vendors: 'c1'
+            });
+            let html = (await ana.get('/guests')).body;
+            assert.deepEqual(groupLinks(html, 'Suppliers'), ['/budget', '/vendors']);
+            const form = (await ana.get('/settings/navigation')).body;
+            assert.match(form, /name="remove_group_money"/, 'money is empty now');
+            assert.doesNotMatch(form, /name="remove_group_c1"/);
+
+            const saved = await ana.post('/settings/navigation', {
+                ...defaultForm(),
+                group_label_c1: 'Suppliers',
+                group_order_c1: '9',
+                group_budget: 'planning',
+                group_vendors: 'planning',
+                remove_group_money: 'on',
+                remove_group_c1: 'on'
+            });
+            assert.equal(saved.status, 302);
+            const prefs = await prefsOf();
+            assert.deepEqual(prefs.custom, []);
+            assert.deepEqual(prefs.removed, ['money']);
+            html = (await ana.get('/guests')).body;
+            assert.equal(groupLinks(html, 'Suppliers'), null);
+            const after = (await ana.get('/settings/navigation')).body;
+            assert.doesNotMatch(after, /name="group_label_money"|name="group_label_c1"/);
+
+            // A removed built-in group can be brought back from the add form, keeping other choices.
+            assert.match(after, /<button type="submit" name="restore" value="money"[^>]*>Bring back Money<\/button>/);
+            const restored = await ana.post('/settings/navigation/groups', { restore: 'money' });
+            assert.equal(restored.location, '/settings/navigation#nav-group-money');
+            assert.deepEqual((await prefsOf()).removed, []);
+            assert.match((await ana.get('/settings/navigation')).body, /name="group_label_money"/);
+        });
+
+        it('a group that still has pages is not removed, and the form says why', async () => {
+            const before = await prefsOf();
+            const response = await ana.post('/settings/navigation', {
+                ...defaultForm(),
+                group_budget: 'planning',
+                group_vendors: 'planning',
+                remove_group_guests: 'on'
+            });
+            assert.equal(response.status, 400);
+            assert.match(response.body, /Move its pages to another group first/);
+            assert.deepEqual(await prefsOf(), before);
+        });
+    });
 });

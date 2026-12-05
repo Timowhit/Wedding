@@ -1,5 +1,5 @@
 import { NAV_GROUPS } from '../constants.js';
-import { formGroupIds, normaliseNavPrefs } from '../validators/nav.js';
+import { formGroupIds, fullLayoutOf, groupOrderOf, isRemovable, normaliseNavPrefs } from '../validators/nav.js';
 
 /**
  * Who sees each kind of page (NAV_GROUPS `needs`). These only decide what the menu lists: the
@@ -37,7 +37,7 @@ const navItemsFor = (context) =>
  * Pinned pages come first in their own group; hidden pages are left out (unless shown right now);
  * pages the person cannot open are left out whatever the choices say, unless they are on that page.
  * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0], currentPath: string}} options
- * @returns {Array<{id: string, key: string, label: string|null, items: Array<{id: string, href: string, key: string, label: string|null, shortcut: string|null}>}>}
+ * @returns {Array<{id: string, key: string|null, label: string|null, items: Array<{id: string, href: string, key: string, label: string|null, shortcut: string|null}>}>}
  */
 const buildNav = ({ prefs, context, currentPath }) => {
     const p = normaliseNavPrefs(prefs);
@@ -48,10 +48,10 @@ const buildNav = ({ prefs, context, currentPath }) => {
     };
 
     const placed = new Set(Object.values(p.layout).flat());
-    const groupOrder = [...p.groups, ...NAV_GROUPS.map((group) => group.id).filter((id) => !p.groups.includes(id))];
-    const groups = groupOrder.map((groupId) => ({
+    const groups = groupOrderOf(p).map((groupId) => ({
         id: groupId,
-        key: `nav.group.${groupId}`,
+        // A group of the person's own has only the name they gave it.
+        key: p.custom.includes(groupId) ? null : `nav.group.${groupId}`,
         label: p.groupLabels[groupId] ?? null,
         ids: [
             ...(p.layout[groupId] ?? []),
@@ -89,7 +89,7 @@ const navContext = (locals) => ({
  * even an empty one, so pages can be moved into it), the pages in each, hidden and pinned ones
  * included, and the form's values in the shape validateNavPrefs returns them.
  * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0]}} options
- * @returns {{groups: Array<{id: string, key: string, items: Array<{id: string, key: string}>}>, values: {items: Object, groups: Object}}}
+ * @returns {{groups: Array<{id: string, key: string|null, label: string|null, custom: boolean, removable: boolean, items: Array<{id: string, key: string}>}>, values: {items: Object, groups: Object}}}
  */
 const navFormRows = ({ prefs, context }) => {
     const p = normaliseNavPrefs(prefs);
@@ -97,6 +97,8 @@ const navFormRows = ({ prefs, context }) => {
     // Every group holding one of the person's pages is on the form (formGroupIds), so each row
     // shows the group the page is really in, and saving keeps it there.
     const order = formGroupIds(p, items);
+    const full = fullLayoutOf(p);
+    const formIds = new Set(items.map((item) => item.id));
     const arranged = buildNav({ prefs: { ...p, hidden: [], pinned: [] }, context, currentPath: '' });
     const members = new Map(order.map((id) => [id, []]));
     for (const group of arranged) members.get(group.id)?.push(...group.items.map((item) => item.id));
@@ -115,11 +117,21 @@ const navFormRows = ({ prefs, context }) => {
         });
     });
     return {
-        groups: order.map((groupId) => ({
-            id: groupId,
-            key: `nav.group.${groupId}`,
-            items: members.get(groupId).map((id) => ({ id, key: `nav.${id}` }))
-        })),
+        // Removed built-in groups, which the add form can bring back.
+        removed: items.length > 0 ? p.removed : [],
+        groups: order.map((groupId) => {
+            const custom = p.custom.includes(groupId);
+            return {
+                id: groupId,
+                key: custom ? null : `nav.group.${groupId}`,
+                // Its own name for a group of the person's own (built-in groups show their usual name).
+                label: custom ? p.groupLabels[groupId] : null,
+                custom,
+                // Removing it loses nothing (see isRemovable).
+                removable: isRemovable(groupId, full[groupId], formIds, p),
+                items: members.get(groupId).map((id) => ({ id, key: `nav.${id}` }))
+            };
+        }),
         values
     };
 };

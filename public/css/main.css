@@ -4910,6 +4910,18 @@ input[type='color'] {
     margin-top: var(--space-4);
 }
 
+/* Settings > Menu: remove an empty group; add a group of one's own. */
+.nav-settings__remove {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.nav-settings__add {
+    margin-top: var(--space-5);
+}
+
 /* ---------- Settings: sections that fold, cards that move ---------- */
 .settings-sections {
     display: grid;
@@ -5087,4 +5099,15 @@ body.is-layout-dragging * {
     .settings-section__summary::before {
         transition: none;
     }
+}
+
+.nav-settings__removed-title {
+    margin: var(--space-5) 0 var(--space-2);
+    font-size: 1rem;
+}
+
+.nav-settings__restore {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
 }

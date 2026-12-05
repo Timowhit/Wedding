@@ -1861,6 +1861,19 @@ export default {
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText': 'Choisissez les pages du menu, leur nom, leur place et leurs raccourcis clavier.',
     'navSettings.link': 'Personnaliser le menu',
+    'navSettings.removeGroup': 'Retirer ce groupe',
+    'navSettings.groupNotEmpty': 'Déplacez d’abord ses pages dans un autre groupe.',
+    'navSettings.addGroup': 'Ajouter un groupe',
+    'navSettings.addGroupHelp':
+        'Il commence vide. Déplacez-y des pages avec leur menu Groupe ci-dessus, puis enregistrez.',
+    'navSettings.addGroupSubmit': 'Ajouter le groupe',
+    'navSettings.groupAdded': 'Groupe ajouté. Déplacez-y des pages avec leur menu Groupe.',
+    'navSettings.tooManyGroups':
+        'Vous pouvez avoir jusqu’à {max} groupes à vous. Retirez-en un pour en ajouter un autre.',
+    'navSettings.removedGroups': 'Groupes retirés',
+    'navSettings.restoreGroup': 'Rétablir {name}',
+    'navSettings.groupRestored':
+        'Le groupe est de retour dans le formulaire. Déplacez-y des pages avec leur menu Groupe.',
     'navSettings.nothingHere':
         'Rien à organiser ici : dans ce mariage, votre menu dépend de votre rôle. Passez à un autre mariage pour organiser votre propre menu.',
     'library.removeQuestionN': 'Retirer la question {n}',
