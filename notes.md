@@ -1,0 +1,143 @@
+# Project notes: requests, plans and decisions
+
+Context and planning for Forever Planner, a wedding-planning app for planners and couples. This file owns **why** and **what next**; it does not track status. Task status lives only in [actions.md](actions.md) (reference a task by ID), QA findings in [tester_findings.md](tester_findings.md), and finished work in [archive.notes.md](archive.notes.md).
+
+Most of the planning below comes from an AI advisor's review of the product (the owner pasted it into the original `notes.txt` and `tester_findings.txt`). It is advice, not a commitment: only items with a task ID are accepted work. Statuses were checked against the code on 2026-12-05.
+
+## 1. Active project requests
+
+Requests the owner has made or accepted that are not finished. Each one is tracked as a task.
+
+| Request                                                                   | Task                                   |
+| ------------------------------------------------------------------------- | -------------------------------------- |
+| Floor plan export or print; check the layout on larger venues             | REQ-001 (P2)                           |
+| Email integration (Gmail, Outlook) tied to the right wedding              | REQ-002 (P2)                           |
+| Event-day mode additions: setup and teardown lists, emergency info        | REQ-005 (P1)                           |
+| Signup page copy: button text, what the 40% discount applies to, no card  | REQ-006                                |
+| Two-way Google and Outlook calendar sync                                  | CLD-022, CLD-023 (P1)                  |
+| Offline ticks on day-of mode                                              | CLD-015 (P1)                           |
+| Delete your own account and change your account email                     | CLD-029, CLD-030                       |
+| Agency plan features: several planner accounts, team workload             | CLD-018                                |
+| Invoice extras: online card payment, email, taxes, discounts, currencies  | CLD-033, CLD-034, CLD-035              |
+| Homepage: walkthrough video, spreadsheet comparison                       | SHR-004, CLD-032                       |
+| Move to the owner's own domain                                            | SHR-001                                |
+| Review follow-ups from every merged pull request (small fixes and polish) | CLD-001 to CLD-017, CLD-021 to CLD-045 |
+
+## 2. Upcoming projects
+
+Not started and not approved for building unless a task says otherwise. The advisor's roadmap, in its order, with what is already built.
+
+1. **Phase 1, monetization (Critical).** Stripe subscriptions, pricing tiers and entitlements, billing dashboard, subscription lifecycle: built (REQ-064). Organization-level security audit: open (CLD-046).
+2. **Phase 2, business operations (High).** Lead management, inquiry forms, proposals and quotes, invoicing and payment tracking, calendar integration: built, except two-way calendar sync (CLD-022, CLD-023) and the invoice extras (CLD-033 to CLD-035).
+3. **Phase 3, planner productivity (High).** Reusable wedding templates and the mobile event-day experience are built (REQ-029, REQ-034, REQ-056). Open: automated task generation (REQ-003), email integration (REQ-002), advanced vendor coordination (no task: the vendor comparison, proposals and availability that exist may already cover it; the owner decides).
+4. **Phase 4, competitive advantages.** AI-assisted timelines and tasks, vendor communication automation, advanced reporting, agency tools: REQ-003, REQ-004, CLD-018. The advisor said not to prioritize AI features yet: "You have enough functionality to start validating whether customers will pay."
+5. **Phase 5, growth.** Referral program, planner directory, onboarding automation, testimonials, SEO and content marketing: REQ-004.
+
+The advisor's differentiator list, for reference (no task unless named): AI-assisted wedding timelines (REQ-003); automatic task generation from the wedding date and services (REQ-003); a vendor coordination dashboard; automated deadline reminders (built, REQ-039); reusable wedding templates (built); centralized communication (REQ-002); a multiple-wedding dashboard (built, REQ-013); planner-branded client portals (brand palette built, REQ-025; see SHR-003); a mobile wedding-day mode (built, REQ-056); automated budget tracking (built, REQ-022).
+
+## 3. Program-level status
+
+As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
+
+- **Built and merged (PRs #9 to #60):** couple planning tools (checklist, guests, RSVP links, seating, venue layout, budget and what-if, schedule, day-of mode, gifts, hotels, website, DJ page); planner tools (several weddings, calendar and feed, leads, inquiry form, time tracking, templates, library, invoices, vendor proposals and comparison); collaboration (owner, editor, client, viewer, vendor roles; activity log); money (Stripe plans with a 14-day trial and founding discounts); search engine readiness; customizable side menu and foldable settings; four languages (English, Spanish, French, Portuguese).
+- **Not verifiable from the repository (owner side):** whether the SMTP settings and reminder cron job are live (ENG-001), whether Stripe is configured in production, whether backups are on (ENG-008), the legal text review (ENG-007), and the manual browser and phone checks (ENG-002, ENG-005, ENG-006).
+- **Test status:** the automated suites (`npm run check`) were not run by the audit that rewrote these files, because dependencies were not installed. Do not read any "verified" in these documents as "tests passed".
+- **Open QA:** one defect not reproduced (QA-001) and one P0 audit in progress (QA-003); see [tester_findings.md](tester_findings.md).
+
+### SaaS readiness (the advisor's checklist, status from the code)
+
+| Requirement                              | Importance | Status                                                                                                 |
+| ---------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| Secure organization-level data isolation | Critical   | Scoped queries by design (see CLAUDE.md); no dedicated cross-planner audit yet: CLD-046                |
+| Role-based access control                | Critical   | Built (`ROLE_RANK`, vendor refusal test); full matrix audit: CLD-046                                   |
+| Subscription lifecycle management        | Critical   | Built (Checkout, webhook, read-only after lapse); emails missing: CLD-019                              |
+| Payment webhook verification             | Critical   | Built (`/billing/webhook` with raw body signature check, per CLAUDE.md); idempotence leftover: CLD-021 |
+| Database backups and recovery            | Critical   | Not documented anywhere in the repository: ENG-008                                                     |
+| Account deletion and data export         | High       | Deletion: CLD-029. Data export: no route and no task yet; the owner decides whether to request it      |
+| Audit logs for important changes         | High       | Built per wedding (REQ-059); coverage gaps: CLD-011                                                    |
+| Email delivery reliability               | High       | Sending exists once SMTP is set (ENG-001); no bounce or delivery monitoring and no task                |
+| Error monitoring and logging             | High       | No monitoring service in `package.json`; only `console` logging. No task yet                           |
+| Privacy policy and terms of service      | High       | Built as drafts; launch details: ENG-007, CLD-031                                                      |
+| Rate limiting and abuse prevention       | High       | Built (`express-rate-limit`, inquiry trap field and limits); follow-ups in CLD-027                     |
+| Mobile responsiveness                    | High       | Built; real-phone testing: ENG-006                                                                     |
+
+## 4. Important decisions
+
+Still shape future work. Most recent first within each group.
+
+### Product and pricing
+
+- **Plans (built):** Solo, Professional, Agency. Entry prices in USD: 19, 39 and 79 a month; yearly is ten months (190, 390, 790). The advisor said these are "suggested introductory prices, not established market rates" and to test willingness to pay before finalizing. (`PLAN_PRICES_USD`, `PLAN_FEATURES`.)
+  - **Free (couples):** one personal wedding, guest list and RSVP, budget and timeline, couple collaboration, basic wedding website.
+  - **Solo planner:** multiple active weddings, all core planning features, client collaboration, vendor management, basic reporting, standard templates.
+  - **Professional (the advisor's recommended starting target):** everything in Solo, more team members, advanced automation, CRM and lead pipeline, advanced templates, calendar integrations, advanced reports.
+  - **Agency (planning companies):** everything in Professional, multiple planner accounts, advanced permissions, team workload management, custom branding, centralized business reporting. Only some of these exist; see CLD-018.
+- **Founding-member discount (built, as the advisor restructured it):** planners 1 to 20 get 40%, 21 to 50 get 30%, 51 to 100 get 20%, for life. It applies to future price increases, and stays on the account if the planner cancels and comes back. Applied as Stripe coupons at checkout. (`FOUNDING_TIERS`.)
+- **Billing model:** 14-day trial with Professional access, then planner features turn read-only; couple features keep working; wedding data is never deleted on expiry. Subscription state is written only from Stripe, never from a form. (CLAUDE.md "Billing".)
+- **Two separate payment systems:** planners pay Forever Planner (Stripe Billing, built); planners collecting from their clients is invoicing (built, tracking only). Stripe Connect for taking card payments between couples and planners is to be evaluated (CLD-033).
+- **My defaults:** where the owner did not answer a question, Claude chose defaults and said so: appointments, vendor availability and proposals, reminder choices (PR #25). The owner can still change them.
+- **Vendors see real seating table names** on the venue layout (the owner's call, PR #26; REQ-047).
+- **Vendors are refused everywhere by default** and only reach the pages on the `team` route chain, each limited to their own vendor (CLAUDE.md "Vendors").
+
+### Positioning and marketing
+
+- Recommended positioning: "The wedding management platform built for planners. Manage every wedding, coordinate every vendor, and keep every couple on the same page."
+- Three differentiators: one professional workspace (every client, wedding, task, vendor and budget in one dashboard); better couple collaboration (approvals, communication, guest lists, shared decisions); confident event execution (timelines, vendor arrivals, contingency plans, day-of coordination).
+- The planner-to-couple invitation system (link, role choice, couple acceptance) should be central to marketing: it brings clients into the planner's own workspace. The templates, library, questionnaires and saved schedules are a repeatable business workflow ("onboard a new couple without rebuilding everything").
+- Homepage messages the advisor suggested testing: manage every wedding from one dashboard; stop chasing couples for approvals; keep vendors, budgets and timelines synchronized; walk into wedding day knowing exactly what is happening; give every couple a professional planning experience. Three additions: a walkthrough video (SHR-004), a spreadsheets-versus-Forever-Planner comparison (CLD-032) and a pricing or founding-member section (built).
+- Offline event-day mode is a meaningful differentiator because venues have poor cellular reception. Prioritize reliability over more features there.
+- Consider annual billing: two months free, more predictable revenue (built as the yearly price).
+- Mobile first: prioritize mobile usability over a native iOS or Android app initially.
+
+### Engineering decisions
+
+- The architecture and conventions are in [CLAUDE.md](CLAUDE.md). Notable ones: server-rendered Express 5 with EJS and PostgreSQL; roles compared through `ROLE_RANK`; money only from `src/models/payments.js`; search engines told through `noindex` and `X-Robots-Tag`, not `robots.txt`.
+- Multi-tenancy must be enforced in the database queries and server authorization, never only by hiding things in the interface (the advisor's one explicit warning). Tracked as CLD-046.
+- A completed pull request updates these documents in the same change (see CLAUDE.md "Documentation").
+- Subscription implementation checklist from the advisor (all built unless a task says otherwise): store subscription status in the database; verify webhook signatures; make webhook processing idempotent (leftover: CLD-021); never rely on the frontend to decide whether an account is paid; support upgrades, downgrades, cancellation and failed payments; provide a billing management page (`/billing`, `/billing/portal`); handle expiry without deleting wedding data.
+- Signup page review (the advisor): what works is the clear split between planners and couples, a visible founding offer, an optional business name, explained password rules, a sign-in link and a separate couple path. Its four improvements are tracked in REQ-006 (button text, explain the 40% discount, "No credit card required") and built in REQ-076 (Terms and Privacy link, a truthful dynamic founding count).
+- Intended lead pipeline (built, REQ-062): New inquiry (website submissions), Consultation (scheduled meetings), Proposal sent (services and pricing), Contract pending (awaiting signature), Booked wedding (converted, creating the wedding project from the lead so nothing is re-entered).
+- Invoicing needs listed by the advisor: service packages and pricing, deposits, installment schedules, outstanding balances, automatic payment reminders, receipts, payment history, refund and cancellation tracking. All built except automatic reminders for invoices without a schedule (CLD-036) and online card payment (CLD-033).
+- Reusable wedding template idea (built, REQ-029 and REQ-034): about 150 standard tasks, vendor categories, a 12-month timeline, budget categories, client questionnaires, wedding-day schedules and default email reminders, chosen when a wedding is created. The advisor called it a major retention feature.
+- Calendar and email integration idea: Google Calendar, Outlook Calendar, Gmail and Outlook, so planners do not keep a second calendar; email synchronization would tie client conversations to the right wedding (REQ-002).
+
+## 5. Planning and dependencies
+
+- **Own domain (SHR-001)** gates per-language addresses and `hreflang` (CLD-042); search work beyond what is built is deferred until then.
+- **Google Cloud project and consent screen (SHR-006)** gates two-way Google sync (CLD-022), which gates Outlook sync (CLD-023, same design).
+- **Owner decisions** gate SHR-002 (invoice permissions and plan feature), SHR-003 (what the client portal still lacks) and SHR-005 (founding program terms, trial length).
+- **Owner manual checks** (ENG-002, ENG-005, ENG-006) can send new defects back as QA findings.
+- **Agency plan features (CLD-018)** should be designed with the planner-account and shared-client-wedding model before more Agency pricing claims are made on the landing page.
+- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks), then REQ-005.
+
+The advisor's development priorities, with where each stands:
+
+| Priority | Item                                   | Status and task                                     |
+| -------- | -------------------------------------- | --------------------------------------------------- |
+| P0       | Verify timeline time calculations      | In progress: CLD-047, QA-001                        |
+| P0       | Test organization and role permissions | In progress: CLD-046, QA-003                        |
+| P0       | Subscription and billing               | Built: REQ-064                                      |
+| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063                             |
+| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067                             |
+| P1       | Google Calendar integration            | One-way built (REQ-065); two-way open: CLD-022      |
+| P1       | Offline event-day improvements         | Day-of mode built (REQ-056); offline ticks: CLD-015 |
+| P2       | Email integration                      | Not started: REQ-002                                |
+| P2       | Floor plan exports                     | Not started: REQ-001                                |
+| P2       | Advanced automation                    | Deferred: REQ-003                                   |
+
+## 6. Outstanding questions and follow-ups
+
+1. **QA-001:** which browser or phone showed 7:00 to 9:00 as 12:00 AM to 9:00 PM, and was the time typed or picked? In Chrome a time typed without AM or PM stays empty and the form will not send.
+2. **Trial length:** the advisor's founding program offers 30 days of complimentary access; the app gives 14 (`TRIAL_DAYS`). Which is intended? (SHR-005)
+3. **Data export:** should planners and couples be able to export their data? Advisor rated it High; no task exists until the owner says yes.
+4. **Error monitoring and email delivery monitoring:** wanted before launch? No task exists until the owner says yes.
+5. **Pricing:** test willingness to pay before finalizing the three plan prices.
+6. **Client portal:** what is still missing, if anything? (SHR-003)
+7. **Accuracy of the advisor's feature-gap table:** its "Not confirmed" rows (leads, proposals, invoicing, email integrations, templates, files, mobile) predate the builds; see the retired snapshot in the archive. The rating "Reporting and analytics: Implemented" was the owner's report, and the planner and calendar pages are the only reporting found in this audit; whether more is expected is not stated.
+8. **Founding program, launch and legal:** who reviews the Terms and Privacy text, and when (ENG-007).
+
+## 7. Source conflicts found during the audit
+
+- The side-header note says the hide choice "is kept on the account"; the later minimized-menu note says nothing is saved and `users.sidebar_collapsed` is unread. The later note is correct (the route is gone). See CLD-039.
+- The old `notes.txt` headings "Partly done" and "Not started" held mostly finished items; every item was re-checked, and only the client portal remained partial (SHR-003).
+- `notes.txt` and `ACTIONS.md` both listed the manual PDF check; they are merged as ENG-002.

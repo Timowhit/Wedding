@@ -2,6 +2,25 @@
 
 Server-rendered Express 5 + EJS + PostgreSQL app. Read README.md for setup, routes and the security model.
 
+## Documentation
+
+This file keeps its capitals so Claude Code loads it automatically. Five documents hold the project's memory; each fact lives in exactly one of them.
+
+- [actions.md](actions.md): the only tracker for open work. Tasks have an ID (`ENG-` project owner, `CLD-` Claude, `SHR-` shared, `REQ-` requested feature), an owner, a status (Not Started, In Progress, Blocked, Needs Verification, Deferred, Ongoing) and a priority (P0 to P2 or `Unprioritized`). Never invent an owner, priority or date.
+- [notes.md](notes.md): requests, plans, decisions and open questions. It refers to tasks by ID and never repeats their status.
+- [tester_findings.md](tester_findings.md): QA findings (`QA-` IDs) with classification (Defect, Improvement, Enhancement). A task that fixes one cites its `QA-` ID.
+- [archive.notes.md](archive.notes.md): the permanent record of completed, superseded and retired work. Never rewrite or delete an existing record; add under it.
+- This file: standing instructions only, no task lists.
+
+Working agreements:
+
+- A pull request that finishes a task moves it to the archive in the same change, with its source, owner, final status, date, verification evidence, implementation references and outcome. Archive a task as complete only after checking the code and the tests; if tests were not run, say so in the record.
+- Follow-ups found in a review become new `CLD-` tasks (one per objective, with the PR number as origin), not text inside notes.
+- Keep IDs stable. A task keeps its ID when its wording changes. Never reuse an ID.
+- Check a task against the code before changing its status. "Needs Verification" is a valid status; do not round it up to done.
+- Documents are Markdown, and Prettier checks them in `npm run check`.
+- Owner-only work (Render settings, browser checks, legal review, decisions) belongs to the project owner (`ENG-` or `SHR-`); tell them what is needed and do not mark it done for them.
+
 ## Commands
 
 - `npm run dev`: run locally (needs `.env`, see `.env.example`)
