@@ -1,5 +1,5 @@
 -- ============================================================
---  042: emergency information for the event day
+--  044: emergency information for the event day
 --  One row per wedding: the venue's day-of contact, the nearest hospital and free notes
 --  (local emergency number, first-aid kit, who holds the keys). Shown on day-of mode and the
 --  schedule, which are saved for offline; booked vendors' phones come from the vendors table.
