@@ -317,6 +317,8 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/appearance',
             'POST /settings/become-planner',
             'POST /settings/business',
+            'POST /settings/layout',
+            'POST /settings/layout/reset',
             'POST /settings/navigation',
             'POST /settings/navigation/reset',
             'POST /settings/navigation/groups',

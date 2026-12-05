@@ -1,0 +1,23 @@
+<section class="card settings-card" data-settings-card="profile" aria-labelledby="profile-heading">
+    <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.profile) }) }) %>
+    <h3 class="card-title" id="profile-heading"><%= t('settings.profile') %></h3>
+    <%- include('../partials/form-errors', { errors: profileForm.errors, id: 'profile-errors' }) %>
+    <form method="post" action="/settings/profile" class="form-stack">
+        <%- include('../partials/csrf-field') %>
+        <div class="field">
+            <label for="display_name"><%= t('field.display_name') %></label>
+            <input type="text" id="display_name" name="display_name" required maxlength="80" autocomplete="name"
+                   value="<%= profileForm.values.display_name %>" <%- fieldState(profileForm.errors, 'display_name', 'profile-errors') %>>
+        </div>
+        <div class="field">
+            <label for="profile-language"><%= t('field.language') %></label>
+            <select id="profile-language" name="language" <%- fieldState(profileForm.errors, 'language', 'profile-errors') %>>
+                <% languages.forEach((code) => { %>
+                    <option value="<%= code %>" <%= code === profileForm.values.language ? 'selected' : '' %>><%= t(`language.${code}`) %></option>
+                <% }); %>
+            </select>
+        </div>
+        <p class="hint"><%= t('settings.signedInAs', { email: user.email }) %></p>
+        <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+    </form>
+</section>

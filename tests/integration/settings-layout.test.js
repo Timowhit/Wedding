@@ -1,0 +1,118 @@
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+
+/** Sections in page order, each with its cards in order: "wedding:details,members". */
+const arrangement = (html) =>
+    [...html.matchAll(/data-settings-section="([a-z]+)"|data-settings-card="([a-zA-Z]+)"/g)].reduce((list, match) => {
+        if (match[1]) list.push(`${match[1]}:`);
+        else list[list.length - 1] += `${list[list.length - 1].endsWith(':') ? '' : ','}${match[2]}`;
+        return list;
+    }, []);
+
+/** The arrange form exactly as the page fills it. */
+const formFields = (html) => {
+    const fields = {};
+    for (const match of html.matchAll(/name="((?:section|card)_order_[a-zA-Z]+)" value="(\d+)"/g))
+        fields[match[1]] = match[2];
+    for (const match of html.matchAll(
+        /<select id="[^"]+" name="(card_section_[a-zA-Z]+)"[^>]*>([\s\S]*?)<\/select>/g
+    )) {
+        fields[match[1]] = match[2].match(/<option value="([a-z]+)" selected/)[1];
+    }
+    return fields;
+};
+
+describe('settings: sections that fold, arranged by drag and drop or the arrange form', { skip: skipWithoutDb }, () => {
+    let app;
+    let ana;
+    const layoutOf = async (email) =>
+        (await app.pool.query('SELECT settings_layout FROM users WHERE email = $1;', [email])).rows[0].settings_layout;
+
+    before(async () => {
+        app = await startTestApp();
+        ana = await registeredClient(app.baseUrl, 'Ana', 'ana@example.com');
+    });
+    after(() => app?.close());
+
+    it('settings come in folded sections, in the default order, each card and section with a labelled move handle', async () => {
+        const html = (await ana.get('/settings')).body;
+        assert.deepEqual(arrangement(html), [
+            'wedding:details,members,invite,delete',
+            'account:profile,password,becomePlanner',
+            'preferences:reminders,appearance,menu',
+            'weddings:weddings'
+        ]);
+        assert.match(html, /<div class="settings-section" data-settings-section="wedding">/);
+        assert.match(html, /<details class="settings-section__fold">/, 'folded');
+        assert.doesNotMatch(html, /<details class="settings-section__fold" open>/);
+        assert.match(
+            html,
+            /<button type="button" class="drag-handle drag-handle--any"[^>]* aria-label="Move Wedding details"[^>]* hidden/
+        );
+        assert.match(
+            html,
+            /<button type="button" class="drag-handle drag-handle--vertical"[^>]* aria-label="Move the Wedding section"[^>]* hidden/
+        );
+        assert.match(html, /<form method="post" action="\/settings\/layout"/);
+        assert.match(html, /<label[^>]* for="layout-card-section-profile"/);
+        assert.match(html, /<label[^>]* for="layout-section-order-account"/);
+    });
+
+    it('the arrange form moves sections and cards, and every visit keeps the arrangement', async () => {
+        const fields = formFields((await ana.get('/settings')).body);
+        const saved = await ana.post('/settings/layout', {
+            ...fields,
+            section_order_preferences: '0',
+            card_section_profile: 'preferences',
+            card_order_profile: '0'
+        });
+        assert.equal(saved.status, 302);
+        assert.equal(saved.location, '/settings');
+        const html = (await ana.get('/settings')).body;
+        assert.deepEqual(arrangement(html).slice(0, 2), [
+            'preferences:profile,reminders,appearance,menu',
+            'wedding:details,members,invite,delete'
+        ]);
+        assert.deepEqual((await layoutOf('ana@example.com')).sections[0], 'preferences');
+    });
+
+    it('the page script saves the same way and gets JSON back', async () => {
+        const fields = formFields((await ana.get('/settings')).body);
+        const response = await ana.request('/settings/layout', {
+            method: 'POST',
+            headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+            body: new URLSearchParams({ _csrf: ana.csrfToken, ...fields, card_order_password: '0' })
+        });
+        assert.equal(response.status, 200);
+        assert.deepEqual(JSON.parse(response.body), { saved: true });
+    });
+
+    it('a mistake shows the arrange form open again with what was typed, and saves nothing', async () => {
+        const before = await layoutOf('ana@example.com');
+        const fields = formFields((await ana.get('/settings')).body);
+        const response = await ana.post('/settings/layout', { ...fields, card_order_members: 'top' });
+        assert.equal(response.status, 400);
+        assert.match(response.body, /<details class="disclosure settings-arrange" id="arrange" open>/);
+        assert.match(response.body, /name="card_order_members" value="top"[^>]*aria-invalid="true"/);
+        assert.deepEqual(await layoutOf('ana@example.com'), before);
+    });
+
+    it('a mistake in a setting opens the section that holds it', async () => {
+        const response = await ana.post('/settings/profile', { display_name: '', language: 'en' });
+        assert.equal(response.status, 400);
+        // Profile sits in Preferences in this person's arrangement (moved in an earlier test).
+        assert.match(
+            response.body,
+            /data-settings-section="preferences">\s*<%?[\s\S]*?<details class="settings-section__fold" open>/
+        );
+        assert.equal((response.body.match(/<details class="settings-section__fold" open>/g) ?? []).length, 1);
+    });
+
+    it('the arrangement can be put back as it started', async () => {
+        const reset = await ana.post('/settings/layout/reset', {});
+        assert.equal(reset.location, '/settings');
+        assert.deepEqual(await layoutOf('ana@example.com'), {});
+        assert.equal(arrangement((await ana.get('/settings')).body)[0], 'wedding:details,members,invite,delete');
+    });
+});

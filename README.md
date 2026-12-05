@@ -269,6 +269,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | POST   | `/seating/tables`, `/seating/tables/:id/edit`, `/delete`       | Editor                             | Add, rename/resize or delete a table                                                            |
 | POST   | `/seating/guests/:id`                                          | Editor                             | Seat a guest at a table (`table_id` empty = unseat)                                             |
 | POST   | `/settings/appearance`                                         | Account                            | Save your palette (or own colours) and light/dark mode; JSON for `fetch`                        |
+| POST   | `/settings/layout`                                             | Account                            | Arrange Settings: section order, and which section and place each card has (fetch after a drag) |
+| POST   | `/settings/layout/reset`                                       | Account                            | Put Settings back in its original order                                                         |
 | GET    | `/settings/navigation`                                         | Account                            | Your menu: hide, rename, move, reorder and pin pages, rename groups, shortcuts                  |
 | POST   | `/settings/navigation`                                         | Account                            | Save the menu choices (kept on the account, only for you); also removes groups with no pages    |
 | POST   | `/settings/navigation/reset`                                   | Account                            | Put the menu back as it started                                                                 |
