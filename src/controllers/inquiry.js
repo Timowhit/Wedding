@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { INQUIRY_DAILY_LIMIT } from '../constants.js';
 import { createFormLead, findInquiryPlanner, setInquiryForm } from '../models/leads.js';
+import { sendInBackground } from '../services/email.js';
+import { notifyInquiry } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { todayIso } from '../utils/today.js';
 import { readChoice, readText } from '../validators/common.js';
@@ -82,9 +84,12 @@ const processInquiry = async (req, res, next) => {
     if (isTrapped(req.body)) return res.redirect(thanks);
     const { values, data, errors } = validateInquiry(req.body);
     if (errors.length > 0) return renderInquiry(req, res, planner, { status: 400, values, errors });
-    if (!(await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT))) {
-        return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true });
-    }
+    const leadId = await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT);
+    if (!leadId) return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true });
+    // The couple is thanked at once; the planner's email goes out after.
+    sendInBackground(() =>
+        notifyInquiry(planner.id, { id: leadId, name: data.name, weddingDate: data.weddingDate, guests: data.guests })
+    );
     res.redirect(thanks);
 };
 

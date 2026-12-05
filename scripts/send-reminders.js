@@ -1,11 +1,13 @@
 /**
- * Sends today's reminder emails (see src/services/reminders.js).
+ * Sends today's reminder emails (see src/services/reminders.js), then the trial-ending notices
+ * (src/services/notifications.js runTrialNotices; each trial gets one).
  * Run it once a day from a scheduler, e.g. a Render Cron Job: `npm run reminders`.
  * Running it again on the same day sends nothing new. Needs the same DB_URL, SESSION_SECRET and
  * APP_URL as the web service, plus APP_TIME_ZONE and the SMTP_* settings.
  */
 import { pool } from '../src/models/db.js';
 import { exitCodeFor, reminderConfigProblems } from '../src/services/reminder-config.js';
+import { runTrialNotices } from '../src/services/notifications.js';
 import { runReminders } from '../src/services/reminders.js';
 import { todayIso } from '../src/utils/today.js';
 
@@ -22,7 +24,9 @@ try {
                 `Reminders for ${today}: ${result.sent} sent, ${result.skipped} with nothing due, ${result.failed} failed.`
             );
         }
-        process.exitCode = exitCodeFor(result);
+        const trials = await runTrialNotices();
+        if (trials.configured) console.info(`Trial notices: ${trials.sent} sent, ${trials.failed} failed.`);
+        process.exitCode = Math.max(exitCodeFor(result), exitCodeFor(trials));
     }
 } catch (err) {
     console.error(err.message);

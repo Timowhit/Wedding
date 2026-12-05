@@ -226,6 +226,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Evidence:** route `/logout`; `src/middleware/auth.js` sends `Cache-Control: private, no-store` on signed-in pages; `public/sw.js` clears saved pages (`clearPages`).
 - **Limitation:** the back-button behaviour in a real browser was not exercised in this audit. Open follow-ups: CLD-017.
 
+#### REQ-077: Booked vendors get their standard tasks; a planner's default wedding template
+
+- **Source:** the owner's project thread "Generate vendor tasks automatically" (2026-12-05), the non-AI part of REQ-003. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-okixzg`).
+- **Objective:** When a vendor becomes Booked, add its standard checklist tasks (deposit, final payment, confirm arrival time) dated from the wedding day; when a lead is booked, start the wedding from the planner's default template. No AI.
+- **Implementation:** `BOOKED_VENDOR_TASKS` and `VENDOR_TASK_CATEGORY` in `src/constants.js`; `bookedVendorTasks` in `src/utils/vendor-tasks.js` (deposit 7 days after booking, final payment 30 days and arrival 7 days before the wedding; never before today or after the wedding day; none once the wedding is over; only the deposit is dated without a wedding date); `addBookedVendorTasks` in `src/controllers/vendors.js`, called by add, edit, the status button and accepting a proposal at its amount, only when the status changes to Booked (the vendor UPDATE returns the previous status); `addTasksIfMissing` in `src/models/checklist.js` skips texts the checklist already has. Default template: migration `043_default_template.sql` (`users.default_template_id`, cleared when the template is deleted); `findDefaultTemplate`, `setDefaultTemplate` in `src/models/templates.js`; `POST /templates/:id/default` (planner); `chosenWeddingTemplate` in `src/controllers/templates.js` preselects it on "Book" and "Add a client wedding" and uses it when the form sends no choice ("An empty wedding" still means empty).
+- **Verification:** `npm test` with `TEST_DB_URL` on a disposable local PostgreSQL 16: 710 of 710 passed (691 before). New: `tests/unit/vendor-tasks.test.js`, `tests/integration/vendor-tasks.test.js`, `tests/integration/default-template.test.js`. ESLint and Prettier pass on `src` and `tests`. Checked by hand at 390 px wide in Chromium (vendors flash, checklist, templates page; no console errors). Not checked: the Spanish, French and Portuguese wording by a native speaker.
+- **Outcome:** Booking a vendor says how many tasks it added; tasks are ordinary checklist tasks people can edit or delete. Follow-ups: CLD-051.
+
 ### Guests, vendors and collaboration
 
 #### REQ-038: Role-based collaboration for planners, assistants, couples and vendors
@@ -350,6 +358,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** `src/controllers/seo.js`; `src/views/partials/head.ejs` (description and noindex); routes `/robots.txt`, `/sitemap.xml`; `tests/integration/seo.test.js`.
 - **Outcome:** The re-audit result (no warnings left, five intended noindex notes) is reported in the original note and was not re-run. Open: CLD-040, CLD-041, CLD-042, SHR-001.
 
+#### CLD-019, CLD-034 and the email part of CLD-026: Event emails with a log of every email sent
+
+- **Source:** actions.md CLD-019 (billing emails), CLD-034 (send the invoice by email) and CLD-026 (email the planner when an inquiry arrives); project setup proposal "Add automatic event emails". **Owner:** Claude. **Final status:** Completed (CLD-026's field picker and embeddable form stay open). **Completed:** 2026-12-05 (PR #63).
+- **Objective:** One shared email service that records every email, then use it for: the planner on a new inquiry; a wedding's owners when a guest answers or changes their RSVP; whoever asked a decision when it is approved or sent back; an invoice emailed to the wedding's clients from its page; the planner when their trial ends within 3 days, a payment starts failing, or a paid subscription ends.
+- **Evidence:** `src/services/email.js` (`sendLoggedEmail`, `renderEmail`, `sendInBackground`; invites and reminders go through it too); `src/services/notifications.js`; `src/models/email-log.js`, `src/models/notifications.js`; migration `042_email_log.sql` (`email_log`, `users.notify_kinds`); route `POST /invoices/:id/send` and `POST /settings/notifications`; `saveSubscription` now returns the previous status; trial notices run from `npm run reminders`. Tests: `tests/integration/email-notifications.test.js` (19 tests: escaping, recipients, opt-out, language, dedupe of repeated webhooks and daily runs, a failed delivery logged as `failed` and retried, refusals for clients, other weddings, empty and void invoices). Full suite and `npm run check` were run on 2026-12-05 against a disposable local PostgreSQL 16; see the pull request.
+- **Decisions taken (recorded for review in SHR-007):** RSVP emails go to the wedding's owners only (the planner in a planner wedding), and only when the answer itself changes; decision emails go to the person who asked, if they are still an owner or editor; emails never include an inquiry's contact details or message; billing notices and invoices cannot be turned off; nothing is ever sent to playground trial accounts.
+- **Not verified:** real delivery through a provider (needs SMTP, ENG-001) and how the emails look in mail apps.
+- **Open follow-ups:** CLD-050, SHR-007, CLD-026 (rest).
+
 ### Menu, settings and account
 
 #### REQ-068: Side header with a hide and show button
@@ -397,6 +414,22 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** last line of `notes.txt`. **Owner:** Engineer (request), Claude (delivery). **Final status:** Completed in full.
 - **Original text:** "sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it."
 - **Mapping:** minimized menu is REQ-071; delete or leave is REQ-072; categorized, foldable settings is REQ-074; add and remove groups is REQ-073.
+
+#### CLD-015: Day-of mode keeps ticks made offline and sends them when the connection is back
+
+- **Source:** `actions.md` (origin PR #37); the advisor's event-day work order in `notes.md`. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-abfcaz`, pending merge).
+- **Objective:** On day-of mode, ticking an item off (or undoing it) works without a connection and is saved once the connection is back.
+- **Implementation:** `public/js/tick-queue.js` (pure helpers: per-wedding queue in `localStorage` holding only item ids, true/false and a time; latest choice per item wins; entries older than two days are dropped); "Offline day-of ticks" in `public/js/app.js` (offline or on a saved copy a tick is queued and shown as "Waiting to send"; on any signed-in page of the same wedding with a connection it loads `/schedule/day?updated=1` for a fresh form token, checks `X-FP-Wedding`, then posts each tick to the existing `/schedule/:id/done` route; reloads day-of mode and says how many were sent); sign-out clears unsent ticks; `public/sw.js` precaches the new script (`VERSION` v8). No server or schema change for the queue: the route already sets a state, so a repeated tick changes nothing.
+- **Behaviour decisions:** last write wins when someone else changed the same item meanwhile; an item deleted meanwhile, or a person who can no longer tick, drops the tick and says so; an expired session keeps the ticks and asks to sign in again. Without JavaScript or `localStorage`, ticking still needs a connection, as before.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 (all tests pass); `tests/unit/tick-queue.test.js`; "what the offline tick queue relies on" in `tests/integration/day-of.test.js`. Manual run in headless Chromium at 390 px with Playwright's offline mode: two ticks and an undo offline on a live page, a reload offline (saved copy kept the ticks), a third tick on the saved copy, then back online: all three reached the database, the activity log recorded them, the queue emptied and "3 ticks made offline were sent." showed; no console errors.
+- **Not verified:** a real phone with no signal (ENG-006). Follow-ups: CLD-052 (online tick that fails), CLD-053 (tap time).
+
+#### REQ-005 (part): Emergency information on the event day
+
+- **Source:** QA-006 ("emergency information"), REQ-005. **Owner:** Claude. **Final status:** Completed for this part; REQ-005 stays open for the rest. **Completed:** 2026-12-05 (branch `claude/project-thread-abfcaz`, pending merge).
+- **Implementation:** migration `044_emergency_info.sql` (one row per wedding); `src/models/emergency.js`, `src/validators/emergency.js` (all optional; phone numbers must be dialable), `src/controllers/emergency.js`; routes `GET`/`POST /schedule/emergency` (editor); `src/views/partials/emergency-card.ejs` on `/schedule/day` and `/schedule` (folded, open in print), so it is saved for offline with them. Booked vendors with a phone are listed automatically; a vendor member sees the venue and hospital but not other vendors' numbers. Saving is logged in the activity log (`emergency` section). All four languages.
+- **Verification evidence:** `tests/integration/emergency.test.js` (save, replace, validation keeps input, escaping, viewer, vendor, another wedding, signed out); `validateEmergencyInfo` in `tests/unit/validators.test.js`; the Chromium run above filled the form and saw the card offline.
+- **Not verified:** real phones, screen readers, and Spanish, French and Portuguese wording by a native speaker.
 
 ## 2. Resolved tester findings
 
@@ -497,3 +530,4 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-074** (`notes.txt` line 508): [x] Built (settings sections PR): Settings is grouped into Wedding, Account, Preferences and Your weddings, each folded until opened; cards move anywhere and sections up or down by the handle in their corner (drag or arrow keys), saved per person. Without JavaScript, "Arrange this page" does the same with numbers. Needs migration 041.
 - **REQ-075** (`notes.txt` line 509): sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it.
 - **REQ-006 and REQ-076** (`notes.txt` lines 489 to 495): "What I'd improve: 1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved. 2. Explain what the 40% lifetime discount actually applies to. 3. Add a short reassurance below the button: "No credit card required." 4. Consider adding a link to your Terms of Service and Privacy Policy. 5. Make sure the founding-member count is dynamically calculated and truthful."
+- **REQ-077** (project thread, 2026-12-05): "In the Wedding repo, when a vendor is marked Booked, create its standard tasks (deposit, final payment, confirm arrival time) dated back from the wedding date; when a lead is booked, apply the planner's default template. No AI."

@@ -5,22 +5,34 @@
     <%- include('partials/page-header', { heading: 'dayof.heading' }) %>
     <%- include('partials/flash') %>
     <p class="back-link"><a href="/schedule"><%= t('dayof.back') %></a></p>
+    <%- include('partials/emergency-card') %>
 
     <% if (items.length === 0) { %>
         <p class="empty-state"><span aria-hidden="true">🕰️</span> <%= t('schedule.empty') %></p>
     <% } else { %>
-        <p class="dayof__progress" role="status">
+        <p class="dayof__progress" role="status" data-dayof-progress="<%= t('dayof.progress') %>" data-all-done="<%= t('dayof.allDone') %>">
             <%= t('dayof.progress', { done: doneCount, total: items.length }) %>
             <% if (!nextId) { %> · <strong><%= t('dayof.allDone') %></strong><% } %>
         </p>
-        <% if (canEdit) { %><p class="hint" data-connection-hint><%= t('dayof.needsConnection') %></p><% } %>
-        <ol class="dayof__list">
+        <% if (canEdit) { %>
+            <%# Without JavaScript a tick needs a connection; app.js swaps in the queue wording. %>
+            <p class="hint" data-connection-hint data-queue-text="<%= t('dayof.queueHint') %>"><%= t('dayof.needsConnection') %></p>
+            <p class="hint" data-dayof-queue-status role="status" hidden
+               data-queued-one="<%= t('dayof.queuedOne') %>" data-queued="<%= t('dayof.queued') %>"
+               data-sent-one="<%= t('dayof.sentOne') %>" data-sent="<%= t('dayof.sent') %>"
+               data-sign-in="<%= t('dayof.queueSignIn') %>"
+               data-refused-one="<%= t('dayof.refusedOne') %>" data-refused="<%= t('dayof.refused') %>"></p>
+        <% } %>
+        <ol class="dayof__list" data-dayof-list
+            data-next="<%= t('dayof.next') %>" data-done="<%= t('dayof.done') %>" data-pending="<%= t('dayof.pending') %>"
+            data-mark-done="<%= t('dayof.markDone') %>" data-mark-done-named="<%= t('dayof.markDoneNamed') %>"
+            data-undo="<%= t('dayof.undo') %>" data-undo-named="<%= t('dayof.undoNamed') %>">
             <% items.forEach((item) => { %>
                 <%# A vendor sees every item's time, title and place, but details only on their own. %>
                 <% const details = !isVendor || item.vendor_id === ownVendorId; %>
                 <% const phone = details ? item.contact || item.vendor_phone : null; %>
                 <% const isNext = item.id === nextId; %>
-                <li id="item-<%= item.id %>" tabindex="-1" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
+                <li id="item-<%= item.id %>" tabindex="-1" data-item-id="<%= item.id %>" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
                     <div class="dayof__body">
                         <% if (isNext) { %><p class="dayof__badge"><%= t('dayof.next') %></p><% } %>
                         <p class="dayof__time"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% if (item.ends_at < item.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %><% } %></p>
@@ -33,7 +45,7 @@
                         <% if (item.contingency && details && !item.done_at) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
                     </div>
                     <% if (canEdit) { %>
-                        <form method="post" action="/schedule/<%= item.id %>/done" class="dayof__action" data-needs-connection>
+                        <form method="post" action="/schedule/<%= item.id %>/done" class="dayof__action" data-needs-connection data-offline-queue>
                             <%- include('partials/csrf-field') %>
                             <input type="hidden" name="done" value="<%= item.done_at ? '0' : '1' %>">
                             <% if (item.done_at) { %>

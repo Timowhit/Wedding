@@ -41,6 +41,8 @@ import { validateAppearance, validateBusiness, validatePasswordChange, validateP
 import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
+import { notifyKindsFor, validateNotifyKinds } from '../validators/notifications.js';
+import { setNotifyKinds } from '../models/notifications.js';
 import { isLocalPath } from '../utils/session.js';
 import { navContext, navItemsFor } from '../utils/nav.js';
 import {
@@ -114,6 +116,7 @@ const availableCards = (req, res) => {
         password: true,
         becomePlanner: !user.isPlanner,
         reminders: true,
+        notifications: true,
         appearance: true,
         // Nothing to arrange for a vendor in this wedding (their menu is fixed).
         menu: navItemsFor(navContext(res.locals)).length > 0,
@@ -186,6 +189,8 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
             },
             errors: []
         },
+        notifyForm: { values: { kinds: req.session.user.notifyKinds } },
+        notifyKinds: notifyKindsFor(req.session.user.isPlanner),
         reminderDayChoices: REMINDER_DAY_CHOICES,
         reminderFrequencies: REMINDER_FREQUENCIES,
         reminderKinds: REMINDER_KINDS,
@@ -266,6 +271,17 @@ const processReminders = async (req, res) => {
     res.redirect('/settings');
 };
 
+/** POST /settings/notifications: which event emails (new inquiry, RSVP, answered decision) arrive. */
+const processNotifications = async (req, res) => {
+    const user = req.session.user;
+    const { data } = validateNotifyKinds(req.body, { current: user.notifyKinds, isPlanner: user.isPlanner });
+    const kinds = await setNotifyKinds(user.id, data.kinds);
+    if (!kinds) throw new Error('Current user disappeared during update');
+    req.session.user = { ...user, notifyKinds: kinds };
+    setFlash(req, 'success', 'notify.saved');
+    res.redirect('/settings');
+};
+
 /**
  * POST /vendors/:id/invite (owner): gives a vendor their own access, linked to this vendor entry.
  * Always a personal, one-use invite (never a share link): the email is required.
@@ -297,7 +313,8 @@ const processVendorInvite = async (req, res, next) => {
                 req.t('email.inviteVendor', { vendor: vendor.name }),
                 req.t('email.inviteExpiry')
             ],
-            buttonLabel: req.t('email.inviteButton')
+            buttonLabel: req.t('email.inviteButton'),
+            weddingId: req.wedding.id
         });
     } catch (err) {
         console.error('Invite email failed:', err.message);
@@ -392,7 +409,8 @@ const processInvite = async (req, res) => {
                 req.t(invite.role === 'viewer' ? 'email.inviteViewer' : 'email.inviteEditor'),
                 req.t('email.inviteExpiry')
             ],
-            buttonLabel: req.t('email.inviteButton')
+            buttonLabel: req.t('email.inviteButton'),
+            weddingId: req.wedding.id
         });
     } catch (err) {
         // The invite exists either way; the owner can copy its link from the list below.
@@ -433,7 +451,8 @@ const processHandover = async (req, res) => {
                     req.t('email.handoverIntro', { inviter: req.session.user.name, wedding: req.wedding.name }),
                     req.t('email.inviteExpiry')
                 ],
-                buttonLabel: req.t('email.inviteButton')
+                buttonLabel: req.t('email.inviteButton'),
+                weddingId: req.wedding.id
             });
         } catch (err) {
             console.error('Handover email failed:', err.message);
@@ -533,6 +552,7 @@ export {
     processBecomePlanner,
     processAppearance,
     processReminders,
+    processNotifications,
     processBusiness,
     showSettings,
     processWeddingDetails,

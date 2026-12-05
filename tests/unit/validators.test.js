@@ -10,6 +10,7 @@ import {
 import { extractInviteToken, validateInvite, validateWedding } from '../../src/validators/weddings.js';
 import { validateContract, validatePayment } from '../../src/validators/payments.js';
 import { validateScheduleItem } from '../../src/validators/schedule.js';
+import { validateEmergencyInfo } from '../../src/validators/emergency.js';
 import {
     validateExpense,
     validateGuest,
@@ -299,5 +300,55 @@ describe('validateScheduleItem end times', () => {
     it('keeps same-day end times as before', () => {
         assert.equal(endError('15:00', '15:45'), undefined);
         assert.equal(endError('15:00', '15:00'), undefined);
+    });
+});
+
+describe('validateEmergencyInfo', () => {
+    it('everything is optional; blanks are stored as null', () => {
+        const { data, errors } = validateEmergencyInfo({});
+        assert.deepEqual(errors, []);
+        assert.ok(Object.values(data).every((value) => value === null));
+    });
+
+    it('trims and keeps what was typed', () => {
+        const { data, errors } = validateEmergencyInfo({
+            venue_contact: '  Rosa (site manager) ',
+            venue_phone: '+1 (555) 010-2030',
+            hospital_name: 'St. Mary’s',
+            hospital_phone: '555.010.9999',
+            notes: 'First-aid kit behind the bar\nKeys: Rosa'
+        });
+        assert.deepEqual(errors, []);
+        assert.equal(data.venueContact, 'Rosa (site manager)');
+        assert.equal(data.venuePhone, '+1 (555) 010-2030');
+        assert.equal(data.hospitalPhone, '555.010.9999');
+        assert.equal(data.notes, 'First-aid kit behind the bar\nKeys: Rosa');
+    });
+
+    it('refuses phone numbers a tap-to-call link cannot dial', () => {
+        const { errors } = validateEmergencyInfo({ venue_phone: 'call Rosa', hospital_phone: '---' });
+        assert.deepEqual(
+            errors.map((error) => [error.field, error.key]),
+            [
+                ['venue_phone', 'validation.phone'],
+                ['hospital_phone', 'validation.phone']
+            ]
+        );
+    });
+
+    it('limits lengths, and ignores fields sent as arrays', () => {
+        const { errors, values } = validateEmergencyInfo({
+            hospital_name: 'x'.repeat(201),
+            venue_phone: '1'.repeat(51),
+            notes: ['a', 'b']
+        });
+        assert.deepEqual(
+            errors.map((error) => [error.field, error.key]),
+            [
+                ['venue_phone', 'validation.tooLong'],
+                ['hospital_name', 'validation.tooLong']
+            ]
+        );
+        assert.equal(values.notes, '');
     });
 });

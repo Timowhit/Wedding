@@ -174,14 +174,15 @@ const bookLead = async (id, userId) =>
  * @param {{name: string, email: string, phone: string|null, weddingDate: string|null, guests: number|null, budget: number|null, notes: string|null}} data - From validateInquiry.
  * @param {string} today - YYYY-MM-DD (todayIso()).
  * @param {number} dailyLimit
- * @returns {Promise<boolean>} False when the daily limit is reached.
+ * @returns {Promise<string|null>} The new lead's id, or null when the daily limit is reached.
  */
 const createFormLead = async (userId, data, today, dailyLimit) => {
     const result = await db.query(
         `INSERT INTO leads (user_id, name, email, phone, wedding_date, guests, budget, notes, stage, follow_up_on, via_form)
          SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'inquiry', $9, true
          WHERE (SELECT COUNT(*) FROM leads
-                WHERE user_id = $1 AND via_form AND created_at > NOW() - INTERVAL '1 day') < $10;`,
+                WHERE user_id = $1 AND via_form AND created_at > NOW() - INTERVAL '1 day') < $10
+         RETURNING id;`,
         [
             userId,
             data.name,
@@ -195,7 +196,7 @@ const createFormLead = async (userId, data, today, dailyLimit) => {
             dailyLimit
         ]
     );
-    return result.rowCount === 1;
+    return result.rows[0]?.id ?? null;
 };
 
 /**

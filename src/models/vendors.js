@@ -51,30 +51,34 @@ const findVendor = async (id, weddingId) => {
 /**
  * @param {string} weddingId
  * @param {{name: string, category: string, phone: string|null, email: string|null, website: string|null, status: string, notes: string|null}} values - Already validated.
- * @returns {Promise<{id: string, name: string}>}
+ * @returns {Promise<{id: string, name: string, category: string, status: string}>}
  */
 const createVendor = async (weddingId, { name, category, phone, email, website, status, notes }) => {
     const result = await db.query(
         `INSERT INTO vendors (wedding_id, name, category, phone, email, website, status, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING id, name;`,
+         RETURNING id, name, category, status;`,
         [weddingId, name, category, phone, email, website, status, notes]
     );
     return result.rows[0];
 };
 
+// Joining the row to itself reads its values from before the UPDATE, so the caller learns what
+// the status was (a vendor that just became Booked gets its checklist tasks).
+const BEFORE_UPDATE = 'FROM vendors prev WHERE prev.id = v.id AND v.id = $1 AND v.wedding_id = $2';
+
 /**
  * @param {string} id
  * @param {string} weddingId
  * @param {{name: string, category: string, phone: string|null, email: string|null, website: string|null, status: string, notes: string|null}} values - Already validated.
- * @returns {Promise<{id: string, name: string}|null>}
+ * @returns {Promise<{id: string, name: string, category: string, status: string, previous_status: string}|null>}
  */
 const updateVendor = async (id, weddingId, { name, category, phone, email, website, status, notes }) => {
     const result = await db.query(
-        `UPDATE vendors
+        `UPDATE vendors v
          SET name = $3, category = $4, phone = $5, email = $6, website = $7, status = $8, notes = $9
-         WHERE id = $1 AND wedding_id = $2
-         RETURNING id, name;`,
+         ${BEFORE_UPDATE}
+         RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status;`,
         [id, weddingId, name, category, phone, email, website, status, notes]
     );
     return result.rows[0] ?? null;
@@ -85,11 +89,12 @@ const updateVendor = async (id, weddingId, { name, category, phone, email, websi
  * @param {string} id
  * @param {string} weddingId
  * @param {string} status - Already validated.
- * @returns {Promise<{id: string, name: string, status: string}|null>}
+ * @returns {Promise<{id: string, name: string, category: string, status: string, previous_status: string}|null>}
  */
 const updateVendorStatus = async (id, weddingId, status) => {
     const result = await db.query(
-        'UPDATE vendors SET status = $3 WHERE id = $1 AND wedding_id = $2 RETURNING id, name, status;',
+        `UPDATE vendors v SET status = $3 ${BEFORE_UPDATE}
+         RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status;`,
         [id, weddingId, status]
     );
     return result.rows[0] ?? null;

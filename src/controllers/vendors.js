@@ -1,6 +1,7 @@
 import { countProposalsByVendor, findComparableCategories } from '../models/proposals.js';
 import { todayIso } from '../utils/today.js';
-import { VENDOR_CATEGORIES, VENDOR_STATUSES, RATING_MAX } from '../constants.js';
+import { COUNTED_STATUS, VENDOR_CATEGORIES, VENDOR_STATUSES, RATING_MAX } from '../constants.js';
+import { addTasksIfMissing } from '../models/checklist.js';
 import { findVendorMoney } from '../models/payments.js';
 import {
     countVendorPayments,
@@ -18,6 +19,35 @@ import { customFormValues } from '../validators/custom-fields.js';
 import { backTo } from '../utils/redirect.js';
 import { isUuid, readChoice } from '../validators/common.js';
 import { validateVendor } from '../validators/planning.js';
+import { toIsoDate } from '../utils/format.js';
+import { bookedVendorTasks } from '../utils/vendor-tasks.js';
+
+/**
+ * Adds a vendor's standard checklist tasks (deposit, final payment, arrival time) when this change
+ * made it Booked. A vendor that already was Booked gets nothing, so saving it again adds nothing,
+ * and tasks someone deleted stay deleted until the vendor is booked again.
+ * @param {import('express').Request} req
+ * @param {{name: string, category: string|null, status: string, previous_status?: string|null}} vendor
+ * @returns {Promise<number>} How many tasks were added.
+ */
+const addBookedVendorTasks = async (req, vendor) => {
+    if (vendor.status !== COUNTED_STATUS || vendor.previous_status === COUNTED_STATUS) return 0;
+    const tasks = bookedVendorTasks(vendor, {
+        weddingIso: toIsoDate(req.wedding.wedding_date) || null,
+        today: todayIso(),
+        t: req.t
+    });
+    return addTasksIfMissing(req.wedding.id, tasks);
+};
+
+/** The success message for a vendor change, mentioning tasks it added to the checklist. */
+const bookedFlash = (req, key, name, tasksAdded) => {
+    if (tasksAdded === 0) return setFlash(req, 'success', key, { name });
+    setFlash(req, 'success', tasksAdded === 1 ? 'vendors.bookedTaskOne' : 'vendors.bookedTasks', {
+        name,
+        count: tasksAdded
+    });
+};
 
 const EMPTY_VENDOR = {
     name: '',
@@ -86,7 +116,7 @@ const processNewVendor = async (req, res) => {
 
     const vendor = await createVendor(req.wedding.id, data);
     await saveCustomValues('vendor', vendor.id, req.wedding.id, custom.data);
-    setFlash(req, 'success', 'vendors.added', { name: vendor.name });
+    bookedFlash(req, 'vendors.added', vendor.name, await addBookedVendorTasks(req, vendor));
     res.redirect(backTo(req, '/vendors'));
 };
 
@@ -115,7 +145,7 @@ const processEditVendor = async (req, res, next) => {
     const updated = await updateVendor(req.params.id, req.wedding.id, data);
     if (!updated) return next();
     await saveCustomValues('vendor', updated.id, req.wedding.id, custom.data);
-    setFlash(req, 'success', 'vendors.saved', { name: updated.name });
+    bookedFlash(req, 'vendors.saved', updated.name, await addBookedVendorTasks(req, updated));
     res.redirect(backTo(req, '/vendors'));
 };
 
@@ -129,7 +159,7 @@ const processSetStatus = async (req, res, next) => {
     }
     const vendor = await updateVendorStatus(req.params.id, req.wedding.id, status);
     if (!vendor) return next();
-    setFlash(req, 'success', 'vendors.statusSaved', { name: vendor.name });
+    bookedFlash(req, 'vendors.statusSaved', vendor.name, await addBookedVendorTasks(req, vendor));
     res.redirect(backTo(req, '/vendors'));
 };
 
@@ -139,4 +169,12 @@ const processDeleteVendor = async (req, res, next) => {
     res.redirect(backTo(req, '/vendors'));
 };
 
-export { showVendors, processNewVendor, showEditVendor, processEditVendor, processSetStatus, processDeleteVendor };
+export {
+    addBookedVendorTasks,
+    showVendors,
+    processNewVendor,
+    showEditVendor,
+    processEditVendor,
+    processSetStatus,
+    processDeleteVendor
+};

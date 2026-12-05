@@ -50,6 +50,8 @@
         <% } %>
     <% } %>
 
+    <%- include('partials/emergency-card', { open: print }) %>
+
     <section aria-labelledby="timeline-heading">
         <h2 class="section-heading<%= print ? ' visually-hidden' : '' %>" id="timeline-heading"><%= t('schedule.timeline') %></h2>
         <% if (items.length === 0) { %>

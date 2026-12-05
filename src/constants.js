@@ -211,6 +211,26 @@ const VENDOR_BUDGET_CATEGORY = Object.freeze({
 
 /** Vendor status whose contract and payments count in full. */
 const COUNTED_STATUS = 'Booked';
+/**
+ * Checklist tasks added when a vendor becomes Booked, dated back from the wedding day
+ * (`daysBefore`) or forward from the booking day (`daysAfterBooking`). `key` names the task's
+ * wording (`vendorTasks.<key>`). Nothing here is AI: the same three tasks for every vendor.
+ */
+const BOOKED_VENDOR_TASKS = Object.freeze([
+    Object.freeze({ key: 'deposit', daysAfterBooking: 7, priority: 'high' }),
+    Object.freeze({ key: 'finalPayment', daysBefore: 30, priority: 'high' }),
+    Object.freeze({ key: 'confirmArrival', daysBefore: 7, priority: 'normal' })
+]);
+/** The checklist category (TASK_CATEGORIES) a booked vendor's tasks go under. */
+const VENDOR_TASK_CATEGORY = Object.freeze({
+    Photographer: 'Photography',
+    Videographer: 'Photography',
+    Florist: 'Flowers',
+    Caterer: 'Catering',
+    Cake: 'Catering',
+    Venue: 'Venue',
+    'Hair & Makeup': 'Beauty'
+});
 /** Vendor status whose already-paid payments still count (that money is gone). */
 const PAID_ONLY_STATUS = 'Declined';
 /** "Payments due" on a wedding's dashboard: overdue, plus due within this many days. */
@@ -284,6 +304,14 @@ const REMINDER_FREQUENCIES = Object.freeze(['daily', 'weekly']);
 const REMINDER_WEEKLY_DAY = 1;
 /** What a summary can include, in the order the email lists them. */
 const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appointments', 'hotels', 'invoices']);
+/**
+ * Event emails a person can choose (users.notify_kinds): a new inquiry for a planner, a guest's
+ * RSVP for a wedding's owner, and an answer to a decision for the person who asked it. Billing
+ * notices and invoices sent on purpose are not optional.
+ */
+const NOTIFY_KINDS = Object.freeze(['inquiries', 'rsvps', 'decisions']);
+/** The trial-ending email goes out this many days (or fewer) before the trial ends. */
+const TRIAL_NOTICE_DAYS = 3;
 /** A wedding that ended longer ago than this stops appearing in summaries (unticked leftovers would repeat forever). */
 const REMINDER_PAST_WEDDING_DAYS = 30;
 /** Roles that get the daily summary for a wedding (a viewer can't act on anything). */
@@ -304,6 +332,7 @@ const ACTIVITY_SECTIONS = Object.freeze({
     invoices: 'nav.invoices',
     dashboard: 'nav.dashboard',
     dayof: 'nav.schedule',
+    emergency: 'nav.schedule',
     decisions: 'nav.decisions',
     fields: 'nav.fields',
     files: 'nav.files',
@@ -346,7 +375,10 @@ const ACTIVITY_PAGE_SIZE = 100;
 const SETTINGS_SECTIONS = Object.freeze([
     Object.freeze({ id: 'wedding', cards: Object.freeze(['details', 'members', 'invite', 'delete', 'leave']) }),
     Object.freeze({ id: 'account', cards: Object.freeze(['profile', 'password', 'becomePlanner']) }),
-    Object.freeze({ id: 'preferences', cards: Object.freeze(['reminders', 'appearance', 'menu', 'business']) }),
+    Object.freeze({
+        id: 'preferences',
+        cards: Object.freeze(['reminders', 'notifications', 'appearance', 'menu', 'business'])
+    }),
     Object.freeze({ id: 'weddings', cards: Object.freeze(['weddings']) })
 ]);
 const SETTINGS_CARD_TITLES = Object.freeze({
@@ -359,6 +391,7 @@ const SETTINGS_CARD_TITLES = Object.freeze({
     password: 'settings.passwordTitle',
     becomePlanner: 'settings.areYouPlanner',
     reminders: 'settings.reminders',
+    notifications: 'notify.cardTitle',
     appearance: 'settings.appearance',
     menu: 'navSettings.cardTitle',
     business: 'settings.business',
@@ -496,6 +529,8 @@ export {
     EXAMPLE_TASKS,
     VENDOR_BUDGET_CATEGORY,
     COUNTED_STATUS,
+    BOOKED_VENDOR_TASKS,
+    VENDOR_TASK_CATEGORY,
     PAID_ONLY_STATUS,
     PAYMENT_DUE_WINDOW_DAYS,
     PLANNER_PAYMENT_FILTERS,
@@ -533,6 +568,8 @@ export {
     REMINDER_FREQUENCIES,
     REMINDER_WEEKLY_DAY,
     REMINDER_KINDS,
+    NOTIFY_KINDS,
+    TRIAL_NOTICE_DAYS,
     REMINDER_ROLES,
     REMINDER_PAST_WEDDING_DAYS,
     NAV_GROUPS,
