@@ -322,7 +322,6 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/password',
             'POST /settings/profile',
             'POST /settings/reminders',
-            'POST /settings/sidebar',
             'POST /templates/:id/delete',
             'POST /templates/:id/rename',
             'POST /time',

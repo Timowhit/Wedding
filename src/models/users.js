@@ -5,7 +5,7 @@ const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_a
                         business_name, theme_palette, theme_mode, theme_colors, brand_palette, reminder_emails,
                         reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
-                        stripe_customer_id, subscription_id, sidebar_collapsed, nav_prefs`;
+                        stripe_customer_id, subscription_id, nav_prefs`;
 
 /**
  * @param {string} id - users.id (UUID).
@@ -142,20 +142,6 @@ const updateAppearance = async (id, { palette, mode, colors }) => {
 };
 
 /**
- * Remembers whether the person keeps the side header hidden.
- * @param {string} id
- * @param {boolean} collapsed
- * @returns {Promise<Object|null>} The updated user (public columns).
- */
-const updateSidebar = async (id, collapsed) => {
-    const result = await db.query(
-        `UPDATE users SET sidebar_collapsed = $2 WHERE id = $1 RETURNING ${PUBLIC_COLUMNS};`,
-        [id, collapsed]
-    );
-    return result.rows[0] ?? null;
-};
-
-/**
  * Saves a person's menu choices (already cleaned by validateNavPrefs); `{}` puts the menu back.
  * @param {string} id
  * @param {object} prefs
@@ -245,6 +231,5 @@ export {
     updateProfile,
     updateLanguage,
     updatePasswordHash,
-    updateSidebar,
     updateNavPrefs
 };

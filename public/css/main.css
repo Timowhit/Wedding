@@ -4664,7 +4664,9 @@ input[type='color'] {
         padding-left: var(--sidebar-width);
     }
 
-    body:has(.site-header--collapsed) {
+    /* Minimized unless the menu was opened: by app.js (class removed) or, with no script, by a
+       link to #site-nav (:target). */
+    body:has(.site-header--collapsed):not(:has(.site-nav:target)) {
         padding-left: var(--sidebar-rail);
     }
 
@@ -4784,22 +4786,22 @@ input[type='color'] {
     }
 
     /* Hidden: only the ring (home) and the button to show the menu again. */
-    .site-header--collapsed {
+    .site-header--collapsed:not(:has(.site-nav:target)) {
         width: var(--sidebar-rail);
         padding-inline: var(--space-2);
         overflow: visible;
     }
 
-    .site-header--collapsed .site-header__bar {
+    .site-header--collapsed:not(:has(.site-nav:target)) .site-header__bar {
         grid-template-columns: 1fr;
         justify-items: center;
         gap: var(--space-3);
     }
 
-    .site-header--collapsed .site-header__bar .brand__name,
-    .site-header--collapsed .wedding-menu,
-    .site-header--collapsed .wedding-current,
-    .site-header--collapsed .site-nav {
+    .site-header--collapsed:not(:has(.site-nav:target)) .site-header__bar .brand__name,
+    .site-header--collapsed:not(:has(.site-nav:target)) .wedding-menu,
+    .site-header--collapsed:not(:has(.site-nav:target)) .wedding-current,
+    .site-header--collapsed:not(:has(.site-nav:target)) .site-nav {
         display: none;
     }
 }
@@ -4837,7 +4839,17 @@ input[type='color'] {
     transform: rotate(45deg);
 }
 
-.site-header--collapsed .sidebar-toggle__icon {
+/* One of the two links shows: "open" while minimized, "close" while open. */
+.sidebar-toggle__open,
+.site-header--collapsed:not(:has(.site-nav:target)) .sidebar-toggle__close {
+    display: none;
+}
+
+.site-header--collapsed:not(:has(.site-nav:target)) .sidebar-toggle__open {
+    display: grid;
+}
+
+.sidebar-toggle__open .sidebar-toggle__icon {
     margin: 0 0.2rem 0 0;
     transform: rotate(225deg);
 }

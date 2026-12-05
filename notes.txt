@@ -502,5 +502,6 @@ What I'd improve:
 
 
 
+[x] Built (minimized menu PR): every page starts with the side menu as a rail and its groups closed; opening it lasts for that page only (no saved choice; POST /settings/sidebar is gone, users.sidebar_collapsed is left unread and can be dropped later). Without JavaScript the open/close links use #site-nav and CSS :target.
 [x] Built (delete a wedding PR): the owner can delete a wedding on Settings after typing its name; a wedding with invoices is kept (archive offered instead). Other members could already leave (Settings, bottom).
 sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it.
