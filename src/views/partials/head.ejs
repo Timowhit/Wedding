@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
     <title><%= locals.title ? `${title} · Forever Planner` : 'Forever Planner' %></title>
+    <%# Public pages set a search description; sign-in and sign-up steps also ask not to be listed. %>
+    <% if (locals.description) { %><meta name="description" content="<%= description %>"><% } %>
+    <% if (locals.noindex) { %><meta name="robots" content="noindex, follow"><% } %>
     <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -41,7 +41,8 @@ const examplesFor = (t, weddingIso) => ({
 });
 
 /** GET /try: what a trial is, with the button that starts one. */
-const showTry = (req, res) => res.render('try', { title: req.t('trial.title') });
+const showTry = (req, res) =>
+    res.render('try', { title: req.t('trial.title'), description: req.t('meta.try'), noindex: true });
 
 /**
  * POST /try: a private trial wedding with examples, kept if the visitor signs up. Trials left

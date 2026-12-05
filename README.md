@@ -156,6 +156,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | ------ | -------------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
 | GET    | `/`                                                            | Public                             | Landing page when signed out; dashboard when signed in                                          |
 | GET    | `/terms`, `/privacy`                                           | Public                             | Terms of service and privacy policy (business details from the `LEGAL_*` settings)              |
+| GET    | `/robots.txt`                                                  | Public                             | Lets crawlers in, blocks the webhook, feeds and unsubscribe links, names the sitemap            |
+| GET    | `/sitemap.xml`                                                 | Public                             | The pages meant for search results (`/`, `/privacy`, `/terms`) at `APP_URL`                     |
 | POST   | `/checklist/template`, `/schedule/template`                    | Editor                             | Save the list as one of your templates (same name replaces)                                     |
 | POST   | `/checklist/from-template`, `/schedule/from-template`          | Editor                             | Add one of your templates to the active wedding                                                 |
 | GET    | `/templates`                                                   | Account                            | Your templates                                                                                  |

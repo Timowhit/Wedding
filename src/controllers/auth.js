@@ -21,6 +21,8 @@ import { readText } from '../validators/common.js';
 const renderLogin = (req, res, status, values, errors) =>
     res.status(status).render('login', {
         title: req.t('auth.loginTitle'),
+        description: req.t('meta.login'),
+        noindex: true,
         values,
         errors,
         googleEnabled: isGoogleConfigured()
@@ -29,6 +31,8 @@ const renderLogin = (req, res, status, values, errors) =>
 const renderRegister = async (req, res, status, signupAs, values, errors) =>
     res.status(status).render('register', {
         title: req.t(signupAs === 'planner' ? 'auth.plannerTitle' : 'auth.registerTitle'),
+        description: req.t(signupAs === 'planner' ? 'meta.registerPlanner' : 'meta.registerCouple'),
+        noindex: true,
         signupAs,
         spotsLeft: signupAs === 'planner' ? await countFoundingSpotsLeft() : 0,
         values,
@@ -38,7 +42,13 @@ const renderRegister = async (req, res, status, signupAs, values, errors) =>
 
 /** "Start now": choose between a planner account and a couple account. */
 const showStart = async (req, res) =>
-    res.render('start', { title: req.t('start.title'), spotsLeft: await countFoundingSpotsLeft() });
+    res.render('start', {
+        title: req.t('start.title'),
+        description: req.t('meta.start'),
+        // A step in signing up, not a page to find in search results: the landing page is that.
+        noindex: true,
+        spotsLeft: await countFoundingSpotsLeft()
+    });
 
 /**
  * True when the visitor arrived from an invite link (requireLogin or the invite page stored it).

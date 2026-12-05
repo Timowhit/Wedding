@@ -4,6 +4,7 @@ import { LEGAL_SECTIONS, legalDetails } from '../utils/legal.js';
 const legalPage = (page) => (req, res) => {
     res.render('legal', {
         title: req.t(`legal.${page}.title`),
+        description: req.t(`meta.${page}`),
         page,
         sections: LEGAL_SECTIONS[page],
         legal: legalDetails()
