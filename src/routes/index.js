@@ -67,7 +67,6 @@ import {
     processHandover,
     processBecomePlanner,
     processAppearance,
-    processSidebar,
     processReminders,
     processVendorInvite,
     processBusiness,
@@ -631,7 +630,6 @@ router.post('/inspiration/:id/delete', editor, processDeletePhoto);
 router.get('/settings', account, showSettings);
 router.post('/settings/profile', account, processProfile);
 router.post('/settings/appearance', account, processAppearance);
-router.post('/settings/sidebar', account, processSidebar);
 router.get('/settings/navigation', account, showNavigation);
 router.post('/settings/navigation', account, processNavigation);
 router.post('/settings/navigation/reset', account, processResetNavigation);

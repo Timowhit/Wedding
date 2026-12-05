@@ -31,25 +31,20 @@
         : mainNav();
     const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });
-    // Signed-in pages keep the menu in a side header on wide screens (CSS); it can be hidden to a
-    // thin rail, and the choice is kept on the account (users.sidebar_collapsed).
-    const collapsed = hasNav && user.sidebarCollapsed === true;
-    const headerClass = `site-header${hasNav ? ' site-header--side' : ''}${collapsed ? ' site-header--collapsed' : ''}`;
+    // Signed-in pages keep the menu in a side header on wide screens (CSS). Every page starts with
+    // it minimized to a thin rail; opening it lasts for that page only, and nothing is saved.
+    const headerClass = `site-header${hasNav ? ' site-header--side site-header--collapsed' : ''}`;
 %>
 <header class="<%= headerClass %>">
     <div class="site-header__bar">
         <a class="brand" href="/"><%- include('logo') %><span class="brand__name">Forever <em>Planner</em></span></a>
         <% if (hasNav) { %>
-            <form method="post" action="/settings/sidebar" class="sidebar-toggle" data-sidebar-toggle>
-                <%- include('csrf-field') %>
-                <input type="hidden" name="return_to" value="<%= currentUrl %>">
-                <input type="hidden" name="collapsed" value="<%= collapsed ? '0' : '1' %>">
-                <button type="submit" class="sidebar-toggle__button" aria-controls="site-nav" aria-expanded="<%= collapsed ? 'false' : 'true' %>"
-                        aria-label="<%= t(collapsed ? 'nav.showMenu' : 'nav.hideMenu') %>" title="<%= t(collapsed ? 'nav.showMenu' : 'nav.hideMenu') %>"
-                        data-label-show="<%= t('nav.showMenu') %>" data-label-hide="<%= t('nav.hideMenu') %>">
-                    <span class="sidebar-toggle__icon" aria-hidden="true"></span>
-                </button>
-            </form>
+            <%# Links, so the menu opens with no script: CSS shows it while #site-nav is the target.
+                app.js turns them into in-page toggles. %>
+            <div class="sidebar-toggle" data-sidebar-toggle>
+                <a href="#site-nav" class="sidebar-toggle__button sidebar-toggle__open" aria-controls="site-nav" aria-label="<%= t('nav.showMenu') %>" title="<%= t('nav.showMenu') %>"><span class="sidebar-toggle__icon" aria-hidden="true"></span></a>
+                <a href="#main-content" class="sidebar-toggle__button sidebar-toggle__close" aria-controls="site-nav" aria-label="<%= t('nav.hideMenu') %>" title="<%= t('nav.hideMenu') %>"><span class="sidebar-toggle__icon" aria-hidden="true"></span></a>
+            </div>
         <% } %>
 
         <% if (hasNav && hasWedding && weddings.length > 1) { %>

@@ -162,18 +162,13 @@
     // Dropdowns (navigation groups, the wedding menu, the task badge): <details> elements that
     // already work without JavaScript. Here only one is open at a time, and a click elsewhere or
     // Escape closes it (focus goes back to its summary).
-    // In the side header (wide screens) the navigation groups are sections that stay open, not
-    // dropdowns: they start open and are left alone by the rules below.
+    // In the side header (wide screens) the navigation groups are sections, not dropdowns: they
+    // start closed like everything else, and several may be open; the rules below leave them be.
     const sideHeader = document.querySelector('.site-header--side');
     const wideScreen = window.matchMedia('(min-width: 66.01rem)');
     const isSection = function (element) {
         return Boolean(sideHeader && wideScreen.matches && element.classList.contains('nav-group'));
     };
-    if (sideHeader && wideScreen.matches) {
-        sideHeader.querySelectorAll('.nav-group').forEach(function (group) {
-            group.open = true;
-        });
-    }
     const dropdowns = Array.from(document.querySelectorAll('[data-dropdown], .task-badge'));
     dropdowns.forEach(function (dropdown) {
         dropdown.addEventListener('toggle', function () {
@@ -388,31 +383,25 @@
         });
     });
 
-    // Hiding or showing the side header: done at once here, and saved in the background (without
-    // JavaScript the form posts and the page comes back the other way).
-    const sidebarForm = document.querySelector('[data-sidebar-toggle]');
-    if (sidebarForm && sideHeader) {
-        sidebarForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            const field = sidebarForm.querySelector('input[name="collapsed"]');
-            const button = sidebarForm.querySelector('button');
-            const collapse = field.value === '1';
-            sideHeader.classList.toggle('site-header--collapsed', collapse);
-            const body = new URLSearchParams(new FormData(sidebarForm));
-            field.value = collapse ? '0' : '1';
-            button.setAttribute('aria-expanded', String(!collapse));
-            const label = collapse ? button.dataset.labelShow : button.dataset.labelHide;
-            button.setAttribute('aria-label', label);
-            button.title = label;
-            fetch(sidebarForm.action, {
-                method: 'POST',
-                headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body,
-                credentials: 'same-origin'
-            }).catch(function () {
-                // Offline: the change holds on this page and is not saved; nothing else to do.
+    // Opening or minimizing the side header, in place and for this page only (every page starts
+    // minimized). Without JavaScript the same links target #site-nav and CSS opens it.
+    const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+    if (sidebarToggle && sideHeader) {
+        const openLink = sidebarToggle.querySelector('.sidebar-toggle__open');
+        const closeLink = sidebarToggle.querySelector('.sidebar-toggle__close');
+        [openLink, closeLink].forEach(function (link) {
+            link.setAttribute('role', 'button');
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                const open = link === openLink;
+                sideHeader.classList.toggle('site-header--collapsed', !open);
+                openLink.setAttribute('aria-expanded', String(open));
+                closeLink.setAttribute('aria-expanded', String(open));
+                (open ? closeLink : openLink).focus();
             });
         });
+        openLink.setAttribute('aria-expanded', 'false');
+        closeLink.setAttribute('aria-expanded', 'false');
     }
 
     // Menu shortcuts: "g", then within a moment the page's key. Never while typing in a field, and
