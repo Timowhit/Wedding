@@ -1,0 +1,131 @@
+# Authorization and tenancy
+
+## 1. Purpose and scope
+
+How Forever Planner decides who may read or change which data: sessions, route access chains, wedding roles, vendor members, account-owned records, cross-wedding views, public links, files, and deleting or leaving a wedding. Billing limits on planners are in [billing-and-entitlements.md](billing-and-entitlements.md); this document covers how they plug into roles.
+
+## 2. Components and files
+
+| Concern                          | Where                                                                                                                         |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Route list and access chains     | `src/routes/index.js` (`team`, `member`, `editor`, `owner`, `account`, `planner`, `billingPage`, `asker`, `answerer`, `invoiceReader`, `invoiceManager`) |
+| Session user                     | `src/middleware/auth.js` (`refreshSessionUser`, `setCurrentUser`, `requireLogin`, `requirePlanner`, `requireRealAccount`)   |
+| Wedding loading and roles        | `src/middleware/wedding.js` (`ROLE_RANK`, `loadActiveWedding`, `loadOptionalWedding`, `requireEditor`, `requireOwner`, `refuseVendor`, `ownVendorOnly`, `requireEditorOrVendor`, `decisionPermissions`, `invoicePermissions`, `requireDecisionRight`, `requireInvoiceRight`) |
+| Plan access                      | `src/middleware/billing.js`, `src/utils/billing.js`                                                                          |
+| Membership queries               | `src/models/weddings.js` (`findWeddingsForUser`, `findWeddingForMember`, `assignableRoles`, `deleteWedding`)                 |
+| Cross-wedding queries            | `src/models/calendar.js` (`MY_WEDDINGS`), `src/models/planner.js`, `src/models/reminders.js`                                  |
+| Public-link resources            | `src/models/rsvp.js`, `src/models/invites.js`, `src/controllers/inquiry.js`, `src/controllers/calendar-events.js`, `src/controllers/websites.js`, `src/utils/unsubscribe.js` |
+| Files                            | `src/models/files.js`, `src/controllers/files.js`, `src/middleware/upload.js`, `src/utils/file-types.js`                     |
+| Rate limits                      | `src/middleware/rateLimit.js`                                                                                                 |
+
+## 3. Current implementation and data flow
+
+### Request flow
+
+`src/app.js` runs, in order: helmet (CSP) → static files → body parser → session (`connect-pg-simple`, cookie `fp.sid`, 8 h rolling) → `refreshSessionUser` (re-reads the user every request) → `setLanguage` → locals → `setCurrentUser` → `exposePlanAccess` → `csrfProtection` → `logActivity` → router. The route's chain then runs, for example `member = [requireLogin, loadActiveWedding, refuseVendor]`.
+
+`loadActiveWedding` reads the person's memberships (`findWeddingsForUser`), keeps the session's `activeWeddingId` only if they are still a member, and exposes `req.wedding` with the member's **current** role (after `applyPlanAccess`). Removing a member or deleting an account therefore takes effect on the next request. Settings pages use the `account` chain (`loadOptionalWedding`) so they work for a planner with no wedding yet.
+
+### Roles
+
+`ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 }`. Compare ranks; never test role strings for "can edit". `client` (the couple in a planner wedding) ranks with `editor`. Offer roles through `assignableRoles(wedding)`, so `client` only appears in planner weddings.
+
+| Capability                                              | owner | editor | client | viewer | vendor                     |
+| ------------------------------------------------------- | ----- | ------ | ------ | ------ | -------------------------- |
+| Read wedding pages (`member` chain)                     | yes   | yes    | yes    | yes    | no (404)                   |
+| Change planning data (`editor` chain)                   | yes   | yes    | yes    | no     | no                         |
+| Wedding details, date, archive, delete, invites, members, handover (`owner` chain) | yes | no | no | no | no |
+| Ask decisions / send questionnaires (`asker`)           | see `decisionPermissions`: planner side in planner weddings; owner and editors in a couple's own wedding |
+| Answer decisions / questionnaires (`answerer`)          | clients in planner weddings; owner and editors in a couple's own wedding |
+| See invoices (`invoiceReader`)                          | planner weddings only: planner side, clients, and a lapsed planner (read-only) |
+| Manage invoices (`invoiceManager`)                      | planner side only (owner and editors, not clients)                       |
+| Event-day pages, own vendor page, own files and proposals, leave (`team` chain) | yes | yes | yes | yes | yes, limited to their own vendor |
+
+A planner whose plan lapsed is demoted to `viewer` (with `planLapsed: true`) in planner weddings by `applyPlanAccess`, so every editor guard refuses them with the "read-only" message; the couple keeps full use.
+
+Nobody can be made owner, the owner's own role cannot change, only owners see invite tokens, and the owner cannot leave (`POST /settings/leave` is for other members).
+
+### Vendors (deny by default)
+
+A `vendor` member is linked to one vendor (`wedding_members.vendor_id`) and is refused everywhere by default: the `member` chain includes `refuseVendor` (404, as if the page did not exist). Only routes on the `team` chain let them in: home, schedule, day-of, layout, appointments and their `.ics`, their own vendor page and file downloads, proposals and uploads for themselves, and leaving. Each is limited to their own vendor (`ownVendorOnly` or a controller check). Queries across a person's weddings (calendar, search, planner pages, payments due, reminders) skip `role = 'vendor'`.
+
+### Account-owned records
+
+These belong to a person, not a wedding, and every query is scoped by `user_id`:
+
+- **Templates** (`models/templates.js`): stored items are re-checked with the normalisers in `validators/templates.js` before they are applied.
+- **Library**: message templates and questionnaires belong to a person (`user_id`), like templates. A questionnaire sent to a wedding is a copy in `wedding_questionnaires` (scoped by `wedding_id`). Stored questions go through `normaliseQuestions` before use; only decision answerers save answers.
+- **Service packages** (`models/packages.js`): a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.
+- **Time tracking** (`models/time.js`): entries belong to a planner (`user_id`) and only to weddings where they are not a vendor; the hourly rate is in `time_rates` (per planner and wedding). Nobody else sees them, and both stay after the planner leaves the wedding, so the work can still be billed.
+- **Leads** (`models/leads.js`): a planner's own sales pipeline, scoped by `user_id`. Stages are `LEAD_STAGES` in `constants.js`; "booked" is never picked from a form (`LEAD_PICKABLE_STAGES`): only `bookLead` sets it, creating the client wedding in the same transaction (`createClientWedding` with its client). Deleting a lead never deletes its wedding. A booked lead whose wedding was deleted (`wedding_id` NULL) can change again.
+- **Personal calendar events** (`calendar_events`): scoped by `user_id`.
+- **Preferences** (`users.nav_prefs`, `users.settings_layout`, theme, reminders): the signed-in user's row only.
+
+### Cross-wedding views
+
+Calendar and search (`models/calendar.js`) start from the person's memberships (`MY_WEDDINGS`); never query another wedding by id alone. Archived weddings (`archived_at`) stay out of active lists, the calendar and reminders, but search finds them. An event added on the calendar for a wedding is an appointment there, and changes made from the calendar check the role in _that_ wedding (`EDIT_ROLES` from `ROLE_RANK`, `controllers/calendar.js`) and set `req.wedding` to it so the activity log lands in the right place. A lapsed planner's planner-side rows are filtered the same way as on the wedding's own pages (`plannerSideFilter`).
+
+### Public links (no session)
+
+| Resource                         | Key                                                           | Notes                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/rsvp/:token`                   | `guests.rsvp_token` (`randomBytes`, base64url)                 | Rate-limited (`rsvpViewLimiter`, `rsvpLimiter`); `noindex`, `private, no-store`                       |
+| `/invite/:token`                 | `wedding_invites.token` (UUID)                                 | Email invites are single use and only for the invited email; share links reuse until expiry (7 days); accepting is one transaction. Links use `APP_URL`, never `Host` |
+| `/inquire/:key`                  | `users.inquiry_key`, shown while `inquiry_on`                  | Turning it off keeps the key. Creates leads only through `createFormLead` (`INQUIRY_DAILY_LIMIT`); a filled trap field (`isTrapped`) is thanked and never saved. In `RESUBMIT_PATHS`: a failed CSRF token reaches the controller as `req.csrfFailed`, which re-shows the form with what was typed and saves nothing |
+| `/calendar/feed/:token.ics`      | `users.calendar_token` (32 random bytes), while `calendar_sync_on` | Carries titles, dates, times and places only: never notes, amounts or anything a viewer of the person's calendar page could not see |
+| `/w/:slug`                       | wedding website slug, only once published                       | Like RSVP and the inquiry form, sets `res.locals.publicPage`, so the page sends no `X-FP-Wedding` header and a signed-in visitor's offline copies are kept |
+| `/reminders/unsubscribe`         | `HMAC-SHA256(SESSION_SECRET, user id)`                          | CSRF-exempt (mail clients' one-click POST)                                                            |
+| `/billing/webhook`               | Stripe signature                                               | CSRF-exempt, raw body                                                                                 |
+
+Private public pages send `X-Robots-Tag: noindex` (see [frontend-and-accessibility.md](frontend-and-accessibility.md#search-engines-and-legal-pages)).
+
+### Files
+
+Files are stored in `wedding_files.data` (BYTEA); lists must never select `data` (`FILE_COLUMNS` in `models/files.js`). New upload routes go in `UPLOAD_PATHS` (`middleware/csrf.js`) and use `parseUpload` + `verifyUploadCsrf` **after** the role check. Accept types only through `detectFileType` (first bytes; no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox`, `private, no-store`, and `inline` only for images and PDFs. Limits: `MAX_FILE_MB`, `MAX_WEDDING_FILES_MB`, `MAX_USER_FILES_GB` in `constants.js`.
+
+### Deleting or leaving a wedding
+
+Only its owner, after typing its name (`validateDeleteWedding`, case and spacing ignored; no JavaScript needed), through `deleteWedding`, which keeps any wedding with invoices or anyone's time entries (records kept for billing are never deleted; archive it instead) and locks the wedding row while it checks. Everything else in it goes with it (`ON DELETE CASCADE`; leads keep a NULL `wedding_id`). Other members leave with `POST /settings/leave`; the owner cannot leave.
+
+## 4. Rules and invariants
+
+1. Every model query on wedding data has `wedding_id = $n` from `req.wedding.id`; child rows are reached through a parent of that wedding (for example payments through a vendor of the wedding, invoice lines through an invoice of the wedding). A forged id from another wedding must change nothing and answer 404 or 400.
+2. Account-owned data is scoped by `req.session.user.id`, never by an id from the form.
+3. A new wedding route goes on a chain that includes `refuseVendor`, unless it is deliberately added to the vendor allow-list (and the test's `VENDOR_ROUTES`).
+4. A new route without `requireLogin` must be added to the public-route list in `tests/unit/route-access.test.js` with a reason, and needs a rate limiter if it accepts input or reveals data by token.
+5. Background jobs and integrations (reminders, calendar feed, Stripe webhook) apply the same scoping and role filters as the pages (`MY_WEDDINGS`, vendor exclusion, archived exclusion).
+6. Hiding a control (`canEdit`, `isOwner`, `canManageInvoices`) is presentation only; the guard is the route chain plus the scoped query.
+7. Redirect targets from input go through `isLocalPath` (no open redirects).
+
+## 5. Dependencies and integration points
+
+- Billing: `planAccess` feeds `applyPlanAccess` and `requirePlannerWrite`; see [billing-and-entitlements.md](billing-and-entitlements.md).
+- Activity log: `/activity` hides `invoices.*` entries from people who cannot see invoices ([integrations-and-notifications.md](integrations-and-notifications.md#activity-log)).
+- Offline: the `X-FP-Wedding` header lets the service worker drop saved pages on a wedding switch or sign-out ([offline-and-caching.md](offline-and-caching.md)).
+- Navigation: `utils/nav.js` `needs` rules hide pages, but access rules always win over a person's menu choices.
+
+## 6. Common mistakes
+
+- Looking a record up by `id` alone (`WHERE id = $1`) then checking its wedding in the controller; scope it in the SQL instead.
+- Adding a page on the `team` chain because a vendor "might" need it, without `ownVendorOnly`.
+- Using the `account` chain for a wedding page (it does not refuse vendors and allows no wedding).
+- Reading `req.body.wedding_id` or `req.body.user_id`.
+- Selecting `data` from `wedding_files` in a list, or `SELECT *` from `users`.
+
+## 7. Failure scenarios and recovery
+
+- Member removed mid-session: the next request re-reads memberships and falls back to another wedding, `/planner` or `/welcome`.
+- Plan lapses: planner-side writes redirect with `billing.readOnlyWedding`; nothing is deleted.
+- Wrong role: editor and owner guards flash a message and redirect to the section's main page; invoice and vendor refusals answer 404.
+
+## 8. Tests and verification
+
+- `tests/unit/route-access.test.js`: every route without `requireLogin` is on the reviewed public list.
+- `tests/integration/vendor-role.test.js`: every route that loads a wedding refuses vendors unless allowed; account routes are a fixed reviewed list; cross-wedding vendor links are refused.
+- `tests/integration/collaboration.test.js` (viewer, editor, client versus couple), `invoices.test.js`, `calendar.test.js`, `calendar-feed.test.js`, `files.test.js`, `rsvp.test.js`, `inquiry.test.js`, `wedding-delete.test.js`, `billing.test.js`.
+- Open: CLD-046 (role-by-role matrix and cross-planner tests), CLD-007 and CLD-010 (database constraints for same-wedding vendor and hotel links).
+- Run: `npm test` with `TEST_DB_URL` set; the `/security-audit` skill for a review.
+
+## 9. Related documentation
+
+[database-and-migrations.md](database-and-migrations.md) · [billing-and-entitlements.md](billing-and-entitlements.md) · [feature-impact-matrix.md](feature-impact-matrix.md) · README "Security Notes"

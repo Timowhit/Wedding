@@ -1,0 +1,92 @@
+# Integrations and notifications
+
+## 1. Purpose and scope
+
+Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), every scheduled job (reminder emails, trial cleanup), calendar exports (`.ics` downloads and the personal feed), and the wedding activity log. Stripe's billing rules are in [billing-and-entitlements.md](billing-and-entitlements.md).
+
+## 2. Components and files
+
+| Concern                        | Where                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| HTTP helper                    | `src/services/http.js`: `fetchJson` (5-second timeout), `ServiceError` (`not-configured`, `unavailable`, `not-found`), `httpsUrlOnHost` |
+| Stripe                         | `src/services/stripe.js`                                                                                          |
+| Google sign-in                 | `src/services/google.js` (Passport, `state` parameter), `src/controllers/auth.js`                                 |
+| Spotify (music)                | `src/services/spotify.js` (`ARTWORK_HOSTS`, client credentials)                                                   |
+| Unsplash (inspiration)         | `src/services/unsplash.js` (`UNSPLASH_IMAGE_HOSTS`); feature hidden when not configured (`res.locals.features`)  |
+| Email                          | `src/services/email.js` (`isEmailConfigured`, `sendInviteEmail`, `sendReminderEmail`, `escapeHtml`), nodemailer   |
+| Reminder emails                | `scripts/send-reminders.js` → `src/services/reminders.js` (`runReminders`, `buildReminderMessage`) → `src/models/reminders.js`; `src/services/reminder-config.js`; `src/utils/unsubscribe.js`; `src/controllers/reminders.js` |
+| Trial cleanup                  | `scripts/cleanup-trials.js` → `deleteExpiredTrials` in `src/models/trials.js`                                     |
+| Calendar exports               | `src/utils/ics.js`, `src/controllers/appointments.js` (`/appointments/:id/calendar.ics`), `src/controllers/calendar-events.js` (`/calendar/feed/:token.ics`) |
+| Activity log                   | `src/middleware/activity.js`, `src/models/activity.js`, `ACTIVITY_SECTIONS`/`ACTIVITY_SKIPPED_KEYS` in `src/constants.js` |
+
+## 3. Current implementation and data flow
+
+### Third-party APIs
+
+- Services call APIs with `fetchJson`, which times out after 5 seconds and turns network errors, non-2xx and non-JSON into `ServiceError`; controllers turn the reason into a translated message, and log details server-side only.
+- Forms that save songs and photos send only an id. The server looks the details up (Spotify, Unsplash) and keeps image URLs only on the expected hosts (`httpsUrlOnHost`), which are the hosts the CSP allows. API keys never reach the browser.
+- Each optional integration has an `is…Configured()` check; without its settings the feature is hidden or answers `not-configured`, and nothing crashes.
+- Google sign-in links an existing account only when Google reports the email as verified.
+
+### Email
+
+- `isEmailConfigured()` is `SMTP_HOST` being set. Without it, invite links are shown on Settings instead and reminders send nothing.
+- Invite emails are sent inside the request (`await sendInviteEmail`). User-supplied text is escaped with `escapeHtml`; email HTML may use inline styles (email clients need them; the CSP rule is for app pages).
+- The nodemailer transport sets no explicit timeouts, so an unreachable SMTP server can hold an invite request for nodemailer's defaults (follow-up: CLD-052).
+
+### Reminder emails (scheduled job)
+
+- `npm run reminders` runs once a day from a scheduler (Render Cron Job, ENG-001). It refuses to run without `SESSION_SECRET` (32+ characters, same as the web service) and an `http(s)` `APP_URL` (`reminderConfigProblems`).
+- `models/reminders.js` builds each person's digest across their weddings with the same scoping as the calendar (memberships, no vendor role, no archived weddings), the same status rules as Payments due, decision and invoice permissions, and installments of open invoices.
+- Each person gets at most one email a day in `APP_TIME_ZONE` (`users.reminders_sent_on`); running twice sends nothing new. A failure for one person is logged, not marked, and retried the next day; the job exits non-zero only when nothing could be sent (`exitCodeFor`).
+- `send` is injectable, so tests never send email.
+- `users.reminder_emails` (default on) is the switch in Settings. Unsubscribe links carry `HMAC-SHA256(SESSION_SECRET, user id)`; `/reminders/unsubscribe` is CSRF-exempt because mail clients' one-click POSTs cannot carry a token. Changing `SESSION_SECRET` invalidates old links (people can still switch off in Settings).
+- Operator setup: README "Reminder emails".
+
+### Calendar exports
+
+- `.ics` files come from `utils/ics.js`. Appointment downloads are member-scoped (`team` chain, so vendors get their own appointments) and `private, no-store`.
+- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only: never notes, amounts or anything a viewer of the person's calendar page could not see. Follow-ups: CLD-012, CLD-024, CLD-025.
+
+### Activity log
+
+`middleware/activity.js` records a POST's success flash just before its redirect, for keys whose section is in `ACTIVITY_SECTIONS`. A new wedding section adds its prefix there; a personal page (settings, templates, library, time) never does. Success keys that changed nothing go in `ACTIVITY_SKIPPED_KEYS`. Stored entries outlive their keys: a removed key or section shows as a plain "Something was changed", so renaming a logged key loses its wording in old entries. A failed log write is reported and never blocks the change. `/activity` hides `invoices.*` entries from people who cannot see invoices. Follow-ups: CLD-011.
+
+## 4. Rules and invariants
+
+1. A new third-party API goes in `src/services/`, through `fetchJson` (or a client with an explicit timeout), throws `ServiceError`, and has an `is…Configured()` check. Its hosts are added to the CSP only as narrowly as needed.
+2. Never trust URLs, prices or ids from a form for external data; look them up server-side by id.
+3. Jobs are idempotent per day, isolate per-person failures, and use `todayIso()`.
+4. Every outgoing message is in the recipient's language, escapes user text, and respects the person's opt-out.
+5. Tests inject `send` and fake `fetch`; they never reach SMTP, Stripe, Google, Spotify or Unsplash.
+6. Never log tokens, email bodies, guest data or payment data.
+
+## 5. Dependencies
+
+Authorization (digest and feed scoping), financial calculations (amounts in digests), time zones (`APP_TIME_ZONE`), i18n (`email.*`, `reminders.*` keys in all four languages), CSP in `src/app.js`, Render cron configuration (owner actions ENG-001, ENG-004).
+
+## 6. Common mistakes
+
+- Calling `fetch` directly without a timeout.
+- Building an email digest with its own money or permission logic instead of the shared models.
+- Adding a CSRF exemption instead of a signed token for a new email link.
+- Logging a whole provider response that contains personal data.
+
+## 7. Failure scenarios and recovery
+
+| Failure                                   | Behaviour                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| Spotify or Unsplash down, slow or 404     | translated message on the page; nothing saved                             |
+| Integration not configured                | feature hidden or a "not configured" message                              |
+| SMTP missing                              | invite link shown on Settings; reminders log and send nothing             |
+| One reminder address refused              | logged; retried tomorrow; others still sent                               |
+| Activity log write fails                  | logged; the change and redirect still happen                              |
+| Webhook problems                          | see [billing-and-entitlements.md](billing-and-entitlements.md#7-failure-scenarios-and-recovery) |
+
+## 8. Tests and verification
+
+`tests/integration/services.test.js`, `tests/integration/reminders.test.js`, `tests/integration/reminder-choices.test.js`, `tests/unit/reminder-message.test.js`, `tests/unit/ics.test.js`, `tests/integration/appointment-ics.test.js`, `tests/integration/calendar-feed.test.js`, `tests/integration/activity.test.js`, `tests/unit/activity-middleware.test.js`, `tests/integration/dj.test.js`. Manual device checks of calendar files are owner tasks (ENG-005).
+
+## 9. Related documentation
+
+README "Reminder emails" and "Security Notes" · [authorization-and-tenancy.md](authorization-and-tenancy.md) · [billing-and-entitlements.md](billing-and-entitlements.md)

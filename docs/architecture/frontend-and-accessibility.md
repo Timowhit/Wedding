@@ -1,0 +1,105 @@
+# Frontend, accessibility, localization and themes
+
+## 1. Purpose and scope
+
+How pages are rendered and enhanced: EJS views and partials, the CSP, progressive enhancement in `public/js/app.js`, navigation and Settings arrangements, themes and custom colours, the venue layout editor, translations, search-engine and legal pages, and accessibility. Offline behaviour is in [offline-and-caching.md](offline-and-caching.md).
+
+## 2. Components and files
+
+| Concern                    | Where                                                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Views                      | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/` |
+| View helpers               | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`      |
+| Behaviour                  | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js` |
+| Styles                     | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                     |
+| Themes                     | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`) |
+| Navigation                 | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation` |
+| Settings arrangement       | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`) |
+| Venue layout               | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js` |
+| Translations               | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js` |
+| SEO and legal              | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs` |
+
+## 3. Current implementation and rules
+
+### Views and the CSP
+
+- Escape with `<%= %>`. Use `<%- %>` only for `include()` and the helpers in `utils/view-helpers.js`, which escape their own output.
+- Every form includes `partials/csrf-field`. Forms in list pages also include `partials/return-to` so filters survive.
+- `helmet` sets a CSP that allows only this site's scripts and styles plus the exact third-party hosts in use (Google Fonts, Spotify artwork and embed, Unsplash images). No inline `<script>`, event handlers or `style=""`. Styles go in `public/css/main.css` with its tokens; behaviour goes in `public/js/app.js`, and every feature must work without it (for example selects show their submit buttons).
+- Link CSS and JS from `public/` through `asset('/css/main.css')`: it adds a hash of the file.
+- Hide controls a viewer cannot use (`canEdit`, `isOwner`), but the route guards are what enforce access.
+- Banners go in `.page-banners` after the header, never inside it.
+
+### Navigation
+
+The groups and pages are `NAV_GROUPS` in `constants.js` (add a page to the group it belongs to, with a `needs` rule from `utils/nav.js`; ids are stored in people's choices, so never rename one); `partials/header.ejs` renders them as `<details data-dropdown>` groups through `mainNav()`. Each person can hide, rename, move, reorder and pin pages, rename and reorder groups, and give pages shortcuts ("g" then a key) on Settings > Menu (`users.nav_prefs`, cleaned by `normaliseNavPrefs` before use). They can also add groups of their own (`custom` ids `c1`…, named in `groupLabels`, at most `NAV_LIMITS.customGroups`; `key` is null, so show `label ?? t(key)`) and remove a group once none of their pages is in it (`isRemovable`: none of their pages in it, and a group of their own must hold no page at all, as it is deleted; `removed` built-in groups are off the form, back in the menu if a page they can open later is still in it, and brought back with `restore` on the add form). Access rules always win over those choices, and Settings is never part of them. A vendor's menu is fixed.
+
+Signed-in pages show the menu as a side header on wide screens (`.site-header--side`, CSS only; groups are sections there, not dropdowns) and as the one-row header with a menu button on narrow ones. Every page starts with it minimized to a rail and its groups closed; opening it lasts for that page only and is never saved (links to `#site-nav` open it with CSS `:target` without JavaScript; `app.js` toggles `.site-header--collapsed` in place). `users.sidebar_collapsed` is no longer read (dropping it is CLD-039).
+
+### Settings page
+
+Cards are partials in `views/settings/` grouped into `SETTINGS_SECTIONS` (`constants.js`; section and card ids are stored in people's arrangements, so never rename one; a card's title key is in `SETTINGS_CARD_TITLES`). Sections are `<details>` that start folded, except one holding a form error. Each person's arrangement is `users.settings_layout` (cleaned by `normaliseSettingsLayout`, laid out by `buildSettingsLayout` with only the cards `availableCards` allows); it is not in `PUBLIC_COLUMNS`. Drag handles (cards any direction, sections up and down) only fill in and send the arrange form, which works without JavaScript.
+
+### Themes
+
+- Page palette comes from `resolveTheme({ user, wedding })`: inside a wedding whose colours are applied to the app, those; inside a planner wedding whose owner set a brand palette, that palette; otherwise the person's own palette or colours. Light/dark/automatic is always personal. Unknown stored values fall back to Rose and automatic.
+- Palettes and modes are listed in `PALETTES`/`THEME_MODES`. Palettes are defined once, with every token for light and dark, in `src/themes.js`; run `npm run build:themes` to regenerate `public/css/themes.css` (never edit it by hand).
+- Custom colours (personal or a wedding's) are a key (`a85a73-4f7a59-b8862b-p`) turned into AA-safe tokens by `customTokens()` and served at `/css/custom/<key>.css`; never put colours in `style=""` (use that stylesheet, or SVG `fill` attributes as `/colors` and `/layout` do).
+
+### Venue layout
+
+A wedding has one or more rooms (`venue_rooms`; `findRooms` creates the first). A piece with `room_id` null is in the inventory, sized in feet; convert with `convertPiece` when it moves between units. Positions are piece centres in room units; every write goes through `clampToRoom` (and new pieces through `findFreeSpot`) in `validators/layout.js`. `public/js/app.js` repeats `clampToRoom` for dragging, so keep the two the same.
+
+### Translations
+
+- Every user-facing string goes through `t()` with a key in **every** language file: `en.js`, `es.js`, `fr.js` and `pt.js` (Brazilian Portuguese). Tests fail on missing, unused or mismatched keys, placeholders and `*emphasis*` marks.
+- Values stored in the database (categories, statuses) are translated with prefixed keys, e.g. `` t(`rsvp.${guest.rsvp}`) ``.
+- `*word*` in a heading string is rendered as `<em>`; translations must not contain HTML.
+- Dates, times, numbers and money are formatted for the language by `utils/format.js` and the formatters `middleware/i18n.js` exposes. Currency is USD in every language.
+
+### Search engines and legal pages
+
+- A public page passes `description` (a `meta.*` key, 70 to 160 characters in every language; a test checks) and the shared head renders it.
+- Sign-in and sign-up steps (`/login`, `/register`, `/start`, `/try`) also pass `noindex: true`, as do `/offline` and the legal pages while `legalDetails().isDraft`; private public pages (wedding websites, RSVP, inquiry, invitations, unsubscribe links, calendar feed) send `X-Robots-Tag` instead.
+- Never block a noindex page in `/robots.txt` (crawlers could not read the noindex); it lists only `/billing/webhook`. `/sitemap.xml` lists `INDEXED_PATHS` (`controllers/seo.js`) at `APP_URL`, without draft legal pages.
+- `/terms` and `/privacy` take the business name, contact email and governing law only from `legalDetails()` (`utils/legal.js`, `LEGAL_*` settings, placeholders until set); their sections are listed in `LEGAL_SECTIONS`. When their text changes in a way that matters, update `LEGAL_UPDATED_ON`. Lawyer review and settings are ENG-007.
+
+### Accessibility and responsive layout
+
+- Every input has a label; errors use `fieldState()` for `aria-invalid`/`aria-describedby`; icon-only or repeated buttons get an `aria-label` naming the item.
+- Keyboard: visible focus, menus close with Escape, drag and drop always has a form fallback.
+- Check phone (~390 px), tablet and desktop, 200 % zoom, light and dark, custom colours, reduced motion and touch targets. The README "Manual Verification Checklist" lists the browser checks.
+
+## 4. Invariants (summary)
+
+1. No inline script, handler or style; assets through `asset()`.
+2. Persisted ids (`NAV_GROUPS` page and group ids, `SETTINGS_SECTIONS` section and card ids, palette names, stored option values) are never renamed.
+3. Four languages always; no HTML in translations.
+4. Server and client layout clamping stay identical.
+5. `themes.css` is generated.
+
+## 5. Dependencies
+
+Authorization (`needs` rules and view flags mirror route guards), offline (`asset()`, banners, `data-needs-connection`), activity log (success flash keys), billing (plan banner), SEO and legal settings (owner tasks ENG-007, SHR-001).
+
+## 6. Common mistakes
+
+- `<%- userText %>`, or building HTML in a translation.
+- A new `style="display:none"` or `onclick`; use a class or `app.js`.
+- Adding an English key only, or reusing a key whose meaning differs in another language.
+- Renaming a nav or settings id "for clarity", which silently resets people's choices.
+- Changing `clampToRoom` on one side only.
+
+## 7. Failure scenarios
+
+- JavaScript blocked or failing: every form and menu still works (auto-submit selects show buttons; `#site-nav` opens with `:target`).
+- Unknown stored palette, nav or settings value: normalisers drop it and fall back to defaults.
+- Missing translation in production: `translate` falls back to English, then the key (tests prevent this shipping).
+
+## 8. Tests and verification
+
+`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`. Manual: README checklist.
+
+## 9. Related documentation
+
+README "Themes" and "Manual Verification Checklist" · [offline-and-caching.md](offline-and-caching.md) · [authorization-and-tenancy.md](authorization-and-tenancy.md)
