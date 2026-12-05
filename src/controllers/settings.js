@@ -30,6 +30,7 @@ import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
 import { isLocalPath } from '../utils/session.js';
+import { navContext, navItemsFor } from '../utils/nav.js';
 import {
     readAssignableRole,
     validateHandover,
@@ -80,6 +81,8 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     ]);
 
     res.status(status).render('settings', {
+        // Nothing to arrange for a vendor in this wedding (their menu is fixed).
+        canArrangeMenu: navItemsFor(navContext(res.locals)).length > 0,
         title: req.t('settings.title'),
         members,
         invites: invites.map((invite) => ({ ...invite, url: inviteUrlFor(req, invite.token) })),

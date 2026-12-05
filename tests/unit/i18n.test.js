@@ -17,6 +17,7 @@ import {
     LEAD_STAGES,
     TEMPLATE_KINDS,
     THEME_MODES,
+    NAV_GROUPS,
     CUSTOM_PALETTE,
     CUSTOM_BACKGROUNDS,
     TASK_PRIORITIES,
@@ -141,6 +142,9 @@ const dynamicKeys = () => [
         ...sections.flatMap((section) => ['heading', 'body'].map((part) => `legal.${page}.${section}.${part}`))
     ]),
     ...THEME_MODES.map((m) => `themeMode.${m}`),
+    // The menu (utils/nav.js) names its groups nav.group.<id> and its pages nav.<id>.
+    ...['pinned', ...NAV_GROUPS.map((group) => group.id)].map((id) => `nav.group.${id}`),
+    ...NAV_GROUPS.flatMap((group) => group.items.map((item) => `nav.${item.id}`)),
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
     ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),
     ...TEMPLATE_KINDS.flatMap((k) =>

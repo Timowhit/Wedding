@@ -4840,3 +4840,50 @@ input[type='color'] {
             padding-left 0.15s ease;
     }
 }
+
+/* ---------- Settings > Menu ---------- */
+.nav-settings__group {
+    /* A fieldset is as wide as its content by default; this lets the table scroll inside it on phones. */
+    min-width: 0;
+    margin-bottom: var(--space-4);
+}
+.nav-settings__scroll {
+    /* Positioned, so the visually hidden labels in the table are placed inside the scroll box. */
+    position: relative;
+    overflow-x: auto;
+}
+.nav-settings__table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.nav-settings__table th,
+.nav-settings__table td {
+    padding: var(--space-1) var(--space-2);
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+}
+.nav-settings__table thead th {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+.nav-settings__table tbody th {
+    font-weight: 500;
+    white-space: nowrap;
+}
+.nav-settings__table input[type='text'] {
+    min-width: 8rem;
+}
+.nav-settings__number {
+    width: 4.5rem;
+}
+.nav-settings__table input.nav-settings__key {
+    width: 3rem;
+    min-width: 0;
+    text-align: center;
+    text-transform: uppercase;
+}
+.nav-settings__reset {
+    margin-top: var(--space-4);
+}

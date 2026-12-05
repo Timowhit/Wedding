@@ -5,7 +5,7 @@ const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_a
                         business_name, theme_palette, theme_mode, theme_colors, brand_palette, reminder_emails,
                         reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
-                        stripe_customer_id, subscription_id, sidebar_collapsed`;
+                        stripe_customer_id, subscription_id, sidebar_collapsed, nav_prefs`;
 
 /**
  * @param {string} id - users.id (UUID).
@@ -156,6 +156,20 @@ const updateSidebar = async (id, collapsed) => {
 };
 
 /**
+ * Saves a person's menu choices (already cleaned by validateNavPrefs); `{}` puts the menu back.
+ * @param {string} id
+ * @param {object} prefs
+ * @returns {Promise<Object|null>} The user (public columns), or null if missing.
+ */
+const updateNavPrefs = async (id, prefs) => {
+    const result = await db.query(`UPDATE users SET nav_prefs = $2 WHERE id = $1 RETURNING ${PUBLIC_COLUMNS};`, [
+        id,
+        JSON.stringify(prefs)
+    ]);
+    return result.rows[0] ?? null;
+};
+
+/**
  * Saves a planner's business name and brand palette (null = clients see their own palette).
  * Only planner accounts are updated.
  * @param {string} id
@@ -231,5 +245,6 @@ export {
     updateProfile,
     updateLanguage,
     updatePasswordHash,
-    updateSidebar
+    updateSidebar,
+    updateNavPrefs
 };

@@ -7,6 +7,7 @@
  * - forms marked [data-confirm] ask for confirmation before submitting
  * - buttons marked [data-copy] copy the value of the input they name
  * - the mobile navigation toggle
+ * - menu shortcuts: "g" then the key a person chose for a page in Settings > Menu ([data-nav-key])
  * - venue layout: drag pieces or move them with the arrow keys, saved with fetch
  * - seating chart drag and drop (it sets the guest's table picker and submits the same form)
  * - offline event day: registers /sw.js on signed-in pages, saves the event-day pages, shows the
@@ -411,6 +412,30 @@
             }).catch(function () {
                 // Offline: the change holds on this page and is not saved; nothing else to do.
             });
+        });
+    }
+
+    // Menu shortcuts: "g", then within a moment the page's key. Never while typing in a field, and
+    // never with Ctrl, Alt or Cmd held, so browser and screen-reader keys keep working.
+    const shortcuts = new Map();
+    document.querySelectorAll('a[data-nav-key]').forEach(function (link) {
+        shortcuts.set(link.getAttribute('data-nav-key'), link.href);
+    });
+    if (shortcuts.size > 0) {
+        const SHORTCUT_WINDOW_MS = 1500;
+        let armedAt = 0;
+        document.addEventListener('keydown', function (event) {
+            if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target.isContentEditable || (target.closest && target.closest('input, textarea, select'))) return;
+            const key = event.key.toLowerCase();
+            if (armedAt && Date.now() - armedAt < SHORTCUT_WINDOW_MS && shortcuts.has(key)) {
+                event.preventDefault();
+                armedAt = 0;
+                window.location.href = shortcuts.get(key);
+                return;
+            }
+            armedAt = key === 'g' ? Date.now() : 0;
         });
     }
 

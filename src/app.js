@@ -16,6 +16,7 @@ import { configureGoogle } from './services/google.js';
 import { UNSPLASH_IMAGE_HOSTS, isUnsplashConfigured } from './services/unsplash.js';
 import { ARTWORK_HOSTS as SPOTIFY_ARTWORK_HOSTS } from './services/spotify.js';
 import { resolveTheme } from './themes.js';
+import { buildNav, navContext } from './utils/nav.js';
 import { takeCelebration } from './utils/celebrate.js';
 import { assetUrl } from './utils/assets.js';
 import { findTaskBadge } from './models/checklist.js';
@@ -145,6 +146,9 @@ const createApp = (env = process.env) => {
         res.locals.features = { inspiration: isUnsplashConfigured() };
         // A function, because the wedding is only loaded later by the route's own middleware.
         res.locals.currentTheme = () => resolveTheme({ user: res.locals.user, wedding: res.locals.wedding });
+        // The main menu, arranged by the person's own choices (Settings > Menu); a function for the same reason.
+        res.locals.mainNav = () =>
+            buildNav({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals), currentPath: req.path });
         // Offline copies of pages show when they were saved (see public/sw.js).
         res.locals.renderedAt = new Date().toISOString();
         // Every rendered page names its wedding ("none" when signed out or without one). The

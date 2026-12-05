@@ -264,6 +264,13 @@
                 <button type="submit" class="btn btn-secondary"><%= t('action.save') %></button>
             </form>
         </section>
+        <% if (canArrangeMenu) { %>
+        <section class="card" aria-labelledby="menu-heading">
+            <h2 class="card-title" id="menu-heading"><%= t('navSettings.cardTitle') %></h2>
+            <p class="hint"><%= t('navSettings.cardText') %></p>
+            <p><a class="btn btn-secondary" href="/settings/navigation"><%= t('navSettings.link') %></a></p>
+        </section>
+        <% } %>
         <section class="card" aria-labelledby="appearance-heading">
             <h2 class="card-title" id="appearance-heading"><%= t('settings.appearance') %></h2>
             <p class="hint"><a href="/templates"><%= t('templates.manage') %></a></p>

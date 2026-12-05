@@ -1,0 +1,148 @@
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { navItemsFor } from '../../src/utils/nav.js';
+
+/** The menu form as a couple with a wedding gets it, every page shown in its default place. */
+const defaultForm = () => {
+    const items = navItemsFor({
+        hasWedding: true,
+        isPlanner: false,
+        isPlannerWedding: false,
+        canViewInvoices: false,
+        inspiration: false
+    });
+    const fields = {};
+    const counts = {};
+    for (const item of items) {
+        counts[item.group] = (counts[item.group] ?? 0) + 1;
+        Object.assign(fields, {
+            [`label_${item.id}`]: '',
+            [`group_${item.id}`]: item.group,
+            [`order_${item.id}`]: String(counts[item.group]),
+            [`show_${item.id}`]: 'on',
+            [`key_${item.id}`]: ''
+        });
+    }
+    Object.keys(counts).forEach((group, index) => {
+        fields[`group_order_${group}`] = String(index + 1);
+        fields[`group_label_${group}`] = '';
+    });
+    return fields;
+};
+
+/** The links of one menu group, in order, from a page's header. */
+const groupLinks = (html, groupName) => {
+    const start = html.indexOf(`<summary class="nav-group__label">${groupName}</summary>`);
+    if (start === -1) return null;
+    const end = html.indexOf('</ul>', start);
+    return [...html.slice(start, end).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]);
+};
+
+describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWithoutDb }, () => {
+    let app;
+    let couple;
+    const prefsOf = async (email) =>
+        (await app.pool.query('SELECT nav_prefs FROM users WHERE email = $1;', [email])).rows[0].nav_prefs;
+
+    before(async () => {
+        app = await startTestApp();
+        couple = await registeredClient(app.baseUrl, 'Ana', 'ana@example.com');
+    });
+    after(() => app?.close());
+
+    it('Settings links to the menu page, which lists each page with labelled controls', async () => {
+        assert.match((await couple.get('/settings')).body, /href="\/settings\/navigation"/);
+        const page = await couple.get('/settings/navigation');
+        assert.equal(page.status, 200);
+        assert.match(page.body, /<form method="post" action="\/settings\/navigation"/);
+        for (const field of ['label', 'group', 'order', 'show', 'pin', 'key']) {
+            assert.match(page.body, new RegExp(`<label[^>]* for="nav-${field}-checklist"`));
+            assert.match(page.body, new RegExp(`id="nav-${field}-checklist" name="${field}_checklist"`));
+        }
+        assert.match(page.body, /id="nav-group-label-money" name="group_label_money"/);
+        assert.doesNotMatch(page.body, /name="label_leads"/, 'a couple is not offered planner pages');
+    });
+
+    it('saved choices change the menu on every page', async () => {
+        const saved = await couple.post('/settings/navigation', {
+            ...defaultForm(),
+            label_checklist: 'To do',
+            show_gifts: null,
+            pin_budget: 'on',
+            key_checklist: 'C',
+            group_vendors: 'planning',
+            order_vendors: '0',
+            group_label_planning: 'Plan'
+        });
+        assert.equal(saved.status, 302);
+        assert.equal(saved.location, '/settings/navigation');
+        const prefs = await prefsOf('ana@example.com');
+        assert.deepEqual(prefs.hidden, ['gifts']);
+        assert.deepEqual(prefs.keys, { checklist: 'c' });
+
+        const html = (await couple.get('/guests')).body;
+        assert.ok(
+            html.indexOf('nav-group__label">Pinned') < html.indexOf('nav-group__label">Plan<'),
+            'pinned comes first'
+        );
+        assert.deepEqual(groupLinks(html, 'Pinned'), ['/budget']);
+        assert.deepEqual(groupLinks(html, 'Plan').slice(0, 2), ['/vendors', '/']);
+        assert.deepEqual(groupLinks(html, 'Money'), null, 'money is empty once budget is pinned and vendors moved');
+        assert.match(html, /<a href="\/checklist" data-nav-key="c">To do<\/a>/);
+        assert.doesNotMatch(html, /href="\/gifts"/);
+        assert.match((await couple.get('/gifts')).body, /href="\/gifts" aria-current="page"/, 'shown while on it');
+
+        const form = (await couple.get('/settings/navigation')).body;
+        assert.match(form, /name="label_checklist" value="To do"/);
+        assert.match(form, /id="nav-show-gifts" name="show_gifts"(?![^>]*checked)/);
+    });
+
+    it('a mistake shows the form again with what was typed, and saves nothing', async () => {
+        const before = await prefsOf('ana@example.com');
+        const response = await couple.post('/settings/navigation', {
+            ...defaultForm(),
+            key_budget: 'x',
+            key_vendors: 'x',
+            label_guests: 'People'
+        });
+        assert.equal(response.status, 400);
+        assert.match(response.body, /name="label_guests" value="People"/);
+        assert.match(response.body, /id="nav-key-vendors" name="key_vendors"[^>]*aria-invalid="true"/);
+        assert.deepEqual(await prefsOf('ana@example.com'), before);
+    });
+
+    it('the menu can be put back as it started', async () => {
+        const reset = await couple.post('/settings/navigation/reset', {});
+        assert.equal(reset.location, '/settings/navigation');
+        assert.deepEqual(await prefsOf('ana@example.com'), {});
+        const html = (await couple.get('/guests')).body;
+        assert.equal(groupLinks(html, 'Pinned'), null);
+        assert.deepEqual(groupLinks(html, 'Money'), ['/budget', '/vendors']);
+    });
+
+    it('in a wedding where the person is a vendor there is nothing to arrange, and nothing is offered', async () => {
+        const flo = await registeredClient(app.baseUrl, 'Flo', 'flo@example.com');
+        const { rows } = await app.pool.query(
+            `SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id WHERE u.email = 'ana@example.com';`
+        );
+        const weddingId = rows[0].wedding_id;
+        const vendor = await app.pool.query(
+            `INSERT INTO vendors (wedding_id, name, category, status) VALUES ($1, 'Bloom', 'Florist', 'Booked') RETURNING id;`,
+            [weddingId]
+        );
+        await app.pool.query(
+            `INSERT INTO wedding_members (wedding_id, user_id, role, vendor_id)
+             SELECT $1, id, 'vendor', $2 FROM users WHERE email = 'flo@example.com';`,
+            [weddingId, vendor.rows[0].id]
+        );
+        await flo.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+
+        const page = await flo.get('/settings/navigation');
+        assert.equal(page.status, 200);
+        assert.doesNotMatch(page.body, /name="label_budget"|name="label_guests"/);
+        assert.doesNotMatch(page.body, /action="\/settings\/navigation"/);
+        assert.match(page.body, /Nothing to arrange here/);
+        assert.doesNotMatch((await flo.get('/settings')).body, /href="\/settings\/navigation"/);
+    });
+});
