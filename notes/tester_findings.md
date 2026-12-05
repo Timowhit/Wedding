@@ -18,8 +18,8 @@ QA records for Forever Planner: the single place where findings are described an
 - **Steps (as reported):** enter an event beginning at 7:00 and ending at 9:00.
 - **Expected:** 7:00 AM to 9:00 AM on screen, in print and offline.
 - **Actual (as reported):** the timeline and printed schedule appeared to show 12:00 AM and 9:00 PM.
-- **Findings so far:** not reproduced. In Chrome a time typed without AM or PM stays empty and the form will not send, which may explain the recording. The related overnight problem is fixed (QA-001a in the archive). A manual check in Chromium set to Auckland time was reported once and is not repeated by any test in the repository.
-- **Test cases requested:** 7:00 AM to 9:00 AM; 7:00 PM to 9:00 PM; events crossing midnight (covered by `tests/integration/schedule.test.js`); different user time zones; offline versus online schedule; printed versus on-screen schedule (covered for overnight items only).
+- **Findings so far:** not reproduced. In Chrome a time typed without AM or PM stays empty and the form will not send, which may explain the recording. The related overnight problem is fixed (QA-001a in the archive). On 2026-12-05 it was tried again in Chromium (typed with and without AM or PM) and through the server, and not reproduced. `tests/integration/schedule.test.js` now checks 7:00 to 9:00 AM and 7:00 to 9:00 PM on the schedule, print view and day-of mode, in all four languages and with the server in three time zones. Offline copies are saved server pages, so they cannot differ.
+- **Test cases requested:** 7:00 AM to 9:00 AM and 7:00 PM to 9:00 PM (covered); events crossing midnight (covered); different time zones (covered for the server's zone; the browser's zone does not change server-rendered times); offline versus online (offline shows the saved server page); printed versus on-screen (covered). All in `tests/integration/schedule.test.js`.
 - **Question for the tester:** which browser or phone, and was the time typed or picked? (see [notes.md](notes.md) "Outstanding questions")
 - **Implementation task:** CLD-047.
 
