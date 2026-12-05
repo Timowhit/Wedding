@@ -1,0 +1,59 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'emergency.editHeading', subtitle: 'emergency.editSubtitle' }) %>
+    <section class="card" aria-labelledby="edit-heading">
+        <h2 class="card-title" id="edit-heading"><%= t('emergency.title') %></h2>
+        <%- include('partials/form-errors', { errors }) %>
+        <form method="post" action="/schedule/emergency" class="form-grid">
+            <%- include('partials/csrf-field') %>
+            <fieldset class="field field--wide emergency__fieldset">
+                <legend><%= t('emergency.venue') %></legend>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="em-venue-contact"><%= t('emergency.venueContact') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="em-venue-contact" name="venue_contact" maxlength="200" autocomplete="off" value="<%= values.venue_contact %>" <%- fieldState(errors, 'venue_contact') %>>
+                    </div>
+                    <div class="field">
+                        <label for="em-venue-phone"><%= t('emergency.phone') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="tel" id="em-venue-phone" name="venue_phone" maxlength="50" autocomplete="off" value="<%= values.venue_phone %>" <%- fieldState(errors, 'venue_phone') %>>
+                    </div>
+                    <div class="field field--wide">
+                        <label for="em-venue-address"><%= t('field.address') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="em-venue-address" name="venue_address" maxlength="300" autocomplete="off" value="<%= values.venue_address %>" <%- fieldState(errors, 'venue_address') %>>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="field field--wide emergency__fieldset">
+                <legend><%= t('emergency.hospital') %></legend>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="em-hospital-name"><%= t('emergency.hospitalName') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="em-hospital-name" name="hospital_name" maxlength="200" autocomplete="off" value="<%= values.hospital_name %>" <%- fieldState(errors, 'hospital_name') %>>
+                    </div>
+                    <div class="field">
+                        <label for="em-hospital-phone"><%= t('emergency.phone') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="tel" id="em-hospital-phone" name="hospital_phone" maxlength="50" autocomplete="off" value="<%= values.hospital_phone %>" <%- fieldState(errors, 'hospital_phone') %>>
+                    </div>
+                    <div class="field field--wide">
+                        <label for="em-hospital-address"><%= t('field.address') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <input type="text" id="em-hospital-address" name="hospital_address" maxlength="300" autocomplete="off" value="<%= values.hospital_address %>" <%- fieldState(errors, 'hospital_address') %>>
+                    </div>
+                </div>
+            </fieldset>
+            <div class="field field--wide">
+                <label for="em-notes"><%= t('emergency.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
+                <p class="hint" id="em-notes-hint"><%= t('emergency.notesHint') %></p>
+                <textarea id="em-notes" name="notes" rows="3" maxlength="2000" <%- fieldState(errors, 'notes', 'form-errors', 'em-notes-hint') %>><%= values.notes %></textarea>
+            </div>
+            <p class="hint field--wide"><%= t('emergency.vendorsHint') %></p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+                <a class="btn btn-ghost" href="/schedule/day"><%= t('action.cancel') %></a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

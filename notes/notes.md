@@ -12,10 +12,10 @@ Requests the owner has made or accepted that are not finished. Each one is track
 | ------------------------------------------------------------------------- | -------------------------------------- |
 | Floor plan export or print; check the layout on larger venues             | REQ-001 (P2)                           |
 | Email integration (Gmail, Outlook) tied to the right wedding              | REQ-002 (P2)                           |
-| Event-day mode additions: setup and teardown lists, emergency info        | REQ-005 (P1)                           |
+| Event-day mode additions: setup and teardown lists, last-minute changes   | REQ-005 (P1)                           |
 | Signup page copy: button text, what the 40% discount applies to, no card  | REQ-006                                |
 | Two-way Google and Outlook calendar sync                                  | CLD-022, CLD-023 (P1)                  |
-| Offline ticks on day-of mode                                              | CLD-015 (P1)                           |
+| Day-of ticks: an online tick that fails; keep the tap time                | CLD-050 (P1), CLD-051 (P2)             |
 | Delete your own account and change your account email                     | CLD-029, CLD-030                       |
 | Agency plan features: several planner accounts, team workload             | CLD-018                                |
 | Invoice extras: online card payment, email, taxes, discounts, currencies  | CLD-033, CLD-034, CLD-035              |
@@ -108,22 +108,22 @@ Still shape future work. Most recent first within each group.
 - **Owner decisions** gate SHR-002 (invoice permissions and plan feature), SHR-003 (what the client portal still lacks) and SHR-005 (founding program terms, trial length).
 - **Owner manual checks** (ENG-002, ENG-005, ENG-006) can send new defects back as QA findings.
 - **Agency plan features (CLD-018)** should be designed with the planner-account and shared-client-wedding model before more Agency pricing claims are made on the landing page.
-- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks), then REQ-005.
+- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks, archived 2026-12-05), then REQ-005.
 
 The advisor's development priorities, with where each stands:
 
-| Priority | Item                                   | Status and task                                     |
-| -------- | -------------------------------------- | --------------------------------------------------- |
-| P0       | Verify timeline time calculations      | In progress: CLD-047, QA-001                        |
-| P0       | Test organization and role permissions | In progress: CLD-046, QA-003                        |
-| P0       | Subscription and billing               | Built: REQ-064                                      |
-| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063                             |
-| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067                             |
-| P1       | Google Calendar integration            | One-way built (REQ-065); two-way open: CLD-022      |
-| P1       | Offline event-day improvements         | Day-of mode built (REQ-056); offline ticks: CLD-015 |
-| P2       | Email integration                      | Not started: REQ-002                                |
-| P2       | Floor plan exports                     | Not started: REQ-001                                |
-| P2       | Advanced automation                    | Deferred: REQ-003                                   |
+| Priority | Item                                   | Status and task                                 |
+| -------- | -------------------------------------- | ----------------------------------------------- |
+| P0       | Verify timeline time calculations      | In progress: CLD-047, QA-001                    |
+| P0       | Test organization and role permissions | In progress: CLD-046, QA-003                    |
+| P0       | Subscription and billing               | Built: REQ-064                                  |
+| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063                         |
+| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067                         |
+| P1       | Google Calendar integration            | One-way built (REQ-065); two-way open: CLD-022  |
+| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015; open: REQ-005, CLD-050 |
+| P2       | Email integration                      | Not started: REQ-002                            |
+| P2       | Floor plan exports                     | Not started: REQ-001                            |
+| P2       | Advanced automation                    | Deferred: REQ-003                               |
 
 ## 6. Outstanding questions and follow-ups
 

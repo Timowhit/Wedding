@@ -1,0 +1,51 @@
+<%# Emergency information for the event day: venue contact, nearest hospital, notes and booked
+    vendors' phones. Saved for offline with the page that includes it. Expects emergency (row or
+    null), emergencyVendors and an optional `open`. %>
+<% const info = locals.emergency || {}; %>
+<% const vendorPhones = locals.emergencyVendors || []; %>
+<% const tel = (phone) => `tel:${phone.replace(/[^\d+]/g, '')}`; %>
+<% const hasVenue = info.venue_contact || info.venue_phone || info.venue_address; %>
+<% const hasHospital = info.hospital_name || info.hospital_phone || info.hospital_address; %>
+<% const hasAny = hasVenue || hasHospital || info.notes || vendorPhones.length > 0; %>
+<% if (hasAny || canEdit) { %>
+    <details class="card emergency"<%= locals.open ? ' open' : '' %>>
+        <summary class="emergency__summary"><span aria-hidden="true">🚑</span> <%= t('emergency.title') %></summary>
+        <% if (!hasAny) { %>
+            <p class="hint"><%= t('emergency.empty') %></p>
+        <% } else { %>
+            <dl class="emergency__list">
+                <% if (hasVenue) { %>
+                    <dt><%= t('emergency.venue') %></dt>
+                    <dd>
+                        <% if (info.venue_contact) { %><span><%= info.venue_contact %></span><% } %>
+                        <% if (info.venue_phone) { %><a class="emergency__phone" href="<%= tel(info.venue_phone) %>"><%= info.venue_phone %></a><% } %>
+                        <% if (info.venue_address) { %><span class="emergency__address"><%= info.venue_address %></span><% } %>
+                    </dd>
+                <% } %>
+                <% if (hasHospital) { %>
+                    <dt><%= t('emergency.hospital') %></dt>
+                    <dd>
+                        <% if (info.hospital_name) { %><span><%= info.hospital_name %></span><% } %>
+                        <% if (info.hospital_phone) { %><a class="emergency__phone" href="<%= tel(info.hospital_phone) %>"><%= info.hospital_phone %></a><% } %>
+                        <% if (info.hospital_address) { %><span class="emergency__address"><%= info.hospital_address %></span><% } %>
+                    </dd>
+                <% } %>
+                <% if (info.notes) { %>
+                    <dt><%= t('emergency.notes') %></dt>
+                    <dd class="preserve-lines"><%= info.notes %></dd>
+                <% } %>
+                <% if (vendorPhones.length > 0) { %>
+                    <dt><%= t('emergency.vendors') %></dt>
+                    <dd>
+                        <ul class="emergency__vendors">
+                            <% vendorPhones.forEach((vendor) => { %>
+                                <li><%= vendor.name %> <span class="tag"><%= t(`vendorCategory.${vendor.category}`) %></span> <a class="emergency__phone" href="<%= tel(vendor.phone) %>"><%= vendor.phone %></a></li>
+                            <% }); %>
+                        </ul>
+                    </dd>
+                <% } %>
+            </dl>
+        <% } %>
+        <% if (canEdit) { %><p class="print-hide"><a href="/schedule/emergency"><%= t(hasVenue || hasHospital || info.notes ? 'emergency.edit' : 'emergency.add') %></a></p><% } %>
+    </details>
+<% } %>

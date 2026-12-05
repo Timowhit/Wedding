@@ -11,7 +11,8 @@
  * - venue layout: drag pieces or move them with the arrow keys, saved with fetch
  * - seating chart drag and drop (it sets the guest's table picker and submits the same form)
  * - offline event day: registers /sw.js on signed-in pages, saves the event-day pages, shows the
- *   offline banner (see public/sw.js)
+ *   offline banner (see public/sw.js), and keeps day-of ticks made offline to send them later
+ *   (helpers in public/js/tick-queue.js)
  * Loaded as an external file because the Content-Security-Policy forbids inline scripts.
  */
 (function () {
@@ -651,9 +652,27 @@
     window.addEventListener('online', showBanner);
     window.addEventListener('offline', showBanner);
 
+    // Day-of ticks can be kept on this device while offline and sent later (see below), so their
+    // forms stay usable; every other form on a saved copy or offline is switched off.
+    const tickQueue = window.FPTickQueue;
+    const weddingId = body.getAttribute('data-wedding');
+    const storage = (() => {
+        try {
+            return window.localStorage;
+        } catch {
+            return null; // storage blocked (private mode in some browsers): ticks need a connection
+        }
+    })();
+    const canQueueTicks = Boolean(
+        tickQueue && storage && weddingId && body.hasAttribute('data-offline') && window.fetch
+    );
+
     // A form on a saved copy would act on an old page (and offline it cannot be sent at all).
-    const connectionForms = document.querySelectorAll('[data-needs-connection]');
+    const connectionForms = Array.from(document.querySelectorAll('[data-needs-connection]')).filter(
+        (form) => !(canQueueTicks && form.hasAttribute('data-offline-queue'))
+    );
     const connectionHint = document.querySelector('[data-connection-hint]');
+    if (connectionHint && canQueueTicks) connectionHint.textContent = connectionHint.getAttribute('data-queue-text');
     const updateConnectionForms = () => {
         const blocked = isSavedCopy || !navigator.onLine;
         connectionForms.forEach((form) => {
@@ -668,9 +687,250 @@
         window.addEventListener('online', updateConnectionForms);
         window.addEventListener('offline', updateConnectionForms);
     }
+    if (connectionHint && canQueueTicks) {
+        const updateHint = () => connectionHint.classList.toggle('notice', isSavedCopy || !navigator.onLine);
+        updateHint();
+        window.addEventListener('online', updateHint);
+        window.addEventListener('offline', updateHint);
+    }
 
-    // Right after sign-out: nothing saved for offline stays on this device for the next person.
+    // Offline day-of ticks ----------------------------------------------------------------------
+    // Without a connection (or on a saved copy), a tick is kept in this device's storage and shown
+    // as "waiting to send". On any signed-in page of the same wedding with a connection, the queue
+    // is sent through the same form route a tick uses online, with a fresh form token. The server
+    // treats a tick as "set to done/not done", so sending one twice changes nothing.
+    if (canQueueTicks) {
+        const KEY = tickQueue.queueKey(weddingId);
+        const RETRY_MS = 30000;
+        const SENT_NOTE = 'fp-dayof-sent';
+        const readQueue = () => tickQueue.parseQueue(storage.getItem(KEY), Date.now());
+        const writeQueue = (queue) => {
+            try {
+                if (Object.keys(queue).length === 0) storage.removeItem(KEY);
+                else storage.setItem(KEY, JSON.stringify(queue));
+                return true;
+            } catch {
+                return false; // storage full or blocked
+            }
+        };
+
+        const list = document.querySelector('[data-dayof-list]');
+        const progress = document.querySelector('[data-dayof-progress]');
+        const queueStatus = document.querySelector('[data-dayof-queue-status]');
+        const rows = list ? Array.from(list.querySelectorAll('li[data-item-id]')) : [];
+        // What the server last said about each item (the page as rendered).
+        const pageState = rows.map((row) => ({
+            id: row.getAttribute('data-item-id'),
+            done: row.classList.contains('dayof__item--done')
+        }));
+
+        let said = '';
+        const say = (key, count) => {
+            if (!queueStatus) return;
+            said = key;
+            const one = queueStatus.getAttribute(`data-${key}-one`);
+            const text = count === 1 && one ? one : queueStatus.getAttribute(`data-${key}`) || '';
+            queueStatus.textContent = text.replace('{count}', String(count));
+            queueStatus.hidden = text === '';
+        };
+
+        // The Done chip comes before "Waiting to send", as the server renders it; each chip keeps
+        // the one space before it, so ticking back and forth leaves no stray gaps.
+        const tagIn = (title, className, text) => {
+            let tag = title.querySelector(`.${className}`);
+            if (!text) {
+                if (tag) {
+                    const gap = tag.previousSibling;
+                    if (gap && gap.nodeType === Node.TEXT_NODE && gap.textContent.trim() === '') gap.remove();
+                    tag.remove();
+                }
+                return;
+            }
+            if (!tag) {
+                tag = document.createElement('span');
+                tag.className = `tag ${className}`;
+                const pending = className === 'tag--done' ? title.querySelector('.tag--pending') : null;
+                const gap = document.createTextNode(' ');
+                if (pending) {
+                    const pendingGap = pending.previousSibling;
+                    const before = pendingGap && pendingGap.nodeType === Node.TEXT_NODE ? pendingGap : pending;
+                    title.insertBefore(gap, before);
+                    title.insertBefore(tag, before);
+                } else title.append(gap, tag);
+            }
+            tag.textContent = text;
+        };
+
+        /** Shows the list as the page plus the ticks waiting on this device. */
+        const render = () => {
+            if (!list) return;
+            const view = tickQueue.applyQueue(pageState, readQueue());
+            view.items.forEach((item, index) => {
+                const row = rows[index];
+                const name = row.getAttribute('data-title') || '';
+                const isNext = item.id === view.nextId;
+                row.classList.toggle('dayof__item--done', item.done);
+                row.classList.toggle('dayof__item--next', isNext);
+                if (isNext) row.setAttribute('aria-current', 'step');
+                else row.removeAttribute('aria-current');
+                const bodyEl = row.querySelector('.dayof__body');
+                let badge = row.querySelector('.dayof__badge');
+                if (isNext && !badge && bodyEl) {
+                    badge = document.createElement('p');
+                    badge.className = 'dayof__badge';
+                    badge.textContent = list.getAttribute('data-next');
+                    bodyEl.prepend(badge);
+                } else if (!isNext && badge) badge.remove();
+                const title = row.querySelector('.dayof__title');
+                if (title) {
+                    tagIn(title, 'tag--done', item.done ? list.getAttribute('data-done') : '');
+                    tagIn(title, 'tag--pending', item.pending ? list.getAttribute('data-pending') : '');
+                }
+                const form = row.querySelector('form[data-offline-queue]');
+                if (form) {
+                    form.querySelector('input[name="done"]').value = item.done ? '0' : '1';
+                    const button = form.querySelector('button[type="submit"]');
+                    const label = item.done ? 'undo' : 'mark-done';
+                    button.textContent = list.getAttribute(`data-${label}`);
+                    button.setAttribute(
+                        'aria-label',
+                        (list.getAttribute(`data-${label}-named`) || '').replace('{name}', name)
+                    );
+                    button.classList.toggle('btn-primary', !item.done);
+                    button.classList.toggle('btn-ghost', item.done);
+                }
+            });
+            if (progress) {
+                progress.textContent = (progress.getAttribute('data-dayof-progress') || '')
+                    .replace('{done}', String(view.doneCount))
+                    .replace('{total}', String(view.items.length));
+                if (!view.nextId) {
+                    const strong = document.createElement('strong');
+                    strong.textContent = progress.getAttribute('data-all-done');
+                    progress.append(' · ', strong);
+                }
+            }
+            const waiting = Object.keys(readQueue()).length;
+            // "Sign in again" stays until a send works: it is the one thing that unblocks the queue.
+            if (waiting > 0 && said !== 'sign-in') say('queued', waiting);
+            else if (said === 'queued') say('none', 0); // no such text: hides the status
+        };
+
+        let sending = false;
+        /** Sends the waiting ticks. Resolves with how many were sent. */
+        const send = async () => {
+            if (sending || !navigator.onLine) return 0;
+            const queue = readQueue();
+            const ids = Object.keys(queue);
+            if (ids.length === 0) return 0;
+            sending = true;
+            const handled = [];
+            let sent = 0;
+            let refused = 0;
+            try {
+                // A fresh page gives a current form token, and shows the session and wedding are
+                // still the ones the ticks were made in.
+                const page = await fetch('/schedule/day?updated=1', {
+                    credentials: 'same-origin',
+                    headers: { 'X-FP-Background': '1' }
+                });
+                if (tickQueue.outcomeOf(page) === 'signIn') {
+                    say('sign-in', ids.length);
+                    return 0;
+                }
+                if (!page.ok || page.headers.get('X-FP-Wedding') !== weddingId) return 0;
+                const token = tickQueue.csrfFrom(await page.text());
+                for (const id of ids) {
+                    const entry = queue[id];
+                    let outcome = 'refused';
+                    if (token) {
+                        const form = new URLSearchParams({ _csrf: token, done: entry.done ? '1' : '0' });
+                        const response = await fetch(`/schedule/${id}/done`, {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'X-FP-Background': '1' },
+                            body: form
+                        });
+                        outcome = tickQueue.outcomeOf(response);
+                    }
+                    if (outcome === 'signIn') {
+                        say('sign-in', ids.length - handled.length);
+                        break;
+                    }
+                    if (outcome === 'retry') break;
+                    handled.push({ id, at: entry.at });
+                    if (outcome === 'sent') sent += 1;
+                    else refused += 1;
+                }
+            } catch {
+                // Still no real connection (venue Wi-Fi without internet): try again later.
+            } finally {
+                writeQueue(tickQueue.removeHandled(readQueue(), handled));
+                sending = false;
+            }
+            if (refused > 0) say('refused', refused);
+            return sent;
+        };
+
+        const sendAndRefresh = () =>
+            send().then((sent) => {
+                if (sent === 0) {
+                    if (list) render(); // refused ticks lose their "waiting to send" tag
+                    return;
+                }
+                if (list) {
+                    // Show the server's list now (with anyone else's ticks), saying what was sent.
+                    try {
+                        window.sessionStorage.setItem(SENT_NOTE, String(sent));
+                    } catch {
+                        // No note then; the list itself shows the ticks.
+                    }
+                    window.location.replace('/schedule/day?updated=1');
+                }
+            });
+
+        if (list) {
+            const sentBefore = (() => {
+                try {
+                    const note = window.sessionStorage.getItem(SENT_NOTE);
+                    window.sessionStorage.removeItem(SENT_NOTE);
+                    return Number(note) || 0;
+                } catch {
+                    return 0;
+                }
+            })();
+            if (sentBefore > 0) say('sent', sentBefore);
+            if (Object.keys(readQueue()).length > 0) render();
+            list.addEventListener('submit', (event) => {
+                const form = event.target.closest('form[data-offline-queue]');
+                // With a connection on a fresh page, the form is sent as usual.
+                if (!form || (navigator.onLine && !isSavedCopy)) return;
+                const row = form.closest('li[data-item-id]');
+                const done = form.querySelector('input[name="done"]').value === '1';
+                if (!writeQueue(tickQueue.addTick(readQueue(), row.getAttribute('data-item-id'), done, Date.now())))
+                    return; // could not keep it: let the form go, and the offline page explain
+                event.preventDefault();
+                render();
+                sendAndRefresh();
+            });
+        }
+        sendAndRefresh();
+        window.addEventListener('online', sendAndRefresh);
+        window.setInterval(() => {
+            if (Object.keys(readQueue()).length > 0) sendAndRefresh();
+        }, RETRY_MS);
+    }
+
+    // Right after sign-out: nothing saved for offline stays on this device for the next person,
+    // including day-of ticks that were never sent (they would be sent as whoever signs in next).
     if (body.hasAttribute('data-signed-out')) {
+        try {
+            Object.keys(window.localStorage)
+                .filter((key) => key.startsWith('fp-dayof-queue:'))
+                .forEach((key) => window.localStorage.removeItem(key));
+        } catch {
+            // Storage blocked: nothing was kept either.
+        }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker
                 .getRegistrations()

@@ -5111,3 +5111,81 @@ body.is-layout-dragging * {
     flex-wrap: wrap;
     gap: var(--space-2);
 }
+
+/* Day-of: ticks kept on this device until there is a connection, and the emergency card -------- */
+
+.tag--pending {
+    background: var(--warning-soft);
+    color: var(--text);
+}
+
+.emergency {
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+}
+
+.emergency__summary {
+    min-height: var(--target);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.emergency__list {
+    display: grid;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-3) 0;
+}
+
+.emergency__list dt {
+    margin-top: var(--space-2);
+    font-weight: 600;
+}
+
+.emergency__list dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.emergency__list dd.preserve-lines {
+    display: block;
+}
+
+.emergency__phone {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: 600;
+}
+
+.emergency__address {
+    flex-basis: 100%;
+    color: var(--text-muted);
+}
+
+.emergency__vendors {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.emergency__fieldset {
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.emergency__fieldset legend {
+    padding: 0 var(--space-1);
+    font-weight: 600;
+}

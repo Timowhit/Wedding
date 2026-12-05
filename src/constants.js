@@ -304,6 +304,7 @@ const ACTIVITY_SECTIONS = Object.freeze({
     invoices: 'nav.invoices',
     dashboard: 'nav.dashboard',
     dayof: 'nav.schedule',
+    emergency: 'nav.schedule',
     decisions: 'nav.decisions',
     fields: 'nav.fields',
     files: 'nav.files',

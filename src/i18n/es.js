@@ -1045,6 +1045,40 @@ export default {
     'dayof.confirmReset': 'Sí, borrar todas las marcas (p. ej., después del ensayo)',
     'dayof.resetNeedsConfirm': 'marca la casilla para confirmar.',
     'dayof.cleared': 'Se borraron todas las marcas.',
+    'dayof.queueHint':
+        'Guardada para usar sin conexión. Lo que marques sin conexión se guarda en este teléfono y se envía cuando vuelva la conexión.',
+    'dayof.pending': 'Pendiente de enviar',
+    'dayof.queuedOne': '1 marca está esperando en este teléfono y se enviará cuando vuelva la conexión.',
+    'dayof.queued': '{count} marcas están esperando en este teléfono y se enviarán cuando vuelva la conexión.',
+    'dayof.sentOne': 'Se envió la marca hecha sin conexión.',
+    'dayof.sent': 'Se enviaron {count} marcas hechas sin conexión.',
+    'dayof.queueSignIn':
+        'Vuelve a iniciar sesión para enviar las marcas que esperan en este teléfono. Se guardan hasta entonces.',
+    'dayof.refusedOne':
+        '1 marca hecha sin conexión no se pudo guardar: el elemento se eliminó o ya no puedes cambiar este cronograma.',
+    'dayof.refused':
+        '{count} marcas hechas sin conexión no se pudieron guardar: los elementos se eliminaron o ya no puedes cambiar este cronograma.',
+    'validation.phone': 'Ingresa un número de teléfono solo con dígitos, espacios y + ( ) -.',
+    'emergency.title': 'Información de emergencia',
+    'emergency.editTitle': 'Información de emergencia',
+    'emergency.editHeading': 'Información de *emergencia*',
+    'emergency.editSubtitle':
+        'Se muestra en el modo del gran día y en el cronograma, y se guarda con ellos para usar sin conexión.',
+    'emergency.venue': 'Lugar',
+    'emergency.venueContact': 'Contacto del lugar ese día',
+    'emergency.phone': 'Teléfono',
+    'emergency.hospital': 'Hospital más cercano',
+    'emergency.hospitalName': 'Nombre del hospital',
+    'emergency.notes': 'Otras notas de emergencia',
+    'emergency.notesHint':
+        'Por ejemplo, el número de emergencias local, dónde está el botiquín o quién tiene las llaves.',
+    'emergency.vendors': 'Proveedores contratados',
+    'emergency.vendorsHint':
+        'Los proveedores contratados con número de teléfono aparecen en la tarjeta automáticamente.',
+    'emergency.empty': 'Aún no hay información de emergencia.',
+    'emergency.edit': 'Editar la información de emergencia',
+    'emergency.add': 'Agrega el contacto del lugar y el hospital más cercano',
+    'emergency.saved': 'Información de emergencia guardada.',
     'schedule.endTooLate':
         'Una hora de fin anterior al inicio es del día siguiente, hasta 12 horas después del inicio.',
     'schedule.nextDay': 'al día siguiente',

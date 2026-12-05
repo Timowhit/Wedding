@@ -1,3 +1,4 @@
+import { loadEmergencyCard } from './emergency.js';
 import { findVendors } from '../models/vendors.js';
 import { findRooms } from '../models/layout.js';
 import {
@@ -29,11 +30,12 @@ const EMPTY_ITEM = {
 const toFormValues = (item) => Object.fromEntries(Object.keys(EMPTY_ITEM).map((field) => [field, item[field] ?? '']));
 
 const renderSchedule = async (req, res, { status = 200, itemForm, templateForm } = {}) => {
-    const [items, vendors, templates, rooms] = await Promise.all([
+    const [items, vendors, templates, rooms, card] = await Promise.all([
         findScheduleItems(req.wedding.id),
         findVendors(req.wedding.id),
         findTemplates(req.session.user.id, 'schedule'),
-        findRooms(req.wedding.id)
+        findRooms(req.wedding.id),
+        loadEmergencyCard(req)
     ]);
     const print = req.query.print === '1';
     // The printable version is black and white unless colour is asked for, on a white page.
@@ -45,6 +47,7 @@ const renderSchedule = async (req, res, { status = 200, itemForm, templateForm }
         print,
         colour,
         items,
+        ...card,
         // "Save for offline" saves /layout; the other rooms are listed so they are saved too.
         offlineRooms: rooms.slice(1).map((room) => `/layout?room=${room.id}`),
         vendors,
@@ -111,12 +114,13 @@ const DAY_OF_FRESH = 'updated=1';
 
 /** GET /schedule/day: the schedule as a big-button checklist for the day itself. */
 const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
-    const items = await findScheduleItems(req.wedding.id);
+    const [items, card] = await Promise.all([findScheduleItems(req.wedding.id), loadEmergencyCard(req)]);
     const next = items.find((item) => !item.done_at) ?? null;
     res.status(status).render('day-of', {
         resetErrors,
         title: req.t('dayof.title'),
         items,
+        ...card,
         nextId: next?.id ?? null,
         doneCount: items.filter((item) => item.done_at).length
     });
