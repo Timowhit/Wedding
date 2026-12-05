@@ -918,10 +918,10 @@
                 const item = itemOf(handle);
                 if (!item) return;
                 event.preventDefault();
-                handle.setPointerCapture(event.pointerId);
                 drag = {
                     item: item,
                     handle: handle,
+                    pointerId: event.pointerId,
                     isSection: item.matches('[data-settings-section]'),
                     home: { parent: item.parentNode, next: item.nextElementSibling },
                     startX: event.clientX,
@@ -929,28 +929,28 @@
                     moved: false
                 };
             });
-            handle.addEventListener('pointermove', function (event) {
-                if (!drag || drag.handle !== handle) return;
-                if (!drag.moved) {
-                    const DRAG_THRESHOLD_PX = 4;
-                    if (
-                        Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) <
-                        DRAG_THRESHOLD_PX
-                    )
-                        return;
-                    drag.moved = true;
-                    drag.item.classList.add('is-dragging');
-                    document.body.classList.add('is-layout-dragging');
-                }
-                if (drag.isSection) placeSection(drag.item, event.clientY);
-                else placeCard(drag.item, event.clientX, event.clientY);
-            });
-            handle.addEventListener('pointerup', function () {
-                if (drag && drag.handle === handle) endDrag(false);
-            });
-            handle.addEventListener('pointercancel', function () {
-                if (drag && drag.handle === handle) endDrag(true);
-            });
+        });
+        // Followed on the document, not the handle: the handle moves with its card or section, and
+        // a browser drops pointer capture from an element taken out of the page, which would leave
+        // the drag stuck after its first move.
+        document.addEventListener('pointermove', function (event) {
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            if (!drag.moved) {
+                const DRAG_THRESHOLD_PX = 4;
+                if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) < DRAG_THRESHOLD_PX)
+                    return;
+                drag.moved = true;
+                drag.item.classList.add('is-dragging');
+                document.body.classList.add('is-layout-dragging');
+            }
+            if (drag.isSection) placeSection(drag.item, event.clientY);
+            else placeCard(drag.item, event.clientX, event.clientY);
+        });
+        document.addEventListener('pointerup', function (event) {
+            if (drag && event.pointerId === drag.pointerId) endDrag(false);
+        });
+        document.addEventListener('pointercancel', function (event) {
+            if (drag && event.pointerId === drag.pointerId) endDrag(true);
         });
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && drag) endDrag(true);

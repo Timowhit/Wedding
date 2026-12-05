@@ -79,10 +79,6 @@ const themeSource = (user, wedding) => {
     return shown.palette === personal.palette && shown.colors === personal.colors ? 'personal' : 'brand';
 };
 
-/**
- * Renders the settings page. Every form on the page can be re-rendered with its own errors;
- * `forms` holds the values/errors for each one.
- */
 /** Which card each form on the page belongs to, so a mistake in it opens that card's section. */
 const FORM_CARDS = Object.freeze({
     wedding: 'details',
@@ -99,6 +95,8 @@ const FORM_CARDS = Object.freeze({
 /**
  * The Settings cards this person can use here, in no particular order (the page and the arrange
  * form show only these). Mirrors who may use each card's forms; the routes still enforce it.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
  * @returns {string[]}
  */
 const availableCards = (req, res) => {
@@ -135,6 +133,10 @@ const layoutFormValues = (layout) => ({
     )
 });
 
+/**
+ * Renders the settings page. Every form on the page can be re-rendered with its own errors;
+ * `forms` holds the values/errors for each one.
+ */
 const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     // A planner may have no wedding yet; then only the account sections are shown.
     const wedding = req.wedding;

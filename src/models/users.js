@@ -142,12 +142,6 @@ const updateAppearance = async (id, { palette, mode, colors }) => {
 };
 
 /**
- * Saves a person's menu choices (already cleaned by validateNavPrefs); `{}` puts the menu back.
- * @param {string} id
- * @param {object} prefs
- * @returns {Promise<Object|null>} The user (public columns), or null if missing.
- */
-/**
  * A person's arrangement of the Settings page (raw; clean it with normaliseSettingsLayout).
  * Read only by the Settings page, so it is not part of the session user.
  * @param {string} id
@@ -169,6 +163,12 @@ const updateSettingsLayout = async (id, layout) => {
     await db.query('UPDATE users SET settings_layout = $2 WHERE id = $1;', [id, layout]);
 };
 
+/**
+ * Saves a person's menu choices (already cleaned by validateNavPrefs); `{}` puts the menu back.
+ * @param {string} id
+ * @param {object} prefs
+ * @returns {Promise<Object|null>} The user (public columns), or null if missing.
+ */
 const updateNavPrefs = async (id, prefs) => {
     const result = await db.query(`UPDATE users SET nav_prefs = $2 WHERE id = $1 RETURNING ${PUBLIC_COLUMNS};`, [
         id,
