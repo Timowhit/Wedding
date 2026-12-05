@@ -415,6 +415,22 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Original text:** "sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it."
 - **Mapping:** minimized menu is REQ-071; delete or leave is REQ-072; categorized, foldable settings is REQ-074; add and remove groups is REQ-073.
 
+#### CLD-015: Day-of mode keeps ticks made offline and sends them when the connection is back
+
+- **Source:** `actions.md` (origin PR #37); the advisor's event-day work order in `notes.md`. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-abfcaz`, pending merge).
+- **Objective:** On day-of mode, ticking an item off (or undoing it) works without a connection and is saved once the connection is back.
+- **Implementation:** `public/js/tick-queue.js` (pure helpers: per-wedding queue in `localStorage` holding only item ids, true/false and a time; latest choice per item wins; entries older than two days are dropped); "Offline day-of ticks" in `public/js/app.js` (offline or on a saved copy a tick is queued and shown as "Waiting to send"; on any signed-in page of the same wedding with a connection it loads `/schedule/day?updated=1` for a fresh form token, checks `X-FP-Wedding`, then posts each tick to the existing `/schedule/:id/done` route; reloads day-of mode and says how many were sent); sign-out clears unsent ticks; `public/sw.js` precaches the new script (`VERSION` v8). No server or schema change for the queue: the route already sets a state, so a repeated tick changes nothing.
+- **Behaviour decisions:** last write wins when someone else changed the same item meanwhile; an item deleted meanwhile, or a person who can no longer tick, drops the tick and says so; an expired session keeps the ticks and asks to sign in again. Without JavaScript or `localStorage`, ticking still needs a connection, as before.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 (all tests pass); `tests/unit/tick-queue.test.js`; "what the offline tick queue relies on" in `tests/integration/day-of.test.js`. Manual run in headless Chromium at 390 px with Playwright's offline mode: two ticks and an undo offline on a live page, a reload offline (saved copy kept the ticks), a third tick on the saved copy, then back online: all three reached the database, the activity log recorded them, the queue emptied and "3 ticks made offline were sent." showed; no console errors.
+- **Not verified:** a real phone with no signal (ENG-006). Follow-ups: CLD-052 (online tick that fails), CLD-053 (tap time).
+
+#### REQ-005 (part): Emergency information on the event day
+
+- **Source:** QA-006 ("emergency information"), REQ-005. **Owner:** Claude. **Final status:** Completed for this part; REQ-005 stays open for the rest. **Completed:** 2026-12-05 (branch `claude/project-thread-abfcaz`, pending merge).
+- **Implementation:** migration `044_emergency_info.sql` (one row per wedding); `src/models/emergency.js`, `src/validators/emergency.js` (all optional; phone numbers must be dialable), `src/controllers/emergency.js`; routes `GET`/`POST /schedule/emergency` (editor); `src/views/partials/emergency-card.ejs` on `/schedule/day` and `/schedule` (folded, open in print), so it is saved for offline with them. Booked vendors with a phone are listed automatically; a vendor member sees the venue and hospital but not other vendors' numbers. Saving is logged in the activity log (`emergency` section). All four languages.
+- **Verification evidence:** `tests/integration/emergency.test.js` (save, replace, validation keeps input, escaping, viewer, vendor, another wedding, signed out); `validateEmergencyInfo` in `tests/unit/validators.test.js`; the Chromium run above filled the form and saw the card offline.
+- **Not verified:** real phones, screen readers, and Spanish, French and Portuguese wording by a native speaker.
+
 ## 2. Resolved tester findings
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"

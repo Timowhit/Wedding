@@ -1,6 +1,6 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { registeredClient, skipWithoutDb, startTestApp, TestClient } from '../helpers/app.js';
 
 const textOf = (html) =>
     html
@@ -145,5 +145,46 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
         assert.equal((await outsider.post(`/schedule/${ceremony}/done`, { done: '1' })).status, 404);
         assert.equal(await doneAt(ceremony), null);
         assert.equal((await ana.post('/schedule/nope/done', { done: '1' })).status, 404);
+    });
+    describe('what the offline tick queue (public/js/tick-queue.js) relies on', () => {
+        it('tick forms are marked for the queue, with the words app.js needs to redraw the list', async () => {
+            const body = (await ana.get('/schedule/day')).body;
+            assert.match(body, /<form method="post" action="\/schedule\/[^"]+\/done"[^>]*data-offline-queue/);
+            assert.match(body, new RegExp(`data-item-id="${ceremony}"`));
+            assert.match(body, /data-dayof-list[^>]*data-pending="Waiting to send"/);
+            assert.match(body, /data-dayof-progress="\{done\} of \{total\} done"/);
+            assert.match(body, /data-queue-text="Saved for offline\./);
+            assert.match(body, /data-queued="\{count\} ticks are waiting/);
+            assert.match(body, /src="\/js\/tick-queue\.js\?v=[0-9a-f]+"/);
+            const viewerPage = (await viewer.get('/schedule/day')).body;
+            assert.doesNotMatch(viewerPage, /data-dayof-queue-status/, 'nothing to queue for a viewer');
+        });
+
+        it('the fresh page names its wedding and carries a form token for an editor, never a saved copy', async () => {
+            const page = await ana.get('/schedule/day?updated=1');
+            assert.equal(page.status, 200);
+            assert.equal(page.headers.get('x-fp-wedding'), weddingId);
+            assert.match(page.body, /name="_csrf" value="[0-9a-f]+"/);
+        });
+
+        it('a tick sent late, or twice, lands on day-of mode and changes nothing more', async () => {
+            await q(`UPDATE schedule_items SET done_at = NULL WHERE wedding_id = $1;`, [weddingId]);
+            const first = await ana.post(`/schedule/${dinner}/done`, { done: '1' });
+            const stamp = await doneAt(dinner);
+            const again = await ana.post(`/schedule/${dinner}/done`, { done: '1' });
+            assert.match(first.location, /^\/schedule\/day\?updated=1/);
+            assert.match(again.location, /^\/schedule\/day\?updated=1/);
+            assert.equal((await doneAt(dinner)).toISOString(), stamp.toISOString());
+            await ana.post(`/schedule/${dinner}/done`, { done: '0' });
+            await ana.post(`/schedule/${dinner}/done`, { done: '0' });
+            assert.equal(await doneAt(dinner), null);
+        });
+
+        it('signed out, the page sends people to sign in (the queue keeps its ticks)', async () => {
+            const anon = new TestClient(app.baseUrl);
+            const page = await anon.get('/schedule/day?updated=1');
+            assert.equal(page.status, 302);
+            assert.match(page.location, /^\/login/);
+        });
     });
 });

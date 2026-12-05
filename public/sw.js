@@ -5,15 +5,17 @@
  * - event-day pages (schedule, day-of mode, vendors, a vendor's page, /offline): network first; the last good
  *   copy is served when the network fails
  * - every other page: network only, with the offline page when the network fails
- * Only same-origin requests are handled; a form sent offline gets the offline page. Bump VERSION when what is cached changes meaning.
+ * Only same-origin requests are handled; a form sent offline gets the offline page. Day-of ticks are
+ * the exception: app.js keeps them on the device and sends them later (public/js/tick-queue.js), with
+ * fetch, which this worker leaves alone. Bump VERSION when what is cached changes meaning.
  */
 (function () {
     'use strict';
 
-    const VERSION = 'v7';
+    const VERSION = 'v8';
     const STATIC_CACHE = `fp-static-${VERSION}`;
     const PAGE_CACHE = `fp-pages-${VERSION}`;
-    const STATIC_PRECACHE = ['/css/main.css', '/css/themes.css', '/js/app.js'];
+    const STATIC_PRECACHE = ['/css/main.css', '/css/themes.css', '/js/tick-queue.js', '/js/app.js'];
     const OFFLINE_PAGE = '/offline';
     const WEDDING_KEY = '/__fp-wedding'; // which wedding the saved pages belong to
     const NETWORK_TIMEOUT_MS = 4000; // weak signal: show the saved copy instead of waiting

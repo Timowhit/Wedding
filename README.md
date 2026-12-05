@@ -263,6 +263,8 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/schedule`                                                    | Member                             | Event-day timeline (`?print=1` for the printable version)                                       |
 | GET    | `/schedule/day`                                                | Member and vendors                 | Day-of mode: big buttons, next item marked; vendors see details on their own items              |
 | POST   | `/schedule/:id/done`, `/schedule/day/reset`                    | Editor                             | Tick an item off (or back on) / clear every tick (with a confirmation box)                      |
+| GET    | `/schedule/emergency`                                          | Editor                             | Emergency information form: venue contact, nearest hospital, notes                              |
+| POST   | `/schedule/emergency`                                          | Editor                             | Save it; shown on day-of mode and the schedule (saved for offline)                              |
 | POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                             | Add, change or remove a schedule item                                                           |
 | GET    | `/hotels`                                                      | Member                             | Hotel room blocks and who stays where                                                           |
 | POST   | `/hotels`, `/hotels/:id/delete`                                | Editor                             | Add / delete a room block (its guests stay on the list)                                         |
@@ -478,6 +480,7 @@ Deleting a wedding cascades to its members, invites and (since migration 007) al
 - Each page carries `data-wedding`. When the active wedding changes, `app.js` asks the worker to drop the saved pages, so an offline copy is never another couple's day.
 - After sign-out, the sign-in page removes the saved pages and the worker (`data-signed-out`, handled in `app.js`). Not with `Clear-Site-Data`: browsers can hold the redirect while they clear their cache. Signed-in responses are `Cache-Control: private, no-store`, so Back after sign-out shows nothing private.
 - Bump `VERSION` in `sw.js` when what is cached changes meaning; old caches are deleted on activation.
+- Day-of ticks made offline (or on a saved copy) are kept in `localStorage`, one queue per wedding (`public/js/tick-queue.js`), shown as "Waiting to send", and posted to `/schedule/:id/done` from any signed-in page of that wedding once there is a connection, with a fresh form token. The route sets a state, so a repeated tick is harmless. Sign-out clears unsent ticks. Without JavaScript, ticking still needs a connection.
 
 ## Money rules (contracts and payments)
 

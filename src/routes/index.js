@@ -277,6 +277,7 @@ import {
     showColors
 } from '../controllers/colors.js';
 import { showOffline } from '../controllers/offline.js';
+import { processEmergency, showEmergency } from '../controllers/emergency.js';
 import { processUnsubscribe, showUnsubscribe } from '../controllers/reminders.js';
 import {
     processApplyTemplate,
@@ -458,6 +459,8 @@ router.get('/schedule', team, showSchedule);
 router.post('/schedule', editor, processNewItem);
 router.get('/schedule/day', team, showDayOf);
 router.post('/schedule/day/reset', editor, processResetDone);
+router.get('/schedule/emergency', editor, showEmergency);
+router.post('/schedule/emergency', editor, processEmergency);
 router.post('/schedule/:id/done', editor, processItemDone);
 router.post('/schedule/template', editor, processSaveTemplate('schedule'));
 router.post('/schedule/from-template', editor, processApplyTemplate('schedule'));
