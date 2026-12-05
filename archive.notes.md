@@ -1,0 +1,499 @@
+# Archive: completed and retired work
+
+Permanent historical record for Forever Planner. Active work lives in [actions.md](actions.md), requests and decisions in [notes.md](notes.md), open QA findings in [tester_findings.md](tester_findings.md), and standing instructions in [CLAUDE.md](CLAUDE.md).
+
+## How to read this file
+
+- **Owner**: who did the work. `Claude` built every item below unless stated; `Engineer` is the project owner.
+- **Completed** dates are the commit date of the pull request in this repository's Git history (`git log`). Pull requests #9, #11, #12 and #14 are not in the local history (it holds 54 commits), so their dates are "Not recorded".
+- **Evidence** is static: the route, model, validator, view or test named exists in the repository at commit `7a7ae6f`. **Tests were not executed during the audit that built this file** (no `node_modules`, no `TEST_DB_URL`; installing packages was out of scope). A test name is evidence that a check exists, not that it passed today.
+- Where the claim is visual or needs a person (translation quality, how a page looks, a deployed service), the record says so and the item is archived on the strength of the code and the original note only.
+- The original `notes.txt`, `tester_findings.txt` and `ACTIONS.md` are recoverable from Git at commit `7a7ae6f`.
+- New records are added at the end of their section. Never rewrite an existing record; add a note under it.
+
+## 1. Completed requests and features
+
+### Navigation, shell and look
+
+#### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
+- **Objective:** Dropdown groups (Planning, Money, Guests & venue, Event day, Planner), a styled wedding menu, the task badge just under the header, a −/+ pill on each questionnaire question, a one-line header on wide screens, and stylesheets that always match the page.
+- **Evidence:** `NAV_GROUPS` in `src/constants.js`; `tests/unit/nav.test.js`; `tests/unit/assets.test.js` (hashed asset URLs).
+- **Outcome:** Navigation is now the side header with customizable groups (see the records above).
+
+#### REQ-015: Flash notifications disappear after a few seconds
+
+- **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** `FLASH_VISIBLE_MS = 4000` in `public/js/app.js`.
+
+#### REQ-016: Wedding colour palette page
+
+- **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Objective:** Take a picture, upload an image or pick a hex colour, and optionally make the app match.
+- **Evidence:** routes `/colors`, `/colors/app`, `/colors/app/off`; `src/controllers/colors.js`; `tests/integration/colors.test.js`; `tests/unit/palette.test.js`.
+
+#### REQ-018: Redo the logo
+
+- **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** `public/images/logo.svg` exists. How it looks cannot be judged from code.
+
+#### REQ-019: Settings > Appearance changes colours live, with a configurable background
+
+- **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** route `/settings/appearance`; `tests/integration/appearance.test.js`; `tests/integration/themes.test.js`.
+
+#### REQ-020: Better wedding selector dropdown in the header
+
+- **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** route `/wedding/switch`. The visual improvement itself is not assessable from code.
+
+#### REQ-025: Colour theme for the app, and a planner brand palette clients see
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR not stated).
+- **Evidence:** `PALETTES` and `THEME_MODES` in `src/constants.js`; `users.theme_palette` and `users.brand_palette`; `tests/integration/themes.test.js`; `tests/unit/custom-theme.test.js`; route `/css/custom/:key.css`.
+
+#### REQ-027: French and Brazilian Portuguese alongside English and Spanish
+
+- **Source:** `notes.txt` Done (PR #23, "checked by native speakers"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29.
+- **Evidence:** `src/i18n/{en,es,fr,pt}.js`; `tests/unit/i18n.test.js` (missing, unused and mismatched keys).
+- **Limitation:** the native-speaker review cannot be confirmed from the repository. Wording leftovers are tracked under CLD-031, CLD-038, CLD-040, CLD-043, CLD-044 and CLD-045.
+
+### Planning tools
+
+#### REQ-008: Reusable questionnaires, proposals, email messages and follow-up templates
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-27 (PR #15).
+- **Evidence:** routes `/library`, `/library/messages`, `/library/questionnaires`, `/questionnaires`; `src/models/library.js`; `tests/integration/library.test.js`; `tests/unit/library.test.js`.
+- **Outcome:** Proposals in the library are text templates; vendor proposals are REQ-036.
+
+#### REQ-009: Files per event workspace (inspiration boards, floor plans, contracts)
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR #14).
+- **Evidence:** route `/files`; `src/models/files.js`; `tests/integration/files.test.js`; `tests/unit/file-types.test.js`. Stored in PostgreSQL (`wedding_files.data`).
+- **Open follow-up:** manual PDF check, ENG-002.
+
+#### REQ-010: Gamified task completion
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR #12).
+- **Objective:** A progress banner in the top right with an animation on completion.
+- **Evidence:** `tests/integration/celebrate.test.js`; `tests/unit/celebrate.test.js`.
+
+#### REQ-011: Customizable checklists with due dates, priorities and owners
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR #11).
+- **Evidence:** routes `/checklist`, `/checklist/:id/edit`; `src/models/checklist.js`.
+
+#### REQ-012: Guest lists, RSVPs, meals, access needs, plus-ones and seating
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR #11).
+- **Evidence:** routes `/guests`, `/seating`; `src/models/guests.js`; `tests/integration/seating.test.js`.
+
+#### REQ-013: Several weddings with calendar, search, filters and workload summaries
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR #11).
+- **Evidence:** routes `/calendar`, `/search`, `/planner`; `src/models/calendar.js`; `tests/integration/calendar.test.js`; `tests/integration/planner.test.js`.
+
+#### REQ-014: Post-event wrap-up (final payments, rentals, feedback, archiving)
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded (PR #11).
+- **Evidence:** routes `/checklist/wrap-up`, `/wedding/archive`, `/wedding/unarchive`; `tests/integration/wrapup.test.js`.
+
+#### REQ-021: Visual seating-chart editor with table sizes and guest grouping
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** routes `/seating`, `/seating/tables`, `/layout/tables`; `tests/integration/seating.test.js`; `tests/integration/layout.test.js`.
+
+#### REQ-017: Venue layout design page
+
+- **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** route `/layout`; `src/validators/layout.js` (`clampToRoom`); `tests/unit/layout.test.js`; `tests/integration/layout.test.js`.
+
+#### REQ-030: Venue layout inventory sidebar
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #22).
+- **Objective:** Seating tables not on a plan appear automatically; pieces can be kept off the plan; place one or all tables at once.
+- **Evidence:** routes `/layout/tables/all`, `/layout/items/:id/room`; `tests/integration/layout-rooms.test.js`.
+
+#### REQ-031: Several rooms or floors in the venue layout
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #22).
+- **Evidence:** routes `/layout/rooms`, `/layout/room`, `/layout/rooms/:id/delete`; `venue_rooms`; `tests/integration/layout-rooms.test.js`.
+
+#### REQ-022: Budgets, quotes, contracts, deposits, payment schedules and final costs
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** routes `/budget`, `/payments/:id/*`, `/vendors/:id/contract`, `/vendors/:id/payments`; `src/models/payments.js` (status rule documented at the top of the file); `tests/integration/payments.test.js`.
+
+#### REQ-032: Categorizable budget amounts
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-28 (PR #21).
+- **Objective:** Suggested categories that can be deleted and brought back, the wedding's own categories, and a planned amount per category.
+- **Evidence:** routes `/budget/categories`, `/budget/categories/suggested`, `/budget/categories/:id/plan`; `tests/integration/budget-categories.test.js`.
+
+#### REQ-057: Budget "what if"
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #38).
+- **Objective:** Try a different guest count or category plan and see the total before saving.
+- **Evidence:** route `/budget/what-if`; `src/validators/what-if.js`; `src/controllers/what-if.js`; `tests/integration/budget-what-if.test.js`.
+- **Open follow-up:** CLD-014.
+
+#### REQ-023: Editable event-day schedules
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Objective:** Vendor arrival times, contacts, setup notes and contingency plans.
+- **Evidence:** routes `/schedule`, `/schedule/:id/edit`; `src/validators/schedule.js`; `tests/integration/schedule.test.js`.
+
+#### REQ-033: Printable event-day schedule, black and white on A4 by default
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-28 (PR #21).
+- **Evidence:** `/schedule?print=1`; `tests/integration/schedule.test.js` ("has a printable version without navigation", "offers the printable version in colour too").
+
+#### REQ-024: Essential schedules and contacts on mobile, including offline
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
+- **Evidence:** `EVENT_PATHS` and `VERSION` in `public/sw.js`; route `/offline`; `tests/integration/offline.test.js`; `tests/unit/sw.test.js`.
+- **Limitation:** not exercised on a real phone with no signal (see ENG-006).
+
+#### REQ-056: Day-of checklist mode
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #37).
+- **Objective:** A big-button, phone-first view of the schedule that ticks items off as they happen and works offline.
+- **Evidence:** routes `/schedule/day`, `/schedule/:id/done`; `src/views/day-of.ejs` (progress, "next", done, undo, needs-connection state); `tests/integration/day-of.test.js`.
+- **Outcome:** The list is saved offline; ticking needs a connection (CLD-015). Extra content asked for in the tester's notes is REQ-005.
+
+#### REQ-034: Wedding-specific templates for timelines, task lists, budgets and vendor coordination
+
+- **Source:** `notes.txt` "Partly done" (marked done). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
+- **Evidence:** routes `/checklist/template`, `/schedule/template`, `/templates/wedding`; `tests/integration/templates.test.js`; `tests/integration/wedding-templates.test.js`.
+
+#### REQ-029: Custom fields and whole-wedding templates
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
+- **Evidence:** routes `/fields`, `/fields/:id/delete`; `src/models/custom-fields.js`; `tests/integration/custom-fields.test.js`.
+
+#### REQ-035: Dashboard with deadlines, appointments, decisions and budget status
+
+- **Source:** `notes.txt` "Partly done" (marked done). **Owner:** Claude. **Final status:** Completed for a single wedding's dashboard. **Completed:** 2026-11-29 (PR #25).
+- **Evidence:** routes `/appointments`, `/`; `src/models/appointments.js`; `tests/integration/appointments.test.js`.
+- **Outcome:** Decided on defaults because the question was not answered (see "My defaults" in [notes.md](notes.md)). The planner's all-weddings page does not show appointments yet: CLD-001.
+
+#### REQ-036: Vendor contacts, availability, proposals, notes and key documents together
+
+- **Source:** `notes.txt` "Partly done" (marked done). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #25).
+- **Objective:** Availability on the wedding date (free, holding until a day, not free) and proposals (amount, valid until, file, accepted or declined; never counted as money spent).
+- **Evidence:** routes `/vendors/:id/availability`, `/vendors/:id/proposals`, `/proposals/:id/status`; `tests/integration/vendor-proposals.test.js`.
+
+#### REQ-053: Vendor comparison view
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #35).
+- **Evidence:** route `/vendors/compare`; `tests/integration/vendor-compare.test.js`.
+- **Open follow-up:** CLD-013.
+
+#### REQ-054: Accepting a proposal can set the vendor's contract total
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #35).
+- **Evidence:** `acceptProposal` in `src/models/proposals.js` (one transaction: accept, set contract total, mark Booked when `book` is set).
+- **Open follow-up:** CLD-006 (decline the vendor's other proposals, ended availability hold in reminders).
+
+#### REQ-055: Appointment invites as an `.ics` file
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #36).
+- **Evidence:** route `/appointments/:id/calendar.ics`; `src/utils/ics.js`; `tests/integration/appointment-ics.test.js`; `tests/unit/ics.test.js`.
+- **Open follow-up:** CLD-012, ENG-005.
+
+#### REQ-058: Planner time tracking
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #40).
+- **Evidence:** routes `/time`, `/time/rates`; `src/models/time.js`; `tests/integration/time.test.js`.
+
+#### REQ-059: Activity log per wedding
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-02 (PR #41).
+- **Objective:** Who changed what and when.
+- **Evidence:** route `/activity`; `src/middleware/activity.js`; `ACTIVITY_SECTIONS` in `src/constants.js`; `tests/integration/activity.test.js`; `tests/unit/activity-middleware.test.js`.
+- **Outcome:** Each entry is the success message its author saw; personal pages are never logged. Follow-ups: CLD-011.
+
+#### REQ-060: Overnight schedule items (QA-001a)
+
+- **Source:** `notes.txt` New ideas, from tester finding QA-001. **Owner:** Claude. **Final status:** Completed (for the overnight part; see QA-001a). **Completed:** 2026-12-04 (PR #44).
+- **Evidence:** `overnightMinutes` and `MAX_OVERNIGHT_MINUTES` in `src/validators/schedule.js`; i18n key `schedule.nextDay`; `tests/integration/schedule.test.js` ("an end time earlier than the start ends the next day, on every view").
+- **Outcome:** An item from 10 PM to 1 AM now ends the next day (up to 12 hours on) and every view says "(next day)". The remaining part of QA-001 stays open in [tester_findings.md](tester_findings.md).
+
+#### REQ-061: Signing out takes effect at once
+
+- **Source:** `notes.txt` New ideas (the owner's report: after logging out the page did not change until a refresh or another tab, which then asked to log in). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #43, "redirect at once, clear offline copies on the sign-in page").
+- **Evidence:** route `/logout`; `src/middleware/auth.js` sends `Cache-Control: private, no-store` on signed-in pages; `public/sw.js` clears saved pages (`clearPages`).
+- **Limitation:** the back-button behaviour in a real browser was not exercised in this audit. Open follow-ups: CLD-017.
+
+### Guests, vendors and collaboration
+
+#### REQ-038: Role-based collaboration for planners, assistants, couples and vendors
+
+- **Source:** `notes.txt` "Partly done" (marked done). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #26).
+- **Objective:** Owner, editor (assistant), client, viewer and vendor roles; a vendor sees only their own page, the schedule (details only on their own items), the layout and their appointments; never guests, money, tasks or other vendors.
+- **Evidence:** `ROLE_RANK` in `src/middleware/wedding.js`; `tests/integration/vendor-role.test.js` (including "every other wedding page and action is not found for a vendor"); `tests/integration/collaboration.test.js`.
+- **Limitation:** a full role-by-role permission audit was never recorded: see CLD-046 and QA-003.
+
+#### REQ-047: Vendors see real seating table names on the venue layout
+
+- **Source:** `notes.txt` follow-ups of PR #26 (the owner's call). **Owner:** Engineer (decision), Claude (implementation). **Final status:** Completed as decided: keep real names. **Completed:** 2026-11-29 (PR #26).
+- **Evidence:** `tests/integration/vendor-role.test.js` ("the venue layout, read-only").
+
+#### REQ-039: Configurable reminders for meetings, deadlines, payments and unanswered questions
+
+- **Source:** `notes.txt` "Partly done" (marked done). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #25).
+- **Objective:** Email summary; each person chooses daily or Monday, 1 to 30 days ahead, and which kinds.
+- **Evidence:** route `/settings/reminders`; `src/models/reminders.js`; `scripts/send-reminders.js`; `tests/integration/reminders.test.js`; `tests/integration/reminder-choices.test.js`.
+- **Limitation:** no email is sent until the owner configures SMTP and the cron job (ENG-001).
+
+#### REQ-048: Guest RSVP page with private links
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #28).
+- **Evidence:** routes `/rsvp/:token`, `/guests/:id/rsvp-link`, `/guests/rsvp-links`, `/guests/rsvp-settings`; `tests/integration/rsvp.test.js`.
+- **Outcome:** Per guest, not per household.
+
+#### REQ-049: Guest import from a spreadsheet
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #29).
+- **Evidence:** routes `/guests/import`, `/guests/import/confirm`; `tests/integration/guest-import.test.js`; `tests/unit/guest-import.test.js`.
+- **Outcome:** Paste only; no file upload.
+
+#### REQ-050: Public wedding website
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #30).
+- **Evidence:** routes `/w/:slug`, `/website`; `tests/integration/website.test.js`.
+
+#### REQ-051: Gift and thank-you tracker
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #31).
+- **Evidence:** routes `/gifts`, `/gifts/:id/thanked`; `tests/integration/gifts.test.js`. No amounts are stored, by design.
+
+#### REQ-052: Hotel room blocks
+
+- **Source:** `notes.txt` New ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-30 (PR #32).
+- **Evidence:** routes `/hotels`, `/hotels/:id/guests`; migration `029_hotel_blocks.sql`; `tests/integration/hotels.test.js`.
+- **Open follow-ups:** CLD-009, CLD-010.
+
+#### REQ-026: Playground (private trial wedding without signing up)
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
+- **Evidence:** routes `/try`, `/start`; `src/models/trials.js`; `scripts/cleanup-trials.js`; `tests/integration/trial.test.js`.
+
+#### REQ-028: DJ page with songs from Spotify links
+
+- **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
+- **Evidence:** routes `/music`, `/music/links`, `/music/tracks`; `tests/integration/dj.test.js`.
+
+### Small follow-ups from earlier reviews (PR #20)
+
+All completed 2026-11-27 (PR #20), owner Claude, evidence static as described above.
+
+- **REQ-040:** Planner dashboard date filters use `APP_TIME_ZONE` (`src/utils/today.js`, `todayIso()`).
+- **REQ-041:** A vendor rating can be cleared (route `/vendors/:id/rating/clear`).
+- **REQ-042:** Wrap-up tasks are not added again by a member using another language (`tests/integration/wrapup.test.js`).
+- **REQ-043:** Progress badge panel closes with Escape, a click outside, or 8 seconds without the pointer over it (`public/js/app.js`).
+- **REQ-044:** Each milestone's big confetti plays once per wedding (`tests/integration/celebrate.test.js`).
+- **REQ-045:** A failed upload from a vendor page shows the error there; `.docx` and `.xlsx` must contain a Word or Excel document without macros (`tests/unit/file-types.test.js`, `tests/integration/files.test.js`).
+- **REQ-046:** Library: names unique without regard to capitals, at most 30 questionnaires per wedding, a chosen answer can be cleared, a warning instead of overwriting a partner's answers, long messages suggest Copy (`tests/integration/library.test.js`).
+
+### Planner business, billing and legal
+
+#### REQ-062: Leads pipeline
+
+- **Source:** `notes.txt` gap analysis 1. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #45).
+- **Objective:** Pipeline at `/leads` with stages and follow-up dates; Book creates the client wedding from the lead.
+- **Evidence:** routes `/leads`, `/leads/:id/book`; `src/models/leads.js` (`bookLead`); `LEAD_STAGES` in `src/constants.js`; `tests/integration/leads.test.js`.
+- **Open follow-ups:** CLD-028.
+
+#### REQ-063: Public inquiry form that creates leads
+
+- **Source:** `notes.txt` gap analysis 1. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PRs #46 and #47).
+- **Evidence:** route `/inquire/:key`, `/leads/form`; `createFormLead`, `INQUIRY_DAILY_LIMIT`; hidden trap field (`inquiry.ejs`); `tests/integration/inquiry.test.js`.
+- **Outcome:** Spam controls: trap field, per-address limit, 50 a day per planner. Open follow-ups: CLD-026, CLD-027.
+
+#### REQ-064: Stripe billing with Solo, Professional and Agency plans
+
+- **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed (Agency-only features not built, CLD-018). **Completed:** 2026-12-04 (PR #49).
+- **Objective:** Monthly or yearly (10x monthly), 14-day trial, then planner features read-only while couple features keep working; founding discount 40, 30 and 20 percent for planners 1 to 20, 21 to 50 and 51 to 100, applied as Stripe coupons at checkout.
+- **Evidence:** `PLAN_PRICES_USD` (19, 39, 79 per month; 190, 390, 790 per year), `TRIAL_DAYS = 14`, `FOUNDING_TIERS` in `src/constants.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook`; `src/models/billing.js`; `tests/integration/billing.test.js`; `tests/unit/billing.test.js`.
+- **Limitation:** Stripe account, prices and webhook configuration in production were not verified.
+
+#### REQ-065: Calendar events and a subscription feed
+
+- **Source:** `notes.txt` gap analysis 4. **Owner:** Claude. **Final status:** Completed (one-way only). **Completed:** 2026-12-04 (PR #48).
+- **Evidence:** routes `/calendar/events`, `/calendar/sync`, `/calendar/feed/:token.ics`; `tests/integration/calendar-events.test.js`; `tests/integration/calendar-feed.test.js`.
+- **Outcome:** Two-way sync is CLD-022 and CLD-023.
+
+#### REQ-066: Homepage outcomes and pricing, Terms and Privacy pages
+
+- **Source:** `notes.txt` signup assessment. **Owner:** Claude. **Final status:** Completed (launch settings and wording follow-ups open). **Completed:** 2026-12-04 (PR #50).
+- **Evidence:** routes `/terms`, `/privacy`; `src/views/partials/legal-agree.ejs` (sign-up form link) and `footer.ejs`; `OUTCOMES` and `PLANS` in `src/controllers/home.js`; `tests/integration/legal.test.js`; `tests/integration/landing.test.js`.
+- **Open follow-ups:** ENG-007, CLD-029, CLD-030, CLD-031, CLD-032, SHR-004, REQ-006.
+
+#### REQ-076: Signup page: legal links and a truthful founding-member count
+
+- **Source:** `notes.txt` signup assessment points 4 and 5. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #50).
+- **Evidence:** `legal-agree.ejs` links `/terms` and `/privacy`; `countFoundingSpotsLeft()` feeds `spotsLeft` on the landing and register views; `start.foundingNote` string.
+
+#### REQ-067: Invoices and client payments
+
+- **Source:** `notes.txt` gap analysis 2. **Owner:** Claude. **Final status:** Completed (online payment, emailing, taxes and currencies open). **Completed:** 2026-12-04 (PR #51).
+- **Objective:** Invoices in planner weddings from service packages or typed lines; deposit and installment schedule; payments and refunds with numbered receipts; printable invoice and receipts; void instead of delete once paid; clients read them; overdue and upcoming installments in the morning email.
+- **Evidence:** routes under `/invoices`; `src/models/invoices.js`; `summarizeInvoice` in `src/utils/invoices.js`; `src/models/packages.js`; `tests/integration/invoices.test.js`; `tests/unit/invoices.test.js`.
+- **Open follow-ups:** CLD-033, CLD-034, CLD-035, CLD-036, SHR-002.
+
+#### REQ-070: Search engine readiness
+
+- **Source:** `notes.txt` (OpenSEO audit of 2026-12-04, re-audit 2026-12-05). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PRs #54 and #55).
+- **Objective:** Per-page descriptions in four languages, noindex on sign-in and sign-up steps, `/robots.txt`, `/sitemap.xml`; follow-up: robots.txt blocks only the webhook, private pages carry `X-Robots-Tag`, drafts are noindex and out of the sitemap.
+- **Evidence:** `src/controllers/seo.js`; `src/views/partials/head.ejs` (description and noindex); routes `/robots.txt`, `/sitemap.xml`; `tests/integration/seo.test.js`.
+- **Outcome:** The re-audit result (no warnings left, five intended noindex notes) is reported in the original note and was not re-run. Open: CLD-040, CLD-041, CLD-042, SHR-001.
+
+### Menu, settings and account
+
+#### REQ-068: Side header with a hide and show button
+
+- **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed, then superseded in behaviour by REQ-071. **Completed:** 2026-12-04 (PR #52).
+- **Evidence:** `.site-header--side` styles; `tests/integration/side-header.test.js`.
+- **Outcome:** The "choice kept on the account" no longer applies: see REQ-071 and CLD-037a.
+
+#### REQ-069: Customize the menu in Settings
+
+- **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #53).
+- **Objective:** Hide, rename, move, reorder and pin pages; rename and reorder groups; keyboard shortcuts ("g" then a key); reset.
+- **Evidence:** routes `/settings/navigation`, `/settings/navigation/reset`; `users.nav_prefs` (migration `040_nav_prefs.sql`); `tests/integration/nav-settings.test.js`; `tests/unit/nav.test.js`.
+- **Open follow-ups:** CLD-038.
+
+#### REQ-071: Every page starts with the side menu minimized
+
+- **Source:** `notes.txt` and the owner's raw request (REQ-075). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PRs #56 and #57).
+- **Objective:** Rail view with groups closed on every page; opening lasts for that page only; works without JavaScript through `#site-nav` and CSS `:target`; Space key, Back and Forward work (#57).
+- **Evidence:** `tests/integration/side-header.test.js`; CLAUDE.md "Navigation" section.
+- **Outcome:** `POST /settings/sidebar` was removed and `users.sidebar_collapsed` is no longer read; dropping the column is CLD-039.
+
+#### REQ-072: Owner can delete a wedding; other members can leave
+
+- **Source:** `notes.txt` and REQ-075. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #58).
+- **Objective:** Delete after typing the wedding's name; a wedding with invoices or anyone's logged time is kept (archive offered). Leaving already existed.
+- **Evidence:** routes `/settings/wedding/delete`, `/settings/leave`; `validateDeleteWedding`; `deleteWedding`; `tests/integration/wedding-delete.test.js`.
+- **Open follow-ups:** CLD-043.
+
+#### REQ-073: Add and remove menu groups
+
+- **Source:** `notes.txt` and REQ-075. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #60).
+- **Objective:** Groups of your own (up to 10) and removal of groups with none of your pages, built-in ones included.
+- **Evidence:** route `/settings/navigation/groups`; `NAV_LIMITS.customGroups`; `tests/integration/nav-settings.test.js`.
+- **Open follow-ups:** CLD-044.
+
+#### REQ-074: Settings grouped into foldable sections, arranged by drag and drop
+
+- **Source:** `notes.txt` and REQ-075. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #59).
+- **Evidence:** route `/settings/layout`; `SETTINGS_SECTIONS`; migration `041_settings_layout.sql`; `tests/integration/settings-layout.test.js`; `tests/unit/settings-layout.test.js`.
+- **Open follow-ups:** CLD-045.
+
+#### REQ-075: The owner's four-part request (menu and settings)
+
+- **Source:** last line of `notes.txt`. **Owner:** Engineer (request), Claude (delivery). **Final status:** Completed in full.
+- **Original text:** "sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it."
+- **Mapping:** minimized menu is REQ-071; delete or leave is REQ-072; categorized, foldable settings is REQ-074; add and remove groups is REQ-073.
+
+## 2. Resolved tester findings
+
+#### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
+
+- **Source:** `tester_findings.txt` item 1 (the "Events crossing midnight" test case). **Owner:** Claude. **Final status:** Resolved (code and test present; test not re-run). **Completed:** 2026-12-04 (PR #44).
+- **Verification evidence:** `src/validators/schedule.js` (`overnightMinutes`); `tests/integration/schedule.test.js` checks `/schedule`, `/schedule?print=1` and `/schedule/day` all show "next day". The original note also reports a manual check with Chromium set to Auckland time; that check is not reproduced here.
+- **Not resolved:** the tester's original symptom (7:00 to 9:00 shown as 12:00 AM to 9:00 PM) was not reproduced and stays open as QA-001.
+
+## 3. Cancelled, superseded and retired
+
+#### CLD-037a: Side header "hide button ignores a failed response and quick repeated clicks"
+
+- **Source:** `notes.txt` review leftovers of the side header (PR #52). **Disposition:** Superseded. **Reason:** the saved hide and show choice and its `POST /settings/sidebar` endpoint were removed by the minimized-menu work (PRs #56 and #57), so there is no request left to fail. Verified: no `sidebar` route in `src/routes/index.js`; `users.sidebar_collapsed` is only in migration `039_sidebar.sql`.
+
+#### Retired working notes from the original files
+
+- `notes.txt` "Next up: building the new ideas at the bottom in order, one pull request each." Retired: every idea in that list has a pull request, except the follow-ups that are now CLD tasks.
+- `ACTIONS.md` "Nothing here stops me building" and "I remove each one once it's done". Retired as file text; the equivalent working agreement is in [CLAUDE.md](CLAUDE.md) "Documentation".
+- `ACTIONS.md` owner tasks 1 and 2 (numbering starts at 3) had already been removed before this audit; their content is only in Git history (`git log --follow ACTIONS.md`).
+
+#### Retired: the feature-gap table of the advisor's review (snapshot, 2026-11)
+
+The review rated these as "Not confirmed" and "High": lead and inquiry CRM, proposals and quotes, invoicing and payments, email integrations, reusable templates, mobile and offline, file management (Medium). Status now: CRM, inquiry form, invoices, reusable templates, files and mobile or offline are built (REQ-062, REQ-063, REQ-067, REQ-029, REQ-009, REQ-024); proposals and quotes exist as vendor proposals (REQ-036) and invoices; email integration is open (REQ-002). The review said its coverage was "your reported implementation, not an independent code or workflow audit".
+
+Full original ratings, assessment then priority: multi-wedding management (strong foundation, maintain); client collaboration (strong foundation, improve); vendor management, timelines and tasks, guest management, budget management, contracts and e-signatures, seating and floor plans, wedding websites (core coverage, improve); team permissions (strong foundation, improve); automated reminders (implemented, improve); reporting and analytics (implemented, later); lead and inquiry CRM, proposals and quotes, invoicing and payments, email integrations, reusable templates, mobile and offline (not confirmed, high); calendar integrations (implemented as a one-way feed, improve); file and document management (not confirmed, medium).
+
+## 4. Appendix: original wording of the archived items
+
+Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (they are tasks in [actions.md](actions.md)). Line numbers refer to that file. Leading `[x]` and `[~]` marks are the old status marks.
+
+- **REQ-007** (`notes.txt` line 8): - [x] Navigation grouped into dropdowns (Planning, Money, Guests & venue, Event day, Planner), a styled wedding menu, the task badge just under the header, a −/+ pill on each question in the questionnaire builder (− removes it, + adds one under it), a header on one line on wide screens, and stylesheets that always match the page (fixes the badge looking different between pages). (PR #17, merged; pill and one-line header in PR #19)
+- **REQ-008** (`notes.txt` line 9): - [x] Reusable questionnaires, proposals, email messages, and follow-up templates. (/library and /questionnaires, PR #15, merged; proposals are text templates for now)
+- **REQ-009** (`notes.txt` line 10): - [x] Store inspiration boards, floor plans, contracts, and other files in each event workspace. (/files, stored in PostgreSQL, PR #14, merged)
+- **REQ-010** (`notes.txt` line 11): - [x] Gamify task completion with a banner in the top right with tasks and an animation for completion. (Progress badge and celebrations, PR #12, merged)
+- **REQ-011** (`notes.txt` line 12): - [x] Customizable checklists with due dates, priorities, and task owners. (Priorities and owners, PR #11)
+- **REQ-012** (`notes.txt` line 13): - [x] Guest lists, RSVPs, meal choices, accessibility needs, plus-ones, and seating assignments. (Meals and access needs, PR #11)
+- **REQ-013** (`notes.txt` line 14): - [x] Multiple concurrent weddings with calendar views, search, filters, and workload summaries. (/calendar and /search, PR #11)
+- **REQ-014** (`notes.txt` line 15): - [x] Post-event wrap-up tasks for final payments, rentals, feedback, and archiving. (Wrap-up card, vendor ratings, archive, PR #11)
+- **REQ-015** (`notes.txt` line 16): - [x] Notification flags like "10 example tasks added." or "Successfully Logged In." only show for a few seconds. (PR #9)
+- **REQ-016** (`notes.txt` line 17): - [x] Wedding color palette page, with taking a picture, uploading an image, or a hex code color selector, and the option to make the app match it. (/colors, PR #9)
+- **REQ-017** (`notes.txt` line 18): - [x] Venue layout design page. (/layout, PR #9)
+- **REQ-018** (`notes.txt` line 19): - [x] Redo logo. (PR #9)
+- **REQ-019** (`notes.txt` line 20): - [x] Settings > Appearance changes colors live without scrolling or saving, and the background is configurable. (PR #9)
+- **REQ-020** (`notes.txt` line 21): - [x] Improve the look of the wedding selector dropdown in the header. (PR #9)
+- **REQ-021** (`notes.txt` line 22): - [x] A visual seating-chart editor with table sizes and guest grouping. (Seating chart plus the venue layout page)
+- **REQ-022** (`notes.txt` line 23): - [x] Track budgets, quotes, contracts, deposits, payment schedules, and final costs.
+- **REQ-023** (`notes.txt` line 24): - [x] Build editable event-day schedules with vendor arrival times, contacts, setup notes, and contingency plans.
+- **REQ-024** (`notes.txt` line 25): - [x] Make essential schedules and contacts easy to access on mobile, including offline on event day.
+- **REQ-025** (`notes.txt` line 26): - [x] Let users choose a color theme for the app, and let planners set a brand palette their clients see.
+- **REQ-026** (`notes.txt` line 27): - [x] Playground: a private trial wedding with examples, without signing up; a banner says nothing is kept unless you sign up, and signing up keeps it. Trials idle for a day are deleted. (PR #23)
+- **REQ-027** (`notes.txt` line 28): - [x] French and Brazilian Portuguese, alongside English and Spanish, checked by native speakers. (PR #23)
+- **REQ-028** (`notes.txt` line 29): - [x] DJ page: songs added from Spotify links (no keys needed), put in order, and each section played in order with Spotify's ad-free player (whole songs for Premium listeners, previews otherwise). (PR #23)
+- **REQ-029** (`notes.txt` line 30): - [x] Let planners customize fields and workflows: custom fields on guests, vendors and tasks, and whole-wedding templates (tasks, schedule, budget plan, vendors, fields) to start new weddings from. (PR #23)
+- **REQ-030** (`notes.txt` line 31): - [x] Venue layout inventory: a sidebar with seating tables not on a plan yet (tables made on the seating page appear there automatically) and pieces kept off the plan for later; place one, or all tables at once. (PR #22)
+- **REQ-031** (`notes.txt` line 32): - [x] Several rooms or floors in the venue layout, each with its own size and unit; pieces move between rooms or to the inventory. (PR #22)
+- **REQ-032** (`notes.txt` line 33): - [x] Categorizable budget amounts: suggested categories (venue, catering, attire, invitations, decorations…) that can be deleted and brought back, the wedding's own categories, and a planned amount per category. (PR #21)
+- **REQ-033** (`notes.txt` line 34): - [x] The printable event-day schedule is black and white by default, laid out as an A4 page, with an "In colour" option next to the printable version link. (PR #21)
+- **REQ-034** (`notes.txt` line 37): - [x] Wedding-specific templates for timelines, task lists, budgets, and vendor coordination. Checklist and timeline templates, and whole-wedding templates with the budget plan and vendors. (PR #23)
+- **REQ-035** (`notes.txt` line 39): - [x] A dashboard showing each wedding's next deadlines, appointments, outstanding decisions, and budget status. Appointments (/appointments: date, times, place, who is coming, notes) on each wedding's dashboard, the calendar, search and the reminder email (not yet on the planner's all-weddings page). My defaults, as the question wasn't answered. (PR #25)
+- **REQ-036** (`notes.txt` line 41): - [x] Vendor contacts, availability, proposals, notes, and key documents together. Contacts, notes, contract, files, ratings, and now availability on your date (free, holding it until a day, not free) and proposals (amount, valid until, a file, accepted or declined; never counted as money spent). Entered by whoever edits the wedding; my defaults. (PR #25)
+- **REQ-038** (`notes.txt` line 45): - [x] Role-based collaboration for planners, assistants, couples, and vendors. Owner, editor (assistant), client, viewer, and now vendor: invited by the owner from the vendor's page, sees only their own page (contract, payments, files, proposals), the event-day schedule (details only on their own items), the venue layout and appointments linked to them. Never guests, money, tasks or other vendors. (PR #26)
+- **REQ-039** (`notes.txt` line 47): - [x] Configurable reminders for meetings, deadlines, payments, and unanswered questions. Email summary of payments, tasks, decisions and appointments. In Settings each person picks every morning or Monday mornings, 1 to 30 days ahead, and which kinds. My defaults, as the question wasn't answered. (PR #25)
+- **REQ-040** (`notes.txt` line 51): - [x] Planner dashboard date filters use APP_TIME_ZONE like the rest. (PR #20)
+- **REQ-041** (`notes.txt` line 52): - [x] A vendor rating can be cleared. (PR #20)
+- **REQ-042** (`notes.txt` line 53): - [x] Wrap-up tasks aren't added again by a member who uses another language. (PR #20)
+- **REQ-043** (`notes.txt` line 54): - [x] Progress badge: its panel closes with Escape, a click outside, or 8 seconds without the pointer over it (never while keyboard focus is inside). (PR #20)
+- **REQ-044** (`notes.txt` line 55): - [x] Celebrations: each milestone's big confetti plays once per wedding. (PR #20)
+- **REQ-045** (`notes.txt` line 56): - [x] Files: a failed upload from a vendor page shows the error there; .docx/.xlsx files must contain a Word/Excel document without macros. (PR #20)
+- **REQ-046** (`notes.txt` line 58): - [x] Library: names unique without regard to capitals; at most 30 questionnaires per wedding; a chosen answer can be cleared ("No answer"); a warning instead of overwriting when a partner saved answers meanwhile; long messages suggest Copy. (PR #20)
+- **REQ-047** (`notes.txt` line 71): - [x] Vendors see real seating table names on the venue layout (your call: keep real names).
+- **REQ-048** (`notes.txt` line 80): - [x] Guest RSVP page: each guest gets a private link to answer coming or not, meal, diet and needs (and name their plus-one if they have one), with an optional closing date; links can be replaced. Per guest for now, not per household. (PR #28)
+- **REQ-049** (`notes.txt` line 81): - [x] Guest import from a spreadsheet: paste rows (tab, comma or semicolon separated; a header row in any of the four languages), see a preview with duplicates and problems flagged, then add. Paste only for now, no file upload. (PR #29)
+- **REQ-050** (`notes.txt` line 82): - [x] Wedding website: a public page per wedding at /w/<address> (headline, welcome, date, venue, the day's schedule with times and places only, travel and hotel notes), in the wedding's colours, kept out of search engines. Guests answer through their own RSVP links (PR #28) rather than one shared link. (PR #30)
+- **REQ-051** (`notes.txt` line 83): - [x] Gift and thank-you tracker: /gifts (who gave what, a guest or a name; when it arrived; thank-you sent), with the count of notes to send on the gift page and the after-the-wedding wrap-up card. No amounts. (PR #31)
+- **REQ-052** (`notes.txt` line 84): - [x] Hotel room blocks: /hotels (rooms held, address, booking code and link, book-by date, notes, which guests stay where); book-by dates on the calendar and in the reminder email (a new "Hotel deadlines" choice, on for everyone who had every kind on). Travel notes are on the wedding website (PR #30). (PR #32)
+- **REQ-053** (`notes.txt` line 85): - [x] Vendor comparison view: proposals of the same category side by side (amount, valid until, availability), to pick one quickly.
+- **REQ-054** (`notes.txt` line 86): - [x] Accepting a proposal can fill the vendor's contract total (with a confirm), so the budget picks it up without retyping.
+- **REQ-055** (`notes.txt` line 87): - [x] Appointment invites: an .ics calendar file for each appointment, so it can be added to phone calendars.
+- **REQ-056** (`notes.txt` line 88): - [x] Day-of checklist mode: a big-button, phone-first view of the event-day schedule that ticks items off as they happen, working offline.
+- **REQ-057** (`notes.txt` line 89): - [x] Budget "what if": try a different guest count or category plan and see the total before saving.
+- **REQ-058** (`notes.txt` line 90): - [x] Planner time tracking: hours per client wedding, for planners who bill by the hour.
+- **REQ-059** (`notes.txt` line 91): - [x] Activity log per wedding: who changed what and when (useful once several people edit). (Done as Planning → Activity: each change is the success message its author saw, kept with their name and time; personal pages are never logged.)
+- **REQ-060** (`notes.txt` line 97): - [x] Event timeline times (tester_findings.txt, P0): an item from 10 PM to 1 AM was refused ("end before start"); it now ends the next day (up to 12 hours on) and every view says "(next day)". Times show the same on screen, print and day-of, whatever the browser's time zone (checked in Chromium set to Auckland). Not reproduced: 7:00-9:00 showing as 12:00 AM-9:00 PM. In Chrome a time typed without AM/PM stays empty and the form won't send; which browser or phone was it, and was the time typed or picked?
+- **REQ-061** (`notes.txt` line 99): - [x] When I log out, the page does not reload until I refreh or click another tab, where it then asks me to login in.
+- **REQ-062** (`notes.txt` line 159): [x] Built (leads PR): pipeline at /leads with stages, follow-up dates, and Book creating the client wedding. Next: a public inquiry form that creates leads ("Website submissions and leads").
+- **REQ-063** (`notes.txt` line 160): [x] Built (inquiry form PR): each planner can turn on a public form at /inquire/<key>; inquiries become leads due that day, marked "From your inquiry form". Spam: hidden trap field, per-address limit, 50 a day per planner.
+- **REQ-064** (`notes.txt` line 161): [x] Stripe billing: Solo/Professional/Agency, monthly or yearly (10x), 14-day trial, then planner features read-only (couple features keep working). Founding discount 40/30/20% for numbers 1-20/21-50/51-100, applied as Stripe coupons at checkout.
+- **REQ-065** (`notes.txt` line 167): [x] Calendar: add, edit and delete events from /calendar (personal, or an appointment in a wedding you edit), and a private subscription link for Google, Apple and Outlook calendars (wedding days, appointments, your events, deadlines).
+- **REQ-066** (`notes.txt` line 493): [x] Built (homepage and legal PR): Terms and Privacy pages with placeholders, linked from every footer and the sign-up form; the landing page leads with outcomes and has a pricing section ("No card needed to start"). Before launch: set LEGAL_BUSINESS_NAME, LEGAL_CONTACT_EMAIL and LEGAL_JURISDICTION and have the text reviewed by a lawyer.
+- **REQ-076 and REQ-067** (`notes.txt` line 495): [x] Built (invoices PR): invoices in planner weddings, started from service packages in the Library or typed lines; deposit-and-installments schedule with due dates and balance; recorded payments and refunds with numbered receipts; printable invoice and receipts; void instead of delete once paid; clients read them; overdue and upcoming installments in the morning email.
+- **REQ-068** (`notes.txt` line 497): [x] Built (side header PR): signed-in pages have the menu on the left on wide screens, with a button to hide it to a thin rail and bring it back; the choice is kept on the account. Phones keep the one-row header. Next: navigation customization in Settings.
+- **REQ-069** (`notes.txt` line 499): [x] Built (menu customization PR): Settings > Menu lets each person hide, rename, move between groups, reorder and pin pages (pinned ones come first in their own group), rename and reorder groups, and give pages keyboard shortcuts ("g" then a letter or number); "Reset the menu" puts it back. Choices are kept on the account; pages a person cannot open never appear, Settings always stays, and a vendor's menu is fixed.
+- **REQ-070** (`notes.txt` line 501): [x] Built (search engines PR, from the OpenSEO audit of 2026-12-04): every public page has its own description in all four languages; sign-in, sign-up, /start and /try are noindex (no padding, no canonical); /robots.txt and /sitemap.xml (home, privacy, terms) built from APP_URL. Re-audit after deploying (2026-12-05): no warnings left, only the five intended noindex notes. Follow-up from its review: robots.txt blocks only the webhook (feeds and unsubscribe links carry noindex instead), invitations, unsubscribe and /offline are noindex, draft legal pages are noindex and out of the sitemap, and the es/fr/pt descriptions were reworded.
+- **REQ-071** (`notes.txt` line 505): [x] Built (minimized menu PR): every page starts with the side menu as a rail and its groups closed; opening it lasts for that page only (no saved choice; POST /settings/sidebar is gone, users.sidebar_collapsed is left unread and can be dropped later). Without JavaScript the open/close links use #site-nav and CSS :target.
+- **REQ-072** (`notes.txt` line 506): [x] Built (delete a wedding PR): the owner can delete a wedding on Settings after typing its name; a wedding with invoices or anyone's logged time is kept (archive offered instead).
+- **REQ-073** (`notes.txt` line 507): [x] Built (menu groups PR): Settings > Menu can add groups of your own (up to 10, named, empty until pages are moved in) and remove any group none of your pages is in, built-in ones included (a removed built-in group comes back if a page you can open later is still in it).
+- **REQ-074** (`notes.txt` line 508): [x] Built (settings sections PR): Settings is grouped into Wedding, Account, Preferences and Your weddings, each folded until opened; cards move anywhere and sections up or down by the handle in their corner (drag or arrow keys), saved per person. Without JavaScript, "Arrange this page" does the same with numbers. Needs migration 041.
+- **REQ-075** (`notes.txt` line 509): sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it.
+- **REQ-006 and REQ-076** (`notes.txt` lines 489 to 495): "What I'd improve: 1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved. 2. Explain what the 40% lifetime discount actually applies to. 3. Add a short reassurance below the button: "No credit card required." 4. Consider adding a link to your Terms of Service and Privacy Policy. 5. Make sure the founding-member count is dynamically calculated and truthful."
