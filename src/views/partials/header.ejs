@@ -39,8 +39,9 @@
     <div class="site-header__bar">
         <a class="brand" href="/"><%- include('logo') %><span class="brand__name">Forever <em>Planner</em></span></a>
         <% if (hasNav) { %>
-            <%# Links, so the menu opens with no script: CSS shows it while #site-nav is the target.
-                app.js turns them into in-page toggles. %>
+            <%# Links, so the menu opens with no script: CSS shows it while #site-nav is the target
+                (closing then jumps to the top of the page; acceptable without script). app.js
+                turns them into in-page toggle buttons. %>
             <div class="sidebar-toggle" data-sidebar-toggle>
                 <a href="#site-nav" class="sidebar-toggle__button sidebar-toggle__open" aria-controls="site-nav" aria-label="<%= t('nav.showMenu') %>" title="<%= t('nav.showMenu') %>"><span class="sidebar-toggle__icon" aria-hidden="true"></span></a>
                 <a href="#main-content" class="sidebar-toggle__button sidebar-toggle__close" aria-controls="site-nav" aria-label="<%= t('nav.hideMenu') %>" title="<%= t('nav.hideMenu') %>"><span class="sidebar-toggle__icon" aria-hidden="true"></span></a>
