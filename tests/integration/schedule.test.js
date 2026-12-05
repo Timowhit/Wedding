@@ -74,6 +74,76 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
         await couple.post(`/schedule/${await itemId('Late party')}/delete`);
     });
 
+    // QA-001: a tester saw 7:00 to 9:00 shown as 12:00 AM to 9:00 PM. The times sent are shown
+    // as entered on every event-day view, whatever the server's time zone or the page language.
+    it('shows 7:00 to 9:00 in the morning and evening exactly as entered, on every view', async () => {
+        const entries = [
+            {
+                starts_at: '07:00',
+                ends_at: '09:00',
+                title: 'Morning photos',
+                en: /7:00\s?AM–9:00\s?AM/,
+                other: '7:00–9:00'
+            },
+            {
+                starts_at: '19:00',
+                ends_at: '21:00',
+                title: 'First dance',
+                en: /7:00\s?PM–9:00\s?PM/,
+                other: '19:00–21:00'
+            }
+        ];
+        await couple.get('/schedule');
+        for (const { title, starts_at: startsAt, ends_at: endsAt } of entries) {
+            const added = await couple.post('/schedule', { starts_at: startsAt, ends_at: endsAt, title });
+            assert.equal(added.location, '/schedule', title);
+        }
+        const stored = await app.pool.query(
+            `SELECT title, to_char(starts_at, 'HH24:MI') AS s, to_char(ends_at, 'HH24:MI') AS e
+             FROM schedule_items WHERE title = ANY($1) ORDER BY starts_at;`,
+            [entries.map((entry) => entry.title)]
+        );
+        assert.deepEqual(
+            stored.rows.map((row) => `${row.s}-${row.e}`),
+            ['07:00-09:00', '19:00-21:00'],
+            'saved as sent'
+        );
+
+        /** The time line of the item called `title` on a page. */
+        const timeOf = (page, title) => {
+            const end = page.indexOf(title);
+            const start = page.lastIndexOf('time">', end);
+            return page
+                .slice(start, end)
+                .replace(/<[^>]*>/g, '')
+                .replace(/\s+/g, ' ');
+        };
+        const originalZone = process.env.TZ;
+        try {
+            for (const zone of ['UTC', 'Pacific/Auckland', 'America/Los_Angeles']) {
+                process.env.TZ = zone;
+                for (const language of ['en', 'es', 'fr', 'pt']) {
+                    await couple.post('/language', { language, return_to: '/schedule' });
+                    for (const path of ['/schedule', '/schedule?print=1', '/schedule/day']) {
+                        const page = (await couple.get(path)).body;
+                        for (const entry of entries) {
+                            const shown = timeOf(page, entry.title);
+                            const label = `${entry.title} on ${path} in ${language}, server in ${zone}`;
+                            if (language === 'en') assert.match(shown, entry.en, label);
+                            else assert.match(shown, new RegExp(entry.other), label);
+                            assert.doesNotMatch(shown, /12:00|0:00–|\(/, `${label}: no midnight, not "next day"`);
+                        }
+                    }
+                }
+            }
+        } finally {
+            if (originalZone === undefined) delete process.env.TZ;
+            else process.env.TZ = originalZone;
+            await couple.post('/language', { language: 'en', return_to: '/schedule' });
+        }
+        for (const { title } of entries) await couple.post(`/schedule/${await itemId(title)}/delete`);
+    });
+
     it('rejects bad times and vendors from another wedding', async () => {
         await couple.get('/schedule');
         assert.equal((await couple.post('/schedule', { starts_at: '25:00', title: 'Late' })).status, 400);
