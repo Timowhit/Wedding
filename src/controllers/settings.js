@@ -18,7 +18,14 @@ import {
     THEME_MODES
 } from '../constants.js';
 import { parseColorsKey, resolveTheme } from '../themes.js';
-import { assignableRoles, findMembers, removeMember, updateMemberRole, updateWedding } from '../models/weddings.js';
+import {
+    assignableRoles,
+    deleteWedding,
+    findMembers,
+    removeMember,
+    updateMemberRole,
+    updateWedding
+} from '../models/weddings.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { isEmailConfigured, sendInviteEmail } from '../services/email.js';
 import { setFlash } from '../utils/flash.js';
@@ -33,6 +40,7 @@ import { navContext, navItemsFor } from '../utils/nav.js';
 import {
     readAssignableRole,
     validateHandover,
+    validateDeleteWedding,
     validateInvite,
     validateVendorInvite,
     validateWedding
@@ -122,6 +130,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         },
         inviteForm: forms.invite ?? { values: { email: '', role: 'editor' }, errors: [] },
         handoverForm: forms.handover ?? { values: { email: '' }, errors: [] },
+        deleteForm: forms.delete ?? { values: { confirm_name: '' }, errors: [] },
         inviteRoles: wedding ? assignableRoles(wedding) : [],
         createdInviteUrl: takeCreatedInviteUrl(req)
     });
@@ -385,6 +394,27 @@ const processRemoveMember = async (req, res) => {
 };
 
 /** A non-owner leaves the active wedding. Owners cannot leave (removeMember skips the owner). */
+/**
+ * POST /settings/wedding/delete: the owner deletes the wedding for everyone, after typing its name
+ * (a confirmation that works without JavaScript). A wedding with invoices is kept.
+ */
+const processDeleteWedding = async (req, res) => {
+    const { name, id } = req.wedding;
+    const { values, errors } = validateDeleteWedding(req.body, name);
+    if (errors.length > 0) return renderSettings(req, res, { status: 400, forms: { delete: { values, errors } } });
+
+    const outcome = await deleteWedding(id);
+    if (outcome === 'hasInvoices' || outcome === 'hasTime') {
+        setFlash(req, 'error', outcome === 'hasInvoices' ? 'settings.deleteHasInvoices' : 'settings.deleteHasTime', {
+            name
+        });
+        return res.redirect('/settings');
+    }
+    if (req.session.activeWeddingId === id) delete req.session.activeWeddingId;
+    setFlash(req, 'success', 'settings.weddingDeleted', { name });
+    res.redirect('/');
+};
+
 const processLeaveWedding = async (req, res) => {
     const left = await removeMember(req.wedding.id, req.session.user.id);
     if (!left) {
@@ -411,5 +441,6 @@ export {
     processRevokeInvite,
     processMemberRole,
     processRemoveMember,
-    processLeaveWedding
+    processLeaveWedding,
+    processDeleteWedding
 };

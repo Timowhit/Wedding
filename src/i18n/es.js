@@ -716,6 +716,18 @@ export default {
     'settings.current': 'Actual',
     'settings.switchTo': 'Cambiar a esta boda',
     'settings.newWedding': 'Crear otra boda',
+    'settings.deleteWedding': 'Eliminar esta boda',
+    'settings.deleteWeddingHelp':
+        'Esto elimina “{name}” para todos los que participan: tareas, invitados, presupuesto, proveedores, archivos y todo lo demás. No se puede deshacer.',
+    'settings.deleteConfirmLabel': 'Escribe “{name}” para confirmar',
+    'settings.deleteSubmit': 'Eliminar boda',
+    'settings.deleteNameMismatch': 'Escribe el nombre de la boda, “{name}”, para eliminarla.',
+    'settings.deleteHasTime':
+        '«{name}» tiene horas registradas, así que se conservó: ese trabajo todavía se puede facturar. Puedes archivarla.',
+    'settings.deleteHasInvoices':
+        '“{name}” tiene facturas, así que se ha conservado: las facturas nunca se eliminan. Puedes archivarla.',
+    'settings.weddingDeleted': 'Eliminaste “{name}”.',
+    'settings.archiveInstead': '¿Quieres conservarla pero quitarla de tus listas? Archívala.',
     'settings.leave': 'Salir de esta boda',
     'settings.leaveHelp': 'Ya no verás «{name}».',
     'settings.leaveSubmit': 'Salir de la boda',

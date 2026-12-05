@@ -190,6 +190,30 @@ const removeMember = async (weddingId, userId) => {
 };
 
 /**
+ * Deletes a wedding and everything in it, unless it holds records kept for billing: invoices
+ * (numbered in the planner's sequence) or anyone's logged time (which belongs to each planner and
+ * is kept so the work can still be billed). Then the wedding is kept with them.
+ * The wedding row is locked first, so an invoice or time entry added at the same moment either
+ * blocks the delete or waits for it; it is never removed by it.
+ * @param {string} weddingId
+ * @returns {Promise<'deleted'|'hasInvoices'|'hasTime'|'missing'>}
+ */
+const deleteWedding = (weddingId) =>
+    withTransaction(async (client) => {
+        const locked = await client.query('SELECT id FROM weddings WHERE id = $1 FOR UPDATE;', [weddingId]);
+        if (locked.rowCount === 0) return 'missing';
+        const { rows } = await client.query(
+            `SELECT EXISTS (SELECT 1 FROM invoices WHERE wedding_id = $1) AS has_invoices,
+                    EXISTS (SELECT 1 FROM time_entries WHERE wedding_id = $1) AS has_time;`,
+            [weddingId]
+        );
+        if (rows[0].has_invoices) return 'hasInvoices';
+        if (rows[0].has_time) return 'hasTime';
+        await client.query('DELETE FROM weddings WHERE id = $1;', [weddingId]);
+        return 'deleted';
+    });
+
+/**
  * Archives a wedding (archived = true) or brings it back. Archived weddings leave the planner's
  * active lists, the calendar and the reminder emails; nothing is deleted.
  * @param {string} weddingId
@@ -204,6 +228,7 @@ const setWeddingArchived = async (weddingId, archived) => {
 };
 
 export {
+    deleteWedding,
     setWeddingArchived,
     MEMBER_ROLES,
     ASSIGNABLE_ROLES,

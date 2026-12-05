@@ -682,6 +682,18 @@ export default {
     'settings.current': 'Atual',
     'settings.switchTo': 'Mudar para este casamento',
     'settings.newWedding': 'Criar outro casamento',
+    'settings.deleteWedding': 'Excluir este casamento',
+    'settings.deleteWeddingHelp':
+        'Isso exclui “{name}” para todos que participam: tarefas, convidados, orçamento, fornecedores, arquivos e todo o resto. Não dá para desfazer.',
+    'settings.deleteConfirmLabel': 'Digite “{name}” para confirmar',
+    'settings.deleteSubmit': 'Excluir casamento',
+    'settings.deleteNameMismatch': 'Digite o nome do casamento, “{name}”, para excluí-lo.',
+    'settings.deleteHasTime':
+        '“{name}” tem horas registradas, então foi mantido: esse trabalho ainda pode ser cobrado. Você pode arquivá-lo.',
+    'settings.deleteHasInvoices':
+        '“{name}” tem faturas, então foi mantido: faturas nunca são excluídas. Você pode arquivá-lo.',
+    'settings.weddingDeleted': 'Você excluiu “{name}”.',
+    'settings.archiveInstead': 'Quer mantê-lo, mas tirá-lo das suas listas? Arquive-o.',
     'settings.leave': 'Sair deste casamento',
     'settings.leaveHelp': 'Você não verá mais “{name}”.',
     'settings.leaveSubmit': 'Sair do casamento',

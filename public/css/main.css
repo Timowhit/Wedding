@@ -3949,6 +3949,16 @@ input[type='color'] {
     border-color: var(--danger);
 }
 
+.danger-zone__alternative {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+}
+
 /* ---------- Touch ---------- */
 /* Fingers need bigger targets than mouse pointers. Narrow screens count too, because not every
    touch device reports a coarse pointer. Desktop layouts stay compact. */
