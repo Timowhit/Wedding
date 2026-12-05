@@ -10,7 +10,7 @@ const linkUser = async (req) => {
 };
 
 const renderUnsubscribe = (req, res, state) =>
-    res.render('unsubscribe', {
+    res.set('X-Robots-Tag', 'noindex, nofollow').render('unsubscribe', {
         title: req.t('unsubscribe.title'),
         state,
         action: req.originalUrl

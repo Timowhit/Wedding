@@ -11,11 +11,11 @@ export default {
     'meta.start':
         'Comece a planejar com o Forever Planner: uma conta de cerimonialista para os casamentos dos seus clientes, ou uma conta grátis para o seu casamento.',
     'meta.try':
-        'Experimente o Forever Planner sem cadastro: um casamento de exemplo com tarefas, convidados, orçamento e cronograma do dia. Nada fica salvo sem cadastro.',
+        'Experimente o Forever Planner sem cadastro: um casamento de exemplo com tarefas, convidados, orçamento e cronograma do dia. Nada fica salvo sem uma conta.',
     'meta.login':
         'Entre no Forever Planner para continuar planejando: seus casamentos, tarefas, orçamento, convidados, fornecedores e cronograma do dia esperam por você.',
     'meta.registerCouple':
-        'Crie uma conta grátis no Forever Planner e planejem o casamento juntos: orçamento, convidados, fornecedores, tarefas, música e inspiração.',
+        'Criem uma conta grátis no Forever Planner e planejem o casamento juntos: orçamento, convidados, fornecedores, tarefas, música e inspiração.',
     'meta.registerPlanner':
         'Crie sua conta de cerimonialista no Forever Planner e adicione o casamento do seu primeiro cliente: prazos, decisões, orçamentos, convidados e mesas.',
     'nav.skip': 'Pular para o conteúdo principal',

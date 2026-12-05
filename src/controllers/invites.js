@@ -28,6 +28,8 @@ const showInvite = async (req, res, next) => {
     const user = req.session.user ?? null;
     if (!user) req.session.returnTo = req.originalUrl;
 
+    // The link is the key to joining a wedding: never something for search results.
+    res.set('X-Robots-Tag', 'noindex, nofollow');
     res.render('invite', {
         title: req.t('invite.title'),
         invite,

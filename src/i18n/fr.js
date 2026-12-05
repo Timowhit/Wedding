@@ -11,11 +11,11 @@ export default {
     'meta.start':
         'Commencez à planifier avec Forever Planner : un compte organisateur pour les mariages de vos clients, ou un compte gratuit pour votre propre mariage.',
     'meta.try':
-        'Essayez Forever Planner sans inscription : un mariage d’exemple avec tâches, invités, budget et déroulé du jour J. Rien n’est gardé sans inscription.',
+        'Essayez Forever Planner sans inscription : un mariage d’exemple avec tâches, invités, budget et déroulé du jour J. Rien n’est conservé sans compte.',
     'meta.login':
-        'Connectez-vous à Forever Planner pour continuer : vos mariages, votre checklist, votre budget, vos invités, prestataires et déroulé vous attendent.',
+        'Connectez-vous à Forever Planner pour continuer : vos mariages, vos tâches, votre budget, vos invités, prestataires et déroulé vous attendent.',
     'meta.registerCouple':
-        'Créez un compte Forever Planner gratuit et préparez votre mariage à deux : budget, invités, prestataires, checklist, musique et inspiration.',
+        'Créez un compte Forever Planner gratuit et préparez votre mariage à deux : budget, invités, prestataires, tâches, musique et inspiration.',
     'meta.registerPlanner':
         'Créez votre compte organisateur Forever Planner, puis ajoutez le mariage de votre premier client : échéances, décisions, budgets, invités, plan de table.',
     'nav.skip': 'Aller au contenu principal',

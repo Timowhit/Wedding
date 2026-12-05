@@ -321,9 +321,10 @@ router.post('/login', redirectIfSignedUp, loginLimiter, processLogin);
 router.get('/start', redirectIfSignedUp, showStart);
 // The playground: anyone not signed in can start a private trial wedding.
 router.get('/try', redirectIfLoggedIn, showTry);
-// Terms and Privacy: public, for visitors and members alike.
+// For search engines: what to crawl and which pages to list.
 router.get('/robots.txt', showRobots);
 router.get('/sitemap.xml', showSitemap);
+// Terms and Privacy: public, for visitors and members alike.
 router.get('/terms', showTerms);
 router.get('/privacy', showPrivacy);
 router.post('/try', redirectIfLoggedIn, trialLimiter, processTry);
