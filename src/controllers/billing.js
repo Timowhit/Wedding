@@ -6,7 +6,9 @@ import {
     WRITABLE_SUBSCRIPTION_STATUSES
 } from '../constants.js';
 import { recordStripeEvent, saveSubscription, stripeEventSeen } from '../models/billing.js';
+import { sendInBackground } from '../services/email.js';
 import { ServiceError } from '../services/http.js';
+import { notifyBilling } from '../services/notifications.js';
 import {
     couponFor,
     createCheckoutSession,
@@ -34,6 +36,25 @@ const PG_UNIQUE_VIOLATION = '23505';
 const subscriptionValues = (subscription) => {
     const values = readSubscription(subscription);
     return { ...values, userId: isUuid(values.userId) ? values.userId : null };
+};
+
+/**
+ * The billing email a subscription change calls for (CLD-019), if any: a payment that just
+ * started failing, or a paid subscription that just ended. Repeats of the same state send nothing.
+ * @returns {{notice: 'paymentFailed'|'subscriptionEnded', dedupeKey: string}|null}
+ */
+const billingNoticeFor = (values, previousStatus) => {
+    if (values.status === 'past_due' && previousStatus !== 'past_due') {
+        const period = values.currentPeriodEnd ? values.currentPeriodEnd.toISOString() : 'none';
+        return { notice: 'paymentFailed', dedupeKey: `paymentFailed:${values.subscriptionId}:${period}` };
+    }
+    if (
+        ENDED_SUBSCRIPTION_STATUSES.includes(values.status) &&
+        WRITABLE_SUBSCRIPTION_STATUSES.includes(previousStatus)
+    ) {
+        return { notice: 'subscriptionEnded', dedupeKey: `subscriptionEnded:${values.subscriptionId}` };
+    }
+    return null;
 };
 
 /** Turns a Stripe failure into a message on /billing; anything else is a real error. */
@@ -163,7 +184,12 @@ const processWebhook = async (req, res, next) => {
         // A price the app has no setting for still counts as a paid plan (Solo); see planAccess.
         if (!values.plan) console.warn(`Stripe event ${id}: price is not one of the configured plans`);
         try {
-            await saveSubscription(values, new Date(event.created * MS_PER_SECOND));
+            const saved = await saveSubscription(values, new Date(event.created * MS_PER_SECOND));
+            const notice = saved ? billingNoticeFor(values, saved.previousStatus) : null;
+            // Stripe only needs a quick answer; the email goes out after it.
+            if (notice) {
+                sendInBackground(() => notifyBilling(notice.notice, saved.userId, { dedupeKey: notice.dedupeKey }));
+            }
         } catch (error) {
             // A customer already linked to another account: retrying would never succeed.
             if (error.code !== PG_UNIQUE_VIOLATION) throw error;

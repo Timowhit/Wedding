@@ -40,7 +40,7 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         assert.deepEqual(arrangement(html), [
             'wedding:details,members,invite,delete',
             'account:profile,password,becomePlanner',
-            'preferences:reminders,appearance,menu',
+            'preferences:reminders,notifications,appearance,menu',
             'weddings:weddings'
         ]);
         assert.match(html, /<div class="settings-section" data-settings-section="wedding">/);
@@ -71,7 +71,7 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         assert.equal(saved.location, '/settings');
         const html = (await ana.get('/settings')).body;
         assert.deepEqual(arrangement(html).slice(0, 2), [
-            'preferences:profile,reminders,appearance,menu',
+            'preferences:profile,reminders,notifications,appearance,menu',
             'wedding:details,members,invite,delete'
         ]);
         assert.deepEqual((await layoutOf('ana@example.com')).sections[0], 'preferences');

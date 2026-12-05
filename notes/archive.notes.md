@@ -350,6 +350,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** `src/controllers/seo.js`; `src/views/partials/head.ejs` (description and noindex); routes `/robots.txt`, `/sitemap.xml`; `tests/integration/seo.test.js`.
 - **Outcome:** The re-audit result (no warnings left, five intended noindex notes) is reported in the original note and was not re-run. Open: CLD-040, CLD-041, CLD-042, SHR-001.
 
+#### CLD-019, CLD-034 and the email part of CLD-026: Event emails with a log of every email sent
+
+- **Source:** actions.md CLD-019 (billing emails), CLD-034 (send the invoice by email) and CLD-026 (email the planner when an inquiry arrives); project setup proposal "Add automatic event emails". **Owner:** Claude. **Final status:** Completed (CLD-026's field picker and embeddable form stay open). **Completed:** 2026-12-05 (branch `claude/project-thread-drbaoe`, pull request not opened yet).
+- **Objective:** One shared email service that records every email, then use it for: the planner on a new inquiry; a wedding's owners when a guest answers or changes their RSVP; whoever asked a decision when it is approved or sent back; an invoice emailed to the wedding's clients from its page; the planner when their trial ends within 3 days, a payment starts failing, or a paid subscription ends.
+- **Evidence:** `src/services/email.js` (`sendLoggedEmail`, `renderEmail`, `sendInBackground`; invites and reminders go through it too); `src/services/notifications.js`; `src/models/email-log.js`, `src/models/notifications.js`; migration `042_email_log.sql` (`email_log`, `users.notify_kinds`); route `POST /invoices/:id/send` and `POST /settings/notifications`; `saveSubscription` now returns the previous status; trial notices run from `npm run reminders`. Tests: `tests/integration/email-notifications.test.js` (19 tests: escaping, recipients, opt-out, language, dedupe of repeated webhooks and daily runs, a failed delivery logged as `failed` and retried, refusals for clients, other weddings, empty and void invoices). Full suite and `npm run check` were run on 2026-12-05 against a disposable local PostgreSQL 16; see the pull request.
+- **Decisions taken (recorded for review in SHR-007):** RSVP emails go to the wedding's owners only (the planner in a planner wedding), and only when the answer itself changes; decision emails go to the person who asked, if they are still an owner or editor; emails never include an inquiry's contact details or message; billing notices and invoices cannot be turned off; nothing is ever sent to playground trial accounts.
+- **Not verified:** real delivery through a provider (needs SMTP, ENG-001) and how the emails look in mail apps.
+- **Open follow-ups:** CLD-050, SHR-007, CLD-026 (rest).
+
 ### Menu, settings and account
 
 #### REQ-068: Side header with a hide and show button

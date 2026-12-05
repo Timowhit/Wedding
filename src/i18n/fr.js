@@ -2311,5 +2311,64 @@ export default {
     'invoices.refundRecorded': 'Remboursement enregistré : {number}.',
     'invoices.paymentDeleted': 'Paiement retiré de {number}.',
     'invoices.voided': 'Facture {number} annulée.',
-    'invoices.deleted': 'Facture supprimée.'
+    'invoices.deleted': 'Facture supprimée.',
+    'notify.cardTitle': 'Notifications par e-mail',
+    'notify.legend': 'M’écrire quand',
+    'notify.kind.inquiries': 'Un couple envoie une demande via mon formulaire',
+    'notify.kind.rsvps': 'Un invité répond à son invitation (mariages dont je suis propriétaire)',
+    'notify.kind.decisions': 'Quelqu’un répond à une décision que j’ai demandée',
+    'notify.hint':
+        'Chaque e-mail nomme le mariage et renvoie à la page. Les e-mails de facturation et les factures sont toujours envoyés.',
+    'notify.hintOff':
+        'L’e-mail n’est pas encore configuré sur ce site : rien n’est envoyé pour l’instant. Vos choix sont gardés pour la suite.',
+    'notify.saved': 'Choix des notifications par e-mail enregistrés.',
+    'notify.footer': 'Vous recevez cet e-mail selon vos choix dans les Paramètres. Modifiez-les sur',
+    'notify.inquirySubject': 'Nouvelle demande de {name}',
+    'notify.inquiryIntro':
+        '{name} vous a envoyé une demande via votre formulaire. Elle vous attend dans vos prospects.',
+    'notify.inquiryDate': 'Date du mariage : {date}',
+    'notify.inquiryGuests': 'Invités : {count}',
+    'notify.inquiryButton': 'Ouvrir le prospect',
+    'notify.rsvpYes': '{guest} vient à {wedding}',
+    'notify.rsvpNo': '{guest} ne peut pas venir à {wedding}',
+    'notify.rsvpPlusOne': 'Accompagné de : {name}',
+    'notify.rsvpButton': 'Voir la liste des invités',
+    'notify.decisionApproved': '{name} a approuvé « {title} » ({wedding})',
+    'notify.decisionSentBack': '{name} a renvoyé « {title} » ({wedding})',
+    'notify.decisionComment': 'Son commentaire : {comment}',
+    'notify.decisionButton': 'Ouvrir les décisions',
+    'notify.invoiceSubject': 'Facture {number} de {issuer}',
+    'notify.invoiceIntro': '{issuer} vous a envoyé la facture {number} : {title}.',
+    'notify.invoiceTotal': 'Total : {amount}',
+    'notify.invoiceBalance': 'Reste à payer : {amount}',
+    'notify.invoiceNextDue': 'Prochain paiement : {amount}, à régler le {date}',
+    'notify.invoiceButton': 'Voir la facture',
+    'notify.trialEndingSubject': 'Votre essai Forever Planner se termine le {date}',
+    'notify.trialEndingBody':
+        'Votre essai gratuit se termine le {date}. Choisissez une formule pour continuer à ajouter et modifier les mariages de vos clients. Sinon, rien n’est supprimé : vous pourrez toujours tout consulter.',
+    'notify.paymentFailedSubject': 'Votre paiement Forever Planner n’a pas abouti',
+    'notify.paymentFailedBody':
+        'Nous n’avons pas pu encaisser votre dernier paiement. Mettez à jour votre carte sur la page Facturation pour que votre formule ne soit pas interrompue. Stripe réessaiera entre-temps.',
+    'notify.subscriptionEndedSubject': 'Votre abonnement Forever Planner a pris fin',
+    'notify.subscriptionEndedBody':
+        'Votre abonnement a pris fin : les mariages de vos clients sont en lecture seule pour l’instant. Rien n’a été supprimé et vous pouvez vous réabonner à tout moment.',
+    'notify.choosePlan': 'Choisir une formule',
+    'notify.updatePayment': 'Mettre à jour le paiement',
+    'invoices.emailHeading': 'Envoyer aux clients',
+    'invoices.emailHint':
+        'Envoie le total, le solde et le prochain paiement de cette facture à chaque client de ce mariage, avec un lien pour la consulter. Les réponses vous parviennent.',
+    'invoices.emailButton': 'Envoyer la facture aux clients',
+    'invoices.emailOffHint':
+        'L’e-mail n’est pas encore configuré sur ce site. Imprimez la facture ou enregistrez-la en PDF pour l’envoyer vous-même.',
+    'invoices.emailHistory': 'Envois',
+    'invoices.emailSentTo': 'Envoyée à {email} le {date}',
+    'invoices.emailFailedTo': 'Envoi impossible à {email} le {date}',
+    'invoices.sendEmpty': 'Ajoutez une ligne à {number} avant de l’envoyer.',
+    'invoices.emailOff': 'L’e-mail n’est pas configuré sur ce site : {number} n’a pas été envoyée.',
+    'invoices.noClients':
+        'Aucun client n’a encore rejoint ce mariage : {number} n’a pas été envoyée. Invitez d’abord le couple depuis les Paramètres.',
+    'invoices.sendFailed': '{number} n’a pas pu être envoyée. Réessayez dans quelques minutes.',
+    'invoices.emailedOne': 'Facture {number} envoyée à 1 client.',
+    'invoices.emailed': 'Facture {number} envoyée à {count} clients.',
+    'errors.tooManyInvoiceEmails': 'Trop d’envois de factures. Patientez une heure puis réessayez.'
 };

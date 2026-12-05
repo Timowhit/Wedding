@@ -7,6 +7,8 @@ import {
     reopenDecision,
     updateDecision
 } from '../models/decisions.js';
+import { sendInBackground } from '../services/email.js';
+import { notifyDecisionAnswered } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { isUuid } from '../validators/common.js';
@@ -77,6 +79,9 @@ const processAnswer = async (req, res, next) => {
         setFlash(req, 'error', 'decisions.alreadyApproved', { title: decision.title });
         return res.redirect('/decisions');
     }
+    const answerer = { id: req.session.user.id, name: req.session.user.name };
+    const wedding = { id: req.wedding.id, name: req.wedding.name };
+    sendInBackground(() => notifyDecisionAnswered(wedding, decision, data, answerer));
     setFlash(req, 'success', data.status === 'approved' ? 'decisions.approved' : 'decisions.sentBack', {
         title: decision.title
     });

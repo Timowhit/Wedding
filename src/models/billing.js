@@ -33,22 +33,27 @@ const recordStripeEvent = async (id, type) => {
  * @param {{userId: string|null, customerId: string|null, subscriptionId: string, status: string, plan: string|null, interval: string|null, currentPeriodEnd: Date|null, cancelAtPeriodEnd: boolean}} values
  *        userId must already be a valid UUID or null.
  * @param {Date} reportedAt - When Stripe made the report (event.created), or now for a read.
- * @returns {Promise<boolean>} True when a planner was updated.
+ * @returns {Promise<{userId: string, previousStatus: string|null}|null>} The planner updated, with
+ *          the status they had before (so a change such as a first failed payment can be told
+ *          apart from a repeat), or null when nothing was saved.
  * @throws {Error} With code 23505 if the customer already belongs to another account.
  */
 const saveSubscription = async (values, reportedAt) => {
-    if (!values.userId && !values.customerId) return false;
+    if (!values.userId && !values.customerId) return null;
     const result = await db.query(
         `UPDATE users
-         SET stripe_customer_id = COALESCE($2, stripe_customer_id),
+         SET stripe_customer_id = COALESCE($2, users.stripe_customer_id),
              subscription_id = $3, subscription_status = $4, plan = $5, billing_interval = $6,
              current_period_end = $7, cancel_at_period_end = $8, billing_synced_at = $9
-         WHERE account_type = 'planner'
-           AND (id = $1 OR ($1::uuid IS NULL AND stripe_customer_id = $2))
-           AND (billing_synced_at IS NULL OR billing_synced_at <= $9)
+         -- The FROM row is read before this update, so it still holds the previous status.
+         FROM users previous
+         WHERE previous.id = users.id AND users.account_type = 'planner'
+           AND (users.id = $1 OR ($1::uuid IS NULL AND users.stripe_customer_id = $2))
+           AND (users.billing_synced_at IS NULL OR users.billing_synced_at <= $9)
            -- An older subscription (replaced or ended) never overwrites the one in use.
-           AND (subscription_id IS NULL OR subscription_id = $3
-                OR subscription_status = ANY($10::text[]) OR $4 = ANY($11::text[]));`,
+           AND (users.subscription_id IS NULL OR users.subscription_id = $3
+                OR users.subscription_status = ANY($10::text[]) OR $4 = ANY($11::text[]))
+         RETURNING users.id AS user_id, previous.subscription_status AS previous_status;`,
         [
             values.userId,
             values.customerId,
@@ -63,7 +68,8 @@ const saveSubscription = async (values, reportedAt) => {
             WRITABLE_SUBSCRIPTION_STATUSES
         ]
     );
-    return result.rowCount > 0;
+    const row = result.rows[0];
+    return row ? { userId: row.user_id, previousStatus: row.previous_status } : null;
 };
 
 export { stripeEventSeen, recordStripeEvent, saveSubscription };
