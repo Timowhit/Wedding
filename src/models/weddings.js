@@ -190,6 +190,24 @@ const removeMember = async (weddingId, userId) => {
 };
 
 /**
+ * Deletes a wedding and everything in it, unless it has invoices: those are financial records
+ * (numbered in the planner's sequence) and are kept, so the wedding is kept with them.
+ * @param {string} weddingId
+ * @returns {Promise<'deleted'|'hasInvoices'|'missing'>}
+ */
+const deleteWedding = async (weddingId) => {
+    const result = await db.query(
+        `WITH blocked AS (SELECT EXISTS (SELECT 1 FROM invoices WHERE wedding_id = $1) AS has_invoices),
+              removed AS (DELETE FROM weddings WHERE id = $1 AND NOT (SELECT has_invoices FROM blocked) RETURNING id)
+         SELECT (SELECT has_invoices FROM blocked) AS has_invoices, (SELECT COUNT(*) FROM removed)::int AS deleted;`,
+        [weddingId]
+    );
+    const { has_invoices: hasInvoices, deleted } = result.rows[0];
+    if (deleted > 0) return 'deleted';
+    return hasInvoices ? 'hasInvoices' : 'missing';
+};
+
+/**
  * Archives a wedding (archived = true) or brings it back. Archived weddings leave the planner's
  * active lists, the calendar and the reminder emails; nothing is deleted.
  * @param {string} weddingId
@@ -204,6 +222,7 @@ const setWeddingArchived = async (weddingId, archived) => {
 };
 
 export {
+    deleteWedding,
     setWeddingArchived,
     MEMBER_ROLES,
     ASSIGNABLE_ROLES,

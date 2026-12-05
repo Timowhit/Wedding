@@ -713,6 +713,16 @@ export default {
     'settings.current': 'Current',
     'settings.switchTo': 'Switch to this wedding',
     'settings.newWedding': 'Create another wedding',
+    'settings.deleteWedding': 'Delete this wedding',
+    'settings.deleteWeddingHelp':
+        'This deletes “{name}” for everyone in it: tasks, guests, budget, vendors, files and the rest. It cannot be undone.',
+    'settings.deleteConfirmLabel': 'Type “{name}” to confirm',
+    'settings.deleteSubmit': 'Delete wedding',
+    'settings.deleteNameMismatch': 'Type the wedding’s name, “{name}”, to delete it.',
+    'settings.deleteHasInvoices':
+        '“{name}” has invoices, so it was kept: invoice records are never deleted. You can archive it instead.',
+    'settings.weddingDeleted': 'You deleted “{name}”.',
+    'settings.archiveInstead': 'Want to keep it but take it out of your lists? Archive it instead.',
     'settings.leave': 'Leave this wedding',
     'settings.leaveHelp': 'You will no longer see “{name}”.',
     'settings.leaveSubmit': 'Leave wedding',

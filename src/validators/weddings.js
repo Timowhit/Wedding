@@ -30,6 +30,24 @@ const validateWedding = (body = {}) => {
     return { values, data: { name: values.name, weddingDate }, errors };
 };
 
+/** A name as compared for deletion: spaces collapsed and case ignored, so a typed name need not be exact. */
+const comparableName = (name) => name.replace(/\s+/g, ' ').trim().toLocaleLowerCase();
+
+/**
+ * The typed confirmation before a wedding is deleted: it must be the wedding's name.
+ * @param {object} [body] - req.body
+ * @param {string} name - The wedding's name.
+ * @returns {{values: {confirm_name: string}, data: {}, errors: Array}}
+ */
+const validateDeleteWedding = (body = {}, name = '') => {
+    const values = { confirm_name: readText(body.confirm_name) };
+    const { errors, fail } = collectErrors();
+    if (values.confirm_name.length === 0 || comparableName(values.confirm_name) !== comparableName(name)) {
+        fail('confirm_name', 'settings.deleteNameMismatch', { name });
+    }
+    return { values, data: {}, errors };
+};
+
 /**
  * Only the date (dashboard form). An empty value clears the date.
  * @param {object} [body] - req.body
@@ -113,6 +131,7 @@ const validateVendorInvite = (body = {}, { ownEmail, memberEmails }) => {
 };
 
 export {
+    validateDeleteWedding,
     validateVendorInvite,
     validateHandover,
     WEDDING_NAME_MAX,

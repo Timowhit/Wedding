@@ -230,6 +230,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/settings`                                                    | Member                             | Wedding, members, invites, profile, password                                                    |
 | POST   | `/settings/profile`, `/password`, `/leave`                     | Member                             | Save profile / change password / leave the wedding                                              |
 | POST   | `/settings/wedding`                                            | Owner                              | Rename, change date                                                                             |
+| POST   | `/settings/wedding/delete`                                     | Owner                              | Delete the wedding for everyone after typing its name; kept if it has invoices                  |
 | GET    | `/billing`                                                     | Planner (also after the plan ends) | Trial or plan, founding discount, plans to subscribe to                                         |
 | POST   | `/billing/checkout`                                            | Planner (not a trial account)      | Start Stripe Checkout for a plan and period                                                     |
 | POST   | `/billing/portal`                                              | Planner                            | Open Stripe's customer portal (change plan, card, invoices, cancel)                             |

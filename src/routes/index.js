@@ -73,6 +73,7 @@ import {
     processBusiness,
     processInvite,
     processLeaveWedding,
+    processDeleteWedding,
     processMemberRole,
     processPassword,
     processProfile,
@@ -645,6 +646,7 @@ router.post('/settings/become-planner', account, requireRealAccount, processBeco
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
 router.post('/settings/leave', team, processLeaveWedding);
 router.post('/settings/wedding', owner, processWeddingDetails);
+router.post('/settings/wedding/delete', owner, processDeleteWedding);
 router.post('/settings/invites', owner, requireRealAccount, inviteLimiter, processInvite);
 router.post('/settings/handover', owner, requireRealAccount, inviteLimiter, processHandover);
 router.post('/settings/invites/:id/delete', owner, processRevokeInvite);
