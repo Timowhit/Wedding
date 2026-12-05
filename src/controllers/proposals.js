@@ -14,6 +14,7 @@ import { isUuid, readChoice } from '../validators/common.js';
 import { todayIso } from '../utils/today.js';
 import { readProposalStatus, validateAvailability, validateProposal } from '../validators/proposals.js';
 import { renderVendorPage, routeVendor } from './payments.js';
+import { addBookedVendorTasks } from './vendors.js';
 
 /** The proposal named in the route, if it belongs to the active wedding. */
 const routeProposal = (req) => (isUuid(req.params.id) ? findProposal(req.params.id, req.wedding.id) : null);
@@ -76,10 +77,16 @@ const processProposalStatus = async (req, res, next) => {
     if (status === 'accepted') {
         const accepted = await acceptProposal(proposal.id, req.wedding.id, { book: req.body?.use_amount === 'on' });
         if (accepted?.booked) {
-            setFlash(req, 'success', 'proposals.acceptedAndBooked', {
-                title: proposal.title,
-                amount: res.locals.formatCurrency(proposal.amount)
-            });
+            const tasksAdded = accepted.vendor ? await addBookedVendorTasks(req, accepted.vendor) : 0;
+            const vars = { title: proposal.title, amount: res.locals.formatCurrency(proposal.amount) };
+            if (tasksAdded === 0) setFlash(req, 'success', 'proposals.acceptedAndBooked', vars);
+            else
+                setFlash(
+                    req,
+                    'success',
+                    tasksAdded === 1 ? 'proposals.acceptedAndBookedTaskOne' : 'proposals.acceptedAndBookedTasks',
+                    { ...vars, count: tasksAdded }
+                );
             return res.redirect(`/vendors/${proposal.vendor_id}`);
         }
     } else {

@@ -11,9 +11,11 @@ import {
     applyWeddingTemplate,
     countTemplates,
     deleteTemplate,
+    findDefaultTemplate,
     findTemplate,
     findTemplates,
     renameTemplate,
+    setDefaultTemplate,
     saveTemplate
 } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
@@ -160,6 +162,39 @@ const processApplyWeddingTemplate = async (req, res, next) => {
     res.redirect('/');
 };
 
+/**
+ * POST /templates/:id/default: makes a whole-wedding template the planner's default for new client
+ * weddings (`default=on`), or stops it being the default (`default=off`).
+ */
+const processDefaultTemplate = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const userId = req.session.user.id;
+    const template = await findTemplate(req.params.id, userId);
+    if (!template || template.kind !== 'wedding') return next();
+    const on = req.body?.default === 'on';
+    if (on) await setDefaultTemplate(userId, template.id);
+    // Only clears it while this template is the default, so a stale page can't clear another one.
+    else if ((await findDefaultTemplate(userId))?.id === template.id) await setDefaultTemplate(userId, null);
+    setFlash(req, 'success', on ? 'templates.defaultSet' : 'templates.defaultCleared', { name: template.name });
+    res.redirect('/templates');
+};
+
+/**
+ * The whole-wedding template a new client wedding starts from: the one picked on the form, or the
+ * planner's default when the form sent no choice at all (an empty choice means "an empty wedding").
+ * @param {import('express').Request} req
+ * @returns {Promise<{template: {id: string, kind: string, name: string, items: unknown}|null, missing: boolean}>}
+ *   missing: a template was picked but is gone or not theirs (the wedding is made without it).
+ */
+const chosenWeddingTemplate = async (req) => {
+    const userId = req.session.user.id;
+    const picked = req.body?.template_id;
+    if (picked === undefined) return { template: await findDefaultTemplate(userId), missing: false };
+    const found = isUuid(picked) ? await findTemplate(picked, userId) : null;
+    const template = found?.kind === 'wedding' ? found : null;
+    return { template, missing: !template && typeof picked === 'string' && picked.trim() !== '' };
+};
+
 /** GET /templates: the person's templates, by kind. */
 const showTemplates = (req, res) => renderTemplates(req, res);
 
@@ -189,6 +224,8 @@ const processDeleteTemplate = async (req, res, next) => {
 };
 
 export {
+    chosenWeddingTemplate,
+    processDefaultTemplate,
     processSaveTemplate,
     processApplyTemplate,
     showTemplates,

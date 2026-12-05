@@ -793,6 +793,23 @@ export default {
     'guests.rsvpSaved': 'Confirmación de {name} actualizada.',
     'vendors.statusFor': 'Estado de reserva de {name}',
     'vendors.statusSaved': 'Estado de {name} actualizado.',
+    'vendorTasks.deposit': 'Pagar el depósito a {name}',
+    'vendorTasks.finalPayment': 'Hacer el pago final a {name}',
+    'vendorTasks.confirmArrival': 'Confirmar la hora de llegada con {name}',
+    'vendors.bookedTasks': '{name} está contratado: se añadieron {count} tareas a la lista.',
+    'vendors.bookedTaskOne': '{name} está contratado: se añadió {count} tarea a la lista.',
+    'proposals.acceptedAndBookedTasks':
+        '{title} aceptada: el proveedor está contratado por {amount}, el presupuesto lo cuenta y se añadieron {count} tareas a la lista.',
+    'proposals.acceptedAndBookedTaskOne':
+        '{title} aceptada: el proveedor está contratado por {amount}, el presupuesto lo cuenta y se añadió {count} tarea a la lista.',
+    'templates.defaultTag': 'Predeterminada para nuevas bodas de clientes',
+    'templates.setDefault': 'Usar para nuevas bodas de clientes',
+    'templates.setDefaultNamed': 'Usar {name} para nuevas bodas de clientes',
+    'templates.unsetDefault': 'Dejar de usar como predeterminada',
+    'templates.unsetDefaultNamed': 'Dejar de usar {name} como predeterminada',
+    'templates.defaultSet':
+        'Las nuevas bodas de clientes y los clientes potenciales contratados ahora empiezan con «{name}».',
+    'templates.defaultCleared': 'Las nuevas bodas de clientes ya no empiezan con «{name}».',
     'budget.notSet': 'Sin definir',
     'budget.editLimit': 'Cambiar el presupuesto total',
     'budget.byCategory': 'Gastos por categoría',

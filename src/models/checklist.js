@@ -157,6 +157,31 @@ const createTasksIfMissing = async (weddingId, tasks) => {
 };
 
 /**
+ * Adds generated tasks (such as a booked vendor's) with their dates and priorities, skipping any
+ * whose text the wedding already has, so a vendor booked twice never doubles its tasks.
+ * @param {string} weddingId
+ * @param {Array<{text: string, category: string, dueDate: string|null, priority: string}>} tasks
+ * @returns {Promise<number>} How many were added.
+ */
+const addTasksIfMissing = async (weddingId, tasks) => {
+    if (tasks.length === 0) return 0;
+    const result = await db.query(
+        `INSERT INTO checklist_tasks (wedding_id, text, category, due_date, priority)
+         SELECT $1, t.text, t.category, t.due::date, t.priority
+         FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS t(text, category, due, priority)
+         ON CONFLICT (wedding_id, text) DO NOTHING;`,
+        [
+            weddingId,
+            tasks.map((task) => task.text),
+            tasks.map((task) => task.category),
+            tasks.map((task) => task.dueDate),
+            tasks.map((task) => task.priority)
+        ]
+    );
+    return result.rowCount;
+};
+
+/**
  * Which of these task texts the wedding already has (compared without case).
  * @param {string} weddingId
  * @param {string[]} texts
@@ -196,5 +221,6 @@ export {
     toggleTask,
     deleteTask,
     createTasksIfMissing,
+    addTasksIfMissing,
     findTaskBadge
 };
