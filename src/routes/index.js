@@ -81,7 +81,12 @@ import {
     processWeddingDetails,
     showSettings
 } from '../controllers/settings.js';
-import { processNavigation, processResetNavigation, showNavigation } from '../controllers/navigation.js';
+import {
+    processAddNavGroup,
+    processNavigation,
+    processResetNavigation,
+    showNavigation
+} from '../controllers/navigation.js';
 import {
     processSetStatus,
     processDeleteVendor,
@@ -634,6 +639,7 @@ router.post('/settings/appearance', account, processAppearance);
 router.get('/settings/navigation', account, showNavigation);
 router.post('/settings/navigation', account, processNavigation);
 router.post('/settings/navigation/reset', account, processResetNavigation);
+router.post('/settings/navigation/groups', account, processAddNavGroup);
 router.post('/settings/reminders', account, processReminders);
 
 /* Reminder emails: the link is signed (utils/unsubscribe.js), so no sign-in and no CSRF token */

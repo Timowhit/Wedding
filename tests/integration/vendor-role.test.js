@@ -319,6 +319,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/business',
             'POST /settings/navigation',
             'POST /settings/navigation/reset',
+            'POST /settings/navigation/groups',
             'POST /settings/password',
             'POST /settings/profile',
             'POST /settings/reminders',

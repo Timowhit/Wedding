@@ -1855,6 +1855,13 @@ export default {
     'navSettings.cardText':
         'Choose which pages show in the menu, what they are called, where they go, and keyboard shortcuts.',
     'navSettings.link': 'Customize the menu',
+    'navSettings.removeGroup': 'Remove this group',
+    'navSettings.groupNotEmpty': 'Move its pages to another group first.',
+    'navSettings.addGroup': 'Add a group',
+    'navSettings.addGroupHelp': 'It starts empty. Move pages into it with their Group menu above, then save.',
+    'navSettings.addGroupSubmit': 'Add group',
+    'navSettings.groupAdded': 'Group added. Move pages into it with their Group menu.',
+    'navSettings.tooManyGroups': 'You can have up to {max} groups of your own. Remove one to add another.',
     'navSettings.nothingHere':
         'Nothing to arrange here: in this wedding your menu is set by your role. Switch to another wedding to arrange your own menu.',
     'library.removeQuestionN': 'Remove question {n}',

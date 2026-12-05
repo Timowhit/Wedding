@@ -2,7 +2,10 @@ import { NAV_GROUPS } from '../constants.js';
 import { collectErrors, checkText, readText } from './common.js';
 
 /** Limits on the menu choices. `order` is the highest position number the form takes. */
-const NAV_LIMITS = { label: 30, order: 99 };
+const NAV_LIMITS = { label: 30, order: 99, customGroups: 10 };
+
+/** A group of the person's own: "c" and a number (ids are stored in their choices). */
+const CUSTOM_GROUP_PATTERN = /^c[1-9]\d?$/;
 
 /** A shortcut is "g" then one letter or digit; "g" itself starts every shortcut, so it is never one. */
 const SHORTCUT_PATTERN = /^[a-z0-9]$/;
@@ -11,6 +14,7 @@ const SHORTCUT_PREFIX = 'g';
 const GROUP_IDS = NAV_GROUPS.map((group) => group.id);
 const ITEM_IDS = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id));
 const ORDER_PATTERN = /^\d{1,2}$/;
+const DEFAULT_GROUP = new Map(NAV_GROUPS.flatMap((group) => group.items.map((item) => [item.id, group.id])));
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -34,14 +38,21 @@ const isUsableShortcut = (key) => typeof key === 'string' && SHORTCUT_PATTERN.te
  * groups, repeats, unusable or shared shortcuts and over-long names are dropped, so a page removed
  * from the app (or a hand-edited row) can never break the menu.
  * @param {unknown} raw - The stored JSON.
- * @returns {{groups: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>}}
+ * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>}}
  */
 const normaliseNavPrefs = (raw) => {
     const prefs = isObject(raw) ? raw : {};
+    const storedLabels = isObject(prefs.groupLabels) ? prefs.groupLabels : {};
+    // A group of one's own needs a name: without one there would be nothing to call it.
+    const custom = (Array.isArray(prefs.custom) ? [...new Set(prefs.custom)] : [])
+        .filter((id) => typeof id === 'string' && CUSTOM_GROUP_PATTERN.test(id))
+        .filter((id) => Object.keys(knownLabels({ [id]: storedLabels[id] }, [id])).length > 0)
+        .slice(0, NAV_LIMITS.customGroups);
+    const allGroups = [...GROUP_IDS, ...custom];
     const placed = new Set();
     const layout = {};
     for (const [groupId, list] of Object.entries(isObject(prefs.layout) ? prefs.layout : {})) {
-        if (!GROUP_IDS.includes(groupId)) continue;
+        if (!allGroups.includes(groupId)) continue;
         // A page sits in one group: the first group that lists it wins.
         const items = knownIds(list, ITEM_IDS).filter((id) => !placed.has(id));
         items.forEach((id) => placed.add(id));
@@ -54,27 +65,38 @@ const normaliseNavPrefs = (raw) => {
         taken.add(key);
         keys[id] = key;
     }
+    // A removed built-in group is only left off the menu form: if a page the person can open is
+    // still in it (one they could not open when they removed it, say), the menu shows it again.
+    const removed = knownIds(prefs.removed, GROUP_IDS);
     return {
-        groups: knownIds(prefs.groups, GROUP_IDS),
+        groups: knownIds(prefs.groups, allGroups),
+        custom,
+        removed,
         layout,
         hidden: knownIds(prefs.hidden, ITEM_IDS),
         pinned: knownIds(prefs.pinned, ITEM_IDS),
         labels: knownLabels(prefs.labels, ITEM_IDS),
-        groupLabels: knownLabels(prefs.groupLabels, GROUP_IDS),
+        groupLabels: knownLabels(storedLabels, allGroups),
         keys
     };
 };
 
-const DEFAULT_GROUP = new Map(NAV_GROUPS.flatMap((group) => group.items.map((item) => [item.id, group.id])));
-
-/** Every group in the person's order: the stored order, then the rest in default order. */
-const groupOrderOf = (prefs) => [...prefs.groups, ...GROUP_IDS.filter((id) => !prefs.groups.includes(id))];
+/**
+ * Every group in the person's order (cleaned choices): the stored order, then the rest (built-in
+ * groups in default order, then their own).
+ * @param {ReturnType<typeof normaliseNavPrefs>} prefs
+ * @returns {string[]}
+ */
+const groupOrderOf = (prefs) => [
+    ...prefs.groups,
+    ...[...GROUP_IDS, ...prefs.custom].filter((id) => !prefs.groups.includes(id))
+];
 
 /** Every page in every group (whoever may open it), as the person's choices arrange them. */
 const fullLayoutOf = (prefs) => {
     const placed = new Set(Object.values(prefs.layout).flat());
     return Object.fromEntries(
-        GROUP_IDS.map((groupId) => [
+        [...GROUP_IDS, ...prefs.custom].map((groupId) => [
             groupId,
             [
                 ...(prefs.layout[groupId] ?? []),
@@ -95,8 +117,11 @@ const formGroupIds = (prefs, items) => {
     const p = normaliseNavPrefs(prefs);
     const layout = fullLayoutOf(p);
     const ids = new Set(items.map((item) => item.id));
-    return groupOrderOf(p).filter(
-        (groupId) => items.some((item) => item.group === groupId) || layout[groupId].some((id) => ids.has(id))
+    const holdsFormPage = (groupId) => layout[groupId].some((id) => ids.has(id));
+    return groupOrderOf(p).filter((groupId) =>
+        p.removed.includes(groupId)
+            ? holdsFormPage(groupId)
+            : p.custom.includes(groupId) || items.some((item) => item.group === groupId) || holdsFormPage(groupId)
     );
 };
 
@@ -143,8 +168,8 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     const groups = {};
     for (const id of groupIds) {
         const label = readText(body[`group_label_${id}`]);
-        groups[id] = { label, order: readText(body[`group_order_${id}`]) };
-        checkText(fail, `group_label_${id}`, label, { max: NAV_LIMITS.label });
+        groups[id] = { label, order: readText(body[`group_order_${id}`]), remove: body[`remove_group_${id}`] === 'on' };
+        checkText(fail, `group_label_${id}`, label, { max: NAV_LIMITS.label, required: before.custom.includes(id) });
         groups[id].position = readOrder(`group_order_${id}`);
     }
 
@@ -183,11 +208,12 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     };
     if (errors.length > 0) return { values: shownValues, data: before, errors };
 
+    const allGroups = [...GROUP_IDS, ...before.custom];
     const kept = (list) => list.filter((id) => !formIds.has(id));
     const keptMap = (map) => Object.fromEntries(Object.entries(map).filter(([id]) => !formIds.has(id)));
     const fullBefore = fullLayoutOf(before);
     const layout = Object.fromEntries(
-        GROUP_IDS.map((groupId) => [
+        allGroups.map((groupId) => [
             groupId,
             refill(
                 fullBefore[groupId],
@@ -204,7 +230,18 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     const pickMap = (read) =>
         Object.fromEntries(items.map((item) => [item.id, read(values[item.id])]).filter(([, value]) => value !== ''));
 
+    // A group is removed only once none of the person's pages is in it after this save. Pages they
+    // cannot open right now stay where they are: in a removed built-in group (which comes back if
+    // they can open one later), or back in their usual group if it was a group of their own.
+    const removing = groupIds.filter((id) => groups[id].remove);
+    for (const id of removing) {
+        if (layout[id].some((pageId) => formIds.has(pageId))) fail(`remove_group_${id}`, 'navSettings.groupNotEmpty');
+    }
+    if (errors.length > 0) return { values: shownValues, data: before, errors };
+
     const data = normaliseNavPrefs({
+        custom: before.custom.filter((id) => !removing.includes(id)),
+        removed: [...before.removed, ...removing.filter((id) => GROUP_IDS.includes(id))],
         groups: refill(
             groupOrderOf(before),
             (id) => groupIds.includes(id),
@@ -215,7 +252,9 @@ const validateNavPrefs = (body = {}, { items, current }) => {
         pinned: [...pickIds((entry) => entry.pin), ...kept(before.pinned)],
         labels: { ...keptMap(before.labels), ...pickMap((entry) => entry.label) },
         groupLabels: {
-            ...Object.fromEntries(Object.entries(before.groupLabels).filter(([id]) => !groupIds.includes(id))),
+            ...Object.fromEntries(
+                Object.entries(before.groupLabels).filter(([id]) => !groupIds.includes(id) && !removing.includes(id))
+            ),
             ...Object.fromEntries(groupIds.map((id) => [id, groups[id].label]).filter(([, label]) => label !== ''))
         },
         keys: { ...keptMap(before.keys), ...pickMap((entry) => entry.key) }
@@ -223,4 +262,35 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     return { values: shownValues, data, errors };
 };
 
-export { NAV_LIMITS, SHORTCUT_PREFIX, formGroupIds, groupOrderOf, normaliseNavPrefs, validateNavPrefs };
+/**
+ * Adds a group of the person's own to their menu, named as typed, after the others. It starts
+ * empty (so it is not in the menu until a page is moved into it on the menu form).
+ * @param {object} body - req.body (`label`)
+ * @param {{current: unknown}} options - The stored choices.
+ * @returns {{values: {label: string}, data: ReturnType<typeof normaliseNavPrefs>, errors: Array, id: string|null}}
+ */
+const addNavGroup = (body = {}, { current }) => {
+    const before = normaliseNavPrefs(current);
+    const label = readText(body.label);
+    const { errors, fail } = collectErrors();
+    if (
+        checkText(fail, 'label', label, { required: true, max: NAV_LIMITS.label }) &&
+        before.custom.length >= NAV_LIMITS.customGroups
+    )
+        fail('label', 'navSettings.tooManyGroups', { max: NAV_LIMITS.customGroups });
+    if (errors.length > 0) return { values: { label }, data: before, errors, id: null };
+
+    // The lowest free number, so ids stay short however many groups come and go.
+    let number = 1;
+    while (before.custom.includes(`c${number}`)) number += 1;
+    const id = `c${number}`;
+    const data = normaliseNavPrefs({
+        ...before,
+        groups: [...groupOrderOf(before), id],
+        custom: [...before.custom, id],
+        groupLabels: { ...before.groupLabels, [id]: label }
+    });
+    return { values: { label }, data, errors, id };
+};
+
+export { NAV_LIMITS, addNavGroup, SHORTCUT_PREFIX, formGroupIds, groupOrderOf, normaliseNavPrefs, validateNavPrefs };

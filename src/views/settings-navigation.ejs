@@ -16,18 +16,19 @@
         const columns = ['label', 'group', 'order', 'show', 'pin', 'key'];
         const columnName = { label: 'navSettings.colName', group: 'navSettings.colGroup', order: 'navSettings.colPosition', show: 'navSettings.colShow', pin: 'navSettings.colPin', key: 'navSettings.colShortcut' };
         const fieldLabel = (column, pageName) => t('navSettings.fieldOf', { field: t(columnName[column]), page: pageName });
-        const groupName = (group) => t(group.key);
+        // A group of the person's own has only its own name; built-in groups show their usual one.
+        const groupName = (group) => group.label ?? t(group.key);
     %>
     <form method="post" action="/settings/navigation" class="nav-settings">
         <%- include('partials/csrf-field') %>
         <% groups.forEach((group) => { const g = values.groups[group.id]; %>
-            <fieldset class="card nav-settings__group">
+            <fieldset class="card nav-settings__group" id="nav-group-<%= group.id %>">
                 <legend class="card-title"><%= groupName(group) %></legend>
                 <div class="form-grid">
                     <div class="field">
-                        <label for="nav-group-label-<%= group.id %>"><%= t('navSettings.groupName') %> <span class="optional"><%= t('form.optional') %></span></label>
+                        <label for="nav-group-label-<%= group.id %>"><%= t('navSettings.groupName') %><% if (!group.custom) { %> <span class="optional"><%= t('form.optional') %></span><% } %></label>
                         <input type="text" id="nav-group-label-<%= group.id %>" name="group_label_<%= group.id %>" value="<%= g.label %>" maxlength="<%= limits.label %>"
-                               placeholder="<%= groupName(group) %>" <%- fieldState(errors, `group_label_${group.id}`, 'nav-errors') %>>
+                               placeholder="<%= groupName(group) %>"<%= group.custom ? ' required' : '' %> <%- fieldState(errors, `group_label_${group.id}`, 'nav-errors') %>>
                     </div>
                     <div class="field">
                         <label for="nav-group-order-<%= group.id %>"><%= t('navSettings.groupPosition') %></label>
@@ -35,6 +36,14 @@
                                <%- fieldState(errors, `group_order_${group.id}`, 'nav-errors') %>>
                     </div>
                 </div>
+                <% if (group.removable) { %>
+                    <%# Only a group with none of the person's pages in it can go, so no page is lost. The fieldset's
+                        legend names the group for screen readers. %>
+                    <div class="nav-settings__remove">
+                        <input type="checkbox" id="nav-remove-<%= group.id %>" name="remove_group_<%= group.id %>" <%- fieldState(errors, `remove_group_${group.id}`, 'nav-errors') %>>
+                        <label for="nav-remove-<%= group.id %>"><%= t('navSettings.removeGroup') %></label>
+                    </div>
+                <% } %>
                 <% if (group.items.length === 0) { %>
                     <p class="notice"><%= t('navSettings.emptyGroup') %></p>
                 <% } else { %>
@@ -93,6 +102,21 @@
         <p class="field-hint"><%= t('navSettings.settingsStays') %></p>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+        </div>
+    </form>
+
+    <form method="post" action="/settings/navigation/groups" class="card nav-settings__add" aria-labelledby="nav-add-heading">
+        <%- include('partials/csrf-field') %>
+        <h2 class="card-title" id="nav-add-heading"><%= t('navSettings.addGroup') %></h2>
+        <%- include('partials/form-errors', { errors: newGroup.errors, id: 'new-group-errors' }) %>
+        <div class="field">
+            <label for="nav-new-group"><%= t('navSettings.groupName') %></label>
+            <input type="text" id="nav-new-group" name="label" value="<%= newGroup.values.label %>" maxlength="<%= limits.label %>" required
+                   <%- fieldState(newGroup.errors, 'label', 'new-group-errors', 'nav-new-group-hint') %>>
+            <p class="field-hint" id="nav-new-group-hint"><%= t('navSettings.addGroupHelp') %></p>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-secondary"><%= t('navSettings.addGroupSubmit') %></button>
         </div>
     </form>
 

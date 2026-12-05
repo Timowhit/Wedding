@@ -4909,3 +4909,15 @@ input[type='color'] {
 .nav-settings__reset {
     margin-top: var(--space-4);
 }
+
+/* Settings > Menu: remove an empty group; add a group of one's own. */
+.nav-settings__remove {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.nav-settings__add {
+    margin-top: var(--space-5);
+}
