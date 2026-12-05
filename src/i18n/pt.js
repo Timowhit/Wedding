@@ -2,6 +2,22 @@
  * Brazilian Portuguese strings. Must have exactly the same keys as en.js (tests/i18n.test.js checks this).
  */
 export default {
+    'meta.home':
+        'Software de planejamento de casamentos para cerimonialistas: prazos, decisões, orçamentos, convidados, mesas e o cronograma do dia. Grátis para casais.',
+    'meta.privacy':
+        'Como o Forever Planner trata seus dados: o que coletamos quando você usa nosso software de planejamento de casamentos, por quê e quais são suas escolhas.',
+    'meta.terms':
+        'Os termos de serviço do Forever Planner, software de planejamento de casamentos para cerimonialistas e casais, que você aceita ao criar uma conta.',
+    'meta.start':
+        'Comece a planejar com o Forever Planner: uma conta de cerimonialista para os casamentos dos seus clientes, ou uma conta grátis para o seu casamento.',
+    'meta.try':
+        'Experimente o Forever Planner sem cadastro: um casamento de exemplo com tarefas, convidados, orçamento e cronograma do dia. Nada fica salvo sem cadastro.',
+    'meta.login':
+        'Entre no Forever Planner para continuar planejando: seus casamentos, tarefas, orçamento, convidados, fornecedores e cronograma do dia esperam por você.',
+    'meta.registerCouple':
+        'Crie uma conta grátis no Forever Planner e planejem o casamento juntos: orçamento, convidados, fornecedores, tarefas, música e inspiração.',
+    'meta.registerPlanner':
+        'Crie sua conta de cerimonialista no Forever Planner e adicione o casamento do seu primeiro cliente: prazos, decisões, orçamentos, convidados e mesas.',
     'nav.skip': 'Pular para o conteúdo principal',
     'nav.label': 'Principal',
     'nav.menu': 'Menu',

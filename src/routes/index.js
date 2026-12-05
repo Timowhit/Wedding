@@ -233,6 +233,7 @@ import { showActivity } from '../controllers/activity.js';
 import { showCalendar, showSearch } from '../controllers/calendar.js';
 import { processCheckout, processPortal, processWebhook, showBilling } from '../controllers/billing.js';
 import { showPrivacy, showTerms } from '../controllers/legal.js';
+import { showRobots, showSitemap } from '../controllers/seo.js';
 import { requireFeature, requirePlannerWrite } from '../middleware/billing.js';
 import {
     processCalendarSync,
@@ -321,6 +322,8 @@ router.get('/start', redirectIfSignedUp, showStart);
 // The playground: anyone not signed in can start a private trial wedding.
 router.get('/try', redirectIfLoggedIn, showTry);
 // Terms and Privacy: public, for visitors and members alike.
+router.get('/robots.txt', showRobots);
+router.get('/sitemap.xml', showSitemap);
 router.get('/terms', showTerms);
 router.get('/privacy', showPrivacy);
 router.post('/try', redirectIfLoggedIn, trialLimiter, processTry);

@@ -26,6 +26,7 @@ const showLanding = async (req, res, next) => {
     if (req.session.user) return next();
     res.render('landing', {
         title: req.t('landing.title'),
+        description: req.t('meta.home'),
         spotsLeft: await countFoundingSpotsLeft(),
         foundingSpots: FOUNDING_SPOTS,
         discountPct: FOUNDING_DISCOUNT_PCT,

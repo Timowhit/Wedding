@@ -6,6 +6,22 @@
  */
 export default {
     // Navigation and layout
+    'meta.home':
+        'Wedding planning software for planners: deadlines, decisions, budgets, guests, seating and event-day schedules. Free for couples planning their own wedding.',
+    'meta.privacy':
+        'How Forever Planner handles your data: what we collect when you use our wedding planning software, why we collect it, and the choices you have.',
+    'meta.terms':
+        'The terms of service for Forever Planner, wedding planning software for planners and couples, that you agree to when you create an account.',
+    'meta.start':
+        'Start wedding planning with Forever Planner: a planner account for your client weddings, or a free couple account for your own wedding.',
+    'meta.try':
+        'Try Forever Planner without signing up: plan an example wedding with tasks, guests, a budget and an event-day schedule. Nothing is kept unless you join.',
+    'meta.login':
+        'Sign in to Forever Planner to keep planning: your weddings, checklist, budget, guests, vendors and event-day schedule are waiting for you.',
+    'meta.registerCouple':
+        'Create a free Forever Planner account and plan your wedding together: budget, guests, vendors, checklist, music and inspiration in one place.',
+    'meta.registerPlanner':
+        'Create your Forever Planner planner account, then add your first client wedding: deadlines, decisions, budgets, guests and seating in one place.',
     'nav.skip': 'Skip to main content',
     'nav.label': 'Main',
     'nav.menu': 'Menu',

@@ -136,6 +136,7 @@ const dynamicKeys = () => [
     ...COMING_NEXT.map((item) => `landing.coming.${item}`),
     ...OUTCOMES.flatMap((key) => ['title', 'body'].map((part) => `landing.outcome.${key}.${part}`)),
     ...Object.entries(LEGAL_SECTIONS).flatMap(([page, sections]) => [
+        `meta.${page}`,
         `legal.${page}.title`,
         `legal.${page}.heading`,
         `legal.${page}.intro`,
@@ -170,6 +171,17 @@ describe('translations', () => {
         // field.* keys are looked up from error.field, which matches each form input's name.
         const unused = Object.keys(en).filter((key) => !used.has(key) && !key.startsWith('field.'));
         assert.deepEqual(unused, []);
+    });
+
+    it('search descriptions (meta.*) are 70 to 160 characters in every language', () => {
+        const keys = Object.keys(en).filter((key) => key.startsWith('meta.'));
+        assert.ok(keys.length >= 8, 'one per public page');
+        for (const [code, dictionary] of [['en', en], ...others]) {
+            for (const key of keys) {
+                const { length } = dictionary[key];
+                assert.ok(length >= 70 && length <= 160, `${code} ${key}: ${length} characters`);
+            }
+        }
     });
 
     it('placeholders match between languages', () => {

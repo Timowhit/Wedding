@@ -2,6 +2,22 @@
  * French strings. Must have exactly the same keys as en.js (tests/i18n.test.js checks this).
  */
 export default {
+    'meta.home':
+        'Logiciel de planification de mariage pour organisateurs : échéances, décisions, budgets, invités, plan de table et déroulé du jour J. Gratuit pour les couples.',
+    'meta.privacy':
+        'Comment Forever Planner traite vos données : ce que nous collectons quand vous utilisez notre logiciel de planification de mariage, pourquoi, et vos choix.',
+    'meta.terms':
+        'Les conditions d’utilisation de Forever Planner, logiciel de planification de mariage pour organisateurs et couples, acceptées à la création d’un compte.',
+    'meta.start':
+        'Commencez à planifier avec Forever Planner : un compte organisateur pour les mariages de vos clients, ou un compte gratuit pour votre propre mariage.',
+    'meta.try':
+        'Essayez Forever Planner sans inscription : un mariage d’exemple avec tâches, invités, budget et déroulé du jour J. Rien n’est gardé sans inscription.',
+    'meta.login':
+        'Connectez-vous à Forever Planner pour continuer : vos mariages, votre checklist, votre budget, vos invités, prestataires et déroulé vous attendent.',
+    'meta.registerCouple':
+        'Créez un compte Forever Planner gratuit et préparez votre mariage à deux : budget, invités, prestataires, checklist, musique et inspiration.',
+    'meta.registerPlanner':
+        'Créez votre compte organisateur Forever Planner, puis ajoutez le mariage de votre premier client : échéances, décisions, budgets, invités, plan de table.',
     'nav.skip': 'Aller au contenu principal',
     'nav.label': 'Principal',
     'nav.menu': 'Menu',
