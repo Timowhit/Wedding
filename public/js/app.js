@@ -389,19 +389,42 @@
     if (sidebarToggle && sideHeader) {
         const openLink = sidebarToggle.querySelector('.sidebar-toggle__open');
         const closeLink = sidebarToggle.querySelector('.sidebar-toggle__close');
+        const setOpen = function (open) {
+            sideHeader.classList.toggle('site-header--collapsed', !open);
+            openLink.setAttribute('aria-expanded', String(open));
+            closeLink.setAttribute('aria-expanded', String(open));
+        };
+        // A "#site-nav" left in the address (a shared link, or Back from a page used without
+        // script) would hold the menu open through CSS :target: drop it so the class decides.
+        const dropMenuTarget = function () {
+            if (window.location.hash !== '#site-nav') return;
+            // replaceState alone leaves :target matching; a hash change through location.replace
+            // clears it without a new history entry, then the bare "#" is tidied away.
+            window.location.replace('#');
+            history.replaceState(history.state, '', window.location.pathname + window.location.search);
+        };
         [openLink, closeLink].forEach(function (link) {
             link.setAttribute('role', 'button');
             link.addEventListener('click', function (event) {
                 event.preventDefault();
+                dropMenuTarget();
                 const open = link === openLink;
-                sideHeader.classList.toggle('site-header--collapsed', !open);
-                openLink.setAttribute('aria-expanded', String(open));
-                closeLink.setAttribute('aria-expanded', String(open));
+                setOpen(open);
                 (open ? closeLink : openLink).focus();
             });
+            // A button opens with Space as well as Enter (links only answer Enter).
+            link.addEventListener('keydown', function (event) {
+                if (event.key !== ' ') return;
+                event.preventDefault();
+                link.click();
+            });
         });
-        openLink.setAttribute('aria-expanded', 'false');
-        closeLink.setAttribute('aria-expanded', 'false');
+        dropMenuTarget();
+        setOpen(false);
+        // A page brought back by Back or Forward starts minimized too, like any other page.
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) setOpen(false);
+        });
     }
 
     // Menu shortcuts: "g", then within a moment the page's key. Never while typing in a field, and
