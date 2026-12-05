@@ -142,6 +142,28 @@ const updateAppearance = async (id, { palette, mode, colors }) => {
 };
 
 /**
+ * A person's arrangement of the Settings page (raw; clean it with normaliseSettingsLayout).
+ * Read only by the Settings page, so it is not part of the session user.
+ * @param {string} id
+ * @returns {Promise<object>} The stored JSON, `{}` when never arranged.
+ */
+const findSettingsLayout = async (id) => {
+    const result = await db.query('SELECT settings_layout FROM users WHERE id = $1;', [id]);
+    return result.rows[0]?.settings_layout ?? {};
+};
+
+/**
+ * Saves a person's arrangement of the Settings page (already checked by validateSettingsLayout);
+ * `{}` puts it back as it started.
+ * @param {string} id
+ * @param {object} layout
+ * @returns {Promise<void>}
+ */
+const updateSettingsLayout = async (id, layout) => {
+    await db.query('UPDATE users SET settings_layout = $2 WHERE id = $1;', [id, layout]);
+};
+
+/**
  * Saves a person's menu choices (already cleaned by validateNavPrefs); `{}` puts the menu back.
  * @param {string} id
  * @param {object} prefs
@@ -231,5 +253,7 @@ export {
     updateProfile,
     updateLanguage,
     updatePasswordHash,
-    updateNavPrefs
+    updateNavPrefs,
+    findSettingsLayout,
+    updateSettingsLayout
 };

@@ -741,4 +741,260 @@
             })
             .catch(() => {});
     }
+    // Settings: sections fold (plain <details>) and can be reordered up and down by their handle;
+    // cards move anywhere, within or between sections. Pointer drag, or focus a handle and use the
+    // arrow keys. After a move the arrange form is filled in from the page and sent with fetch, so
+    // the order is the one people see; without JavaScript that same form does the work.
+    const sectionsRoot = document.querySelector('[data-settings-sections]');
+    const layoutForm = document.querySelector('form[data-layout-form]');
+    if (sectionsRoot && layoutForm && window.fetch && window.URLSearchParams) {
+        const status = document.querySelector('[data-layout-status]');
+        const SAVE_DELAY_MS = 400;
+        let saveTimer = null;
+        const announce = function (key, name) {
+            if (!status) return;
+            status.textContent = '';
+            const text = (status.getAttribute(key) || '').replace('{name}', name || '');
+            // A fresh text node each time, so screen readers repeat the same message.
+            setTimeout(function () {
+                status.textContent = text;
+            }, 50);
+        };
+        const sections = function () {
+            return Array.prototype.slice.call(sectionsRoot.querySelectorAll(':scope > [data-settings-section]'));
+        };
+        const fillForm = function () {
+            sections().forEach(function (section, sectionIndex) {
+                const id = section.getAttribute('data-settings-section');
+                const order = layoutForm.querySelector('[data-layout-section-order="' + id + '"]');
+                if (order) order.value = sectionIndex;
+                section.querySelectorAll('[data-settings-card]').forEach(function (card, cardIndex) {
+                    const cardId = card.getAttribute('data-settings-card');
+                    const where = layoutForm.querySelector('[data-layout-card-section="' + cardId + '"]');
+                    const position = layoutForm.querySelector('[data-layout-card-order="' + cardId + '"]');
+                    if (where) where.value = id;
+                    if (position) position.value = cardIndex;
+                });
+            });
+        };
+        const save = function () {
+            fillForm();
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function () {
+                fetch(layoutForm.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                    body: new URLSearchParams(new FormData(layoutForm))
+                })
+                    .then(function (response) {
+                        announce(response.ok ? 'data-saved' : 'data-failed');
+                    })
+                    .catch(function () {
+                        announce('data-failed');
+                    });
+            }, SAVE_DELAY_MS);
+        };
+        const itemOf = function (handle) {
+            return handle.getAttribute('data-drag-handle') === 'section'
+                ? handle.closest('[data-settings-section]')
+                : handle.closest('[data-settings-card]');
+        };
+        const nameOf = function (item) {
+            const title = item.matches('[data-settings-section]')
+                ? item.querySelector('.settings-section__title')
+                : item.querySelector('.card-title');
+            return title ? title.textContent.trim() : '';
+        };
+        const cardsOf = function (section) {
+            return section.querySelector('[data-section-cards]');
+        };
+        const openSection = function (section) {
+            const fold = section.querySelector('details');
+            if (fold) fold.open = true;
+        };
+
+        // Keyboard: sections go up and down; cards go back and forth within a section with any
+        // arrow, and Shift+Up/Down sends them to the end of the section above or the start of the one below.
+        const moveByKey = function (item, key, shift) {
+            const isSection = item.matches('[data-settings-section]');
+            const back = key === 'ArrowUp' || key === 'ArrowLeft';
+            if (isSection) {
+                if (key !== 'ArrowUp' && key !== 'ArrowDown') return false;
+                const other = back ? item.previousElementSibling : item.nextElementSibling;
+                if (!other) return true;
+                sectionsRoot.insertBefore(item, back ? other : other.nextElementSibling);
+                return true;
+            }
+            const section = item.closest('[data-settings-section]');
+            if (shift && (key === 'ArrowUp' || key === 'ArrowDown')) {
+                const target = back ? section.previousElementSibling : section.nextElementSibling;
+                if (!target) return true;
+                openSection(target);
+                const list = cardsOf(target);
+                if (back) list.appendChild(item);
+                else list.insertBefore(item, list.firstElementChild);
+                return true;
+            }
+            const other = back ? item.previousElementSibling : item.nextElementSibling;
+            if (other) {
+                item.parentNode.insertBefore(item, back ? other : other.nextElementSibling);
+                return true;
+            }
+            // At the edge of a section: carry on into the next one.
+            const target = back ? section.previousElementSibling : section.nextElementSibling;
+            if (!target) return true;
+            openSection(target);
+            const list = cardsOf(target);
+            if (back) list.appendChild(item);
+            else list.insertBefore(item, list.firstElementChild);
+            return true;
+        };
+
+        // Pointer drag: the item follows the pointer by changing places in the page as it moves
+        // (no floating copy), so what people see while dragging is what gets saved.
+        let drag = null;
+        const placeCard = function (card, x, y) {
+            const under = document.elementFromPoint(x, y);
+            if (!under) return;
+            let list = under.closest('[data-section-cards]');
+            if (!list) {
+                // Over a folded section's heading: drop at the end of it, opening it.
+                const section = under.closest('[data-settings-section]');
+                if (!section || section.contains(card)) return;
+                openSection(section);
+                list = cardsOf(section);
+            }
+            const others = Array.prototype.filter.call(
+                list.querySelectorAll(':scope > [data-settings-card]'),
+                function (c) {
+                    return c !== card;
+                }
+            );
+            let before = null;
+            for (let i = 0; i < others.length; i += 1) {
+                const box = others[i].getBoundingClientRect();
+                const sameRow = y >= box.top && y <= box.bottom;
+                if (y < box.top || (sameRow && x < box.left + box.width / 2)) {
+                    before = others[i];
+                    break;
+                }
+            }
+            if (before !== card.nextElementSibling || list !== card.parentNode) list.insertBefore(card, before);
+            document.querySelectorAll('.is-drop-target').forEach(function (element) {
+                if (element !== list) element.classList.remove('is-drop-target');
+            });
+            list.classList.add('is-drop-target');
+        };
+        const placeSection = function (section, y) {
+            const others = sections().filter(function (s) {
+                return s !== section;
+            });
+            let before = null;
+            for (let i = 0; i < others.length; i += 1) {
+                const box = others[i].getBoundingClientRect();
+                if (y < box.top + box.height / 2) {
+                    before = others[i];
+                    break;
+                }
+            }
+            if (before !== section.nextElementSibling) sectionsRoot.insertBefore(section, before);
+        };
+        const endDrag = function (cancelled) {
+            if (!drag) return;
+            const done = drag;
+            drag = null;
+            done.item.classList.remove('is-dragging');
+            document.body.classList.remove('is-layout-dragging');
+            document.querySelectorAll('.is-drop-target').forEach(function (element) {
+                element.classList.remove('is-drop-target');
+            });
+            if (cancelled) {
+                done.home.parent.insertBefore(done.item, done.home.next);
+                return;
+            }
+            if (done.moved) {
+                announce('data-moved', nameOf(done.item));
+                save();
+            }
+            done.handle.focus();
+        };
+
+        sectionsRoot.querySelectorAll('[data-drag-handle]').forEach(function (handle) {
+            handle.hidden = false;
+            handle.addEventListener('keydown', function (event) {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(event.key) === -1) return;
+                const item = itemOf(handle);
+                if (!item) return;
+                event.preventDefault();
+                const before = item.previousElementSibling;
+                const parent = item.parentNode;
+                if (!moveByKey(item, event.key, event.shiftKey)) return;
+                handle.focus();
+                if (item.parentNode !== parent || item.previousElementSibling !== before) {
+                    announce('data-moved', nameOf(item));
+                    save();
+                }
+            });
+            handle.addEventListener('pointerdown', function (event) {
+                if (event.button !== 0) return;
+                const item = itemOf(handle);
+                if (!item) return;
+                event.preventDefault();
+                drag = {
+                    item: item,
+                    handle: handle,
+                    pointerId: event.pointerId,
+                    isSection: item.matches('[data-settings-section]'),
+                    home: { parent: item.parentNode, next: item.nextElementSibling },
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    moved: false
+                };
+            });
+        });
+        // Followed on the document, not the handle: the handle moves with its card or section, and
+        // a browser drops pointer capture from an element taken out of the page, which would leave
+        // the drag stuck after its first move.
+        document.addEventListener('pointermove', function (event) {
+            if (!drag || event.pointerId !== drag.pointerId) return;
+            if (!drag.moved) {
+                const DRAG_THRESHOLD_PX = 4;
+                if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) < DRAG_THRESHOLD_PX)
+                    return;
+                drag.moved = true;
+                drag.item.classList.add('is-dragging');
+                document.body.classList.add('is-layout-dragging');
+            }
+            if (drag.isSection) placeSection(drag.item, event.clientY);
+            else placeCard(drag.item, event.clientX, event.clientY);
+        });
+        document.addEventListener('pointerup', function (event) {
+            if (drag && event.pointerId === drag.pointerId) endDrag(false);
+        });
+        document.addEventListener('pointercancel', function (event) {
+            if (drag && event.pointerId === drag.pointerId) endDrag(true);
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && drag) endDrag(true);
+        });
+    }
+
+    // A link to a card inside a folded section (#delete-wedding, an error summary) opens it first.
+    const openTargetFold = function () {
+        if (!location.hash || location.hash.length < 2) return;
+        let target = null;
+        try {
+            target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        } catch {
+            return;
+        }
+        const fold = target && target.closest('details:not([open])');
+        if (fold && fold.classList.contains('settings-section__fold')) {
+            fold.open = true;
+            target.scrollIntoView();
+        }
+    };
+    openTargetFold();
+    window.addEventListener('hashchange', openTargetFold);
 })();
