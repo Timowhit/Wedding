@@ -459,7 +459,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 #### Retired working notes from the original files
 
 - `notes.txt` "Next up: building the new ideas at the bottom in order, one pull request each." Retired: every idea in that list has a pull request, except the follow-ups that are now CLD tasks.
-- `ACTIONS.md` "Nothing here stops me building" and "I remove each one once it's done". Retired as file text; the equivalent working agreement is in [CLAUDE.md](CLAUDE.md) "Documentation".
+- `ACTIONS.md` "Nothing here stops me building" and "I remove each one once it's done". Retired as file text; the equivalent working agreement is in [CLAUDE.md](../CLAUDE.md) "Documentation" (now "Where things are recorded").
 - `ACTIONS.md` owner tasks 1 and 2 (numbering starts at 3) had already been removed before this audit; their content is only in Git history (`git log --follow ACTIONS.md`).
 
 #### Retired: the feature-gap table of the advisor's review (snapshot, 2026-11)
