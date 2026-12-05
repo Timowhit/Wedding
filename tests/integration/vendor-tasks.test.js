@@ -1,0 +1,186 @@
+import { after, before, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { todayIso } from '../../src/utils/today.js';
+import { dueDateFrom } from '../../src/validators/templates.js';
+
+const textOf = (html) =>
+    html
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/\s+/g, ' ');
+
+describe('a booked vendor gets its standard checklist tasks', { skip: skipWithoutDb }, () => {
+    let app;
+    let owner;
+    let viewer;
+    let outsider;
+    let weddingId;
+    const today = todayIso();
+    const weddingIso = `${Number(today.slice(0, 4)) + 1}-06-12`;
+    const q = (sql, params) => app.pool.query(sql, params);
+    const vendorId = async (name) => (await q(`SELECT id FROM vendors WHERE name = $1;`, [name])).rows[0].id;
+    const tasksFor = async (name, wedding = weddingId) =>
+        (
+            await q(
+                `SELECT text, category, to_char(due_date, 'YYYY-MM-DD') AS due, priority FROM checklist_tasks
+                 WHERE wedding_id = $1 AND text LIKE '%' || $2 ORDER BY due_date NULLS LAST, text;`,
+                [wedding, name]
+            )
+        ).rows;
+    const addVendor = (client, fields) =>
+        client.post('/vendors', {
+            category: 'Florist',
+            phone: '',
+            email: '',
+            website: '',
+            notes: '',
+            status: 'Researching',
+            ...fields
+        });
+
+    before(async () => {
+        app = await startTestApp();
+        owner = await registeredClient(app.baseUrl, 'Olive', 'olive@example.com');
+        viewer = await registeredClient(app.baseUrl, 'Vic', 'vic@example.com');
+        outsider = await registeredClient(app.baseUrl, 'Otto', 'otto@example.com');
+        weddingId = (
+            await q(
+                `UPDATE weddings SET wedding_date = $1 WHERE id = (
+                   SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+                   WHERE u.email = 'olive@example.com') RETURNING id;`,
+                [weddingIso]
+            )
+        ).rows[0].id;
+        await q(
+            `INSERT INTO wedding_members (wedding_id, user_id, role)
+             SELECT $1, id, 'viewer' FROM users WHERE email = 'vic@example.com';
+             `.replace('$1', `'${weddingId}'`)
+        );
+        await owner.get('/vendors');
+    });
+    after(() => app?.close());
+
+    it('the status button adds deposit, final payment and arrival tasks, dated from the wedding day', async () => {
+        await addVendor(owner, { name: 'Bloom', category: 'Florist' });
+        assert.deepEqual(await tasksFor('Bloom'), [], 'a vendor being researched gets no tasks');
+
+        const booked = await owner.post(`/vendors/${await vendorId('Bloom')}/status`, { status: 'Booked' });
+        assert.equal(booked.location, '/vendors');
+        assert.match(
+            textOf((await owner.get('/vendors')).body),
+            /Bloom is booked: 3 tasks were added to the checklist\./
+        );
+        assert.deepEqual(await tasksFor('Bloom'), [
+            { text: 'Pay the deposit to Bloom', category: 'Flowers', due: dueDateFrom(today, -7), priority: 'high' },
+            {
+                text: 'Make the final payment to Bloom',
+                category: 'Flowers',
+                due: dueDateFrom(weddingIso, 30),
+                priority: 'high'
+            },
+            {
+                text: 'Confirm arrival time with Bloom',
+                category: 'Flowers',
+                due: dueDateFrom(weddingIso, 7),
+                priority: 'normal'
+            }
+        ]);
+        assert.match(textOf((await owner.get('/checklist')).body), /Confirm arrival time with Bloom/);
+    });
+
+    it('booking again never doubles the tasks, and deleted tasks stay deleted while it stays booked', async () => {
+        const id = await vendorId('Bloom');
+        await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+        assert.match(textOf((await owner.get('/vendors')).body), /Status for Bloom updated\./);
+
+        await q(`DELETE FROM checklist_tasks WHERE wedding_id = $1 AND text = 'Pay the deposit to Bloom';`, [
+            weddingId
+        ]);
+        await owner.post(`/vendors/${id}/edit`, {
+            name: 'Bloom',
+            category: 'Florist',
+            phone: '555-0100',
+            email: '',
+            website: '',
+            notes: '',
+            status: 'Booked'
+        });
+        assert.equal((await tasksFor('Bloom')).length, 2, 'saving a booked vendor adds nothing');
+
+        // Unbooked and booked again: the missing one comes back, the others are not duplicated.
+        await owner.post(`/vendors/${id}/status`, { status: 'Contacted' });
+        await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+        assert.match(
+            textOf((await owner.get('/vendors')).body),
+            /Bloom is booked: 1 task was added to the checklist\./
+        );
+        assert.equal((await tasksFor('Bloom')).length, 3);
+    });
+
+    it('a vendor added as Booked, or booked on its edit form, gets the tasks too', async () => {
+        await addVendor(owner, { name: 'Shutter Co', category: 'Photographer', status: 'Booked' });
+        assert.match(
+            textOf((await owner.get('/vendors')).body),
+            /Shutter Co is booked: 3 tasks were added to the checklist\./
+        );
+        assert.deepEqual(
+            (await tasksFor('Shutter Co')).map((task) => task.category),
+            ['Photography', 'Photography', 'Photography']
+        );
+
+        await addVendor(owner, { name: 'Wheels', category: 'Transportation', status: 'Contacted' });
+        await owner.post(`/vendors/${await vendorId('Wheels')}/edit`, {
+            name: 'Wheels',
+            category: 'Transportation',
+            phone: '',
+            email: '',
+            website: '',
+            notes: '',
+            status: 'Booked'
+        });
+        assert.deepEqual(
+            (await tasksFor('Wheels')).map((task) => task.category),
+            ['Other', 'Other', 'Other']
+        );
+    });
+
+    it('accepting a proposal and booking at its amount adds the tasks', async () => {
+        await addVendor(owner, { name: 'Sweet Tiers', category: 'Cake' });
+        const vendor = await vendorId('Sweet Tiers');
+        const proposal = (
+            await q(
+                `INSERT INTO vendor_proposals (wedding_id, vendor_id, title, amount) VALUES ($1, $2, 'Three tiers', 650)
+                 RETURNING id;`,
+                [weddingId, vendor]
+            )
+        ).rows[0].id;
+        await owner.get(`/vendors/${vendor}`);
+        await owner.post(`/proposals/${proposal}/status`, { status: 'accepted', use_amount: 'on' });
+        assert.match(
+            textOf((await owner.get(`/vendors/${vendor}`)).body),
+            /Three tiers accepted: the vendor is booked at \$650\.00, the budget counts it, and 3 tasks were added to the checklist\./
+        );
+        assert.equal((await tasksFor('Sweet Tiers')).length, 3);
+    });
+
+    it('nobody else can book a vendor into tasks: a viewer is refused, another wedding gets a 404', async () => {
+        await addVendor(owner, { name: 'Quiet Strings', category: 'DJ / Band' });
+        const id = await vendorId('Quiet Strings');
+        await viewer.get('/vendors');
+        const asViewer = await viewer.post(`/vendors/${id}/status`, { status: 'Booked' });
+        assert.notEqual(asViewer.status, 302);
+        await outsider.get('/vendors');
+        assert.equal((await outsider.post(`/vendors/${id}/status`, { status: 'Booked' })).status, 404);
+        assert.deepEqual(await tasksFor('Quiet Strings'), []);
+        assert.equal((await q(`SELECT status FROM vendors WHERE id = $1;`, [id])).rows[0].status, 'Researching');
+    });
+
+    it('a wedding that is already over gets no new tasks', async () => {
+        await q(`UPDATE weddings SET wedding_date = $2 WHERE id = $1;`, [weddingId, dueDateFrom(today, 1)]);
+        await addVendor(owner, { name: 'Late Band', category: 'DJ / Band', status: 'Booked' });
+        assert.match(textOf((await owner.get('/vendors')).body), /Late Band added\./);
+        assert.deepEqual(await tasksFor('Late Band'), []);
+        await q(`UPDATE weddings SET wedding_date = $2 WHERE id = $1;`, [weddingId, weddingIso]);
+    });
+});

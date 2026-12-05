@@ -107,7 +107,8 @@ const setProposalStatus = async (id, weddingId, status) => {
  * @param {string} id
  * @param {string} weddingId
  * @param {{book: boolean}} options
- * @returns {Promise<{id: string, vendor_id: string, title: string, booked: boolean}|null>} Null when not in this wedding.
+ * @returns {Promise<{id: string, vendor_id: string, title: string, booked: boolean, vendor: {id: string, name: string, category: string, status: string, previous_status: string}|null}|null>}
+ *   Null when not in this wedding; `vendor` is the booked vendor, with its status before.
  */
 const acceptProposal = (id, weddingId, { book }) =>
     withTransaction(async (client) => {
@@ -119,13 +120,15 @@ const acceptProposal = (id, weddingId, { book }) =>
         const proposal = result.rows[0];
         if (!proposal) return null;
         const booked = book && proposal.amount !== null;
-        if (booked) {
-            await client.query(
-                'UPDATE vendors SET contract_total = $3, status = $4 WHERE id = $1 AND wedding_id = $2;',
-                [proposal.vendor_id, weddingId, proposal.amount, COUNTED_STATUS]
-            );
-        }
-        return { ...proposal, booked };
+        if (!booked) return { ...proposal, booked, vendor: null };
+        // The self-join reads the status from before the UPDATE: only a newly booked vendor gets tasks.
+        const vendor = await client.query(
+            `UPDATE vendors v SET contract_total = $3, status = $4
+             FROM vendors prev WHERE prev.id = v.id AND v.id = $1 AND v.wedding_id = $2
+             RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status;`,
+            [proposal.vendor_id, weddingId, proposal.amount, COUNTED_STATUS]
+        );
+        return { ...proposal, booked, vendor: vendor.rows[0] ?? null };
     });
 
 /**

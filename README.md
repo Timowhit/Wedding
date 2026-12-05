@@ -163,6 +163,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/templates`                                                   | Account                            | Your templates                                                                                  |
 | POST   | `/templates/:id/rename`, `/templates/:id/delete`               | Account                            | Rename / delete one of your templates                                                           |
 | POST   | `/templates/wedding`, `/templates/:id/apply`                   | Editor                             | Save the active wedding as a whole-wedding template / add one to it                             |
+| POST   | `/templates/:id/default`                                       | Planner                            | Make a whole-wedding template the default for new client weddings (`default=on`/`off`)          |
 | GET    | `/fields`                                                      | Member                             | The wedding's custom fields                                                                     |
 | POST   | `/fields`, `/fields/:id/delete`                                | Editor                             | Add a custom field / delete one with its values                                                 |
 | POST   | `/settings/reminders`                                          | Account                            | Daily summary email on or off                                                                   |
@@ -212,7 +213,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/vendors`                                                     | Member                             | Vendors (`?status=` filter)                                                                     |
 | POST   | `/vendors`                                                     | Editor                             | Add a vendor                                                                                    |
 | GET    | `/vendors/:id/edit`                                            | Editor                             | Edit form                                                                                       |
-| POST   | `/vendors/:id/edit`, `/status`, `/delete`                      | Editor                             | Save / set the booking status / delete                                                          |
+| POST   | `/vendors/:id/edit`, `/status`, `/delete`                      | Editor                             | Save / set the booking status / delete (becoming Booked adds its standard checklist tasks)      |
 | GET    | `/vendors/:id`                                                 | Member                             | The vendor's contract and payments                                                              |
 | GET    | `/vendors/:id/contract`                                        | Editor                             | Contract form                                                                                   |
 | POST   | `/vendors/:id/contract`, `/vendors/:id/payments`               | Editor                             | Save (or clear) the contract / add a payment                                                    |

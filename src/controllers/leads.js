@@ -12,7 +12,8 @@ import {
     setLeadStage,
     updateLead
 } from '../models/leads.js';
-import { applyWeddingTemplate, findTemplate, findTemplates } from '../models/templates.js';
+import { applyWeddingTemplate, findTemplates } from '../models/templates.js';
+import { chosenWeddingTemplate } from './templates.js';
 import { findUserById } from '../models/users.js';
 import { appUrl } from '../utils/app-url.js';
 import { setFlash } from '../utils/flash.js';
@@ -129,7 +130,7 @@ const processLeadStage = async (req, res, next) => {
 const processBookLead = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const userId = req.session.user.id;
-    const template = isUuid(req.body?.template_id) ? await findTemplate(req.body.template_id, userId) : null;
+    const { template, missing: templateMissing } = await chosenWeddingTemplate(req);
     const booked = await bookLead(req.params.id, userId);
     if (!booked) {
         // A second click or a retry: open the wedding the first one booked instead of a 404.
@@ -144,11 +145,7 @@ const processBookLead = async (req, res, next) => {
     const refreshed = await findUserById(userId);
     if (refreshed) req.session.user = toSessionUser(refreshed);
     await switchActiveWedding(req, wedding.id);
-    if (template?.kind === 'wedding') {
-        await applyWeddingTemplate({ id: wedding.id, wedding_date: weddingDate }, template.items);
-    }
-    // Deleted in another tab, or not theirs: the wedding is made, just without it.
-    const templateMissing = Boolean(readText(req.body?.template_id)) && template?.kind !== 'wedding';
+    if (template) await applyWeddingTemplate({ id: wedding.id, wedding_date: weddingDate }, template.items);
 
     if (foundingNumber)
         setFlash(req, 'success', 'planner.foundingClaimed', {

@@ -278,6 +278,7 @@ import { processUnsubscribe, showUnsubscribe } from '../controllers/reminders.js
 import {
     processApplyTemplate,
     processApplyWeddingTemplate,
+    processDefaultTemplate,
     processDeleteTemplate,
     processRenameTemplate,
     processSaveTemplate,
@@ -592,6 +593,7 @@ router.post('/calendar/appointments/:id/edit', account, processEditCalendarAppoi
 router.post('/calendar/appointments/:id/delete', account, processDeleteCalendarAppointment);
 router.post('/calendar/sync', account, requireRealAccount, processCalendarSync);
 router.get('/search', account, searchLimiter, showSearch);
+router.post('/templates/:id/default', planner, processDefaultTemplate);
 router.post('/templates/:id/rename', account, processRenameTemplate);
 router.post('/templates/:id/delete', account, processDeleteTemplate);
 

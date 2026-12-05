@@ -37,7 +37,8 @@ import {
     VENDOR_CATEGORIES,
     VENDOR_STATUSES,
     PROPOSAL_STATUSES,
-    VENDOR_AVAILABILITY
+    VENDOR_AVAILABILITY,
+    BOOKED_VENDOR_TASKS
 } from '../../src/constants.js';
 
 /** A search description's length range: long enough to say something, short enough not to be cut. */
@@ -114,6 +115,7 @@ const dynamicKeys = () => [
     ...['new', 'duplicate', 'invalid'].map((k) => `guestImport.status.${k}`),
     ...['existing', 'repeated'].map((k) => `guestImport.why.${k}`),
     ...VENDOR_AVAILABILITY.map((k) => `availability.${k}`),
+    ...BOOKED_VENDOR_TASKS.map((task) => `vendorTasks.${task.key}`),
     ...PROPOSAL_STATUSES.flatMap((k) => [
         `proposalStatus.${k}`,
         `proposals.mark.${k}`,
