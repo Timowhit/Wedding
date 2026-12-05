@@ -5,6 +5,8 @@ import {
     saveRsvpAnswer,
     setRsvpClosesOn
 } from '../models/rsvp.js';
+import { sendInBackground } from '../services/email.js';
+import { notifyRsvp } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { renderGuests } from './guests.js';
 import { toIsoDate } from '../utils/format.js';
@@ -69,6 +71,8 @@ const processRsvp = async (req, res, next) => {
             { status: 400, values, errors }
         );
     }
+    // The owners hear about a new or changed answer, not about a guest editing their meal choice.
+    if (guest.rsvp !== data.rsvp) sendInBackground(() => notifyRsvp(guest, data));
     setFlash(req, 'success', data.rsvp === 'Confirmed' ? 'rsvpPage.thanksComing' : 'rsvpPage.thanksNotComing');
     res.redirect(`/rsvp/${req.params.token}`);
 };

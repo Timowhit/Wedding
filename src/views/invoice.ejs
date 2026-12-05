@@ -129,6 +129,27 @@
     </section>
 
     <% if (manage && open) { %>
+        <section class="card" aria-labelledby="invoice-email-heading">
+            <h2 class="card-title" id="invoice-email-heading"><%= t('invoices.emailHeading') %></h2>
+            <% if (emailEnabled) { %>
+                <p class="hint"><%= t('invoices.emailHint') %></p>
+                <form method="post" action="/invoices/<%= invoice.id %>/send">
+                    <%- include('partials/csrf-field') %>
+                    <button type="submit" class="btn btn-secondary"><%= t('invoices.emailButton') %></button>
+                </form>
+            <% } else { %>
+                <p class="hint"><%= t('invoices.emailOffHint') %></p>
+            <% } %>
+            <% if (emails.length > 0) { %>
+                <h3 class="subheading"><%= t('invoices.emailHistory') %></h3>
+                <ul class="item-list">
+                    <% emails.forEach((email) => { %>
+                        <li><%= t(email.status === 'sent' ? 'invoices.emailSentTo' : 'invoices.emailFailedTo', { email: email.to_email, date: formatShortDate(email.day) }) %></li>
+                    <% }); %>
+                </ul>
+            <% } %>
+        </section>
+
         <section class="card" aria-labelledby="invoice-details-heading">
             <h2 class="card-title" id="invoice-details-heading"><%= t('invoices.details') %></h2>
             <%- include('partials/form-errors', { errors: forms.edit.errors, id: 'edit-errors' }) %>

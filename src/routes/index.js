@@ -68,6 +68,7 @@ import {
     processBecomePlanner,
     processAppearance,
     processReminders,
+    processNotifications,
     processVendorInvite,
     processBusiness,
     processInvite,
@@ -119,6 +120,7 @@ import {
 } from '../controllers/leads.js';
 import {
     inviteLimiter,
+    invoiceEmailLimiter,
     rsvpLimiter,
     rsvpViewLimiter,
     loginLimiter,
@@ -228,6 +230,7 @@ import {
     processNewLine,
     processNewPayment as processNewInvoicePayment,
     processVoid,
+    processSendInvoice,
     showInvoice,
     showInvoicePrint,
     showInvoices,
@@ -279,6 +282,7 @@ import { processUnsubscribe, showUnsubscribe } from '../controllers/reminders.js
 import {
     processApplyTemplate,
     processApplyWeddingTemplate,
+    processDefaultTemplate,
     processDeleteTemplate,
     processRenameTemplate,
     processSaveTemplate,
@@ -595,6 +599,7 @@ router.post('/calendar/appointments/:id/edit', account, processEditCalendarAppoi
 router.post('/calendar/appointments/:id/delete', account, processDeleteCalendarAppointment);
 router.post('/calendar/sync', account, requireRealAccount, processCalendarSync);
 router.get('/search', account, searchLimiter, showSearch);
+router.post('/templates/:id/default', planner, processDefaultTemplate);
 router.post('/templates/:id/rename', account, processRenameTemplate);
 router.post('/templates/:id/delete', account, processDeleteTemplate);
 
@@ -615,6 +620,7 @@ router.post('/invoices/:id/installments/:iid/delete', invoiceManager, processDel
 router.post('/invoices/:id/payments', invoiceManager, processNewInvoicePayment);
 router.post('/invoices/:id/payments/:pid/delete', invoiceManager, processDeleteInvoicePayment);
 router.post('/invoices/:id/void', invoiceManager, processVoid);
+router.post('/invoices/:id/send', invoiceManager, invoiceEmailLimiter, processSendInvoice);
 router.post('/invoices/:id/delete', invoiceManager, processDeleteInvoice);
 
 /* Vendor payments --------------------------------------------------------------------------------- */
@@ -648,6 +654,7 @@ router.post('/settings/navigation', account, processNavigation);
 router.post('/settings/navigation/reset', account, processResetNavigation);
 router.post('/settings/navigation/groups', account, processAddNavGroup);
 router.post('/settings/reminders', account, processReminders);
+router.post('/settings/notifications', account, processNotifications);
 
 /* Reminder emails: the link is signed (utils/unsubscribe.js), so no sign-in and no CSRF token */
 router.get('/reminders/unsubscribe', showUnsubscribe);

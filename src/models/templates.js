@@ -14,12 +14,14 @@ const ITEM_COUNT = `CASE WHEN jsonb_typeof(items) = 'array' THEN jsonb_array_len
 /**
  * A person's templates, newest first, optionally of one kind.
  * @param {string} userId
- * @param {'checklist'|'schedule'} [kind]
- * @returns {Promise<Array<{id: string, kind: string, name: string, item_count: number, updated_at: Date}>>}
+ * @param {'checklist'|'schedule'|'wedding'} [kind]
+ * @returns {Promise<Array<{id: string, kind: string, name: string, item_count: number, updated_at: Date, is_default: boolean}>>}
+ *   is_default: their default whole-wedding template for new client weddings.
  */
 const findTemplates = async (userId, kind = null) => {
     const result = await db.query(
-        `SELECT id, kind, name, ${ITEM_COUNT} AS item_count, updated_at
+        `SELECT id, kind, name, ${ITEM_COUNT} AS item_count, updated_at,
+                COALESCE(id = (SELECT default_template_id FROM users WHERE id = $1), false) AS is_default
          FROM templates
          WHERE user_id = $1 AND ($2::text IS NULL OR kind = $2)
          ORDER BY kind ASC, LOWER(name) ASC, id ASC;`,
@@ -40,6 +42,38 @@ const findTemplate = async (id, userId) => {
         userId
     ]);
     return result.rows[0] ?? null;
+};
+
+/**
+ * A planner's default whole-wedding template with its items, or null when they have none.
+ * @param {string} userId
+ * @returns {Promise<{id: string, kind: string, name: string, items: unknown}|null>}
+ */
+const findDefaultTemplate = async (userId) => {
+    const result = await db.query(
+        `SELECT t.id, t.kind, t.name, t.items FROM users u
+         JOIN templates t ON t.id = u.default_template_id AND t.user_id = u.id AND t.kind = 'wedding'
+         WHERE u.id = $1;`,
+        [userId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Makes one of the person's whole-wedding templates their default for new client weddings, or
+ * clears the default (null).
+ * @param {string} userId
+ * @param {string|null} templateId - Already checked with isUuid.
+ * @returns {Promise<boolean>} False when the template is not one of their whole-wedding templates.
+ */
+const setDefaultTemplate = async (userId, templateId) => {
+    const result = await db.query(
+        `UPDATE users SET default_template_id = $2
+         WHERE id = $1 AND ($2::uuid IS NULL OR EXISTS (
+             SELECT 1 FROM templates WHERE id = $2 AND user_id = $1 AND kind = 'wedding'));`,
+        [userId, templateId]
+    );
+    return result.rowCount > 0;
 };
 
 /**
@@ -158,6 +192,8 @@ export {
     applyWeddingTemplate,
     findTemplates,
     findTemplate,
+    findDefaultTemplate,
+    setDefaultTemplate,
     countTemplates,
     saveTemplate,
     renameTemplate,

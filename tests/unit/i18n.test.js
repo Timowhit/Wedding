@@ -15,6 +15,7 @@ import {
     PALETTES,
     PLANNER_PAYMENT_FILTERS,
     LEAD_STAGES,
+    NOTIFY_KINDS,
     TEMPLATE_KINDS,
     THEME_MODES,
     NAV_GROUPS,
@@ -37,7 +38,8 @@ import {
     VENDOR_CATEGORIES,
     VENDOR_STATUSES,
     PROPOSAL_STATUSES,
-    VENDOR_AVAILABILITY
+    VENDOR_AVAILABILITY,
+    BOOKED_VENDOR_TASKS
 } from '../../src/constants.js';
 
 /** A search description's length range: long enough to say something, short enough not to be cut. */
@@ -114,6 +116,7 @@ const dynamicKeys = () => [
     ...['new', 'duplicate', 'invalid'].map((k) => `guestImport.status.${k}`),
     ...['existing', 'repeated'].map((k) => `guestImport.why.${k}`),
     ...VENDOR_AVAILABILITY.map((k) => `availability.${k}`),
+    ...BOOKED_VENDOR_TASKS.map((task) => `vendorTasks.${task.key}`),
     ...PROPOSAL_STATUSES.flatMap((k) => [
         `proposalStatus.${k}`,
         `proposals.mark.${k}`,
@@ -152,6 +155,7 @@ const dynamicKeys = () => [
     ...NAV_GROUPS.flatMap((group) => group.items.map((item) => `nav.${item.id}`)),
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
     ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),
+    ...NOTIFY_KINDS.map((kind) => `notify.kind.${kind}`),
     ...TEMPLATE_KINDS.flatMap((k) =>
         ['kind', 'empty', 'count', 'countOne', 'namePlaceholder', 'saveHint', 'option', 'optionOne', 'addHint'].map(
             (part) => `templates.${part}.${k}`

@@ -27,7 +27,7 @@
                         <% const editing = renameForm && renameForm.id === template.id; %>
                         <li class="item-card">
                             <div class="item-info">
-                                <p class="item-name"><%= template.name %></p>
+                                <p class="item-name"><%= template.name %><% if (template.is_default) { %> <span class="tag"><%= t('templates.defaultTag') %></span><% } %></p>
                                 <p class="item-meta"><%= t(template.item_count === 1 ? `templates.countOne.${kind}` : `templates.count.${kind}`, { count: template.item_count }) %> · <%= t('templates.savedOn', { date: formatDate(template.updated_at) }) %></p>
                                 <details class="disclosure" <%= editing ? 'open' : '' %>>
                                     <summary aria-label="<%= t('templates.renameNamed', { name: template.name }) %>"><%= t('templates.rename') %></summary>
@@ -42,6 +42,14 @@
                                     </form>
                                 </details>
                             </div>
+                            <% if (kind === 'wedding' && user.isPlanner) { %>
+                                <form method="post" action="/templates/<%= template.id %>/default">
+                                    <%- include('partials/csrf-field') %>
+                                    <input type="hidden" name="default" value="<%= template.is_default ? 'off' : 'on' %>">
+                                    <button type="submit" class="btn btn-secondary btn-small"
+                                            aria-label="<%= t(template.is_default ? 'templates.unsetDefaultNamed' : 'templates.setDefaultNamed', { name: template.name }) %>"><%= t(template.is_default ? 'templates.unsetDefault' : 'templates.setDefault') %></button>
+                                </form>
+                            <% } %>
                             <% if (kind === 'wedding' && locals.wedding && canEdit) { %>
                                 <form method="post" action="/templates/<%= template.id %>/apply" data-confirm="<%= t('templates.confirmApply', { name: template.name, wedding: wedding.name }) %>">
                                     <%- include('partials/csrf-field') %>

@@ -1,4 +1,4 @@
-import { REMINDER_KINDS, REMINDER_WINDOW_DAYS } from '../constants.js';
+import { NOTIFY_KINDS, REMINDER_KINDS, REMINDER_WINDOW_DAYS } from '../constants.js';
 import { touchTrial } from '../models/trials.js';
 import { findUserById } from '../models/users.js';
 import { setFlash } from '../utils/flash.js';
@@ -26,6 +26,7 @@ const toSessionUser = (row) => ({
     reminderDays: row.reminder_days ?? REMINDER_WINDOW_DAYS,
     reminderFrequency: row.reminder_frequency ?? 'daily',
     reminderKinds: row.reminder_kinds ?? [...REMINDER_KINDS],
+    notifyKinds: row.notify_kinds ?? [...NOTIFY_KINDS],
     brandPalette: row.brand_palette ?? null,
     isTrial: row.is_trial === true,
     trialEndsAt: row.trial_ends_at ?? null,

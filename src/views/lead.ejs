@@ -32,7 +32,7 @@
                         <label for="template_id"><%= t('planner.startFrom') %> <span class="optional"><%= t('form.optional') %></span></label>
                         <select id="template_id" name="template_id">
                             <option value=""><%= t('planner.startEmpty') %></option>
-                            <% weddingTemplates.forEach((template) => { %><option value="<%= template.id %>"><%= template.name %></option><% }); %>
+                            <% weddingTemplates.forEach((template) => { %><option value="<%= template.id %>" <%= template.is_default ? 'selected' : '' %>><%= template.name %></option><% }); %>
                         </select>
                     </div>
                 <% } %>

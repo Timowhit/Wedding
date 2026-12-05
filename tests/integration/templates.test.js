@@ -224,7 +224,8 @@ describe('templates', { skip: skipWithoutDb }, () => {
             const { rows } = await app.pool.query(
                 `SELECT jsonb_array_length(items) AS n FROM templates WHERE name = 'Full service';`
             );
-            assert.deepEqual(rows, [{ n: 4 }]);
+            // Ana's three tasks and the new one, plus the three DJ Nova got when it was booked above.
+            assert.deepEqual(rows, [{ n: 7 }]);
         });
 
         it('rename, duplicate name refused, delete', async () => {

@@ -72,7 +72,7 @@ const linesFor = (wedding, t, lang) => [
  * The summary email for one person, in their language.
  * @param {{id: string, email: string, language: string, account_type: string, reminder_days?: number}} user
  * @param {Array<object>} digest - From findReminderDigest.
- * @returns {{to: string, lang: string, subject: string, text: string, html: string, unsubscribeUrl: string}}
+ * @returns {{to: string, userId: string, lang: string, subject: string, text: string, html: string, unsubscribeUrl: string}}
  */
 const buildReminderMessage = (user, digest) => {
     const days = user.reminder_days ?? REMINDER_WINDOW_DAYS;
@@ -138,7 +138,7 @@ ${htmlSections}
 <p style="font-size:13px;color:#6f6464;line-height:1.5">${escapeHtml(t('reminders.why'))} <a href="${escapeHtml(settingsUrl)}" style="color:#6f6464">${escapeHtml(t('reminders.settings'))}</a> · <a href="${escapeHtml(unsubscribeUrl)}" style="color:#6f6464">${escapeHtml(t('reminders.unsubscribe'))}</a></p>
 </div></body></html>`;
 
-    return { to: user.email, lang, subject, text, html, unsubscribeUrl };
+    return { to: user.email, userId: user.id, lang, subject, text, html, unsubscribeUrl };
 };
 
 /**
