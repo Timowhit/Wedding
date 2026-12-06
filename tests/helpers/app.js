@@ -6,6 +6,7 @@
  */
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
+import { assertDisposableTestDb } from './test-db.js';
 
 const TEST_DB_URL = process.env.TEST_DB_URL;
 
@@ -21,6 +22,8 @@ const realFetch = globalThis.fetch;
  * @returns {Promise<{baseUrl: string, pool: import('pg').Pool, close: () => Promise<void>}>}
  */
 const startTestApp = async (extraEnv = {}) => {
+    // Checked before DB_URL is overwritten below, so a TEST_DB_URL equal to the app's database is caught.
+    assertDisposableTestDb(TEST_DB_URL);
     Object.assign(process.env, {
         NODE_ENV: 'test',
         DB_URL: TEST_DB_URL,
