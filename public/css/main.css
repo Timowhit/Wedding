@@ -2146,6 +2146,16 @@ input[type='color'] {
     list-style: none;
 }
 
+.timeline__phase {
+    margin-top: var(--space-5);
+    color: var(--primary);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    break-after: avoid;
+}
+
 .timeline__item {
     display: grid;
     grid-template-columns: 6.5rem 1fr;
@@ -4333,6 +4343,10 @@ input[type='color'] {
 .dayof__progress {
     margin: var(--space-3) 0;
     font-size: 1.125rem;
+}
+
+.dayof__phase {
+    margin-top: var(--space-6);
 }
 
 .dayof__list {

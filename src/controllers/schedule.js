@@ -11,11 +11,14 @@ import {
     updateScheduleItem
 } from '../models/schedule.js';
 import { findTemplates } from '../models/templates.js';
+import { SCHEDULE_PHASES } from '../constants.js';
 import { setFlash } from '../utils/flash.js';
+import { groupByPhase } from '../utils/schedule-phases.js';
 import { isUuid } from '../validators/common.js';
 import { validateScheduleItem } from '../validators/schedule.js';
 
 const EMPTY_ITEM = {
+    phase: 'event',
     starts_at: '',
     ends_at: '',
     title: '',
@@ -47,10 +50,12 @@ const renderSchedule = async (req, res, { status = 200, itemForm, templateForm }
         print,
         colour,
         items,
+        phases: groupByPhase(items),
         ...card,
         // "Save for offline" saves /layout; the other rooms are listed so they are saved too.
         offlineRooms: rooms.slice(1).map((room) => `/layout?room=${room.id}`),
         vendors,
+        phaseOptions: SCHEDULE_PHASES,
         itemForm: itemForm ?? { values: EMPTY_ITEM, errors: [] },
         templates,
         templateForm: templateForm ?? { values: { name: '' }, errors: [] }
@@ -62,6 +67,7 @@ const renderEditItem = async (req, res, { status = 200, id, values, errors = [] 
         title: req.t('schedule.editTitle'),
         formAction: `/schedule/${id}/edit`,
         vendors: await findVendors(req.wedding.id),
+        phaseOptions: SCHEDULE_PHASES,
         values,
         errors
     });
@@ -122,6 +128,7 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
         // The page's own offline status says the same, with what still works.
         hideOfflineBanner: true,
         items,
+        phases: groupByPhase(items),
         ...card,
         nextId: next?.id ?? null,
         doneCount: items.filter((item) => item.done_at).length

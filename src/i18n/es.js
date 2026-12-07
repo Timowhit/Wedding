@@ -1106,6 +1106,12 @@ export default {
     'schedule.endTooLate':
         'Una hora de fin anterior al inicio es del día siguiente, hasta 12 horas después del inicio.',
     'schedule.nextDay': 'al día siguiente',
+    'field.phase': 'Parte del día',
+    'schedule.phaseHint':
+        'Los elementos de montaje y desmontaje aparecen como listas propias en el modo del día. En la web de la boda los invitados solo ven el evento.',
+    'schedulePhase.setup': 'Montaje',
+    'schedulePhase.event': 'El evento',
+    'schedulePhase.teardown': 'Desmontaje',
     'schedule.endBeforeStart': 'La hora de fin es anterior a la de inicio.',
     'schedule.added': '«{title}» agregado al programa.',
     'schedule.saved': '«{title}» guardado.',

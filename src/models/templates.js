@@ -145,15 +145,15 @@ const addChecklistItems = async (weddingId, items) => {
 /**
  * Adds event-day schedule items to a wedding.
  * @param {string} weddingId
- * @param {Array<{startsAt: string, endsAt: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>} items - Already normalised.
+ * @param {Array<{phase?: string, startsAt: string, endsAt: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>} items - Already normalised.
  * @returns {Promise<number>} How many were added.
  */
 const addScheduleItems = async (weddingId, items) => {
     const result = await db.query(
-        `INSERT INTO schedule_items (wedding_id, starts_at, ends_at, title, location, notes, contingency)
-         SELECT $1, t.starts_at::time, t.ends_at::time, t.title, t.location, t.notes, t.contingency
-         FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[])
-              AS t(starts_at, ends_at, title, location, notes, contingency);`,
+        `INSERT INTO schedule_items (wedding_id, starts_at, ends_at, title, location, notes, contingency, phase)
+         SELECT $1, t.starts_at::time, t.ends_at::time, t.title, t.location, t.notes, t.contingency, t.phase
+         FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[])
+              AS t(starts_at, ends_at, title, location, notes, contingency, phase);`,
         [
             weddingId,
             items.map((i) => i.startsAt),
@@ -161,7 +161,8 @@ const addScheduleItems = async (weddingId, items) => {
             items.map((i) => i.title),
             items.map((i) => i.location),
             items.map((i) => i.notes),
-            items.map((i) => i.contingency)
+            items.map((i) => i.contingency),
+            items.map((i) => i.phase ?? 'event')
         ]
     );
     return result.rowCount;

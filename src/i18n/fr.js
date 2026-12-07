@@ -1068,6 +1068,12 @@ export default {
     'schedule.endTooLate':
         'Une heure de fin avant le début compte pour le lendemain, jusqu’à 12 heures après le début.',
     'schedule.nextDay': 'le lendemain',
+    'field.phase': 'Moment de la journée',
+    'schedule.phaseHint':
+        'L’installation et le démontage forment leurs propres listes dans le mode jour J. Sur le site du mariage, les invités ne voient que l’événement.',
+    'schedulePhase.setup': 'Installation',
+    'schedulePhase.event': 'L’événement',
+    'schedulePhase.teardown': 'Démontage',
     'schedule.endBeforeStart': 'L’heure de fin est avant l’heure de début.',
     'schedule.added': '« {title} » ajouté au déroulé.',
     'schedule.saved': '« {title} » enregistré.',

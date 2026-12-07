@@ -2,6 +2,7 @@ import {
     BUDGET_CATEGORIES,
     BUDGET_CATEGORY_NAME_MAX,
     MAX_TEMPLATE_ITEMS,
+    SCHEDULE_PHASES,
     TASK_CATEGORIES,
     VENDOR_CATEGORIES
 } from '../constants.js';
@@ -62,11 +63,12 @@ const checklistItemsFrom = (tasks, weddingIso) =>
 /**
  * Template items from a wedding's schedule. The vendor and contact belong to that wedding and
  * are left out.
- * @param {Array<{starts_at: string, ends_at: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>} items
- * @returns {Array<{startsAt: string, endsAt: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>}
+ * @param {Array<{phase?: string, starts_at: string, ends_at: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>} items
+ * @returns {Array<{phase: string, startsAt: string, endsAt: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>}
  */
 const scheduleItemsFrom = (items) =>
     items.map((item) => ({
+        phase: item.phase ?? 'event',
         startsAt: item.starts_at,
         endsAt: item.ends_at ?? null,
         title: item.title,
@@ -96,12 +98,14 @@ const normaliseChecklistItems = (raw) =>
  * Checks stored schedule items before they are applied: a valid start time and a title are
  * required; a bad end time is dropped.
  * @param {unknown} raw
- * @returns {Array<{startsAt: string, endsAt: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>}
+ * @returns {Array<{phase: string, startsAt: string, endsAt: string|null, title: string, location: string|null, notes: string|null, contingency: string|null}>}
  */
 const normaliseScheduleItems = (raw) =>
     (Array.isArray(raw) ? raw : [])
         .filter((item) => item && typeof item === 'object')
         .map((item) => ({
+            // Templates saved before setup and teardown existed have no phase: the event itself.
+            phase: SCHEDULE_PHASES.includes(item.phase) ? item.phase : 'event',
             startsAt: TIME_PATTERN.test(item.startsAt) ? item.startsAt : null,
             endsAt: TIME_PATTERN.test(item.endsAt) ? item.endsAt : null,
             title: text(item.title, SCHEDULE_TEXT_MAX.title),

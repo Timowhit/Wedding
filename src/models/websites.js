@@ -72,7 +72,7 @@ const saveWebsite = async (weddingId, site) => {
 const findPublicSchedule = async (weddingId) => {
     const result = await db.query(
         `SELECT to_char(starts_at, 'HH24:MI') AS starts_at, to_char(ends_at, 'HH24:MI') AS ends_at, title, location
-         FROM schedule_items WHERE wedding_id = $1 ORDER BY starts_at, created_at, id;`,
+         FROM schedule_items WHERE wedding_id = $1 AND phase = 'event' ORDER BY starts_at, created_at, id;`,
         [weddingId]
     );
     return result.rows;
