@@ -105,5 +105,29 @@
         };
     };
 
-    root.FPTickQueue = { KEY_PREFIX, queueKey, parseQueue, addTick, removeHandled, outcomeOf, csrfFrom, applyQueue };
+    /**
+     * Where day-of mode lands after a tick sent straight away, as the server's own redirect would
+     * (fetch drops the #fragment of a redirect): on the item after a tick, on the item itself after
+     * an undo.
+     * @param {{nextId: string|null}} view - applyQueue's result with the tick applied.
+     * @param {string} itemId
+     * @param {boolean} done
+     * @returns {string}
+     */
+    const pageAfterTick = (view, itemId, done) => {
+        const anchor = done ? view.nextId : itemId;
+        return `/schedule/day?updated=1${anchor ? `#item-${anchor}` : ''}`;
+    };
+
+    root.FPTickQueue = {
+        KEY_PREFIX,
+        queueKey,
+        parseQueue,
+        addTick,
+        removeHandled,
+        outcomeOf,
+        csrfFrom,
+        applyQueue,
+        pageAfterTick
+    };
 })(typeof window === 'undefined' ? globalThis : window);

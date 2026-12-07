@@ -1058,13 +1058,13 @@ export default {
     'dayof.pending': 'Waiting to send',
     'dayof.queuedOne': '1 tick is waiting on this phone and will be sent when the connection is back.',
     'dayof.queued': '{count} ticks are waiting on this phone and will be sent when the connection is back.',
-    'dayof.sentOne': 'The tick made offline was sent.',
-    'dayof.sent': '{count} ticks made offline were sent.',
+    'dayof.sentOne': 'The tick waiting on this phone was sent.',
+    'dayof.sent': '{count} ticks waiting on this phone were sent.',
     'dayof.queueSignIn': 'Sign in again to send the ticks waiting on this phone. They are kept until then.',
     'dayof.refusedOne':
-        '1 tick made offline could not be saved: the item was removed, or you can no longer change this schedule.',
+        '1 tick waiting on this phone could not be saved: the item was removed, or you can no longer change this schedule.',
     'dayof.refused':
-        '{count} ticks made offline could not be saved: the items were removed, or you can no longer change this schedule.',
+        '{count} ticks waiting on this phone could not be saved: the items were removed, or you can no longer change this schedule.',
     'validation.phone': 'Enter a phone number using digits, spaces and + ( ) - only.',
     'emergency.title': 'Emergency information',
     'emergency.editTitle': 'Emergency information',

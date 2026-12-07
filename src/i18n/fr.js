@@ -1029,14 +1029,14 @@ export default {
     'dayof.pending': 'En attente d’envoi',
     'dayof.queuedOne': '1 coche attend sur ce téléphone et sera envoyée au retour de la connexion.',
     'dayof.queued': '{count} coches attendent sur ce téléphone et seront envoyées au retour de la connexion.',
-    'dayof.sentOne': 'La coche faite hors connexion a été envoyée.',
-    'dayof.sent': '{count} coches faites hors connexion ont été envoyées.',
+    'dayof.sentOne': 'La coche en attente sur ce téléphone a été envoyée.',
+    'dayof.sent': '{count} coches en attente sur ce téléphone ont été envoyées.',
     'dayof.queueSignIn':
         'Reconnectez-vous pour envoyer les coches en attente sur ce téléphone. Elles sont gardées jusque-là.',
     'dayof.refusedOne':
-        '1 coche faite hors connexion n’a pas pu être enregistrée : l’élément a été supprimé, ou vous ne pouvez plus modifier ce programme.',
+        '1 coche en attente sur ce téléphone n’a pas pu être enregistrée : l’élément a été supprimé, ou vous ne pouvez plus modifier ce programme.',
     'dayof.refused':
-        '{count} coches faites hors connexion n’ont pas pu être enregistrées : les éléments ont été supprimés, ou vous ne pouvez plus modifier ce programme.',
+        '{count} coches en attente sur ce téléphone n’ont pas pu être enregistrées : les éléments ont été supprimés, ou vous ne pouvez plus modifier ce programme.',
     'validation.phone': 'Saisissez un numéro de téléphone avec uniquement des chiffres, des espaces et + ( ) -.',
     'emergency.title': 'Informations d’urgence',
     'emergency.editTitle': 'Informations d’urgence',

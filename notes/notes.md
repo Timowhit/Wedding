@@ -15,7 +15,7 @@ Requests the owner has made or accepted that are not finished. Each one is track
 | Event-day mode additions: setup and teardown lists, last-minute changes   | REQ-005 (P1)                           |
 | Signup page copy: button text, what the 40% discount applies to, no card  | REQ-006                                |
 | Two-way Google and Outlook calendar sync                                  | CLD-022, CLD-023 (P1)                  |
-| Day-of ticks: an online tick that fails; keep the tap time                | CLD-052 (P1), CLD-053 (P2)             |
+| Day-of ticks: keep the tap time                                           | CLD-053 (P2)                           |
 | Delete your own account and change your account email                     | CLD-029, CLD-030                       |
 | Agency plan features: several planner accounts, team workload             | CLD-018                                |
 | Invoice extras: online card payment, email, taxes, discounts, currencies  | CLD-033, CLD-034, CLD-035              |
@@ -121,7 +121,7 @@ The advisor's development priorities, with where each stands:
 | P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063                         |
 | P1       | Client proposals and invoices          | Built: REQ-036, REQ-067                         |
 | P1       | Google Calendar integration            | One-way built (REQ-065); two-way open: CLD-022  |
-| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015; open: REQ-005, CLD-052 |
+| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052; open: REQ-005 |
 | P2       | Email integration                      | Not started: REQ-002                            |
 | P2       | Floor plan exports                     | Not started: REQ-001                            |
 | P2       | Advanced automation                    | Deferred: REQ-003                               |

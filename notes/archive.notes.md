@@ -441,6 +441,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/integration/emergency.test.js` (save, replace, validation keeps input, escaping, viewer, vendor, another wedding, signed out); `validateEmergencyInfo` in `tests/unit/validators.test.js`; the Chromium run above filled the form and saw the card offline.
 - **Not verified:** real phones, screen readers, and Spanish, French and Portuguese wording by a native speaker.
 
+#### CLD-052: A day-of tick made online is kept when its request fails
+
+- **Source:** `actions.md` (follow-up of CLD-015); started at the owner's request in the project thread on 2026-12-07. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-07 (branch `claude/project-thread-vlfnjz`, pending merge).
+- **Objective:** A tick made while the phone says it is online, but whose request fails (weak signal, venue Wi-Fi without internet), is no longer lost on the offline page.
+- **Implementation:** `public/js/app.js` ("Offline day-of ticks"): every tick goes into the device queue first; online on a fresh page it is posted at once with the page's own form token and `X-FP-Background` (so the success message is kept for the page loaded next, and the activity log entry is written as before); on success the tick leaves the queue and day-of mode reloads on the item the server would have chosen (`pageAfterTick` in `public/js/tick-queue.js`, since `fetch` drops the redirect's `#fragment`; a fragment-only change reloads instead of just scrolling); no answer within 15 seconds or a network error keeps it "waiting to send" for the existing retries; a refusal with the page's token is retried once with a fresh token. The sent and refused messages now say "waiting on this phone" instead of "made offline" (all four languages). No server, schema or service-worker change.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: 785 tests, all pass; new case in `tests/unit/tick-queue.test.js`. Manual run in headless Chromium at 390 px with Playwright: an online tick shows "Ceremony done." and lands on the next item; a tick whose request is cut (`internetdisconnected`) stays on day-of mode as "Waiting to send" with "1 tick is waiting on this phone…", and is sent when the connection event fires; an undo and a second tick from a page that already had a `#fragment` both reload with their messages; a request that never answers leaves the tick waiting after 15 seconds; the activity log shows each change once.
+- **Not verified:** a real phone on weak signal (ENG-006). Without JavaScript or `localStorage`, ticking still needs a connection, as before.
+
 ### Engineering process and tooling
 
 #### CLD-054: Engineering contract, architecture documentation, skills and guardrails

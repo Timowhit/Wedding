@@ -104,4 +104,17 @@ describe('day-of tick queue (public/js/tick-queue.js)', () => {
             pending: true
         });
     });
+
+    it('lands where the server would after a tick sent straight away: the next item, or the undone one', () => {
+        const page = [
+            { id: A, done: false },
+            { id: B, done: false }
+        ];
+        const ticked = queue.applyQueue(page, { [A]: { done: true, at: NOW } });
+        assert.equal(queue.pageAfterTick(ticked, A, true), `/schedule/day?updated=1#item-${B}`);
+        const allDone = queue.applyQueue(page, { [A]: { done: true, at: NOW }, [B]: { done: true, at: NOW } });
+        assert.equal(queue.pageAfterTick(allDone, B, true), '/schedule/day?updated=1');
+        const undone = queue.applyQueue(page, { [A]: { done: false, at: NOW } });
+        assert.equal(queue.pageAfterTick(undone, A, false), `/schedule/day?updated=1#item-${A}`);
+    });
 });

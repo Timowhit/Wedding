@@ -1015,14 +1015,14 @@ export default {
     'dayof.pending': 'Aguardando envio',
     'dayof.queuedOne': '1 marcação está aguardando neste celular e será enviada quando a conexão voltar.',
     'dayof.queued': '{count} marcações estão aguardando neste celular e serão enviadas quando a conexão voltar.',
-    'dayof.sentOne': 'A marcação feita offline foi enviada.',
-    'dayof.sent': '{count} marcações feitas offline foram enviadas.',
+    'dayof.sentOne': 'A marcação que aguardava neste celular foi enviada.',
+    'dayof.sent': '{count} marcações que aguardavam neste celular foram enviadas.',
     'dayof.queueSignIn':
         'Entre novamente para enviar as marcações que aguardam neste celular. Elas ficam guardadas até lá.',
     'dayof.refusedOne':
-        '1 marcação feita offline não pôde ser salva: o item foi removido, ou você não pode mais alterar este cronograma.',
+        '1 marcação que aguardava neste celular não pôde ser salva: o item foi removido, ou você não pode mais alterar este cronograma.',
     'dayof.refused':
-        '{count} marcações feitas offline não puderam ser salvas: os itens foram removidos, ou você não pode mais alterar este cronograma.',
+        '{count} marcações que aguardavam neste celular não puderam ser salvas: os itens foram removidos, ou você não pode mais alterar este cronograma.',
     'validation.phone': 'Digite um telefone usando apenas dígitos, espaços e + ( ) -.',
     'emergency.title': 'Informações de emergência',
     'emergency.editTitle': 'Informações de emergência',
