@@ -451,6 +451,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a local PostgreSQL 16 throwaway database; results are in the pull request. Each new check was also shown to fail on a deliberate violation (SQL in a controller, an edited shipped migration, an inline style, a forbidden file name, a hook edit to a shipped migration).
 - **Not verified:** the labeler run (it uses the workflow on `main`, so only a pull request opened after the merge shows it: ENG-009); the hooks inside a live Claude Code session on the owner's Windows computer.
 - **Open follow-ups:** CLD-055, ENG-009.
+- **Note 2026-12-07:** ENG-009 is done; see its record below.
+
+#### ENG-009: The Labeler workflow failed at startup on every pull request
+
+- **Source:** CLD-054 follow-up; the owner confirmed the startup failure on 2026-12-07. **Owner:** Engineer (check), Claude (fix). **Final status:** Completed. **Completed:** 2026-12-07 (PR #68).
+- **Cause:** since 2026-12-02 GitHub blocks `pull_request_target` in public repositories by default (changelog "pull_request_target blocked by default December 2"). The repository is public, and all 10 Labeler runs ended in `startup_failure` with no jobs. The YAML, labeler v5 config and permissions were not at fault.
+- **Fix:** `.github/workflows/label.yml` runs on `pull_request` and skips pull requests from forks (read-only token). No repository setting was changed; the alternative was an Actions policy allowing `pull_request_target` for that file (Settings → Actions → Policies).
+- **Verification evidence:** the Labeler run on PR #68 succeeded and added the `documentation` and `ci` labels (GitHub Actions run 47881172362).
 
 ## 2. Resolved tester findings
 
