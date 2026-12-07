@@ -187,4 +187,110 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
             assert.match(page.location, /^\/login/);
         });
     });
+
+    describe('setup and teardown checklists (REQ-005)', () => {
+        const idOf = async (title) =>
+            (await one(`SELECT id FROM schedule_items WHERE wedding_id = $1 AND title = $2;`, [weddingId, title])).id;
+
+        it('a schedule of the event alone shows no part-of-the-day headings', async () => {
+            await q(`UPDATE schedule_items SET done_at = NULL WHERE wedding_id = $1;`, [weddingId]);
+            const page = await ana.get('/schedule/day');
+            assert.doesNotMatch(page.body, /class="section-heading dayof__phase"/);
+            assert.doesNotMatch((await ana.get('/schedule')).body, /class="timeline__phase"/);
+        });
+
+        it('an editor adds setup and teardown items; a tampered part of the day saves nothing', async () => {
+            await ana.get('/schedule');
+            const setup = await ana.post('/schedule', { phase: 'setup', starts_at: '12:00', title: 'Set out chairs' });
+            assert.equal(setup.location, '/schedule');
+            await ana.post('/schedule', { phase: 'teardown', starts_at: '23:30', title: 'Load the van' });
+            // After midnight, but still teardown: it stays after the event (within a part, items keep clock order).
+            await ana.post('/schedule', { phase: 'teardown', starts_at: '00:30', title: 'Lock the barn' });
+            const tampered = await ana.post('/schedule', { phase: 'backstage', starts_at: '13:00', title: 'Bad part' });
+            assert.equal(tampered.status, 400);
+            assert.match(tampered.body, /id="phase"[^>]*aria-invalid="true"/);
+            assert.equal((await one(`SELECT COUNT(*)::int AS n FROM schedule_items WHERE title = 'Bad part';`)).n, 0);
+        });
+
+        it('day-of mode lists setup, the event, then teardown under headings, with setup next', async () => {
+            const page = await ana.get('/schedule/day');
+            const text = textOf(page.body);
+            const order = [
+                'Setup',
+                'Set out chairs',
+                'The event',
+                'Ceremony',
+                'Dinner',
+                'Teardown',
+                'Lock the barn',
+                'Load the van'
+            ];
+            const positions = order.map((word) => text.indexOf(word));
+            assert.ok(
+                positions.every((at) => at >= 0),
+                `all present: ${positions}`
+            );
+            assert.deepEqual(
+                [...positions].sort((a, b) => a - b),
+                positions,
+                'in this order'
+            );
+            assert.match(page.body, /<h2 class="section-heading dayof__phase" id="phase-setup">Setup<\/h2>/);
+            assert.match(page.body, /<ol class="dayof__list" aria-labelledby="phase-teardown">/);
+            const chairs = await idOf('Set out chairs');
+            assert.match(page.body, new RegExp(`id="item-${chairs}"[^>]*aria-current="step"`));
+            assert.match(text, /0 of 6 done/, 'one progress count for the whole day');
+            assert.match(page.body, /<div class="dayof__lists" data-dayof-list[^>]*data-pending="Waiting to send"/);
+            assert.match(page.body, new RegExp(`action="/schedule/${chairs}/done"[^>]*data-offline-queue`));
+        });
+
+        it('ticking the last setup item moves on to the event; the last event item to teardown', async () => {
+            const chairs = await idOf('Set out chairs');
+            assert.equal(
+                (await ana.post(`/schedule/${chairs}/done`, { done: '1' })).location,
+                `/schedule/day?updated=1#item-${ceremony}`
+            );
+            for (const id of [ceremony, photos]) await ana.post(`/schedule/${id}/done`, { done: '1' });
+            const barn = await idOf('Lock the barn');
+            assert.equal(
+                (await ana.post(`/schedule/${dinner}/done`, { done: '1' })).location,
+                `/schedule/day?updated=1#item-${barn}`
+            );
+        });
+
+        it('the schedule groups the parts too, and the edit form keeps the part of the day', async () => {
+            const schedule = await ana.get('/schedule');
+            assert.match(schedule.body, /<h3 class="timeline__phase" id="timeline-setup">Setup<\/h3>/);
+            assert.match(schedule.body, /<option value="setup"\s*>Setup<\/option>/);
+            const chairs = await idOf('Set out chairs');
+            const edit = await ana.get(`/schedule/${chairs}/edit`);
+            assert.match(edit.body, /<option value="setup"\s*selected>Setup<\/option>/);
+            await ana.post(`/schedule/${chairs}/edit`, { phase: 'event', starts_at: '12:00', title: 'Set out chairs' });
+            assert.equal((await one(`SELECT phase FROM schedule_items WHERE id = $1;`, [chairs])).phase, 'event');
+            await ana.post(`/schedule/${chairs}/edit`, { phase: 'setup', starts_at: '12:00', title: 'Set out chairs' });
+        });
+
+        it('viewers and vendors see the checklists but cannot add to them, and the headings are translated', async () => {
+            const viewed = await viewer.get('/schedule/day');
+            assert.match(textOf(viewed.body), /Setup.*Teardown/);
+            assert.doesNotMatch(viewed.body, /\/done"/);
+            const before = (
+                await one(`SELECT COUNT(*)::int AS n FROM schedule_items WHERE wedding_id = $1;`, [weddingId])
+            ).n;
+            await viewer.post('/schedule', { phase: 'setup', starts_at: '11:00', title: 'Viewer item' });
+            await flo.post('/schedule', { phase: 'setup', starts_at: '11:00', title: 'Vendor item' });
+            const after = (
+                await one(`SELECT COUNT(*)::int AS n FROM schedule_items WHERE wedding_id = $1;`, [weddingId])
+            ).n;
+            assert.equal(after, before);
+            assert.match(textOf((await flo.get('/schedule/day')).body), /Setup.*Teardown/);
+        });
+
+        it('another wedding cannot tick a setup item', async () => {
+            const chairs = await idOf('Set out chairs');
+            await q(`UPDATE schedule_items SET done_at = NULL WHERE id = $1;`, [chairs]);
+            assert.equal((await outsider.post(`/schedule/${chairs}/done`, { done: '1' })).status, 404);
+            assert.equal(await doneAt(chairs), null);
+        });
+    });
 });

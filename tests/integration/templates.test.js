@@ -178,13 +178,14 @@ describe('templates', { skip: skipWithoutDb }, () => {
             );
         });
 
-        it('schedule templates keep times and drop vendor and contact', async () => {
+        it('schedule templates keep times and the part of the day, and drop vendor and contact', async () => {
             await open(ana);
             await planner.get('/vendors');
             await planner.post('/vendors', { name: 'DJ Nova', category: 'DJ / Band', status: 'Booked' });
             const vendor = (await app.pool.query(`SELECT id FROM vendors WHERE name = 'DJ Nova';`)).rows[0].id;
             await planner.get('/schedule');
             await planner.post('/schedule', {
+                phase: 'setup',
                 starts_at: '15:30',
                 ends_at: '16:00',
                 title: 'Ceremony',
@@ -199,13 +200,14 @@ describe('templates', { skip: skipWithoutDb }, () => {
             await planner.get('/schedule');
             await planner.post('/schedule/from-template', { template_id: await templateId('Garden day', 'schedule') });
             const { rows } = await app.pool.query(
-                `SELECT to_char(starts_at, 'HH24:MI') AS starts, title, location, vendor_id, contact, contingency
+                `SELECT to_char(starts_at, 'HH24:MI') AS starts, phase, title, location, vendor_id, contact, contingency
                  FROM schedule_items WHERE wedding_id = $1;`,
                 [mia]
             );
             assert.deepEqual(rows, [
                 {
                     starts: '15:30',
+                    phase: 'setup',
                     title: 'Ceremony',
                     location: 'Garden',
                     vendor_id: null,

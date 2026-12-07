@@ -46,6 +46,8 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
             `INSERT INTO schedule_items (wedding_id, starts_at, title, location, contact, notes) VALUES
                ($1, '15:00', 'Ceremony', 'The garden', '555-0101', 'Florist arrives at 13:00'),
                ($1, '18:00', 'Dinner', 'The barn', NULL, NULL);
+             INSERT INTO schedule_items (wedding_id, starts_at, title, phase) VALUES
+               ($1, '12:00', 'Set out chairs', 'setup'), ($1, '23:30', 'Load the van', 'teardown');
              INSERT INTO guests (wedding_id, name) VALUES ($1, 'Secret Guest');`.replaceAll('$1', `'${weddingId}'`)
         );
         await q(
@@ -80,6 +82,7 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
         assert.match(text, /3:00 PM Ceremony The garden/);
         assert.match(text, /Dinner/);
         assert.doesNotMatch(text, /555-0101|Florist arrives|Secret Guest/);
+        assert.doesNotMatch(text, /Set out chairs|Load the van/, 'setup and teardown are for the team only');
         assert.match(site.headers.get('x-robots-tag') ?? '', /noindex/);
     });
 
