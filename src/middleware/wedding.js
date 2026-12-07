@@ -6,6 +6,10 @@ import { setFlash } from '../utils/flash.js';
 // in explicitly (see refuseVendor).
 const ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 };
 
+// Guards built by the factories below carry a name such as `requireDecisionRight:ask`, so the
+// route-table tests (tests/integration/role-matrix.test.js) can tell which rule protects a route.
+const named = (name, guard) => Object.defineProperty(guard, 'name', { value: name });
+
 /**
  * Who asks and who answers decisions. In a planner wedding the planner side asks and the couple
  * (clients) answer; in a couple's own wedding both partners (owner and editors) may do either.
@@ -123,12 +127,12 @@ const requireWeddingRole = (minimumRole) => {
     }
     const messageKey = minimumRole === 'owner' ? 'wedding.ownerOnly' : 'wedding.viewOnly';
 
-    return (req, res, next) => {
+    return named(`requireWeddingRole:${minimumRole}`, (req, res, next) => {
         if (ROLE_RANK[req.wedding?.role] >= ROLE_RANK[minimumRole]) return next();
         setFlash(req, 'error', req.wedding?.planLapsed ? 'billing.readOnlyWedding' : messageKey);
         const section = req.baseUrl || `/${req.path.split('/')[1] ?? ''}`;
         res.redirect(section || '/');
-    };
+    });
 };
 
 /**
@@ -151,12 +155,12 @@ const switchActiveWedding = async (req, weddingId) => {
  */
 const requireDecisionRight = (action) => {
     if (action !== 'ask' && action !== 'answer') throw new Error('requireDecisionRight needs "ask" or "answer"');
-    return (req, res, next) => {
+    return named(`requireDecisionRight:${action}`, (req, res, next) => {
         const rights = decisionPermissions(req.wedding);
         if (action === 'ask' ? rights.canAsk : rights.canAnswer) return next();
         setFlash(req, 'error', action === 'ask' ? 'decisions.cannotAsk' : 'decisions.cannotAnswer');
         res.redirect('/decisions');
-    };
+    });
 };
 
 /**
@@ -168,13 +172,13 @@ const requireDecisionRight = (action) => {
  */
 const requireInvoiceRight = (action) => {
     if (action !== 'view' && action !== 'manage') throw new Error('requireInvoiceRight needs "view" or "manage"');
-    return (req, res, next) => {
+    return named(`requireInvoiceRight:${action}`, (req, res, next) => {
         const rights = invoicePermissions(req.wedding);
         if (!rights.canView) return next('router');
         if (action === 'view' || rights.canManage) return next();
         setFlash(req, 'error', req.wedding.planLapsed ? 'billing.readOnlyWedding' : 'invoices.cannotManage');
         res.redirect(req.params.id ? `/invoices/${req.params.id}` : '/invoices');
-    };
+    });
 };
 
 const requireEditor = requireWeddingRole('editor');
