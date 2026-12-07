@@ -1,3 +1,4 @@
+import { SCHEDULE_PHASES } from '../constants.js';
 import { checkText, collectErrors, readText } from './common.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -18,16 +19,19 @@ const LIMITS = Object.freeze({ title: 200, location: 200, contact: 200, notes: 2
  * One event-day schedule item.
  * @param {object} [body] - req.body
  * @param {string[]} vendorIds - Ids of this wedding's vendors; any other vendor id is refused.
- * @returns {{values: object, data: {startsAt: string, endsAt: string|null, title: string, location: string|null, vendorId: string|null, contact: string|null, notes: string|null, contingency: string|null}, errors: Array}}
+ * @returns {{values: object, data: {phase: string, startsAt: string, endsAt: string|null, title: string, location: string|null, vendorId: string|null, contact: string|null, notes: string|null, contingency: string|null}, errors: Array}}
  */
 const validateScheduleItem = (body = {}, vendorIds = []) => {
     const values = Object.fromEntries(
-        ['starts_at', 'ends_at', 'title', 'location', 'vendor_id', 'contact', 'notes', 'contingency'].map((field) => [
-            field,
-            readText(body[field])
-        ])
+        ['phase', 'starts_at', 'ends_at', 'title', 'location', 'vendor_id', 'contact', 'notes', 'contingency'].map(
+            (field) => [field, readText(body[field])]
+        )
     );
     const { errors, fail } = collectErrors();
+
+    // A form from before setup and teardown existed sends no phase: it is the event itself.
+    if (values.phase.length === 0) values.phase = 'event';
+    else if (!SCHEDULE_PHASES.includes(values.phase)) fail('phase', 'validation.choice');
 
     if (values.starts_at.length === 0) fail('starts_at', 'validation.required');
     else if (!TIME_PATTERN.test(values.starts_at)) fail('starts_at', 'validation.time');
@@ -50,6 +54,7 @@ const validateScheduleItem = (body = {}, vendorIds = []) => {
     return {
         values,
         data: {
+            phase: values.phase,
             startsAt: values.starts_at,
             endsAt: orNull(values.ends_at),
             title: values.title,

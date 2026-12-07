@@ -1,4 +1,11 @@
-<%# Fields shared by the add and edit schedule forms. Expects values, errors, errorsId, vendors. %>
+<%# Fields shared by the add and edit schedule forms. Expects values, errors, errorsId, vendors, phaseOptions. %>
+<div class="field">
+    <label for="phase"><%= t('field.phase') %></label>
+    <select id="phase" name="phase" <%- fieldState(errors, 'phase', errorsId, 'phase-hint') %>>
+        <%- include('options', { options: phaseOptions, selected: values.phase, prefix: 'schedulePhase' }) %>
+    </select>
+    <p class="hint" id="phase-hint"><%= t('schedule.phaseHint') %></p>
+</div>
 <div class="field">
     <label for="starts_at"><%= t('field.starts_at') %></label>
     <input type="time" id="starts_at" name="starts_at" required value="<%= values.starts_at %>" <%- fieldState(errors, 'starts_at', errorsId) %>>

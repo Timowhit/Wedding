@@ -1085,6 +1085,12 @@ export default {
     'emergency.saved': 'Emergency information saved.',
     'schedule.endTooLate': 'An end time earlier than the start means the next day, up to 12 hours after the start.',
     'schedule.nextDay': 'next day',
+    'field.phase': 'Part of the day',
+    'schedule.phaseHint':
+        'Setup and teardown items show as their own checklists in day-of mode. Guests on the wedding website only see the event.',
+    'schedulePhase.setup': 'Setup',
+    'schedulePhase.event': 'The event',
+    'schedulePhase.teardown': 'Teardown',
     'schedule.endBeforeStart': 'The end time is before the start time.',
     'schedule.added': '“{title}” added to the schedule.',
     'schedule.saved': '“{title}” saved.',

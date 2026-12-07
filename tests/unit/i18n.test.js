@@ -17,6 +17,7 @@ import {
     LEAD_STAGES,
     NOTIFY_KINDS,
     TEMPLATE_KINDS,
+    SCHEDULE_PHASES,
     THEME_MODES,
     NAV_GROUPS,
     SETTINGS_SECTIONS,
@@ -149,6 +150,7 @@ const dynamicKeys = () => [
         ...sections.flatMap((section) => ['heading', 'body'].map((part) => `legal.${page}.${section}.${part}`))
     ]),
     ...THEME_MODES.map((m) => `themeMode.${m}`),
+    ...SCHEDULE_PHASES.map((phase) => `schedulePhase.${phase}`),
     // The menu (utils/nav.js) names its groups nav.group.<id> and its pages nav.<id>.
     ...['pinned', ...NAV_GROUPS.map((group) => group.id)].map((id) => `nav.group.${id}`),
     ...SETTINGS_SECTIONS.map((section) => `settingsSection.${section.id}`),

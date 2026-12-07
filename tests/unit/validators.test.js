@@ -303,6 +303,26 @@ describe('validateScheduleItem end times', () => {
     });
 });
 
+describe('validateScheduleItem part of the day', () => {
+    const phaseOf = (phase) => validateScheduleItem({ phase, starts_at: '12:00', title: 'Chairs' });
+
+    it('setup, the event and teardown are accepted', () => {
+        for (const phase of ['setup', 'event', 'teardown']) {
+            assert.deepEqual(phaseOf(phase).errors, []);
+            assert.equal(phaseOf(phase).data.phase, phase);
+        }
+    });
+
+    it('a form without the field is the event itself; anything else is refused', () => {
+        assert.equal(phaseOf(undefined).data.phase, 'event');
+        assert.equal(phaseOf('').data.phase, 'event');
+        assert.deepEqual(
+            phaseOf('backstage').errors.map((error) => [error.field, error.key]),
+            [['phase', 'validation.choice']]
+        );
+    });
+});
+
 describe('validateEmergencyInfo', () => {
     it('everything is optional; blanks are stored as null', () => {
         const { data, errors } = validateEmergencyInfo({});
