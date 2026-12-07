@@ -16,7 +16,7 @@ What each automated check enforces, where it runs, and what stays a human or Cla
 | `npm audit --omit=dev --audit-level=high` | Known high-severity vulnerabilities in production dependencies                                            | CI                                                                     |
 | `npm run build:themes`                    | Regenerates `public/css/themes.css` (a test fails when it is stale)                                       | locally, after theme edits                                             |
 
-CI (`.github/workflows/ci.yml`) runs lint, format check, the migration check against the pull request's base branch (full history checkout), the full test suite against a throwaway PostgreSQL service, and `npm audit` on every push to `main` and every pull request. `.github/workflows/label.yml` labels pull requests by path (`.github/labeler.yml`); `summary.yml` comments an AI summary on new issues.
+CI (`.github/workflows/ci.yml`) runs lint, format check, the migration check against the pull request's base branch (full history checkout), the full test suite against a throwaway PostgreSQL service, and `npm audit` on every push to `main` and every pull request. `.github/workflows/label.yml` labels pull requests by path (`.github/labeler.yml`) on `pull_request`, skipping pull requests from forks (GitHub blocks `pull_request_target` in public repositories by default since 2026-12-02, which made every run end in "startup failure"); `summary.yml` comments an AI summary on new issues.
 
 ## 3. Automated guardrails
 

@@ -1,11 +1,14 @@
 # Labels pull requests by the paths they change (rules in .github/labeler.yml).
-# pull_request_target runs this file as it is on main, with a token that may write labels; it
-# never checks out or runs the pull request's code.
+# Runs on `pull_request`, not `pull_request_target`: since 2026-12-02 GitHub blocks
+# pull_request_target in public repositories by default (every run ended in "startup failure"),
+# and this workflow never needs secrets or fork access. Pull requests from forks get a read-only
+# token, so they are skipped rather than failing.
 name: Labeler
-on: [pull_request_target]
+on: [pull_request]
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
