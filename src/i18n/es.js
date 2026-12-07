@@ -1067,14 +1067,14 @@ export default {
     'dayof.pending': 'Pendiente de enviar',
     'dayof.queuedOne': '1 marca está esperando en este teléfono y se enviará cuando vuelva la conexión.',
     'dayof.queued': '{count} marcas están esperando en este teléfono y se enviarán cuando vuelva la conexión.',
-    'dayof.sentOne': 'Se envió la marca hecha sin conexión.',
-    'dayof.sent': 'Se enviaron {count} marcas hechas sin conexión.',
+    'dayof.sentOne': 'Se envió la marca que esperaba en este teléfono.',
+    'dayof.sent': 'Se enviaron {count} marcas que esperaban en este teléfono.',
     'dayof.queueSignIn':
         'Vuelve a iniciar sesión para enviar las marcas que esperan en este teléfono. Se guardan hasta entonces.',
     'dayof.refusedOne':
-        '1 marca hecha sin conexión no se pudo guardar: el elemento se eliminó o ya no puedes cambiar este cronograma.',
+        '1 marca que esperaba en este teléfono no se pudo guardar: el elemento se eliminó o ya no puedes cambiar este cronograma.',
     'dayof.refused':
-        '{count} marcas hechas sin conexión no se pudieron guardar: los elementos se eliminaron o ya no puedes cambiar este cronograma.',
+        '{count} marcas que esperaban en este teléfono no se pudieron guardar: los elementos se eliminaron o ya no puedes cambiar este cronograma.',
     'validation.phone': 'Ingresa un número de teléfono solo con dígitos, espacios y + ( ) -.',
     'emergency.title': 'Información de emergencia',
     'emergency.editTitle': 'Información de emergencia',

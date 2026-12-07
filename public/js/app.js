@@ -702,6 +702,8 @@
     if (canQueueTicks) {
         const KEY = tickQueue.queueKey(weddingId);
         const RETRY_MS = 30000;
+        // A tick sent with a connection that gets no answer by then waits with the others.
+        const ONLINE_TICK_TIMEOUT_MS = 15000;
         const SENT_NOTE = 'fp-dayof-sent';
         const readQueue = () => tickQueue.parseQueue(storage.getItem(KEY), Date.now());
         const writeQueue = (queue) => {
@@ -902,17 +904,65 @@
             })();
             if (sentBefore > 0) say('sent', sentBefore);
             if (Object.keys(readQueue()).length > 0) render();
+            /**
+             * Sends a tick made with a connection at once, with this page's form token. The tick
+             * is already in the queue, so a request that fails (weak signal, venue Wi-Fi without
+             * internet) leaves it "waiting to send" instead of landing on the offline page.
+             */
+            const sendNow = async (form, body, itemId, entry) => {
+                sending = true;
+                let outcome = 'retry';
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        // Keeps the success message for the page loaded next (it is also logged).
+                        headers: { 'X-FP-Background': '1' },
+                        body,
+                        signal: window.AbortSignal?.timeout ? AbortSignal.timeout(ONLINE_TICK_TIMEOUT_MS) : undefined
+                    });
+                    outcome = tickQueue.outcomeOf(response);
+                } catch {
+                    // No answer: kept for the retries below. Sending it again changes nothing.
+                } finally {
+                    sending = false;
+                }
+                if (outcome === 'sent') {
+                    writeQueue(tickQueue.removeHandled(readQueue(), [{ id: itemId, at: entry.at }]));
+                    const view = tickQueue.applyQueue(pageState, readQueue());
+                    const target = new URL(tickQueue.pageAfterTick(view, itemId, entry.done), window.location.href);
+                    // A change of #fragment alone would only scroll, not load the server's list.
+                    if (target.pathname + target.search === window.location.pathname + window.location.search) {
+                        window.history.replaceState(null, '', target.href);
+                        window.location.reload();
+                    } else window.location.replace(target.href);
+                    return;
+                }
+                if (outcome === 'signIn') {
+                    say('sign-in', Object.keys(readQueue()).length);
+                    return;
+                }
+                render();
+                // Refused with this page's token: try once with a fresh one, which drops the tick
+                // and says so if it is refused again.
+                if (outcome === 'refused') sendAndRefresh();
+            };
+
             list.addEventListener('submit', (event) => {
                 const form = event.target.closest('form[data-offline-queue]');
-                // With a connection on a fresh page, the form is sent as usual.
-                if (!form || (navigator.onLine && !isSavedCopy)) return;
+                if (!form) return;
                 const row = form.closest('li[data-item-id]');
+                const itemId = row.getAttribute('data-item-id');
                 const done = form.querySelector('input[name="done"]').value === '1';
-                if (!writeQueue(tickQueue.addTick(readQueue(), row.getAttribute('data-item-id'), done, Date.now())))
-                    return; // could not keep it: let the form go, and the offline page explain
+                if (!writeQueue(tickQueue.addTick(readQueue(), itemId, done, Date.now()))) return; // could not keep it: let the form go, and the offline page explain
                 event.preventDefault();
+                // Read before render(), which turns the form into the opposite action.
+                const formBody = new URLSearchParams(new FormData(form));
                 render();
-                sendAndRefresh();
+                const online = navigator.onLine && !isSavedCopy;
+                // While other ticks are being sent this one waits its turn (the retries send it).
+                if (online && !sending) sendNow(form, formBody, itemId, readQueue()[itemId]);
+                else sendAndRefresh();
             });
         }
         sendAndRefresh();
