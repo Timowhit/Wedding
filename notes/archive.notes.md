@@ -377,6 +377,16 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** real delivery through a provider (needs SMTP, ENG-001) and how the emails look in mail apps.
 - **Open follow-ups:** CLD-050, SHR-007, CLD-026 (rest).
 
+#### SHR-002: Invoice permissions and plan feature (decided)
+
+- **Source:** `actions.md` (REQ-067 review). **Owner:** Engineer decided. **Final status:** Decided 2026-12-07 in the project thread; the build is CLD-056.
+- **Decision:** the planner decides whether their assistants may void or delete invoices; invoices become a Professional and Agency feature, like leads.
+
+#### SHR-007: Email log retention and event email defaults (decided)
+
+- **Source:** `actions.md` (event emails, PR #63). **Owner:** the owner delegated the choice to Claude on 2026-12-07. **Final status:** Decided 2026-12-07; the build is CLD-057.
+- **Decision:** delete `email_log` rows after 12 months; event emails stay on by default with the per-person switch. Reasoning in [notes.md](notes.md) "Important decisions".
+
 ### Menu, settings and account
 
 #### REQ-068: Side header with a hide and show button
@@ -468,6 +478,18 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Fix:** `.github/workflows/label.yml` runs on `pull_request` and skips pull requests from forks (read-only token). No repository setting was changed; the alternative was an Actions policy allowing `pull_request_target` for that file (Settings → Actions → Policies).
 - **Verification evidence:** the Labeler run on PR #68 succeeded and added the `documentation` and `ci` labels (GitHub Actions run 47881172362).
 
+#### ENG-002: PDFs open in the owner's browsers
+
+- **Source:** `actions.md` (former `ACTIONS.md` task 4 and `notes.txt` PR #20 follow-ups). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-07 (ticked by the owner in `actions.md`; archived by Claude).
+- **Verification evidence:** the owner's note: "Checked all these browsers and more, worked like a charm." (Chrome, Firefox, Safari and a phone were asked for.) **Code references:** `src/controllers/files.js`.
+- **Outcome:** no browser showed a blank or blocked PDF; no follow-up.
+
+#### ENG-005: "Add to calendar" works on phones
+
+- **Source:** `actions.md` (PR #36 follow-ups). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-07 (ticked by the owner in `actions.md`; archived by Claude).
+- **Verification evidence:** the owner's note: "Worked for both IOS and Android." A desktop browser was also asked for and is not mentioned. **Code references:** `/appointments/:id/calendar.ics`, `src/utils/ics.js`.
+- **Outcome:** no defect; the code follow-ups stay in CLD-012.
+
 ## 2. Resolved tester findings
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
@@ -486,6 +508,10 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 #### CLD-037a: Side header "hide button ignores a failed response and quick repeated clicks"
 
 - **Source:** `notes.txt` review leftovers of the side header (PR #52). **Disposition:** Superseded. **Reason:** the saved hide and show choice and its `POST /settings/sidebar` endpoint were removed by the minimized-menu work (PRs #56 and #57), so there is no request left to fail. Verified: no `sidebar` route in `src/routes/index.js`; `users.sidebar_collapsed` is only in migration `039_sidebar.sql`.
+
+#### SHR-003: Shared client portal
+
+- **Source:** the original `notes.txt` ("partly done"). **Disposition:** Closed, nothing more needed. **Reason:** the owner confirmed on 2026-12-07 that the client portal needs nothing beyond what is built (client role, decisions to approve, file uploads, planner brand palettes).
 
 #### Retired working notes from the original files
 
