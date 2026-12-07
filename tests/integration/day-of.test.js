@@ -187,4 +187,27 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
             assert.match(page.location, /^\/login/);
         });
     });
+
+    describe('offline status (REQ-005)', () => {
+        it('day-of mode carries the status app.js fills in, in place of the general offline banner', async () => {
+            const page = (await ana.get('/schedule/day')).body;
+            assert.match(page, /<p class="offline-status" data-offline-status role="status" hidden/);
+            assert.match(page, /data-text-ready="Ready without signal: saved on this phone at \{time\}\."/);
+            assert.match(page, /data-text-offline="No connection\. You’re seeing this page as it was at \{time\}\."/);
+            assert.match(page, /data-text-unsupported="[^"]*Print the schedule as a backup\."/);
+            assert.doesNotMatch(page, /data-offline-banner/, 'one offline message on the page, not two');
+            assert.match((await ana.get('/schedule')).body, /data-offline-banner/, 'other pages keep the banner');
+        });
+
+        it('viewers and vendors see it too: following along offline matters to them as well', async () => {
+            assert.match((await viewer.get('/schedule/day')).body, /data-offline-status/);
+            assert.match((await flo.get('/schedule/day')).body, /data-offline-status/);
+        });
+
+        it('the status is translated', async () => {
+            await ana.post('/language', { language: 'fr', return_to: '/schedule/day' });
+            assert.match((await ana.get('/schedule/day')).body, /data-text-ready="Prêt sans réseau/);
+            await ana.post('/language', { language: 'en', return_to: '/schedule/day' });
+        });
+    });
 });

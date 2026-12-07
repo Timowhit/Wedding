@@ -5,6 +5,11 @@
     <%- include('partials/page-header', { heading: 'dayof.heading' }) %>
     <%- include('partials/flash') %>
     <p class="back-link"><a href="/schedule"><%= t('dayof.back') %></a></p>
+    <%# Filled in by public/js/app.js: ready without signal, saving, not saved, offline or unsupported. %>
+    <p class="offline-status" data-offline-status role="status" hidden
+       data-text-ready="<%= t('dayof.statusReady') %>" data-text-saving="<%= t('dayof.statusSaving') %>"
+       data-text-failed="<%= t('dayof.statusFailed') %>" data-text-offline="<%= t('dayof.statusOffline') %>"
+       data-text-unsupported="<%= t('dayof.statusUnsupported') %>"></p>
     <%- include('partials/emergency-card') %>
 
     <% if (items.length === 0) { %>

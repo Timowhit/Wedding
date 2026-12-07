@@ -119,6 +119,8 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
     res.status(status).render('day-of', {
         resetErrors,
         title: req.t('dayof.title'),
+        // The page's own offline status says the same, with what still works.
+        hideOfflineBanner: true,
         items,
         ...card,
         nextId: next?.id ?? null,

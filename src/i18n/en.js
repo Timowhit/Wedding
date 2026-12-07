@@ -1053,6 +1053,12 @@ export default {
     'dayof.confirmReset': 'Yes, clear every tick (e.g. after the rehearsal)',
     'dayof.resetNeedsConfirm': 'tick the box to confirm.',
     'dayof.cleared': 'Every tick cleared.',
+    'dayof.statusReady': 'Ready without signal: saved on this phone at {time}.',
+    'dayof.statusSaving': 'Saving on this phone for use without signal…',
+    'dayof.statusFailed':
+        'Not saved on this phone: the connection isn’t working. Reload this page before you lose signal.',
+    'dayof.statusOffline': 'No connection. You’re seeing this page as it was at {time}.',
+    'dayof.statusUnsupported': 'This browser can’t keep pages for use without signal. Print the schedule as a backup.',
     'dayof.queueHint':
         'Saved for offline. Ticks made without a connection are kept on this phone and sent when the connection is back.',
     'dayof.pending': 'Waiting to send',

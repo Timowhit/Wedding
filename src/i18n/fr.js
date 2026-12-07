@@ -1024,6 +1024,13 @@ export default {
     'dayof.confirmReset': 'Oui, tout décocher (par ex. après la répétition)',
     'dayof.resetNeedsConfirm': 'cochez la case pour confirmer.',
     'dayof.cleared': 'Tout a été décoché.',
+    'dayof.statusReady': 'Prêt sans réseau : enregistré sur ce téléphone à {time}.',
+    'dayof.statusSaving': 'Enregistrement sur ce téléphone pour une utilisation sans réseau…',
+    'dayof.statusFailed':
+        'Pas enregistré sur ce téléphone : la connexion ne fonctionne pas. Rechargez cette page avant de perdre le réseau.',
+    'dayof.statusOffline': 'Pas de connexion. Vous voyez cette page telle qu’elle était à {time}.',
+    'dayof.statusUnsupported':
+        'Ce navigateur ne peut pas garder de pages pour une utilisation sans réseau. Imprimez le déroulé en secours.',
     'dayof.queueHint':
         'Enregistrée pour une utilisation hors connexion. Ce que vous cochez sans connexion est gardé sur ce téléphone et envoyé au retour de la connexion.',
     'dayof.pending': 'En attente d’envoi',
