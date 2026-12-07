@@ -31,14 +31,6 @@ None confirmed. The only other open items are verifications and enhancements bel
 
 Accepted because the advisor's P0 or P1 priority list names them and the owner followed that list.
 
-### QA-003: Invitation roles and permissions need an audit
-
-- **Classification:** Improvement (verification), priority P0 ("customer data security"). **Status:** In Progress.
-- **Affected:** invitations and roles: `src/middleware/wedding.js` (`ROLE_RANK`, `assignableRoles`, `decisionPermissions`), `src/controllers/invites.js`, `/settings/invites`, `/settings/members/:userId/role`.
-- **Concern (as reported):** the invitation system offers editor and assistant roles; verify exactly what each role can access, edit, delete and invite, and that couple accounts never receive planner-level permissions.
-- **Findings so far:** tests cover viewer, editor, client-versus-couple role offers and vendor refusal (`tests/integration/collaboration.test.js`, `tests/integration/vendor-role.test.js`). No role-by-role matrix exists, and no test proves one planner cannot reach another planner's data across every route.
-- **Implementation task:** CLD-046.
-
 ### QA-005: Mobile usability on real phones
 
 - **Classification:** Improvement (manual test). **Status:** Not Started.

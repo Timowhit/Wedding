@@ -242,6 +242,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Objective:** Owner, editor (assistant), client, viewer and vendor roles; a vendor sees only their own page, the schedule (details only on their own items), the layout and their appointments; never guests, money, tasks or other vendors.
 - **Evidence:** `ROLE_RANK` in `src/middleware/wedding.js`; `tests/integration/vendor-role.test.js` (including "every other wedding page and action is not found for a vendor"); `tests/integration/collaboration.test.js`.
 - **Limitation:** a full role-by-role permission audit was never recorded: see CLD-046 and QA-003.
+- **Note 2026-12-07:** the audit is now done and tested; see the CLD-046 record below.
 
 #### REQ-047: Vendors see real seating table names on the venue layout
 
@@ -292,6 +293,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/music`, `/music/links`, `/music/tracks`; `tests/integration/dj.test.js`.
+
+#### CLD-046: Role-by-role permission matrix and cross-planner isolation audit
+
+- **Source:** QA-003 (the AI reviewer's walkthrough) and the advisor's P0 "Test organization and role permissions". **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-07 (branch `claude/project-thread-va7f8m`, pending merge).
+- **Objective:** write down what each role (owner, editor, client, viewer, vendor) can access, edit, delete and invite; prove that a couple never gets planner-level permissions and that no planner reaches another planner's clients, budgets, vendors, documents or messages.
+- **Implementation:** the matrix is in [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md) ("Roles"), now with the rule that only `POST /settings/leave` is open to every member. The role guards built by factories in `src/middleware/wedding.js` carry names (`requireWeddingRole:owner`, `requireDecisionRight:ask`, `requireInvoiceRight:manage` and so on) so the route table can be read by tests; no behaviour changed. New `tests/integration/role-matrix.test.js` (8 tests): every wedding route carries the rule the matrix gives it (owner, decision and invoice routes pinned by hand); an editor, a client and a viewer in a planner wedding are refused every route outside their role with the wedding's real ids and a filled-in form, and nothing in the wedding, its team's accounts or its invoices changes; a couple gets 404 from every planner-only route and creates nothing; a second planner cannot switch into or open the first planner's wedding; the second planner requests every signed-in route (about 225) with the first planner's ids in each `:id` and in forged form fields (`wedding_id`, `vendor_id`, `guest_id`, ...), and no page shows the first planner's data, no request errors, and a fingerprint of every row the first planner's wedding, team and accounts own is unchanged; calendar, search, planner, leads, library, templates, time and activity pages show nothing of the other planner.
+- **Findings:** no leak, privilege escalation or server error was found. Every refused request answered 302 (role message), 400 or 404.
+- **Verification evidence:** **VERIFY** Each new check was also shown to fail on a planted fault: a gift delete without `wedding_id`, a hotel lookup without `wedding_id` (both caught by the cross-planner sweep), and the `owner` chain weakened to editors (caught by the pinned rules).
+- **Not covered:** a lapsed planner's read-only access (covered by `billing.test.js` and `invoices.test.js`), vendors (covered by `vendor-role.test.js`), public token links (the token is the authority; `route-access.test.js` and each feature's tests), and database-level constraints for same-wedding links (CLD-007, CLD-010).
 
 ### Small follow-ups from earlier reviews (PR #20)
 
@@ -449,6 +459,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** `tester_findings.txt` item 1 (the "Events crossing midnight" test case). **Owner:** Claude. **Final status:** Resolved (code and test present; test not re-run). **Completed:** 2026-12-04 (PR #44).
 - **Verification evidence:** `src/validators/schedule.js` (`overnightMinutes`); `tests/integration/schedule.test.js` checks `/schedule`, `/schedule?print=1` and `/schedule/day` all show "next day". The original note also reports a manual check with Chromium set to Auckland time; that check is not reproduced here.
 - **Not resolved:** the tester's original symptom (7:00 to 9:00 shown as 12:00 AM to 9:00 PM) was not reproduced and stays open as QA-001.
+
+#### QA-003: Invitation roles and permissions need an audit
+
+- **Source:** `tester_findings.txt` (the reviewer asked to verify what editors and assistants can access, edit, delete and invite, and that couple accounts never receive planner-level permissions). **Owner:** Claude. **Final status:** Resolved (verified; no defect found). **Completed:** 2026-12-07.
+- **Verification evidence:** the CLD-046 record above and `tests/integration/role-matrix.test.js`.
 
 ## 3. Cancelled, superseded and retired
 
