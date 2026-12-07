@@ -40,41 +40,47 @@
                data-sign-in="<%= t('dayof.queueSignIn') %>"
                data-refused-one="<%= t('dayof.refusedOne') %>" data-refused="<%= t('dayof.refused') %>"></p>
         <% } %>
-        <ol class="dayof__list" data-dayof-list
+        <div class="dayof__lists" data-dayof-list
             data-next="<%= t('dayof.next') %>" data-done="<%= t('dayof.done') %>" data-pending="<%= t('dayof.pending') %>"
             data-mark-done="<%= t('dayof.markDone') %>" data-mark-done-named="<%= t('dayof.markDoneNamed') %>"
             data-undo="<%= t('dayof.undo') %>" data-undo-named="<%= t('dayof.undoNamed') %>">
-            <% items.forEach((item) => { %>
-                <%# A vendor sees every item's time, title and place, but details only on their own. %>
-                <% const details = !isVendor || item.vendor_id === ownVendorId; %>
-                <% const phone = details ? item.contact || item.vendor_phone : null; %>
-                <% const isNext = item.id === nextId; %>
-                <li id="item-<%= item.id %>" tabindex="-1" data-item-id="<%= item.id %>" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
-                    <div class="dayof__body">
-                        <% if (isNext) { %><p class="dayof__badge"><%= t('dayof.next') %></p><% } %>
-                        <p class="dayof__time"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% if (item.ends_at < item.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %><% } %></p>
-                        <p class="dayof__title"><%= item.title %><% if (item.done_at) { %> <span class="tag tag--done"><%= t('dayof.done') %></span><% } %></p>
-                        <p class="item-meta">
-                            <% if (item.location) { %><span><%= item.location %></span><% } %>
-                            <% if (phone) { %><a href="tel:<%= phone.replace(/[^\d+]/g, '') %>"><%= phone %></a><% } %>
-                        </p>
-                        <% if (item.notes && details && !item.done_at) { %><p class="item-notes"><%= item.notes %></p><% } %>
-                        <% if (item.contingency && details && !item.done_at) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
-                    </div>
-                    <% if (canEdit) { %>
-                        <form method="post" action="/schedule/<%= item.id %>/done" class="dayof__action" data-needs-connection data-offline-queue>
-                            <%- include('partials/csrf-field') %>
-                            <input type="hidden" name="done" value="<%= item.done_at ? '0' : '1' %>">
-                            <% if (item.done_at) { %>
-                                <button type="submit" class="btn btn-ghost dayof__button" aria-label="<%= t('dayof.undoNamed', { name: item.title }) %>"><%= t('dayof.undo') %></button>
-                            <% } else { %>
-                                <button type="submit" class="btn btn-primary dayof__button" aria-label="<%= t('dayof.markDoneNamed', { name: item.title }) %>"><%= t('dayof.markDone') %></button>
+            <%# Setup and teardown are checklists of their own; one tick queue (app.js) serves all three. %>
+            <% phases.groups.forEach((group) => { %>
+                <% if (phases.headed) { %><h2 class="section-heading dayof__phase" id="phase-<%= group.phase %>"><%= t(`schedulePhase.${group.phase}`) %></h2><% } %>
+                <ol class="dayof__list"<% if (phases.headed) { %> aria-labelledby="phase-<%= group.phase %>"<% } %>>
+                    <% group.items.forEach((item) => { %>
+                        <%# A vendor sees every item's time, title and place, but details only on their own. %>
+                        <% const details = !isVendor || item.vendor_id === ownVendorId; %>
+                        <% const phone = details ? item.contact || item.vendor_phone : null; %>
+                        <% const isNext = item.id === nextId; %>
+                        <li id="item-<%= item.id %>" tabindex="-1" data-item-id="<%= item.id %>" class="dayof__item<%= item.done_at ? ' dayof__item--done' : '' %><%= isNext ? ' dayof__item--next' : '' %>"<%- isNext ? ' aria-current="step"' : '' %>>
+                            <div class="dayof__body">
+                                <% if (isNext) { %><p class="dayof__badge"><%= t('dayof.next') %></p><% } %>
+                                <p class="dayof__time"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% if (item.ends_at < item.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %><% } %></p>
+                                <p class="dayof__title"><%= item.title %><% if (item.done_at) { %> <span class="tag tag--done"><%= t('dayof.done') %></span><% } %></p>
+                                <p class="item-meta">
+                                    <% if (item.location) { %><span><%= item.location %></span><% } %>
+                                    <% if (phone) { %><a href="tel:<%= phone.replace(/[^\d+]/g, '') %>"><%= phone %></a><% } %>
+                                </p>
+                                <% if (item.notes && details && !item.done_at) { %><p class="item-notes"><%= item.notes %></p><% } %>
+                                <% if (item.contingency && details && !item.done_at) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
+                            </div>
+                            <% if (canEdit) { %>
+                                <form method="post" action="/schedule/<%= item.id %>/done" class="dayof__action" data-needs-connection data-offline-queue>
+                                    <%- include('partials/csrf-field') %>
+                                    <input type="hidden" name="done" value="<%= item.done_at ? '0' : '1' %>">
+                                    <% if (item.done_at) { %>
+                                        <button type="submit" class="btn btn-ghost dayof__button" aria-label="<%= t('dayof.undoNamed', { name: item.title }) %>"><%= t('dayof.undo') %></button>
+                                    <% } else { %>
+                                        <button type="submit" class="btn btn-primary dayof__button" aria-label="<%= t('dayof.markDoneNamed', { name: item.title }) %>"><%= t('dayof.markDone') %></button>
+                                    <% } %>
+                                </form>
                             <% } %>
-                        </form>
-                    <% } %>
-                </li>
+                        </li>
+                    <% }); %>
+                </ol>
             <% }); %>
-        </ol>
+        </div>
         <% if (canEdit && doneCount > 0) { %>
             <%- include('partials/form-errors', { errors: resetErrors, id: 'reset-errors' }) %>
             <form method="post" action="/schedule/day/reset" class="dayof__reset" data-needs-connection>

@@ -1,4 +1,4 @@
-import { DAY_OF_CHANGE_KEYS, DAY_OF_CHANGES_HOURS, DAY_OF_CHANGES_LIMIT } from '../constants.js';
+import { DAY_OF_CHANGE_KEYS, DAY_OF_CHANGES_HOURS, DAY_OF_CHANGES_LIMIT, SCHEDULE_PHASES } from '../constants.js';
 import { loadEmergencyCard } from './emergency.js';
 import { findRecentActivity } from '../models/activity.js';
 import { findVendors } from '../models/vendors.js';
@@ -14,11 +14,13 @@ import {
 } from '../models/schedule.js';
 import { findTemplates } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
+import { groupByPhase } from '../utils/schedule-phases.js';
 import { todayIso } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateScheduleItem } from '../validators/schedule.js';
 
 const EMPTY_ITEM = {
+    phase: 'event',
     starts_at: '',
     ends_at: '',
     title: '',
@@ -50,10 +52,12 @@ const renderSchedule = async (req, res, { status = 200, itemForm, templateForm }
         print,
         colour,
         items,
+        phases: groupByPhase(items),
         ...card,
         // "Save for offline" saves /layout; the other rooms are listed so they are saved too.
         offlineRooms: rooms.slice(1).map((room) => `/layout?room=${room.id}`),
         vendors,
+        phaseOptions: SCHEDULE_PHASES,
         itemForm: itemForm ?? { values: EMPTY_ITEM, errors: [] },
         templates,
         templateForm: templateForm ?? { values: { name: '' }, errors: [] }
@@ -65,6 +69,7 @@ const renderEditItem = async (req, res, { status = 200, id, values, errors = [] 
         title: req.t('schedule.editTitle'),
         formAction: `/schedule/${id}/edit`,
         vendors: await findVendors(req.wedding.id),
+        phaseOptions: SCHEDULE_PHASES,
         values,
         errors
     });
@@ -137,6 +142,7 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
         resetErrors,
         title: req.t('dayof.title'),
         items,
+        phases: groupByPhase(items),
         changes,
         today: todayIso(),
         ...card,

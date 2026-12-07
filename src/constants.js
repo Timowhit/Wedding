@@ -238,6 +238,12 @@ const PAYMENT_DUE_WINDOW_DAYS = 30;
 /** Filters for the planner's cross-wedding "Payments due" list; the first is the default. */
 const PLANNER_PAYMENT_FILTERS = Object.freeze(['month', 'next30', 'overdue']);
 
+/**
+ * The parts of the event day, in the order day-of mode lists them (migration 045). Setup and
+ * teardown are checklists for the team; the guest website shows only the event.
+ */
+const SCHEDULE_PHASES = Object.freeze(['setup', 'event', 'teardown']);
+
 /** What can be saved as a template. */
 const TEMPLATE_KINDS = Object.freeze(['checklist', 'schedule', 'wedding']);
 /** Per account, so one person can't fill the database with templates. */
@@ -551,6 +557,7 @@ export {
     PAID_ONLY_STATUS,
     PAYMENT_DUE_WINDOW_DAYS,
     PLANNER_PAYMENT_FILTERS,
+    SCHEDULE_PHASES,
     TEMPLATE_KINDS,
     MAX_TEMPLATES_PER_USER,
     MAX_WEDDING_COLORS,

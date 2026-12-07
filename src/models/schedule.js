@@ -2,20 +2,21 @@ import db from './db.js';
 
 // The vendor join is also scoped to the wedding, so a link can never show another wedding's vendor.
 const ITEM_SELECT = `SELECT s.id, to_char(s.starts_at, 'HH24:MI') AS starts_at, to_char(s.ends_at, 'HH24:MI') AS ends_at,
-                            s.title, s.location, s.vendor_id, s.contact, s.notes, s.contingency, s.done_at,
+                            s.phase, s.title, s.location, s.vendor_id, s.contact, s.notes, s.contingency, s.done_at,
                             v.name AS vendor_name, v.phone AS vendor_phone, v.contract_includes AS vendor_includes
                      FROM schedule_items s
                      LEFT JOIN vendors v ON v.id = s.vendor_id AND v.wedding_id = s.wedding_id`;
 
+// Setup, then the event, then teardown (SCHEDULE_PHASES); day-of mode's "next up" follows this order.
+const ITEM_ORDER = `CASE s.phase WHEN 'setup' THEN 0 WHEN 'event' THEN 1 ELSE 2 END, s.starts_at, s.created_at, s.id`;
+
 /**
- * The event-day timeline in time order. Times come back as "HH:MM".
+ * The event-day timeline: setup, the event and teardown, each in time order. Times come back as "HH:MM".
  * @param {string} weddingId
  * @returns {Promise<Array<Object>>}
  */
 const findScheduleItems = async (weddingId) => {
-    const result = await db.query(`${ITEM_SELECT} WHERE s.wedding_id = $1 ORDER BY s.starts_at, s.created_at, s.id;`, [
-        weddingId
-    ]);
+    const result = await db.query(`${ITEM_SELECT} WHERE s.wedding_id = $1 ORDER BY ${ITEM_ORDER};`, [weddingId]);
     return result.rows;
 };
 
@@ -29,19 +30,29 @@ const findScheduleItem = async (id, weddingId) => {
     return result.rows[0] ?? null;
 };
 
-const VALUE_COLUMNS = 'starts_at, ends_at, title, location, vendor_id, contact, notes, contingency';
-const toParams = (v) => [v.startsAt, v.endsAt, v.title, v.location, v.vendorId, v.contact, v.notes, v.contingency];
+const VALUE_COLUMNS = 'phase, starts_at, ends_at, title, location, vendor_id, contact, notes, contingency';
+const toParams = (v) => [
+    v.phase,
+    v.startsAt,
+    v.endsAt,
+    v.title,
+    v.location,
+    v.vendorId,
+    v.contact,
+    v.notes,
+    v.contingency
+];
 
 /**
  * @param {string} weddingId
- * @param {{startsAt: string, endsAt: string|null, title: string, location: string|null, vendorId: string|null, contact: string|null, notes: string|null, contingency: string|null}} values
+ * @param {{phase: 'setup'|'event'|'teardown', startsAt: string, endsAt: string|null, title: string, location: string|null, vendorId: string|null, contact: string|null, notes: string|null, contingency: string|null}} values
  *        Already validated; vendorId belongs to this wedding.
  * @returns {Promise<{id: string, title: string}>}
  */
 const createScheduleItem = async (weddingId, values) => {
     const result = await db.query(
         `INSERT INTO schedule_items (wedding_id, ${VALUE_COLUMNS})
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          RETURNING id, title;`,
         [weddingId, ...toParams(values)]
     );
@@ -57,7 +68,8 @@ const createScheduleItem = async (weddingId, values) => {
 const updateScheduleItem = async (id, weddingId, values) => {
     const result = await db.query(
         `UPDATE schedule_items
-         SET starts_at = $3, ends_at = $4, title = $5, location = $6, vendor_id = $7, contact = $8, notes = $9, contingency = $10
+         SET phase = $3, starts_at = $4, ends_at = $5, title = $6, location = $7, vendor_id = $8, contact = $9, notes = $10,
+             contingency = $11
          WHERE id = $1 AND wedding_id = $2
          RETURNING id, title;`,
         [id, weddingId, ...toParams(values)]

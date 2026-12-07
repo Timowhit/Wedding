@@ -7,6 +7,7 @@ import { daysUntil, formatCurrency, formatDate, formatShortDate, toIsoDate } fro
 import { emphasize, fieldState } from '../../src/utils/view-helpers.js';
 import { escapeHtml } from '../../src/services/email.js';
 import { isValidTimeZone, todayIso } from '../../src/utils/today.js';
+import { groupByPhase } from '../../src/utils/schedule-phases.js';
 
 describe('password hashing', () => {
     it('round-trips scrypt hashes and salts each one', async () => {
@@ -134,5 +135,33 @@ describe('reminder job settings', () => {
         assert.equal(exitCodeFor({ sent: 5, failed: 1 }), 0, 'one bad address is not a failed job');
         assert.equal(exitCodeFor({ sent: 0, failed: 3 }), 1, 'nothing could be sent');
         assert.equal(exitCodeFor({ sent: 0, failed: 0 }), 0);
+    });
+});
+
+describe('groupByPhase', () => {
+    it('lists setup, the event and teardown in that order, keeping each part in its own order', () => {
+        const { headed, groups } = groupByPhase([
+            { id: 'a', phase: 'event' },
+            { id: 'b', phase: 'teardown' },
+            { id: 'c', phase: 'setup' },
+            { id: 'd', phase: 'event' }
+        ]);
+        assert.equal(headed, true);
+        assert.deepEqual(
+            groups.map((group) => [group.phase, group.items.map((item) => item.id)]),
+            [
+                ['setup', ['c']],
+                ['event', ['a', 'd']],
+                ['teardown', ['b']]
+            ]
+        );
+    });
+
+    it('a schedule of the event alone has no headings, and an empty one no groups', () => {
+        assert.deepEqual(groupByPhase([{ id: 'a', phase: 'event' }]), {
+            headed: false,
+            groups: [{ phase: 'event', items: [{ id: 'a', phase: 'event' }] }]
+        });
+        assert.deepEqual(groupByPhase([]), { headed: false, groups: [] });
     });
 });

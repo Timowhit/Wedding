@@ -62,6 +62,7 @@ describe('template helpers', () => {
             }
         ]);
         assert.deepEqual(item, {
+            phase: 'event',
             startsAt: '15:30',
             endsAt: '16:00',
             title: 'Ceremony',
@@ -92,7 +93,26 @@ describe('template helpers', () => {
                 { startsAt: '09:00', endsAt: 'nope', title: 'Hair' },
                 { startsAt: '10:00' }
             ]),
-            [{ startsAt: '09:00', endsAt: null, title: 'Hair', location: null, notes: null, contingency: null }]
+            [
+                {
+                    phase: 'event',
+                    startsAt: '09:00',
+                    endsAt: null,
+                    title: 'Hair',
+                    location: null,
+                    notes: null,
+                    contingency: null
+                }
+            ]
+        );
+        assert.deepEqual(
+            normaliseScheduleItems([
+                { phase: 'setup', startsAt: '12:00', title: 'Chairs' },
+                { phase: 'teardown', startsAt: '23:30', title: 'Load the van' },
+                { phase: 'backstage', startsAt: '13:00', title: 'Unknown part' }
+            ]).map((item) => item.phase),
+            ['setup', 'teardown', 'event'],
+            'a part of the day that does not exist becomes the event itself'
         );
     });
 
