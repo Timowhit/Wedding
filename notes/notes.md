@@ -71,7 +71,7 @@ Still shape future work. Most recent first within each group.
 
 ### Product and pricing
 
-- **2026-12-07, owner decisions (project thread):** the trial stays 14 days (SHR-005); the signup button reads "Claim my founding membership" while founding spots are left and switches to the standard wording once they are full (REQ-006); the planner decides whether assistants may void or delete invoices, and invoices become a paid-plan feature (CLD-056; which plans is to be confirmed); a day-of tick keeps the time it was tapped and the screen says so (CLD-053); data export, error monitoring and email-delivery monitoring are wanted before launch (CLD-060, CLD-058, CLD-059); the client portal needs nothing more (SHR-003 closed); no Google Cloud project exists yet (SHR-006).
+- **2026-12-07, owner decisions (project thread):** the trial stays 14 days (SHR-005); the signup button reads "Claim my founding membership" while founding spots are left and switches to the standard wording once they are full (REQ-006); the planner decides whether assistants may void or delete invoices, and invoices become a Professional and Agency feature, like leads (CLD-056); a day-of tick keeps the time it was tapped and the screen says so (CLD-053); data export, error monitoring and email-delivery monitoring are wanted before launch (CLD-060, CLD-058, CLD-059); the client portal needs nothing more (SHR-003 closed); no Google Cloud project exists yet (SHR-006).
 - **2026-12-07, email log retention and defaults (Claude's decision, the owner delegated it):** `email_log` rows are deleted after 12 months (CLD-057). Reason: the log holds only an address, the kind of email and when; a year covers an invoice's life through a typical booking and support questions, and nothing needs it longer. Event emails (new inquiry, RSVP, answered decision) stay on by default, because a planner who misses an inquiry loses business, and each person can turn them off in Settings > Email notifications.
 - **Plans (built):** Solo, Professional, Agency. Entry prices in USD: 19, 39 and 79 a month; yearly is ten months (190, 390, 790). The advisor said these are "suggested introductory prices, not established market rates" and to test willingness to pay before finalizing. (`PLAN_PRICES_USD`, `PLAN_FEATURES`.)
   - **Free (couples):** one personal wedding, guest list and RSVP, budget and timeline, couple collaboration, basic wedding website.
@@ -112,7 +112,7 @@ Still shape future work. Most recent first within each group.
 
 - **Own domain (SHR-001)** gates per-language addresses and `hreflang` (CLD-042); search work beyond what is built is deferred until then.
 - **Google Cloud project and consent screen (SHR-006)** gates two-way Google sync (CLD-022), which gates Outlook sync (CLD-023, same design).
-- **Owner decisions** gate SHR-005 (founding program terms) and which plans include invoices (CLD-056).
+- **Owner decisions** gate SHR-005 (founding program terms).
 - **Owner manual checks** (ENG-006) can send new defects back as QA findings. ENG-002 and ENG-005 passed on 2026-12-07.
 - **Agency plan features (CLD-018)** should be designed with the planner-account and shared-client-wedding model before more Agency pricing claims are made on the landing page.
 - **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks, archived 2026-12-05), then REQ-005.
@@ -140,7 +140,7 @@ The advisor's development priorities, with where each stands:
 4. **Error monitoring and email delivery monitoring:** answered 2026-12-07: yes, before launch (CLD-058, CLD-059).
 5. **Pricing:** test willingness to pay before finalizing the three plan prices.
 6. **Client portal:** answered 2026-12-07: nothing is missing (SHR-003 archived).
-7. **Invoices as a paid feature:** which plans include invoices (CLD-056)?
+7. **Invoices as a paid feature:** answered 2026-12-07: Professional and Agency (CLD-056).
 8. **Accuracy of the advisor's feature-gap table:** its "Not confirmed" rows (leads, proposals, invoicing, email integrations, templates, files, mobile) predate the builds; see the retired snapshot in the archive. The rating "Reporting and analytics: Implemented" was the owner's report, and the planner and calendar pages are the only reporting found in this audit; whether more is expected is not stated.
 9. **Founding program, launch and legal:** who reviews the Terms and Privacy text, and when (ENG-007).
 

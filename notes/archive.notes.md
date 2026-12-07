@@ -380,7 +380,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 #### SHR-002: Invoice permissions and plan feature (decided)
 
 - **Source:** `actions.md` (REQ-067 review). **Owner:** Engineer decided. **Final status:** Decided 2026-12-07 in the project thread; the build is CLD-056.
-- **Decision:** the planner decides whether their assistants may void or delete invoices; invoices become a paid-plan feature (which plans is to be confirmed).
+- **Decision:** the planner decides whether their assistants may void or delete invoices; invoices become a Professional and Agency feature, like leads.
 
 #### SHR-007: Email log retention and event email defaults (decided)
 
