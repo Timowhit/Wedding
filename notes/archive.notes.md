@@ -451,6 +451,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/integration/emergency.test.js` (save, replace, validation keeps input, escaping, viewer, vendor, another wedding, signed out); `validateEmergencyInfo` in `tests/unit/validators.test.js`; the Chromium run above filled the form and saw the card offline.
 - **Not verified:** real phones, screen readers, and Spanish, French and Portuguese wording by a native speaker.
 
+#### REQ-005 (part): Last-minute changes on day-of mode
+
+- **Source:** QA-006 ("last-minute changes"), REQ-005; started at the owner's request in the project thread on 2026-12-07. **Owner:** Claude. **Final status:** Completed for this part; REQ-005 stays open for clearer offline indicators (setup and teardown checklists are in PR #71). **Completed:** 2026-12-07 (branch `claude/req-005-changes-feed`, pending merge).
+- **Objective:** On the day, the team sees at a glance what changed in the schedule or emergency information since they last looked.
+- **Implementation:** no schema change: day-of mode reads the activity log (`findRecentActivity` in `src/models/activity.js`, scoped to the wedding) for `DAY_OF_CHANGE_KEYS` (schedule added, saved, removed; emergency information saved) from the last 24 hours, at most 10, newest first, with the time (and the date when not today) in `APP_TIME_ZONE` and who made it. Ticks are left out (the list shows them). A removal now names the item (`schedule.removedNamed`, `deleteScheduleItem` returns the title); old `schedule.removed` entries still read "Removed from the schedule." Members see the list; vendors do not, as they cannot read the activity log. The list is part of the page, so a saved copy shows it as of when it was saved. All four languages.
+- **Design choices (assumptions, not asked):** a 24-hour window and 10 entries; members only (no new access for vendors).
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: 791 tests, all pass (lint, format, migration check included). The time test in `tests/integration/schedule.test.js` now reads times from the list, not the changes. Headless Chromium at 390 px showed an add, an add and a removal, newest first, with no console errors. New tests in `tests/integration/day-of.test.js` ("last-minute changes"): nothing changed shows no section; add, edit and remove show newest first, named, with who and when, and ticks don't; over 24 hours drops off; an old unnamed removal reads well; viewers see it and vendors don't; another wedding's changes never show; a removal from another wedding or with a bad id is 404 and logs nothing.
+- **Not verified:** a real phone (ENG-006); native-speaker review of the es, fr and pt wording.
+
 #### CLD-052: A day-of tick made online is kept when its request fails
 
 - **Source:** `actions.md` (follow-up of CLD-015); started at the owner's request in the project thread on 2026-12-07. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-07 (branch `claude/project-thread-vlfnjz`, pending merge).

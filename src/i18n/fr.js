@@ -1065,6 +1065,11 @@ export default {
     'schedule.added': '« {title} » ajouté au déroulé.',
     'schedule.saved': '« {title} » enregistré.',
     'schedule.removed': 'Retiré du déroulé.',
+    'schedule.removedNamed': '« {title} » retiré du déroulé.',
+    'dayof.changes': 'Changements de dernière minute',
+    'dayof.changesHint':
+        'Changements du déroulé et des informations d’urgence des dernières 24 heures, les plus récents d’abord.',
+    'dayof.changeBy': 'par {name}',
     'nav.website': 'Site',
     'website.title': 'Site du mariage',
     'website.heading': 'Le *site* de votre mariage',

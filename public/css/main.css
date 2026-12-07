@@ -4314,6 +4314,36 @@ input[type='color'] {
     font-size: 1.125rem;
 }
 
+.dayof__changes {
+    margin: var(--space-4) 0;
+}
+
+.dayof__change-list {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dayof__change {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--border);
+}
+
+.dayof__change time {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.dayof__change-what {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .dayof__list {
     display: grid;
     gap: var(--space-3);

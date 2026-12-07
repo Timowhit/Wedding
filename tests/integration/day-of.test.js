@@ -187,4 +187,76 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
             assert.match(page.location, /^\/login/);
         });
     });
+
+    describe('last-minute changes (REQ-005)', () => {
+        const clearLog = () => q(`DELETE FROM activity_log WHERE wedding_id = $1;`, [weddingId]);
+        const changesOf = (body) => {
+            const at = body.indexOf('id="changes-heading"');
+            return at < 0 ? null : textOf(body.slice(at, body.indexOf('</section>', at)));
+        };
+
+        it('nothing changed lately: no section', async () => {
+            await clearLog();
+            assert.equal(changesOf((await ana.get('/schedule/day')).body), null);
+        });
+
+        it('edits, additions and removals show newest first, named, with who and when; ticks do not', async () => {
+            await ana.get('/schedule');
+            await ana.post('/schedule', { starts_at: '17:00', title: 'Speeches' });
+            const speeches = (
+                await one(`SELECT id FROM schedule_items WHERE wedding_id = $1 AND title = 'Speeches';`, [weddingId])
+            ).id;
+            await ana.post(`/schedule/${dinner}/edit`, { starts_at: '18:30', title: 'Dinner' });
+            await ana.post(`/schedule/${speeches}/delete`, {});
+            await ana.post(`/schedule/${ceremony}/done`, { done: '1' });
+            const changes = changesOf((await ana.get('/schedule/day')).body);
+            assert.ok(changes, 'shown');
+            assert.match(changes, /Last-minute changes/);
+            const removed = changes.indexOf('“Speeches” removed from the schedule.');
+            const saved = changes.indexOf('“Dinner” saved.');
+            const added = changes.indexOf('“Speeches” added to the schedule.');
+            assert.ok(removed >= 0 && saved > removed && added > saved, changes);
+            assert.match(changes, /by Ana/);
+            assert.match(changes, /\d{1,2}:\d{2}/);
+            assert.doesNotMatch(changes, /Ceremony done/, 'ticks are on the list itself');
+            await ana.post(`/schedule/${ceremony}/done`, { done: '0' });
+        });
+
+        it('older than 24 hours drops off; removals logged before they were named still read well', async () => {
+            await q(
+                `UPDATE activity_log SET created_at = NOW() - INTERVAL '25 hours' WHERE wedding_id = $1 AND key = 'schedule.added';`,
+                [weddingId]
+            );
+            await q(
+                `INSERT INTO activity_log (wedding_id, actor_name, key, vars) VALUES ($1, 'Ana', 'schedule.removed', '{}');`,
+                [weddingId]
+            );
+            const changes = changesOf((await ana.get('/schedule/day')).body);
+            assert.doesNotMatch(changes, /added to the schedule/);
+            assert.match(changes, /Removed from the schedule\./);
+            assert.doesNotMatch(changes, /\{title\}/);
+        });
+
+        it('viewers see the changes; vendors, who cannot read the activity log, do not', async () => {
+            assert.match(changesOf((await viewer.get('/schedule/day')).body) ?? '', /“Dinner” saved\./);
+            const vendorPage = (await flo.get('/schedule/day')).body;
+            assert.equal(changesOf(vendorPage), null);
+            assert.doesNotMatch(vendorPage, /Last-minute changes/);
+        });
+
+        it("another wedding's changes never show", async () => {
+            await outsider.get('/schedule');
+            await outsider.post('/schedule', { starts_at: '10:00', title: 'Outsider brunch' });
+            assert.doesNotMatch((await ana.get('/schedule/day')).body, /Outsider brunch/);
+            assert.match(changesOf((await outsider.get('/schedule/day')).body), /“Outsider brunch” added/);
+        });
+
+        it('a removal from another wedding, or of an id that is not one, is not found and logs nothing', async () => {
+            await clearLog();
+            assert.equal((await outsider.post(`/schedule/${dinner}/delete`, {})).status, 404);
+            assert.equal((await ana.post('/schedule/nope/delete', {})).status, 404);
+            assert.ok(await one(`SELECT id FROM schedule_items WHERE id = $1;`, [dinner]));
+            assert.equal(changesOf((await ana.get('/schedule/day')).body), null);
+        });
+    });
 });

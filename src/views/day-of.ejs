@@ -7,6 +7,23 @@
     <p class="back-link"><a href="/schedule"><%= t('dayof.back') %></a></p>
     <%- include('partials/emergency-card') %>
 
+    <% if (changes.length > 0) { %>
+        <%# Saved with the page for offline use: the list is as of when the page was loaded. %>
+        <section class="card dayof__changes" aria-labelledby="changes-heading">
+            <h2 class="card-title" id="changes-heading"><%= t('dayof.changes') %></h2>
+            <p class="hint"><%= t('dayof.changesHint') %></p>
+            <ul class="dayof__change-list">
+                <% changes.forEach((change) => { %>
+                    <li class="dayof__change">
+                        <time datetime="<%= change.day %>T<%= change.time %>"><% if (change.day !== today) { %><%= formatShortDate(change.day) %> <% } %><%= formatTime(change.time) %></time>
+                        <span class="dayof__change-what"><%= t(change.key, change.vars) %></span>
+                        <span class="activity__who"><%= t('dayof.changeBy', { name: change.actor_name }) %></span>
+                    </li>
+                <% }); %>
+            </ul>
+        </section>
+    <% } %>
+
     <% if (items.length === 0) { %>
         <p class="empty-state"><span aria-hidden="true">🕰️</span> <%= t('schedule.empty') %></p>
     <% } else { %>

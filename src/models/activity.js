@@ -44,4 +44,27 @@ const findActivity = async (weddingId, { before = null, limit, timeZone = proces
     };
 };
 
-export { recordActivity, findActivity };
+/**
+ * A wedding's recent log entries of the given kinds, newest first, with each day and time in
+ * the app's time zone (day-of mode's last-minute changes).
+ * @param {string} weddingId
+ * @param {{keys: string[], hours: number, limit: number, timeZone?: string}} options - keys: the
+ *   messages to include; hours: how far back.
+ * @returns {Promise<Array<{actor_name: string, key: string, vars: object, day: string, time: string}>>}
+ */
+const findRecentActivity = async (weddingId, { keys, hours, limit, timeZone = process.env.APP_TIME_ZONE }) => {
+    const zone = isValidTimeZone(timeZone) ? timeZone : FALLBACK_TIME_ZONE;
+    const result = await db.query(
+        `SELECT actor_name, key, vars,
+                to_char(created_at AT TIME ZONE $5, 'YYYY-MM-DD') AS day,
+                to_char(created_at AT TIME ZONE $5, 'HH24:MI') AS time
+         FROM activity_log
+         WHERE wedding_id = $1 AND key = ANY($2::text[]) AND created_at > NOW() - make_interval(hours => $3)
+         ORDER BY created_at DESC
+         LIMIT $4;`,
+        [weddingId, keys, hours, limit, zone]
+    );
+    return result.rows;
+};
+
+export { recordActivity, findActivity, findRecentActivity };

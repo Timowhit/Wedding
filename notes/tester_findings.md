@@ -65,6 +65,7 @@ These are suggestions. They are not defects and are only built if the owner asks
 - **Requested (as reported):** large readable timeline entries; current and upcoming activities; vendor contact shortcuts; setup and teardown checklists; emergency information; last-minute changes; clear offline availability indicators.
 - **Findings so far:** the day-of page has progress, the next item, done and undo, and a needs-connection state; the schedule has vendor contacts and contingency notes. No emergency information or setup and teardown checklists were found. Ticks need a connection (CLD-015).
 - **Update 2026-12-05:** emergency information (venue contact, nearest hospital, notes, booked vendors' phones) and offline ticks are built (archived: CLD-015 and the REQ-005 emergency record). Still missing: setup and teardown checklists and a last-minute-changes view (REQ-005).
+- **Update 2026-12-07:** day-of mode lists last-minute changes (schedule and emergency changes in the last 24 hours, with who and when) for the team; setup and teardown checklists are in PR #71. Still missing: clearer offline indicators (REQ-005).
 - **Implementation tasks:** REQ-005, CLD-015.
 
 ## 4. Deferred findings
