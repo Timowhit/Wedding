@@ -1,0 +1,12 @@
+<%# What a [data-autosave] form shows (public/js/autosave.js): a status line and its Save button.
+    Without JavaScript the button is a normal Save; with it the button hides until a save fails, a
+    field needs fixing or a choice is held for an explicit Save, and then posts the form as usual.
+    locals: buttonClass, savedKey (the "Saved" wording), heldKey (why Save is needed for a held choice). %>
+<p class="hint live-status" data-save-status role="status"
+   data-saving="<%= t('settings.liveSaving') %>"
+   data-saved="<%= t(locals.savedKey || 'settings.liveSaved') %>"
+   data-failed="<%= t('autosave.failed') %>"
+   data-refused="<%= t('autosave.refused') %>"
+   data-invalid="<%= t('autosave.invalid') %>"
+   data-held="<%= t(locals.heldKey || 'autosave.held') %>"></p>
+<button type="submit" class="btn <%= locals.buttonClass || 'btn-secondary' %>" data-autosave-submit><%= t('action.save') %></button>

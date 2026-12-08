@@ -19,8 +19,9 @@
         // A group of the person's own has only its own name; built-in groups show their usual one.
         const groupName = (group) => group.label ?? t(group.key);
     %>
-    <form method="post" action="/settings/navigation" class="nav-settings">
+    <form method="post" action="/settings/navigation" class="nav-settings" data-autosave>
         <%- include('partials/csrf-field') %>
+        <p class="hint" data-autosave-hint hidden><%= t('navSettings.autosaveHint') %></p>
         <% groups.forEach((group) => { const g = values.groups[group.id]; %>
             <fieldset class="card nav-settings__group" id="nav-group-<%= group.id %>">
                 <legend class="card-title"><%= groupName(group) %></legend>
@@ -40,7 +41,7 @@
                     <%# Only a group with none of the person's pages in it can go, so no page is lost. The fieldset's
                         legend names the group for screen readers. %>
                     <div class="nav-settings__remove">
-                        <input type="checkbox" id="nav-remove-<%= group.id %>" name="remove_group_<%= group.id %>" <%- fieldState(errors, `remove_group_${group.id}`, 'nav-errors') %>>
+                        <input type="checkbox" id="nav-remove-<%= group.id %>" name="remove_group_<%= group.id %>" data-autosave-hold <%- fieldState(errors, `remove_group_${group.id}`, 'nav-errors') %>>
                         <label for="nav-remove-<%= group.id %>"><%= t('navSettings.removeGroup') %></label>
                     </div>
                 <% } %>
@@ -101,7 +102,7 @@
         <p class="field-hint" id="nav-shortcut-hint"><%= t('navSettings.shortcutHint') %></p>
         <p class="field-hint"><%= t('navSettings.settingsStays') %></p>
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+            <%- include('partials/autosave-status', { buttonClass: 'btn-primary', savedKey: 'navSettings.savedLive', heldKey: 'navSettings.removeHeld' }) %>
         </div>
     </form>
 

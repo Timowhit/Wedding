@@ -1589,7 +1589,16 @@ export default {
     'settings.liveHint': 'Los cambios se ven al momento y se guardan solos.',
     'settings.liveSaving': 'Guardando…',
     'settings.liveSaved': 'Guardado.',
-    'settings.liveFailed': 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',
+    'autosave.hint': 'Los cambios aquí se guardan solos.',
+    'autosave.failed': 'No se pudo guardar. Revisa tu conexión y pulsa Guardar cambios para intentarlo de nuevo.',
+    'autosave.refused': 'No se guardó:',
+    'autosave.invalid': 'Aún no se guardó: hay un campo que corregir. Pulsa Guardar cambios para ver cuál.',
+    'autosave.held': 'Para este cambio tienes que pulsar Guardar cambios.',
+    'navSettings.autosaveHint':
+        'Los cambios aquí se guardan solos. Quitar un grupo espera a que pulses Guardar cambios.',
+    'navSettings.savedLive': 'Guardado. El menú muestra tus cambios en la próxima página que abras.',
+    'navSettings.removeHeld': 'Quitar un grupo no se guarda solo. Pulsa Guardar cambios para quitarlo.',
+    'confirm.changeRole': '¿Cambiar lo que {name} puede ver y hacer en esta boda?',
     'settings.weddingColorsInUse':
         'Esta boda usa sus propios colores (ver Colores de la boda). Tu elección se aplica en tus otras bodas.',
     'nav.colors': 'Colores',

@@ -1550,7 +1550,17 @@ export default {
     'settings.liveHint': 'Les changements s’affichent tout de suite et s’enregistrent seuls.',
     'settings.liveSaving': 'Enregistrement…',
     'settings.liveSaved': 'Enregistré.',
-    'settings.liveFailed': 'Impossible d’enregistrer. Vérifiez votre connexion et réessayez.',
+    'autosave.hint': 'Les changements ici s’enregistrent seuls.',
+    'autosave.failed':
+        'Impossible d’enregistrer. Vérifiez votre connexion, puis appuyez sur Enregistrer pour réessayer.',
+    'autosave.refused': 'Pas enregistré :',
+    'autosave.invalid': 'Pas encore enregistré : un champ est à corriger. Appuyez sur Enregistrer pour voir lequel.',
+    'autosave.held': 'Ce changement demande d’appuyer sur Enregistrer.',
+    'navSettings.autosaveHint':
+        'Les changements ici s’enregistrent seuls. Retirer un groupe attend que vous appuyiez sur Enregistrer.',
+    'navSettings.savedLive': 'Enregistré. Le menu affiche vos changements sur la prochaine page ouverte.',
+    'navSettings.removeHeld': 'Retirer un groupe ne s’enregistre pas seul. Appuyez sur Enregistrer pour le retirer.',
+    'confirm.changeRole': 'Changer ce que {name} peut voir et faire dans ce mariage ?',
     'settings.weddingColorsInUse':
         'Ce mariage utilise ses propres couleurs (voir Couleurs du mariage). Votre choix s’applique dans vos autres mariages.',
     'nav.colors': 'Couleurs',
