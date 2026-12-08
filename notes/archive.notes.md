@@ -523,6 +523,13 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** the owner's note: "Worked for both IOS and Android." A desktop browser was also asked for and is not mentioned. **Code references:** `/appointments/:id/calendar.ics`, `src/utils/ics.js`.
 - **Outcome:** no defect; the code follow-ups stay in CLD-012.
 
+#### CLD-049: Stale "notes.txt" comment in the landing page controller
+
+- **Source:** `actions.md` (left out of the documentation audit as a source change); picked up at the owner's request in the project thread on 2026-12-08. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/cld-049-home-comment`, pending merge).
+- **Objective:** `COMING_NEXT` in `src/controllers/home.js` was described twice, once as "Ideas from notes.txt", a file that is now `notes/notes.md`.
+- **Implementation:** one JSDoc comment that says what the list is for and where plans live. Comment only; no behaviour change.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 : lint, format, migration check and 806 tests, all pass.
+
 ## 2. Resolved tester findings
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"

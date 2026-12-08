@@ -13,8 +13,10 @@ const FEATURES = Object.freeze([
 /** What a planner gets out of it, shown right under the hero (landing.outcome.<key>.title/body). */
 const OUTCOMES = Object.freeze(['answers', 'deadlines', 'clients']);
 
-/** Ideas from notes.txt that are planned but not built yet; listed under "Coming next" only. */
-// What the landing page lists as coming next (none right now: custom fields and templates shipped).
+/**
+ * Planned features the landing page lists under "Coming next" (none right now: custom fields and
+ * templates shipped). Plans live in notes/notes.md and notes/actions.md; list one here only once it is approved.
+ */
 const COMING_NEXT = Object.freeze([]);
 
 /**
