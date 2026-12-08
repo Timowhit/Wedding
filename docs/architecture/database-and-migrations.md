@@ -15,6 +15,7 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 | Shipped-migration check | `scripts/check-migrations.js` (`npm run check:migrations`, CI), `tests/unit/migrations.test.js`               |
 | Sessions                | `session` table (migration 007), `connect-pg-simple` in `src/app.js`                                          |
 | Test harness            | `tests/helpers/app.js` (`startTestApp`, `TestClient`), `tests/helpers/test-db.js` (disposable-database guard) |
+| Restore check           | `src/db/restore-check.js`, `scripts/verify-restore.js` (`npm run verify-restore`), read-only                  |
 
 ## 3. Current implementation and data flow
 
@@ -55,9 +56,24 @@ From README "Known Issues": legacy `user_id` columns on feature tables are unrea
 | Migration fails                 | that file is rolled back; earlier files stay applied; the run stops                               |
 | Idle client error               | logged by the pool's `error` listener; the process keeps running                                  |
 
+### Backups and recovery
+
+What Render provides (its [recovery documentation](https://render.com/docs/postgresql-backups), read 2026-12-08; check it again before relying on it): **no backups at all on the Free database plan**; on a paid database, point-in-time recovery over the past 3 days (Hobby workspace) or 7 days (Pro workspace or higher), restored into a **new** database, never over the old one; and logical exports made on demand from the database's Recovery page, kept 7 days. Which plan production is on, and whether exports are taken regularly, is the owner's to confirm (ENG-008).
+
+To recover (owner, in the Render dashboard; nothing here runs against production without them):
+
+1. **Before restoring**, take the live counts if the database still answers: `VERIFY_DB_URL=<live external URL> npm run verify-restore -- --production` and keep the output. It only reads.
+2. **Restore into a new database:** the database's Recovery page, Point-in-Time Recovery, a name containing `restore` (for example `forever-planner-restore-2026-12-08`) and a time at least ten minutes ago; wait for "Available". From an export instead: create an empty database and `pg_restore --clean --if-exists --no-owner --no-privileges --format=directory` into it.
+3. **Check it:** `VERIFY_DB_URL=<restored external URL> npm run verify-restore`. Compare with step 1: the same last migration, and counts no higher than live for tables that only grow (`users`, `weddings`, `activity_log`, `email_log`). Sign in to a copy of the app pointed at it if in doubt.
+4. **Bring the schema up to date** if the restore is older than the last deploy: `DB_URL=<restored URL> npm run migrate` (migrations are forward-only and idempotent, so this only adds what is missing).
+5. **Switch the app:** set `DB_URL` on the web service and the cron jobs (one Environment Group keeps them together) to the restored database's internal URL, and redeploy. Sessions are in the database, so people signed in after the restore point sign in again.
+6. **Afterwards:** keep the old database suspended, not deleted, until the restored one has run for a few days; record the incident, the restore point and what was lost (the minutes between the restore point and the failure) in `notes/`.
+
+Drill this once on a restore database before launch, and after any change of database plan. Migrations never undo themselves: rolling back a bad release means deploying the previous code, and a migration that must be reversed is a new forward migration.
+
 ## 8. Tests and verification
 
-`tests/unit/migrations.test.js` (naming, unique numbers), `tests/unit/test-db-guard.test.js`, `npm run check:migrations` (no shipped file changed against `origin/main`), every integration test (fresh migrate per file), concurrency tests in `planner.test.js` (founding claims), `invoices.test.js`, `leads.test.js`, `wedding-delete.test.js`. For a new migration also check an upgraded database: run `npm run migrate` against a copy that has the previous schema and data.
+`tests/unit/migrations.test.js` (naming, unique numbers), `tests/unit/restore-check.test.js` and `tests/integration/verify-restore.test.js` (restore check: name guard, counts, read-only), `tests/unit/test-db-guard.test.js`, `npm run check:migrations` (no shipped file changed against `origin/main`), every integration test (fresh migrate per file), concurrency tests in `planner.test.js` (founding claims), `invoices.test.js`, `leads.test.js`, `wedding-delete.test.js`. For a new migration also check an upgraded database: run `npm run migrate` against a copy that has the previous schema and data.
 
 ## 9. Related documentation
 
