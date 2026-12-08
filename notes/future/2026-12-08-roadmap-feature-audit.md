@@ -266,5 +266,6 @@ Paste one prompt per Claude Code session, after the owner approves it and the ta
 - **D1.** Should the business view be a Professional and Agency feature (recommended, matches the recorded plan descriptions), or available on every planner plan?
 - **D2.** When agencies exist, may an agency administrator see each planner's leads, time and revenue? Recommended: yes for figures, with planners told in the app; leads and time entries in detail stay with the planner.
 - **D3.** Lift part of the REQ-003 deferral to build approval-triggered tasks (recommended, it is non-AI and small), or keep all automation deferred until customers pay?
+  - **Decided 2026-12-08 by the owner: yes, build it now.** Approval-triggered tasks (prompt 8.6) are approved in principle; the rest of REQ-003 stays Deferred.
 - **D4.** Approve the Priority 1 list in section 7, or reorder it. Recommended order as written: foundation first, then money overview, business view, dependencies, triggers.
 - **D5.** Client progress timeline (C9): wanted, or does SHR-003's "nothing more needed" still stand?
