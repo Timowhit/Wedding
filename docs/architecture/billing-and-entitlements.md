@@ -6,15 +6,15 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 ## 2. Components and files
 
-| Concern                           | Where                                                                                                                                                                                                             |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plans, prices, features, statuses | `src/constants.js`: `PLANS`, `PLAN_PRICES_USD`, `BILLING_INTERVALS`, `PLAN_FEATURES`, `TRIAL_DAYS`, `WRITABLE_SUBSCRIPTION_STATUSES`, `ENDED_SUBSCRIPTION_STATUSES`, `FOUNDING_TIERS`, `FOUNDING_SPOTS`           |
-| Access decision (pure)            | `src/utils/billing.js`: `planAccess`, `hasFeature`, `foundingDiscountPct`                                                                                                                                         |
-| Middleware                        | `src/middleware/billing.js`: `exposePlanAccess`, `requirePlannerWrite`, `requireFeature`; `applyPlanAccess` in `src/middleware/wedding.js`                                                                        |
-| Stripe REST client                | `src/services/stripe.js`: `isStripeConfigured`, `priceIdFor`, `planForPrice`, `couponFor`, `createCheckoutSession`, `retrieveCheckoutSession`, `createPortalSession`, `verifyStripeSignature`, `readSubscription` |
-| Persistence                       | `src/models/billing.js`: `stripeEventSeen`, `recordStripeEvent`, `saveSubscription`; `src/models/founding.js`                                                                                                     |
-| Pages and webhook                 | `src/controllers/billing.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook`                                                                                                       |
-| Schema                            | `src/db/migrations/037_billing.sql` (subscription columns, `stripe_events`, the trial trigger), `008_planner_release.sql` (founding counter)                                                                      |
+| Concern                           | Where                                                                                                                                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plans, prices, features, statuses | `src/constants.js`: `PLANS`, `PLAN_PRICES_USD`, `BILLING_INTERVALS`, `PLAN_FEATURES`, `PLAN_COMPARISON`, `TRIAL_DAYS`, `WRITABLE_SUBSCRIPTION_STATUSES`, `ENDED_SUBSCRIPTION_STATUSES`, `FOUNDING_TIERS`, `FOUNDING_SPOTS` |
+| Access decision (pure)            | `src/utils/billing.js`: `planAccess`, `hasFeature`, `foundingDiscountPct`, `planIncludes`, `planComparison`                                                                                                                |
+| Middleware                        | `src/middleware/billing.js`: `exposePlanAccess`, `requirePlannerWrite`, `requireFeature`; `applyPlanAccess` in `src/middleware/wedding.js`                                                                                 |
+| Stripe REST client                | `src/services/stripe.js`: `isStripeConfigured`, `priceIdFor`, `planForPrice`, `couponFor`, `createCheckoutSession`, `retrieveCheckoutSession`, `createPortalSession`, `verifyStripeSignature`, `readSubscription`          |
+| Persistence                       | `src/models/billing.js`: `stripeEventSeen`, `recordStripeEvent`, `saveSubscription`; `src/models/founding.js`                                                                                                              |
+| Pages and webhook                 | `src/controllers/billing.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook`                                                                                                                |
+| Schema                            | `src/db/migrations/037_billing.sql` (subscription columns, `stripe_events`, the trial trigger), `008_planner_release.sql` (founding counter)                                                                               |
 
 ## 3. Current implementation and data flow
 
@@ -34,6 +34,10 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
 
 Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads`, used for the lead pipeline and inquiry form; Agency's team features are not built, CLD-018). A lapsed planner may still read what they have.
+
+### What the pricing pages promise
+
+The landing page and `/billing` show each plan's cards and a comparison table (`partials/plan-compare.ejs`) built by `planComparison()` from `PLAN_COMPARISON`. A row with `feature` is marked from `PLAN_FEATURES`, so the table always matches `requireFeature`; a row with `comingSoon` is an unbuilt feature (Agency's team rows, CLD-018); every other row is in every plan. Unit tests fail if a `PLAN_FEATURES` key has no row or a row names an unknown feature.
 
 ### Stripe
 
@@ -55,7 +59,7 @@ Setup steps for the Stripe account are in README "Billing (Stripe)".
 ## 4. Rules and invariants
 
 1. Never decide paid access in a view or from client input; use `req.planAccess`, `requirePlannerWrite`, `requireFeature` and `applyPlanAccess`.
-2. A new planner-only feature above Solo is a `PLAN_FEATURES` entry plus `requireFeature` on its routes; changing what a plan includes is a pricing decision for the owner.
+2. A new planner-only feature above Solo is a `PLAN_FEATURES` entry plus `requireFeature` on its routes, plus `feature` on its `PLAN_COMPARISON` row so the pricing pages say so; changing what a plan includes is a pricing decision for the owner.
 3. A new planner-side write route goes on the `planner` chain (or checks `planAccess.canWrite`); a lapsed plan must never block the couple.
 4. Webhook handling stays idempotent, order-safe and signature-checked; it must answer 2xx quickly for events it ignores.
 5. Never delete or hide data when a plan lapses.

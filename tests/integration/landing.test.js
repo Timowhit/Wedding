@@ -40,6 +40,26 @@ describe('public landing page', { skip: skipWithoutDb }, () => {
         );
     });
 
+    it('compares the plans in detail, marking the lead pipeline as Professional and Agency only', async () => {
+        const page = await new TestClient(app.baseUrl).get('/');
+        assert.match(page.body, /Compare plans in detail/);
+        assert.match(
+            page.body,
+            /<th scope="col">Solo<\/th><th scope="col">Professional<\/th><th scope="col">Agency<\/th>/
+        );
+        const leadRow = page.body.match(
+            /<th scope="row">Lead pipeline from first inquiry to booked wedding<\/th>([\s\S]*?)<\/tr>/
+        );
+        assert.ok(leadRow, 'the lead pipeline row is shown');
+        const marks = [...leadRow[1].matchAll(/plan-compare__mark--(\w+)/g)].map((m) => m[1]);
+        assert.deepEqual(marks, ['no', 'yes', 'yes']);
+        assert.match(leadRow[1], /<span class="visually-hidden">Not included<\/span>/, 'marks are read out');
+        assert.match(page.body, /up to 10 MB per file and 250 MB per wedding/);
+        assert.match(page.body, /free 14-day trial includes everything in Professional/);
+        const spanish = await new TestClient(app.baseUrl).request('/', { headers: { 'accept-language': 'es' } });
+        assert.match(spanish.body, /Compara los planes en detalle/);
+    });
+
     it('says the founding offer has ended once the 100 spots are gone', async () => {
         await app.pool.query('UPDATE founding_counter SET next_number = 101;');
         const page = await new TestClient(app.baseUrl).get('/');

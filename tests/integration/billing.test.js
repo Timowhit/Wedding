@@ -155,6 +155,8 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.match(text, /\$390/);
         // Pia claimed founding number 1 with her first client wedding: 40% for life.
         assert.match(text, /Founding planner #1: 40% off for life/);
+        assert.match(text, /Compare plans in detail/);
+        assert.match(text, /Inquiry form for your own website/);
         assert.equal((await pia.get('/leads')).status, 200, 'the trial includes the lead pipeline');
         // Couples have no billing page.
         assert.equal((await cora.get('/billing')).status, 404);

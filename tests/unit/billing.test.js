@@ -1,7 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { foundingDiscountPct, hasFeature, planAccess } from '../../src/utils/billing.js';
+import { MAX_FILE_MB, MAX_WEDDING_FILES_MB, PLAN_COMPARISON, PLAN_FEATURES, PLANS } from '../../src/constants.js';
+import { foundingDiscountPct, hasFeature, planAccess, planComparison } from '../../src/utils/billing.js';
 import { verifyStripeSignature } from '../../src/services/stripe.js';
 
 const NOW = Date.parse('2027-01-10T12:00:00Z');
@@ -96,6 +97,44 @@ describe('plan access', () => {
         assert.equal(access.status, 'free');
         assert.equal(access.canWrite, true);
         assert.equal(hasFeature(access, 'leads'), true);
+    });
+});
+
+describe('plan comparison on the pricing pages', () => {
+    const rows = planComparison().flatMap((group) => group.rows);
+    const row = (key) => rows.find((r) => r.key === key);
+    const active = (plan) =>
+        planAccess(planner({ plan, subscriptionStatus: 'active' }), { configured: true, now: NOW });
+
+    it('marks a gated row exactly where hasFeature lets an active subscriber use it', () => {
+        for (const { key, feature } of PLAN_COMPARISON.flatMap((group) => group.rows).filter((r) => r.feature)) {
+            for (const plan of PLANS) {
+                assert.equal(row(key).plans[plan] === 'yes', hasFeature(active(plan), feature), `${key} on ${plan}`);
+            }
+        }
+        assert.deepEqual(row('leads').plans, { solo: 'no', professional: 'yes', agency: 'yes' });
+        assert.deepEqual(row('inquiryForm').plans, { solo: 'no', professional: 'yes', agency: 'yes' });
+    });
+
+    it('lists every gated feature, so a new gate cannot be left off the pricing pages', () => {
+        const listed = new Set(PLAN_COMPARISON.flatMap((group) => group.rows).map((r) => r.feature));
+        for (const feature of Object.keys(PLAN_FEATURES)) assert.ok(listed.has(feature), feature);
+    });
+
+    it('never names a feature PLAN_FEATURES does not know', () => {
+        for (const r of PLAN_COMPARISON.flatMap((group) => group.rows).filter((x) => x.feature)) {
+            assert.ok(Object.hasOwn(PLAN_FEATURES, r.feature), r.key);
+        }
+    });
+
+    it('shows unbuilt team features as coming soon on Agency only, and ungated rows on every plan', () => {
+        assert.deepEqual(row('teamAccounts').plans, { solo: 'no', professional: 'no', agency: 'soon' });
+        assert.deepEqual(row('invoices').plans, { solo: 'yes', professional: 'yes', agency: 'yes' });
+        assert.ok(rows.every((r) => PLANS.every((plan) => ['yes', 'no', 'soon'].includes(r.plans[plan]))));
+    });
+
+    it('fills the file row from the real upload limits', () => {
+        assert.deepEqual(row('files').vars, { fileMb: MAX_FILE_MB, weddingMb: MAX_WEDDING_FILES_MB });
     });
 });
 
