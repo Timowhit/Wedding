@@ -42,6 +42,8 @@ The advisor's differentiator list, for reference (no task unless named): AI-assi
 
 The owner's 2026-12-08 question about automating more of the project (pull request hand-off checks, ticked tasks in actions.md, deploy checks, dependency update pull requests) is answered in [future/2026-12-08-automation-proposals.md](future/2026-12-08-automation-proposals.md) (PROPOSED, nothing approved). Error and email monitoring stay CLD-058 and CLD-059.
 
+The owner's 2026-12-08 question about expanding beyond weddings (one core platform with industry editions such as corporate events, trade shows, interior design and construction coordination) is written up in [future/2026-12-08-multi-industry-platform.md](future/2026-12-08-multi-industry-platform.md) (PROPOSED, no start date; its suggested trigger and owner decisions M1 to M5 are in section 8).
+
 ## 3. Program-level status
 
 As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
