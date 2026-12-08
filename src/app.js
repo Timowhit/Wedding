@@ -16,7 +16,7 @@ import { configureGoogle } from './services/google.js';
 import { UNSPLASH_IMAGE_HOSTS, isUnsplashConfigured } from './services/unsplash.js';
 import { ARTWORK_HOSTS as SPOTIFY_ARTWORK_HOSTS } from './services/spotify.js';
 import { resolveTheme } from './themes.js';
-import { buildNav, navContext } from './utils/nav.js';
+import { buildNav, navContext, navShortcuts } from './utils/nav.js';
 import { takeCelebration } from './utils/celebrate.js';
 import { assetUrl } from './utils/assets.js';
 import { appUrl as requestAppUrl } from './utils/app-url.js';
@@ -150,6 +150,8 @@ const createApp = (env = process.env) => {
         // The main menu, arranged by the person's own choices (Settings > Menu); a function for the same reason.
         res.locals.mainNav = () =>
             buildNav({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals), currentPath: req.path });
+        res.locals.navShortcuts = () =>
+            navShortcuts({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals) });
         // Offline copies of pages show when they were saved (see public/sw.js).
         res.locals.renderedAt = new Date().toISOString();
         // Link previews need absolute addresses (APP_URL in production); the path only, never a query or token.
