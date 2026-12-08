@@ -907,6 +907,28 @@ main > * + * {
     transform: translateY(-0.5rem);
 }
 
+/* With scripts on, a notice floats at the bottom of the screen instead of pushing the page down,
+   so nothing moves when it appears or fades (app.js fades it and gives it a close button).
+   A media query rather than the .js class: that class arrives after the first paint, and the
+   notice would jump. Without scripts it stays in the page, where it can never cover anything. */
+@media (scripting: enabled) {
+    .flash {
+        position: fixed;
+        bottom: max(var(--space-4), env(safe-area-inset-bottom));
+        left: 50%;
+        z-index: 60; /* above the confetti and the side menu */
+        width: max-content;
+        max-width: min(36rem, calc(100vw - 2 * var(--space-4)));
+        margin: 0;
+        box-shadow: var(--shadow);
+        transform: translateX(-50%);
+    }
+
+    .flash--hiding {
+        transform: translate(-50%, 0.5rem);
+    }
+}
+
 .flash__close {
     position: absolute;
     top: 50%;
