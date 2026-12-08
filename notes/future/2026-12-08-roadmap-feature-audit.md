@@ -270,3 +270,4 @@ Paste one prompt per Claude Code session, after the owner approves it and the ta
   - **Decided 2026-12-08 by the owner: yes, build it now.** Approval-triggered tasks (prompt 8.6) are approved in principle; the rest of REQ-003 stays Deferred.
 - **D4.** Approve the Priority 1 list in section 7, or reorder it. Recommended order as written: foundation first, then money overview, business view, dependencies, triggers.
 - **D5.** Client progress timeline (C9): wanted, or does SHR-003's "nothing more needed" still stand?
+  - **Decided 2026-12-08 by the owner: yes, add it.** Couples get a milestone strip on their wedding home (vendors booked, decisions done, payments, final details). This reopens the client portal after SHR-003; its place in the order is not yet set.
