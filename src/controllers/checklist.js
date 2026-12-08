@@ -1,6 +1,6 @@
 import { DEFAULT_TASK_PRIORITY, EXAMPLE_TASKS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES } from '../constants.js';
 import { findMembers } from '../models/weddings.js';
-import { PG_ERRORS } from '../models/db.js';
+import { PG_ERRORS, withTransaction } from '../models/db.js';
 import {
     createTask,
     createTasksIfMissing,
@@ -9,6 +9,7 @@ import {
     claimMilestone,
     findTaskProgress,
     findTasks,
+    setTaskDependencies,
     toggleTask,
     updateTask
 } from '../models/checklist.js';
@@ -22,7 +23,7 @@ import { findCustomFields, saveCustomValues } from '../models/custom-fields.js';
 import { readCustomForm } from './custom-fields.js';
 import { customFormValues } from '../validators/custom-fields.js';
 import { isUuid, readChoice } from '../validators/common.js';
-import { validateTask } from '../validators/planning.js';
+import { validateTask, validateTaskDependencies } from '../validators/planning.js';
 
 const EMPTY_TASK = {
     text: '',
@@ -40,6 +41,14 @@ const ownerOptions = async (weddingId) =>
         .filter((member) => member.role !== 'vendor')
         .map((member) => ({ id: member.user_id, name: member.display_name || member.email }));
 const DUPLICATE_ERROR = { field: 'text', key: 'checklist.duplicate' };
+const CYCLE_ERROR = { field: 'depends_on', key: 'checklist.dependencyCycle' };
+
+/** The wedding's other tasks, which a task may wait for. */
+const dependencyOptions = async (weddingId, taskId) =>
+    (await findTasks(weddingId))
+        .filter((task) => task.id !== taskId)
+        .map((task) => ({ id: task.id, text: task.text, done: task.done }))
+        .sort((a, b) => a.text.localeCompare(b.text));
 
 const renderChecklist = async (req, res, { status = 200, taskForm, templateForm } = {}) => {
     const weddingId = req.wedding.id;
@@ -82,6 +91,7 @@ const renderEditTask = async (req, res, { status = 200, id, values, errors = [] 
         priorities: TASK_PRIORITIES,
         owners: await ownerOptions(req.wedding.id),
         customFields: await findCustomFields(req.wedding.id, 'task'),
+        taskOptions: await dependencyOptions(req.wedding.id, id),
         values,
         errors
     });
@@ -130,32 +140,53 @@ const showEditTask = async (req, res, next) => {
             due_date: toIsoDate(task.due_date),
             priority: task.priority,
             assignee_id: task.assignee_id ?? '',
+            depends_on: task.depends_on,
             custom: customFormValues(task.custom)
         }
     });
 };
 
 const processEditTask = async (req, res, next) => {
-    if (!isUuid(req.params.id)) return next();
-    const { values, data, custom, errors } = await readTaskForm(req);
+    if (!isUuid(req.params.id) || !(await findTask(req.params.id, req.wedding.id))) return next();
+    const id = req.params.id;
+    const form = await readTaskForm(req);
+    const dependencies = validateTaskDependencies(
+        req.body,
+        (await dependencyOptions(req.wedding.id, id)).map((task) => task.id)
+    );
+    const values = { ...form.values, ...dependencies.values };
+    const errors = [...form.errors, ...dependencies.errors];
     if (errors.length === 0) {
         try {
-            const updated = await updateTask(req.params.id, req.wedding.id, data);
-            if (!updated) return next();
-            await saveCustomValues('task', req.params.id, req.wedding.id, custom);
-            setFlash(req, 'success', 'checklist.taskSaved');
-            return res.redirect(backTo(req, '/checklist'));
+            // What it waits for and the task itself are saved together, or neither is.
+            // A loop is found before anything is written, so a refused save changes nothing.
+            const outcome = await withTransaction(async (client) => {
+                const linked = await setTaskDependencies(client, id, req.wedding.id, dependencies.data.dependsOnIds);
+                if (linked === 'cycle') return linked;
+                return (await updateTask(id, req.wedding.id, form.data, client)) ? 'saved' : 'missing';
+            });
+            if (outcome === 'missing') return next();
+            if (outcome === 'saved') {
+                await saveCustomValues('task', id, req.wedding.id, form.custom);
+                setFlash(req, 'success', 'checklist.taskSaved');
+                return res.redirect(backTo(req, '/checklist'));
+            }
+            errors.push(CYCLE_ERROR);
         } catch (err) {
             if (err.code !== PG_ERRORS.UNIQUE_VIOLATION) throw err;
             errors.push(DUPLICATE_ERROR);
         }
     }
-    renderEditTask(req, res, { status: 400, id: req.params.id, values, errors });
+    renderEditTask(req, res, { status: 400, id, values, errors });
 };
 
 const processToggleTask = async (req, res, next) => {
     const task = isUuid(req.params.id) ? await toggleTask(req.params.id, req.wedding.id) : null;
     if (!task) return next();
+    if (task.waitingOn) {
+        setFlash(req, 'error', 'checklist.stillWaiting', { tasks: task.waitingOn.join(', ') });
+        return res.redirect(backTo(req, '/checklist'));
+    }
     // Ticking a task off is celebrated on the next page: confetti (partials/celebrate.ejs) and a
     // notice, which fades, can be dismissed and is announced like every other notice. Quick
     // successive ticks are a streak: the confetti stacks and the notice clears sooner.

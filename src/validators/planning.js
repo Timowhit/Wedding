@@ -136,6 +136,20 @@ const validateTask = (body = {}, memberIds = []) => {
 };
 
 /**
+ * The tasks a task waits for, from the edit form's "Waits for" list (one value or several).
+ * @param {object} [body] - req.body; `depends_on` is a task id or an array of them.
+ * @param {string[]} [taskIds] - The other tasks of the same wedding it may wait for.
+ * @returns {{values: {depends_on: string[]}, data: {dependsOnIds: string[]}, errors: Array}}
+ */
+const validateTaskDependencies = (body = {}, taskIds = []) => {
+    const raw = body.depends_on;
+    const chosen = [...new Set((Array.isArray(raw) ? raw : [raw]).filter((id) => typeof id === 'string' && id !== ''))];
+    const { errors, fail } = collectErrors();
+    if (chosen.some((id) => !taskIds.includes(id))) fail('depends_on', 'validation.choice');
+    return { values: { depends_on: chosen }, data: { dependsOnIds: errors.length > 0 ? [] : chosen }, errors };
+};
+
+/**
  * @param {object} [body] - req.body
  * @returns {{values: object, data: {name: string, rsvp: string, diet: string|null, plusOne: string|null, groupName: string|null, meal: string|null, accessibility: string|null}, errors: Array}}
  */
@@ -234,6 +248,7 @@ export {
     validatePlanned,
     validateExpense,
     validateTask,
+    validateTaskDependencies,
     validateGuest,
     validateVendor,
     validateSearch

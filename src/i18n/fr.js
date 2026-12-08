@@ -299,6 +299,12 @@ export default {
     'checklist.overdue': 'En retard : {date}',
     'checklist.markDone': 'Marquer « {name} » comme faite',
     'checklist.markActive': 'Marquer « {name} » comme non faite',
+    'field.depends_on': 'Attend',
+    'checklist.dependsOnHint':
+        'Cette tâche pourra être cochée une fois celles-ci terminées. Maintenez Ctrl (ou Cmd sur un Mac) pour en choisir plusieurs.',
+    'checklist.waitingOn': 'En attente de : {tasks}',
+    'checklist.stillWaiting': 'Cette tâche attend : {tasks}. Cochez-les d’abord.',
+    'checklist.dependencyCycle': 'Ces tâches attendent déjà celle-ci, elle ne peut donc pas les attendre aussi.',
     'checklist.duplicate': 'Vous avez déjà une tâche avec ce texte.',
     'checklist.taskAdded': 'Tâche ajoutée.',
     'checklist.taskSaved': 'Tâche enregistrée.',
