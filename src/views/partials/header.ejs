@@ -5,7 +5,7 @@
     // left out; a group with nothing left is not shown. The current page is always listed.
     // A vendor gets one short menu of the pages written for them (everything else is refused).
     const vendorGroups = [
-        { key: 'nav.group.vendor', items: [
+        { key: 'nav.group.vendor', icon: navIcon(null, 'tag'), items: [
             { href: '/', key: 'nav.vendorHome' },
             { href: `/vendors/${locals.ownVendorId}`, key: 'nav.vendorPage' },
             { href: '/schedule', key: 'nav.schedule' },
@@ -14,7 +14,7 @@
         ] },
         // A planner who is a vendor here keeps their own planner pages.
         ...(isPlanner
-            ? [{ key: 'nav.group.planner', items: [
+            ? [{ key: 'nav.group.planner', icon: navIcon(null, 'briefcase'), items: [
                 { href: '/planner', key: 'nav.allWeddings' },
                 { href: '/time', key: 'nav.time' },
                 { href: '/leads', key: 'nav.leads' },
@@ -31,21 +31,29 @@
         : mainNav();
     const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });
-    // Signed-in pages keep the menu in a side header on wide screens (CSS). Every page starts with
-    // it minimized to a thin rail; opening it lasts for that page only, and nothing is saved.
-    const headerClass = `site-header${hasNav ? ' site-header--side site-header--collapsed' : ''}`;
+    // Signed-in pages keep the menu in a side header on wide screens (CSS). It is shown or minimized
+    // to a rail of group icons as the person last left it (users.sidebar_open); the groups inside
+    // always start closed.
+    const sidebarOpen = hasNav && user.sidebarOpen === true;
+    const headerClass = `site-header${hasNav ? ` site-header--side${sidebarOpen ? '' : ' site-header--collapsed'}` : ''}`;
+    const settingsIcon = navIcon(null, 'sliders');
 %>
 <header class="<%= headerClass %>">
     <div class="site-header__bar">
         <a class="brand" href="/"><%- include('logo') %><span class="brand__name">Forever <em>Planner</em></span></a>
         <% if (hasNav) { %>
-            <%# Links, so the menu opens with no script: CSS shows it while #site-nav is the target
-                (closing then jumps to the top of the page; acceptable without script). app.js
-                turns them into in-page toggle buttons. %>
-            <div class="sidebar-toggle" data-sidebar-toggle>
-                <a href="#site-nav" class="sidebar-toggle__button sidebar-toggle__open" aria-controls="site-nav" aria-label="<%= t('nav.showMenu') %>" title="<%= t('nav.showMenu') %>"><span class="sidebar-toggle__icon" aria-hidden="true"></span></a>
-                <a href="#main-content" class="sidebar-toggle__button sidebar-toggle__close" aria-controls="site-nav" aria-label="<%= t('nav.hideMenu') %>" title="<%= t('nav.hideMenu') %>"><span class="sidebar-toggle__icon" aria-hidden="true"></span></a>
-            </div>
+            <%# A form, so it works with no script (saved, then back to this page); app.js toggles the
+                menu in place and saves the choice in the background. %>
+            <form method="post" action="/settings/sidebar" class="sidebar-toggle" data-sidebar-toggle>
+                <%- include('csrf-field') %>
+                <input type="hidden" name="return_to" value="<%= currentUrl %>">
+                <input type="hidden" name="open" value="<%= sidebarOpen ? '0' : '1' %>">
+                <button type="submit" class="sidebar-toggle__button" aria-controls="site-nav" aria-expanded="<%= sidebarOpen ? 'true' : 'false' %>"
+                        aria-label="<%= t(sidebarOpen ? 'nav.hideMenu' : 'nav.showMenu') %>" title="<%= t(sidebarOpen ? 'nav.hideMenu' : 'nav.showMenu') %>"
+                        data-label-show="<%= t('nav.showMenu') %>" data-label-hide="<%= t('nav.hideMenu') %>">
+                    <span class="sidebar-toggle__icon" aria-hidden="true"></span>
+                </button>
+            </form>
         <% } %>
 
         <% if (hasNav && hasWedding && weddings.length > 1) { %>
@@ -91,10 +99,12 @@
     <% if (hasNav) { %>
         <nav id="site-nav" class="site-nav" aria-label="<%= t('nav.label') %>">
             <ul class="site-nav__groups">
-                <% groups.forEach((group) => { const current = group.items.some((item) => isCurrent(item.href)); %>
+                <% groups.forEach((group) => { const current = group.items.some((item) => isCurrent(item.href)); const groupName = group.label ?? t(group.key); %>
                     <li>
+                        <%# In the minimized rail only the icon shows; the group then opens as a small menu beside it. %>
                         <details class="nav-group<%= current ? ' nav-group--current' : '' %>" data-dropdown>
-                            <summary class="nav-group__label"><%= group.label ?? t(group.key) %></summary>
+                            <summary class="nav-group__label" title="<%= groupName %>"><%- include('nav-icon', { icon: group.icon }) %><span class="nav-group__name"><%= groupName %></span></summary>
+                            <p class="nav-group__flyout-title" aria-hidden="true"><%= groupName %></p>
                             <ul class="nav-group__items">
                                 <% group.items.forEach((item) => { %>
                                     <li><a href="<%= item.href %>"<% if (item.shortcut) { %> data-nav-key="<%= item.shortcut %>"<% } %><%- isCurrent(item.href) ? ' aria-current="page"' : '' %>><%= item.label ?? t(item.key) %></a></li>
@@ -103,7 +113,7 @@
                         </details>
                     </li>
                 <% }); %>
-                <li><a href="/settings" <%- isCurrent('/settings') ? 'aria-current="page"' : '' %>><%= t('nav.settings') %></a></li>
+                <li><a href="/settings" class="site-nav__settings" title="<%= t('nav.settings') %>" <%- isCurrent('/settings') ? 'aria-current="page"' : '' %>><%- include('nav-icon', { icon: settingsIcon }) %><span class="nav-group__name"><%= t('nav.settings') %></span></a></li>
             </ul>
             <%- include('account') %>
         </nav>

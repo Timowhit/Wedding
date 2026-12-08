@@ -37,7 +37,8 @@ const toSessionUser = (row) => ({
     cancelAtPeriodEnd: row.cancel_at_period_end === true,
     stripeCustomerId: row.stripe_customer_id ?? null,
     subscriptionId: row.subscription_id ?? null,
-    navPrefs: row.nav_prefs ?? {}
+    navPrefs: row.nav_prefs ?? {},
+    sidebarOpen: row.sidebar_open === true
 });
 
 /**

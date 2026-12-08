@@ -165,10 +165,16 @@
     // Escape closes it (focus goes back to its summary).
     // In the side header (wide screens) the navigation groups are sections, not dropdowns: they
     // start closed like everything else, and several may be open; the rules below leave them be.
+    // Minimized to the rail, each group is a small menu beside it again, so they apply.
     const sideHeader = document.querySelector('.site-header--side');
     const wideScreen = window.matchMedia('(min-width: 66.01rem)');
     const isSection = function (element) {
-        return Boolean(sideHeader && wideScreen.matches && element.classList.contains('nav-group'));
+        return Boolean(
+            sideHeader &&
+            wideScreen.matches &&
+            !sideHeader.classList.contains('site-header--collapsed') &&
+            element.classList.contains('nav-group')
+        );
     };
     const dropdowns = Array.from(document.querySelectorAll('[data-dropdown], .task-badge'));
     dropdowns.forEach(function (dropdown) {
@@ -384,47 +390,34 @@
         });
     });
 
-    // Opening or minimizing the side header, in place and for this page only (every page starts
-    // minimized). Without JavaScript the same links target #site-nav and CSS opens it.
+    // Showing or minimizing the side header, in place, saved on the account in the background (the
+    // next page opens the same way; its groups still start closed). Without JavaScript the same
+    // form saves the choice and comes back to this page.
     const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
     if (sidebarToggle && sideHeader) {
-        const openLink = sidebarToggle.querySelector('.sidebar-toggle__open');
-        const closeLink = sidebarToggle.querySelector('.sidebar-toggle__close');
-        const setOpen = function (open) {
+        const button = sidebarToggle.querySelector('button');
+        const openField = sidebarToggle.querySelector('input[name="open"]');
+        sidebarToggle.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const open = openField.value === '1';
             sideHeader.classList.toggle('site-header--collapsed', !open);
-            openLink.setAttribute('aria-expanded', String(open));
-            closeLink.setAttribute('aria-expanded', String(open));
-        };
-        // A "#site-nav" left in the address (a shared link, or Back from a page used without
-        // script) would hold the menu open through CSS :target: drop it so the class decides.
-        const dropMenuTarget = function () {
-            if (window.location.hash !== '#site-nav') return;
-            // replaceState alone leaves :target matching; a hash change through location.replace
-            // clears it without a new history entry, then the bare "#" is tidied away.
-            window.location.replace('#');
-            history.replaceState(history.state, '', window.location.pathname + window.location.search);
-        };
-        [openLink, closeLink].forEach(function (link) {
-            link.setAttribute('role', 'button');
-            link.addEventListener('click', function (event) {
-                event.preventDefault();
-                dropMenuTarget();
-                const open = link === openLink;
-                setOpen(open);
-                (open ? closeLink : openLink).focus();
+            // A group open as a small menu beside the rail would become an open section: close them.
+            sideHeader.querySelectorAll('.nav-group[open]').forEach(function (group) {
+                group.open = false;
             });
-            // A button opens with Space as well as Enter (links only answer Enter).
-            link.addEventListener('keydown', function (event) {
-                if (event.key !== ' ') return;
-                event.preventDefault();
-                link.click();
-            });
-        });
-        dropMenuTarget();
-        setOpen(false);
-        // A page brought back by Back or Forward starts minimized too, like any other page.
-        window.addEventListener('pageshow', function (event) {
-            if (event.persisted) setOpen(false);
+            button.setAttribute('aria-expanded', String(open));
+            const label = button.getAttribute(open ? 'data-label-hide' : 'data-label-show');
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+            const body = new URLSearchParams(new FormData(sidebarToggle));
+            openField.value = open ? '0' : '1';
+            // Not worth an error message: the menu already moved, only the next page may differ.
+            fetch(sidebarToggle.action, {
+                method: 'POST',
+                body: body,
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' }
+            }).catch(function () {});
         });
     }
 

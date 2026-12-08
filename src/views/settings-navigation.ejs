@@ -36,6 +36,25 @@
                                <%- fieldState(errors, `group_order_${group.id}`, 'nav-errors') %>>
                     </div>
                 </div>
+                <%# The group's icon (shown beside its name, and alone in the minimized menu): one from the
+                    library or one of the person's own uploads (added under "Your icons" below). %>
+                <fieldset class="nav-icon-picker">
+                    <legend><%= t('navSettings.groupIcon') %></legend>
+                    <div class="nav-icon-picker__options">
+                        <% iconLibrary.forEach((icon) => { %>
+                            <label class="nav-icon-choice" title="<%= icon.label %>">
+                                <input type="radio" name="icon_<%= group.id %>" value="<%= icon.name %>" <%= g.icon === icon.name ? 'checked' : '' %> <%- fieldState(errors, `icon_${group.id}`, 'nav-errors') %>>
+                                <%- include('partials/nav-icon', { icon }) %><span class="visually-hidden"><%= icon.label %></span>
+                            </label>
+                        <% }); %>
+                        <% iconUploads.forEach((upload) => { %>
+                            <label class="nav-icon-choice" title="<%= upload.name %>">
+                                <input type="radio" name="icon_<%= group.id %>" value="<%= upload.id %>" <%= g.icon === upload.id ? 'checked' : '' %> <%- fieldState(errors, `icon_${group.id}`, 'nav-errors') %>>
+                                <%- include('partials/nav-icon', { icon: { upload: upload.id } }) %><span class="visually-hidden"><%= upload.name %></span>
+                            </label>
+                        <% }); %>
+                    </div>
+                </fieldset>
                 <% if (group.removable) { %>
                     <%# Only a group with none of the person's pages in it can go, so no page is lost. The fieldset's
                         legend names the group for screen readers. %>
@@ -104,6 +123,40 @@
             <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
         </div>
     </form>
+
+    <%# Pictures of the person's own for group icons: theirs alone, checked by content and size. %>
+    <section class="card nav-settings__icons" id="nav-icons" aria-labelledby="nav-icons-heading">
+        <h2 class="card-title" id="nav-icons-heading"><%= t('navSettings.yourIcons') %></h2>
+        <%- include('partials/form-errors', { errors: iconErrors, id: 'icon-errors' }) %>
+        <% if (iconUploads.length === 0) { %>
+            <p class="empty-state"><%= t('navSettings.noIcons') %></p>
+        <% } else { %>
+            <ul class="nav-icon-uploads">
+                <% iconUploads.forEach((upload) => { %>
+                    <li>
+                        <%- include('partials/nav-icon', { icon: { upload: upload.id } }) %>
+                        <span class="nav-icon-uploads__name"><%= upload.name %></span>
+                        <form method="post" action="/settings/navigation/icons/<%= upload.id %>/delete" data-confirm="<%= t('navSettings.confirmDeleteIcon', { name: upload.name }) %>">
+                            <%- include('partials/csrf-field') %>
+                            <button type="submit" class="btn btn-ghost btn-small" aria-label="<%= t('navSettings.deleteIconNamed', { name: upload.name }) %>"><%= t('action.delete') %></button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+        <form method="post" action="/settings/navigation/icons" enctype="multipart/form-data" class="nav-icon-upload">
+            <%- include('partials/csrf-field') %>
+            <div class="field">
+                <label for="nav-icon-file"><%= t('navSettings.iconFile') %></label>
+                <input type="file" id="nav-icon-file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" required
+                       <%- fieldState(iconErrors, 'icon', 'icon-errors', 'nav-icon-file-hint') %>>
+                <p class="field-hint" id="nav-icon-file-hint"><%= t('navSettings.iconFileHint', { kb: iconLimits.kb, max: iconLimits.count }) %></p>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-secondary"><%= t('navSettings.uploadIcon') %></button>
+            </div>
+        </form>
+    </section>
 
     <form method="post" action="/settings/navigation/groups" class="card nav-settings__add" aria-labelledby="nav-add-heading">
         <%- include('partials/csrf-field') %>

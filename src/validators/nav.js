@@ -1,5 +1,7 @@
-import { NAV_GROUPS } from '../constants.js';
-import { collectErrors, checkText, readText } from './common.js';
+import { NAV_GROUPS, NAV_ICON_MAX_BYTES, NAV_ICON_MAX_KB, NAV_ICON_NAME_MAX, NAV_ICON_TYPES } from '../constants.js';
+import { cleanFileName, detectFileType } from '../utils/file-types.js';
+import { DEFAULT_NAV_ICONS, NAV_ICONS } from '../utils/nav-icons.js';
+import { collectErrors, checkText, isUuid, readText } from './common.js';
 
 /** Limits on the menu choices. `order` is the highest position number the form takes. */
 const NAV_LIMITS = { label: 30, order: 99, customGroups: 10 };
@@ -31,6 +33,12 @@ const knownLabels = (map, known) =>
             .filter(([, label]) => label.length > 0 && label.length <= NAV_LIMITS.label)
     );
 
+/** A group's icon: a library name, or the id of an icon the person uploaded (checked on saving). */
+const isIconChoice = (value) => typeof value === 'string' && (Object.hasOwn(NAV_ICONS, value) || isUuid(value));
+
+/** The library icon a group shows until the person picks one. */
+const defaultIconOf = (groupId) => DEFAULT_NAV_ICONS[groupId] ?? DEFAULT_NAV_ICONS.custom;
+
 const isUsableShortcut = (key) => typeof key === 'string' && SHORTCUT_PATTERN.test(key) && key !== SHORTCUT_PREFIX;
 
 /**
@@ -38,7 +46,9 @@ const isUsableShortcut = (key) => typeof key === 'string' && SHORTCUT_PATTERN.te
  * groups, repeats, unusable or shared shortcuts and over-long names are dropped, so a page removed
  * from the app (or a hand-edited row) can never break the menu.
  * @param {unknown} raw - The stored JSON.
- * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>}}
+ * Icons keep only known groups and a library name or an uploaded icon's id (lower case); whether
+ * that upload still exists is checked when the form is saved and when an icon is deleted.
+ * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>, icons: Object<string, string>}}
  */
 const normaliseNavPrefs = (raw) => {
     const prefs = isObject(raw) ? raw : {};
@@ -68,6 +78,11 @@ const normaliseNavPrefs = (raw) => {
     // A removed built-in group is only left off the menu form: if a page the person can open is
     // still in it (one they could not open when they removed it, say), the menu shows it again.
     const removed = knownIds(prefs.removed, GROUP_IDS);
+    const icons = Object.fromEntries(
+        Object.entries(isObject(prefs.icons) ? prefs.icons : {})
+            .filter(([id, icon]) => allGroups.includes(id) && isIconChoice(icon))
+            .map(([id, icon]) => [id, icon.toLowerCase()])
+    );
     return {
         groups: knownIds(prefs.groups, allGroups),
         custom,
@@ -77,7 +92,8 @@ const normaliseNavPrefs = (raw) => {
         pinned: knownIds(prefs.pinned, ITEM_IDS),
         labels: knownLabels(prefs.labels, ITEM_IDS),
         groupLabels: knownLabels(storedLabels, allGroups),
-        keys
+        keys,
+        icons
     };
 };
 
@@ -164,14 +180,15 @@ const byPosition = (entries) =>
 /**
  * The menu settings form. Each page the person can open has `label_<id>`, `group_<id>`,
  * `order_<id>`, `show_<id>`, `pin_<id>` and `key_<id>`; each group has `group_order_<id>` and
- * `group_label_<id>`. Choices for pages and groups not on the form (ones the person cannot open
- * right now, e.g. planner pages without a wedding) are kept as they were.
+ * `group_label_<id>` and `icon_<id>` (a library icon's name or one of `uploads`). Choices for pages
+ * and groups not on the form (ones the person cannot open right now, e.g. planner pages without a
+ * wedding) are kept as they were.
  * @param {object} body - req.body
- * @param {{items: Array<{id: string, group: string}>, current: unknown}} options - The pages on the form
- *   (from navItemsFor, in default order) and the stored choices.
+ * @param {{items: Array<{id: string, group: string}>, current: unknown, uploads?: string[]}} options - The pages on the form
+ *   (from navItemsFor, in default order), the stored choices and the ids of the person's own uploaded icons.
  * @returns {{values: {items: Object, groups: Object}, data: ReturnType<typeof normaliseNavPrefs>, errors: Array}}
  */
-const validateNavPrefs = (body = {}, { items, current }) => {
+const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
     const before = normaliseNavPrefs(current);
     const groupIds = formGroupIds(before, items);
     const formIds = new Set(items.map((item) => item.id));
@@ -187,8 +204,19 @@ const validateNavPrefs = (body = {}, { items, current }) => {
     const groups = {};
     for (const id of groupIds) {
         const label = readText(body[`group_label_${id}`]);
-        groups[id] = { label, order: readText(body[`group_order_${id}`]), remove: body[`remove_group_${id}`] === 'on' };
+        // A form without the icon choice (an older page still open) keeps the icon as it was.
+        const icon =
+            body[`icon_${id}`] === undefined
+                ? (before.icons[id] ?? defaultIconOf(id))
+                : readText(body[`icon_${id}`]).toLowerCase();
+        groups[id] = {
+            label,
+            order: readText(body[`group_order_${id}`]),
+            remove: body[`remove_group_${id}`] === 'on',
+            icon
+        };
         checkText(fail, `group_label_${id}`, label, { max: NAV_LIMITS.label, required: before.custom.includes(id) });
+        if (!Object.hasOwn(NAV_ICONS, icon) && !uploads.includes(icon)) fail(`icon_${id}`, 'validation.choice');
         groups[id].position = readOrder(`group_order_${id}`);
     }
 
@@ -277,7 +305,16 @@ const validateNavPrefs = (body = {}, { items, current }) => {
             ),
             ...Object.fromEntries(groupIds.map((id) => [id, groups[id].label]).filter(([, label]) => label !== ''))
         },
-        keys: { ...keptMap(before.keys), ...pickMap((entry) => entry.key) }
+        keys: { ...keptMap(before.keys), ...pickMap((entry) => entry.key) },
+        icons: {
+            ...Object.fromEntries(Object.entries(before.icons).filter(([id]) => !groupIds.includes(id))),
+            // Only a change from the group's usual icon is stored.
+            ...Object.fromEntries(
+                groupIds
+                    .filter((id) => !removing.includes(id) && groups[id].icon !== defaultIconOf(id))
+                    .map((id) => [id, groups[id].icon])
+            )
+        }
     });
     return { values: shownValues, data, errors };
 };
@@ -324,9 +361,51 @@ const addNavGroup = (body = {}, { current }) => {
     return { values: { label }, data, errors, id };
 };
 
+/**
+ * The stored choices without an uploaded icon (after it is deleted): groups that showed it go back
+ * to their usual icon.
+ * @param {unknown} current - Stored choices.
+ * @param {string} iconId - The deleted icon's id.
+ * @returns {ReturnType<typeof normaliseNavPrefs>}
+ */
+const withoutIcon = (current, iconId) => {
+    const before = normaliseNavPrefs(current);
+    const gone = String(iconId).toLowerCase();
+    return { ...before, icons: Object.fromEntries(Object.entries(before.icons).filter(([, icon]) => icon !== gone)) };
+};
+
+/**
+ * An uploaded menu icon: a PNG, JPEG, GIF or WebP picture, told by its first bytes (never by its
+ * name or the browser's claim), of at most NAV_ICON_MAX_BYTES. SVG is refused: it can carry script.
+ * Its name (for alt text and the delete button) is the file name without folders or extension.
+ * @param {{buffer: Buffer, originalname: string}|undefined} file - From multer.
+ * @returns {{data: {name: string, contentType: string|null, buffer: Buffer|null}, errors: Array}}
+ */
+const validateNavIconUpload = (file) => {
+    const { errors, fail } = collectErrors();
+    const type = file ? detectFileType(file.buffer, file.originalname) : null;
+    if (!file) fail('icon', 'files.choose');
+    else if (file.buffer.length > NAV_ICON_MAX_BYTES) fail('icon', 'navSettings.iconTooBig', { max: NAV_ICON_MAX_KB });
+    else if (!type || !NAV_ICON_TYPES.includes(type.contentType)) fail('icon', 'navSettings.iconBadType');
+    const base = cleanFileName(file?.originalname)
+        .replace(/\.[^.]*$/, '')
+        .trim();
+    return {
+        data: {
+            name: (base || 'icon').slice(0, NAV_ICON_NAME_MAX),
+            contentType: type?.contentType ?? null,
+            buffer: file?.buffer ?? null
+        },
+        errors
+    };
+};
+
 export {
     NAV_LIMITS,
+    validateNavIconUpload,
     addNavGroup,
+    defaultIconOf,
+    withoutIcon,
     isRemovable,
     fullLayoutOf,
     SHORTCUT_PREFIX,

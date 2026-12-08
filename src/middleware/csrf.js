@@ -13,7 +13,7 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const EXEMPT_PATHS = new Set(['/reminders/unsubscribe', '/billing/webhook']);
 // Upload forms (multipart) can't be read here; these routes check the token themselves, after
 // parsing (middleware/upload.js). Any other multipart POST is refused.
-const UPLOAD_PATHS = new Set(['/files']);
+const UPLOAD_PATHS = new Set(['/files', '/settings/navigation/icons']);
 // Public forms that answer a failed token themselves, by showing the form again with what was
 // typed (and a fresh token) instead of a dead end. They must save nothing when req.csrfFailed.
 const RESUBMIT_PATHS = [/^\/inquire\/[^/]+$/];

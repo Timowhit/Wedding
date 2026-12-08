@@ -33,7 +33,8 @@ const defaultForm = () => {
 
 /** The links of one menu group, in order, from a page's header. */
 const groupLinks = (html, groupName) => {
-    const start = html.indexOf(`<summary class="nav-group__label">${groupName}</summary>`);
+    // The summary carries the group's icon, then its name (alone in the minimized rail's tooltip).
+    const start = html.indexOf(`<span class="nav-group__name">${groupName}</span></summary>`);
     if (start === -1) return null;
     const end = html.indexOf('</ul>', start);
     return [...html.slice(start, end).matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]);
@@ -83,7 +84,7 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
 
         const html = (await couple.get('/guests')).body;
         assert.ok(
-            html.indexOf('nav-group__label">Pinned') < html.indexOf('nav-group__label">Plan<'),
+            html.indexOf('nav-group__name">Pinned<') < html.indexOf('nav-group__name">Plan<'),
             'pinned comes first'
         );
         assert.deepEqual(groupLinks(html, 'Pinned'), ['/budget']);

@@ -1,5 +1,13 @@
 import { NAV_GROUPS } from '../constants.js';
-import { formGroupIds, fullLayoutOf, groupOrderOf, isRemovable, normaliseNavPrefs } from '../validators/nav.js';
+import {
+    defaultIconOf,
+    formGroupIds,
+    fullLayoutOf,
+    groupOrderOf,
+    isRemovable,
+    normaliseNavPrefs
+} from '../validators/nav.js';
+import { resolveNavIcon } from './nav-icons.js';
 
 /**
  * Who sees each kind of page (NAV_GROUPS `needs`). These only decide what the menu lists: the
@@ -37,7 +45,8 @@ const navItemsFor = (context) =>
  * Pinned pages come first in their own group; hidden pages are left out (unless shown right now);
  * pages the person cannot open are left out whatever the choices say, unless they are on that page.
  * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0], currentPath: string}} options
- * @returns {Array<{id: string, key: string|null, label: string|null, items: Array<{id: string, href: string, key: string, label: string|null, shortcut: string|null}>}>}
+ * Each group carries its icon (resolveNavIcon): the person's choice or the group's usual one.
+ * @returns {Array<{id: string, key: string|null, label: string|null, icon: ReturnType<typeof resolveNavIcon>, items: Array<{id: string, href: string, key: string, label: string|null, shortcut: string|null}>}>}
  */
 const buildNav = ({ prefs, context, currentPath }) => {
     const p = normaliseNavPrefs(prefs);
@@ -66,7 +75,11 @@ const buildNav = ({ prefs, context, currentPath }) => {
     ];
     return withPinned
         .filter((group) => group.ids.length > 0)
-        .map(({ ids, ...group }) => ({ ...group, items: ids.map(present) }));
+        .map(({ ids, ...group }) => ({
+            ...group,
+            icon: resolveNavIcon(p.icons[group.id], defaultIconOf(group.id)),
+            items: ids.map(present)
+        }));
 };
 
 /**
@@ -104,7 +117,11 @@ const navFormRows = ({ prefs, context }) => {
     for (const group of arranged) members.get(group.id)?.push(...group.items.map((item) => item.id));
     const values = { items: {}, groups: {} };
     order.forEach((groupId, groupIndex) => {
-        values.groups[groupId] = { label: p.groupLabels[groupId] ?? '', order: String(groupIndex + 1) };
+        values.groups[groupId] = {
+            label: p.groupLabels[groupId] ?? '',
+            order: String(groupIndex + 1),
+            icon: p.icons[groupId] ?? defaultIconOf(groupId)
+        };
         members.get(groupId).forEach((id, index) => {
             values.items[id] = {
                 label: p.labels[id] ?? '',

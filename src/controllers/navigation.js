@@ -1,8 +1,16 @@
+import { NAV_ICON_LIMIT, NAV_ICON_MAX_KB } from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
-import { updateNavPrefs } from '../models/users.js';
+import { addNavIcon, deleteNavIcon, findNavIconImage, findNavIcons } from '../models/nav-icons.js';
+import { findUserById, updateNavPrefs, updateSidebar } from '../models/users.js';
 import { setFlash } from '../utils/flash.js';
 import { navContext, navFormRows, navItemsFor } from '../utils/nav.js';
-import { NAV_LIMITS, addNavGroup, validateNavPrefs } from '../validators/nav.js';
+import { NAV_ICONS, NAV_ICON_NAMES } from '../utils/nav-icons.js';
+import { isLocalPath } from '../utils/session.js';
+import { isUuid, readText } from '../validators/common.js';
+import { NAV_LIMITS, addNavGroup, validateNavIconUpload, validateNavPrefs } from '../validators/nav.js';
+
+// An uploaded icon never changes (a new upload gets a new id), so the browser may keep it a day.
+const ICON_CACHE_SECONDS = 24 * 60 * 60;
 
 const COLUMN_KEYS = {
     label: 'navSettings.colName',
@@ -15,7 +23,8 @@ const GROUP_COLUMN_KEYS = {
     group_order: 'navSettings.groupPosition',
     remove_group: 'navSettings.removeGroup'
 };
-const FIELD_PATTERN = /^(group_label|group_order|remove_group|label|group|order|key)_(.+)$/;
+const GROUP_ICON_KEY = 'navSettings.groupIcon';
+const FIELD_PATTERN = /^(group_label|group_order|remove_group|icon|label|group|order|key)_(.+)$/;
 
 /**
  * Names each error's control for the summary ("Shortcut for Vendors"), as the form's fields have no
@@ -24,10 +33,11 @@ const FIELD_PATTERN = /^(group_label|group_order|remove_group|label|group|order|
 const labelErrors = (req, errors, groups) =>
     errors.map((error) => {
         const [, column, id] = error.field.match(FIELD_PATTERN) ?? [];
-        if (GROUP_COLUMN_KEYS[column]) {
+        const groupColumn = column === 'icon' ? GROUP_ICON_KEY : GROUP_COLUMN_KEYS[column];
+        if (groupColumn) {
             const group = groups.find((candidate) => candidate.id === id);
             const page = group?.label ?? req.t(`nav.group.${id}`);
-            return { ...error, label: req.t('navSettings.fieldOf', { field: req.t(GROUP_COLUMN_KEYS[column]), page }) };
+            return { ...error, label: req.t('navSettings.fieldOf', { field: req.t(groupColumn), page }) };
         }
         return {
             ...error,
@@ -35,8 +45,13 @@ const labelErrors = (req, errors, groups) =>
         };
     });
 
-const renderNavigation = (req, res, { status = 200, values = null, errors = [], newGroup = null } = {}) => {
+const renderNavigation = async (
+    req,
+    res,
+    { status = 200, values = null, errors = [], newGroup = null, iconErrors = [] } = {}
+) => {
     const form = navFormRows({ prefs: req.session.user.navPrefs, context: navContext(res.locals) });
+    const uploads = await findNavIcons(req.session.user.id);
     res.status(status).render('settings-navigation', {
         title: req.t('navSettings.title'),
         groups: form.groups,
@@ -47,7 +62,12 @@ const renderNavigation = (req, res, { status = 200, values = null, errors = [], 
             values: newGroup?.values ?? { label: '' },
             errors: (newGroup?.errors ?? []).map((error) => ({ ...error, label: req.t('navSettings.groupName') }))
         },
-        limits: NAV_LIMITS
+        limits: NAV_LIMITS,
+        // The icon choices: the library (translated names) and the person's own uploads.
+        iconLibrary: NAV_ICON_NAMES.map((name) => ({ name, label: req.t(`navIcons.${name}`), paths: NAV_ICONS[name] })),
+        iconUploads: uploads,
+        iconLimits: { count: NAV_ICON_LIMIT, kb: NAV_ICON_MAX_KB },
+        iconErrors: iconErrors.map((error) => ({ ...error, label: req.t('navSettings.iconFile') }))
     });
 };
 
@@ -65,7 +85,12 @@ const saveAndReturn = async (req, res, prefs, flashKey, target = '/settings/navi
 /** POST /settings/navigation */
 const processNavigation = async (req, res) => {
     const items = navItemsFor(navContext(res.locals));
-    const { values, data, errors } = validateNavPrefs(req.body, { items, current: req.session.user.navPrefs });
+    const uploads = (await findNavIcons(req.session.user.id)).map((icon) => icon.id);
+    const { values, data, errors } = validateNavPrefs(req.body, {
+        items,
+        current: req.session.user.navPrefs,
+        uploads
+    });
     if (errors.length > 0) return renderNavigation(req, res, { status: 400, values, errors });
     return saveAndReturn(req, res, data, 'navSettings.saved');
 };
@@ -84,4 +109,82 @@ const processAddNavGroup = async (req, res) => {
 /** POST /settings/navigation/reset: the menu as it started. */
 const processResetNavigation = (req, res) => saveAndReturn(req, res, {}, 'navSettings.resetDone');
 
-export { showNavigation, processNavigation, processResetNavigation, processAddNavGroup };
+/**
+ * POST /settings/navigation/icons: one picture of the person's own to use as a group icon (checked
+ * by its content and size). It is theirs alone; choosing it for a group happens on the menu form.
+ */
+const processUploadNavIcon = async (req, res) => {
+    const { data, errors } = validateNavIconUpload(req.file);
+    if (req.uploadError === 'tooBig')
+        errors.splice(0, errors.length, {
+            field: 'icon',
+            key: 'navSettings.iconTooBig',
+            vars: { max: NAV_ICON_MAX_KB }
+        });
+    else if (req.uploadError === 'busy') errors.splice(0, errors.length, { field: 'icon', key: 'files.busy' });
+    else if (req.uploadError) errors.splice(0, errors.length, { field: 'icon', key: 'files.unreadable' });
+    if (errors.length > 0) return renderNavigation(req, res, { status: 400, iconErrors: errors });
+    const added = await addNavIcon(req.session.user.id, {
+        name: data.name,
+        contentType: data.contentType,
+        data: data.buffer
+    });
+    if (added.full) {
+        const full = [{ field: 'icon', key: 'navSettings.iconsFull', vars: { max: NAV_ICON_LIMIT } }];
+        return renderNavigation(req, res, { status: 400, iconErrors: full });
+    }
+    setFlash(req, 'success', 'navSettings.iconUploaded', { name: data.name });
+    res.redirect('/settings/navigation#nav-icons');
+};
+
+/**
+ * GET /settings/navigation/icons/:id: one of the signed-in person's own icons (anyone else's is a
+ * 404). Never sniffed or run: only the stored picture types are served, sandboxed.
+ */
+const showNavIcon = async (req, res, next) => {
+    const icon = isUuid(req.params.id) ? await findNavIconImage(req.params.id, req.session.user.id) : null;
+    if (!icon) return next();
+    res.set({
+        'Content-Type': icon.content_type,
+        'Content-Length': String(icon.size),
+        'Content-Security-Policy': "sandbox; default-src 'none'",
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': `private, max-age=${ICON_CACHE_SECONDS}`
+    });
+    res.end(icon.data);
+};
+
+/** POST /settings/navigation/icons/:id/delete: groups that showed it go back to their usual icon. */
+const processDeleteNavIcon = async (req, res, next) => {
+    if (!isUuid(req.params.id) || !(await deleteNavIcon(req.params.id, req.session.user.id))) return next();
+    const updated = await findUserById(req.session.user.id);
+    if (updated) req.session.user = toSessionUser(updated);
+    setFlash(req, 'success', 'navSettings.iconDeleted');
+    res.redirect('/settings/navigation#nav-icons');
+};
+
+/**
+ * POST /settings/sidebar: shows or minimizes the side header and remembers it on the account (the
+ * groups inside still start closed on every page). The page's script sends it in the background
+ * and gets JSON back; without script the form returns to the page it was sent from.
+ */
+const processSidebar = async (req, res) => {
+    const open = readText(req.body?.open) === '1';
+    const updated = await updateSidebar(req.session.user.id, open);
+    if (!updated) throw new Error('Current user disappeared during update');
+    req.session.user = toSessionUser(updated);
+    if (req.accepts(['html', 'json']) === 'json') return res.json({ open });
+    const returnTo = readText(req.body?.return_to);
+    res.redirect(isLocalPath(returnTo) ? returnTo : '/');
+};
+
+export {
+    showNavigation,
+    processNavigation,
+    processResetNavigation,
+    processAddNavGroup,
+    processUploadNavIcon,
+    showNavIcon,
+    processDeleteNavIcon,
+    processSidebar
+};

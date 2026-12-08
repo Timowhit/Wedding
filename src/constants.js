@@ -157,6 +157,13 @@ const MAX_WEDDING_FILES_MB = 250;
 const MAX_FILE_BYTES = MAX_FILE_MB * BYTES_PER_MB;
 const MAX_WEDDING_FILE_BYTES = MAX_WEDDING_FILES_MB * BYTES_PER_MB;
 const FILE_NOTE_MAX = 300;
+// Menu group icons a person uploads (migration 049 checks the same byte limit).
+const BYTES_PER_KB = 1024;
+const NAV_ICON_MAX_KB = 100;
+const NAV_ICON_MAX_BYTES = NAV_ICON_MAX_KB * BYTES_PER_KB;
+const NAV_ICON_LIMIT = 20;
+const NAV_ICON_NAME_MAX = 60;
+const NAV_ICON_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
 // Everything one person has uploaded, across all their weddings: stops one account filling the database.
 const MAX_USER_FILES_GB = 1;
 const MAX_USER_FILE_BYTES = MAX_USER_FILES_GB * 1024 * BYTES_PER_MB;
@@ -523,6 +530,11 @@ export {
     MAX_FILE_MB,
     MAX_WEDDING_FILES_MB,
     MAX_FILE_BYTES,
+    NAV_ICON_MAX_KB,
+    NAV_ICON_MAX_BYTES,
+    NAV_ICON_LIMIT,
+    NAV_ICON_NAME_MAX,
+    NAV_ICON_TYPES,
     MAX_WEDDING_FILE_BYTES,
     FILE_NOTE_MAX,
     MAX_USER_FILES_GB,
