@@ -7,9 +7,9 @@ const ORIGIN = 'https://planner.example';
 const ID = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
 
 /** Loads public/sw.js with a stub `self` and returns the functions it exposes. */
-const loadWorker = () => {
+const loadWorker = (caches = undefined) => {
     const self = { addEventListener() {}, location: { origin: ORIGIN } };
-    vm.runInNewContext(readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8'), { self, URL });
+    vm.runInNewContext(readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8'), { self, URL, caches });
     return self;
 };
 
@@ -95,5 +95,36 @@ describe('service worker', () => {
             '<html><body class="x" data-offline data-saved-copy data-rendered-at="2027-01-01T10:00:00.000Z"><p>data-rendered-at</p>'
         );
         assert.equal(markSavedCopy('<p>no marker</p>'), '<p>no marker</p>');
+    });
+
+    it('pageStatus says whether an event-day page is saved on this device, and when', async () => {
+        const saved = new Map([
+            [`${ORIGIN}/schedule/day`, { headers: new Map([['Date', 'Mon, 07 Dec 2026 22:42:00 GMT']]) }]
+        ]);
+        const opened = [];
+        const caches = {
+            open: async (name) => {
+                opened.push(name);
+                return { match: async (url) => saved.get(url) };
+            }
+        };
+        const worker = loadWorker(caches);
+        // Objects made inside the worker's context: copied, so they compare as plain objects.
+        const pageStatus = async (path) => ({ ...(await worker.pageStatus(path)) });
+        assert.deepEqual(await pageStatus('/schedule/day'), {
+            type: 'status',
+            saved: true,
+            savedAt: 'Mon, 07 Dec 2026 22:42:00 GMT'
+        });
+        assert.match(opened[0], /^fp-pages-/, 'read from the saved pages');
+        assert.deepEqual(await pageStatus('/vendors'), { type: 'status', saved: false, savedAt: null });
+        opened.length = 0;
+        assert.deepEqual(
+            await pageStatus('/budget'),
+            { type: 'status', saved: false, savedAt: null },
+            'a page that is never saved'
+        );
+        assert.deepEqual(opened, [], 'not even looked up');
+        assert.equal((await pageStatus('https://elsewhere.example/schedule/day')).saved, false);
     });
 });

@@ -1010,6 +1010,13 @@ export default {
     'dayof.confirmReset': 'Sim, desmarcar tudo (por ex., depois do ensaio)',
     'dayof.resetNeedsConfirm': 'marque a caixa para confirmar.',
     'dayof.cleared': 'Tudo foi desmarcado.',
+    'dayof.statusReady': 'Pronto sem sinal: salvo neste celular às {time}.',
+    'dayof.statusSaving': 'Salvando neste celular para usar sem sinal…',
+    'dayof.statusFailed':
+        'Não foi salvo neste celular: a conexão não está funcionando. Recarregue esta página antes de ficar sem sinal.',
+    'dayof.statusOffline': 'Sem conexão. Você está vendo esta página como estava às {time}.',
+    'dayof.statusUnsupported':
+        'Este navegador não consegue guardar páginas para usar sem sinal. Imprima o cronograma como reserva.',
     'dayof.queueHint':
         'Salva para uso offline. O que você marcar sem conexão fica neste celular e é enviado quando a conexão voltar.',
     'dayof.pending': 'Aguardando envio',

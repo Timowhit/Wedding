@@ -216,6 +216,21 @@
         return { count, schedule };
     };
 
+    /**
+     * Whether an event-day page is saved on this device, and when (its Date header), for day-of
+     * mode's "ready without signal" status. Any other path is never saved.
+     * @returns {Promise<{type: 'status', saved: boolean, savedAt: string|null}>}
+     */
+    const pageStatus = async (path) => {
+        const url = new URL(path, self.location.origin);
+        const cached =
+            routeFor(url, self.location.origin) === 'event'
+                ? await (await caches.open(PAGE_CACHE)).match(url.href)
+                : undefined;
+        return { type: 'status', saved: Boolean(cached), savedAt: cached ? cached.headers.get('Date') : null };
+    };
+    self.pageStatus = pageStatus;
+
     self.addEventListener('install', (event) => {
         event.waitUntil(
             Promise.all([
@@ -253,6 +268,8 @@
         const reply = (message) => event.ports[0]?.postMessage(message);
         if (data.type === 'save' && Array.isArray(data.urls)) {
             event.waitUntil(savePages(data.urls).then((result) => reply({ type: 'saved', ...result })));
+        } else if (data.type === 'status' && typeof data.url === 'string') {
+            event.waitUntil(pageStatus(data.url).then(reply));
         }
     });
 })();

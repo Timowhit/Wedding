@@ -998,7 +998,25 @@
         }
     }
 
-    if (body.hasAttribute('data-offline') && 'serviceWorker' in navigator) {
+    // Day-of mode says plainly whether it will work without signal (REQ-005). Without JavaScript
+    // nothing is saved for offline either, so the status stays hidden.
+    const offlineStatus = document.querySelector('[data-offline-status]');
+    const workerAvailable = body.hasAttribute('data-offline') && 'serviceWorker' in navigator;
+    const showOfflineStatus = (state, date) => {
+        if (!offlineStatus) return;
+        const text = offlineStatus.getAttribute(`data-text-${state}`) || '';
+        const time = date && !Number.isNaN(date.getTime()) ? formatSavedTime(date) : '';
+        offlineStatus.textContent = text.replace('{time}', time);
+        offlineStatus.setAttribute('data-state', state);
+        offlineStatus.hidden = text === '';
+    };
+    if (offlineStatus) {
+        if (isSavedCopy || !navigator.onLine) showOfflineStatus('offline', renderedAt);
+        else if (!workerAvailable) showOfflineStatus('unsupported');
+        window.addEventListener('offline', () => showOfflineStatus('offline', renderedAt));
+    }
+
+    if (workerAvailable) {
         /** Sends a message to the active worker; resolves with its reply, or null on timeout. */
         const ask = (message) =>
             navigator.serviceWorker.ready.then(
@@ -1016,8 +1034,8 @@
             );
 
         const saveButton = document.querySelector('[data-save-offline]');
-        navigator.serviceWorker
-            .register('/sw.js')
+        const registered = navigator.serviceWorker.register('/sw.js');
+        registered
             .then(() => {
                 if (!saveButton || isSavedCopy) return;
                 const status = document.querySelector('[data-save-offline-status]');
@@ -1051,6 +1069,35 @@
                 save();
             })
             .catch(() => {});
+
+        if (offlineStatus) {
+            // A copy older than the page on screen (a tick lands on ?updated=1, which is never
+            // stored) is saved again, so what works without signal is what was last seen. The
+            // saved copy's Date header is whole seconds, hence the margin.
+            const STALE_COPY_MS = 2000;
+            const page = window.location.pathname;
+            const showSaved = (status) => {
+                if (status && status.saved && status.savedAt) showOfflineStatus('ready', new Date(status.savedAt));
+                else showOfflineStatus('failed');
+            };
+            const checkStatus = () => {
+                if (isSavedCopy || !navigator.onLine) return;
+                registered
+                    .then(() => ask({ type: 'status', url: page }))
+                    .then((status) => {
+                        const savedAt = status && status.savedAt ? new Date(status.savedAt) : null;
+                        const stale = !savedAt || renderedAt.getTime() - savedAt.getTime() > STALE_COPY_MS;
+                        if (status && status.saved && !stale) return showSaved(status);
+                        showOfflineStatus('saving');
+                        return ask({ type: 'save', urls: [page] })
+                            .then(() => ask({ type: 'status', url: page }))
+                            .then(showSaved);
+                    })
+                    .catch(() => showOfflineStatus('failed'));
+            };
+            checkStatus();
+            window.addEventListener('online', checkStatus);
+        }
     }
     // Settings: sections fold (plain <details>) and can be reordered up and down by their handle;
     // cards move anywhere, within or between sections. Pointer drag, or focus a handle and use the

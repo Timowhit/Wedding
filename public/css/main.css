@@ -2438,6 +2438,27 @@ input[type='color'] {
     text-align: center;
 }
 
+.offline-status {
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: 4px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    font-weight: 600;
+}
+
+.offline-status[data-state='ready'] {
+    border-left-color: var(--success);
+    background: var(--success-soft);
+}
+
+.offline-status[data-state='offline'],
+.offline-status[data-state='failed'],
+.offline-status[data-state='unsupported'] {
+    border-left-color: var(--accent);
+    background: var(--warning-soft);
+}
+
 .offline-save {
     margin-bottom: var(--space-4);
 }

@@ -1062,6 +1062,13 @@ export default {
     'dayof.confirmReset': 'Sí, borrar todas las marcas (p. ej., después del ensayo)',
     'dayof.resetNeedsConfirm': 'marca la casilla para confirmar.',
     'dayof.cleared': 'Se borraron todas las marcas.',
+    'dayof.statusReady': 'Listo sin señal: guardado en este teléfono a las {time}.',
+    'dayof.statusSaving': 'Guardando en este teléfono para usarlo sin señal…',
+    'dayof.statusFailed':
+        'No se guardó en este teléfono: la conexión no funciona. Recarga esta página antes de quedarte sin señal.',
+    'dayof.statusOffline': 'Sin conexión. Ves esta página tal como estaba a las {time}.',
+    'dayof.statusUnsupported':
+        'Este navegador no puede guardar páginas para usarlas sin señal. Imprime el programa como respaldo.',
     'dayof.queueHint':
         'Guardada para usar sin conexión. Lo que marques sin conexión se guarda en este teléfono y se envía cuando vuelva la conexión.',
     'dayof.pending': 'Pendiente de enviar',
