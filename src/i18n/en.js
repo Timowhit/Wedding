@@ -26,6 +26,17 @@ export default {
         'Create a free Forever Planner account and plan your wedding together: budget, guests, vendors, checklist, music and inspiration in one place.',
     'meta.registerPlanner':
         'Create your Forever Planner planner account, then add your first client wedding: deadlines, decisions, budgets, guests and seating in one place.',
+    // Date and time pickers (public/js/date-picker.js)
+    'picker.chooseDate': 'Choose a date for {field}',
+    'picker.chooseTime': 'Choose a time for {field}',
+    'picker.previousMonth': 'Previous month',
+    'picker.nextMonth': 'Next month',
+    'picker.today': 'Today',
+    'picker.clear': 'Clear',
+    'picker.done': 'Done',
+    'picker.hour': 'Hour',
+    'picker.minute': 'Minute',
+    'picker.period': 'AM or PM',
     'nav.skip': 'Skip to main content',
     'nav.label': 'Main',
     'nav.menu': 'Menu',

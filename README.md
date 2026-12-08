@@ -559,6 +559,7 @@ Automated tests cover behavior. Before considering a UI change done, also check:
 - Layout works at phone (390px) and desktop widths, in light and dark mode
 - Keyboard-only navigation works with visible focus, including the mobile menu (Escape closes it)
 - The page works with JavaScript disabled (selects show their submit buttons)
+- Date and time fields: the calendar or clock button opens the app's picker; on a phone a tap anywhere in the field opens it; with a mouse a click starts typing at the first part
 - Spanish pages have no English left over (switch with the language menu in the footer)
 
 ## Contributing

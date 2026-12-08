@@ -22,6 +22,17 @@ export default {
         'Criem uma conta grátis no Forever Planner e planejem o casamento juntos: orçamento, convidados, fornecedores, tarefas, música e inspiração.',
     'meta.registerPlanner':
         'Crie sua conta de cerimonialista no Forever Planner e adicione o casamento do seu primeiro cliente: prazos, decisões, orçamentos, convidados e mesas.',
+    // Date and time pickers (public/js/date-picker.js)
+    'picker.chooseDate': 'Escolher uma data para {field}',
+    'picker.chooseTime': 'Escolher um horário para {field}',
+    'picker.previousMonth': 'Mês anterior',
+    'picker.nextMonth': 'Próximo mês',
+    'picker.today': 'Hoje',
+    'picker.clear': 'Limpar',
+    'picker.done': 'Concluído',
+    'picker.hour': 'Hora',
+    'picker.minute': 'Minuto',
+    'picker.period': 'AM ou PM',
     'nav.skip': 'Pular para o conteúdo principal',
     'nav.label': 'Principal',
     'nav.menu': 'Menu',
