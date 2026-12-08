@@ -1,4 +1,6 @@
+import { DAY_OF_CHANGE_KEYS, DAY_OF_CHANGES_HOURS, DAY_OF_CHANGES_LIMIT, SCHEDULE_PHASES } from '../constants.js';
 import { loadEmergencyCard } from './emergency.js';
+import { findRecentActivity } from '../models/activity.js';
 import { findVendors } from '../models/vendors.js';
 import { findRooms } from '../models/layout.js';
 import {
@@ -11,9 +13,9 @@ import {
     updateScheduleItem
 } from '../models/schedule.js';
 import { findTemplates } from '../models/templates.js';
-import { SCHEDULE_PHASES } from '../constants.js';
 import { setFlash } from '../utils/flash.js';
 import { groupByPhase } from '../utils/schedule-phases.js';
+import { todayIso } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateScheduleItem } from '../validators/schedule.js';
 
@@ -110,8 +112,10 @@ const processEditItem = async (req, res, next) => {
 };
 
 const processDeleteItem = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteScheduleItem(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'schedule.removed');
+    const removed = isUuid(req.params.id) ? await deleteScheduleItem(req.params.id, req.wedding.id) : null;
+    if (!removed) return next();
+    // Named, so the activity log and day-of mode's last-minute changes say what was removed.
+    setFlash(req, 'success', 'schedule.removedNamed', { title: removed.title });
     res.redirect('/schedule');
 };
 
@@ -120,7 +124,19 @@ const DAY_OF_FRESH = 'updated=1';
 
 /** GET /schedule/day: the schedule as a big-button checklist for the day itself. */
 const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
-    const [items, card] = await Promise.all([findScheduleItems(req.wedding.id), loadEmergencyCard(req)]);
+    // Vendors cannot read the activity log, so they don't get its last-minute changes either.
+    const { isVendor } = res.locals;
+    const [items, card, changes] = await Promise.all([
+        findScheduleItems(req.wedding.id),
+        loadEmergencyCard(req),
+        isVendor
+            ? []
+            : findRecentActivity(req.wedding.id, {
+                  keys: DAY_OF_CHANGE_KEYS,
+                  hours: DAY_OF_CHANGES_HOURS,
+                  limit: DAY_OF_CHANGES_LIMIT
+              })
+    ]);
     const next = items.find((item) => !item.done_at) ?? null;
     res.status(status).render('day-of', {
         resetErrors,
@@ -129,6 +145,8 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
         hideOfflineBanner: true,
         items,
         phases: groupByPhase(items),
+        changes,
+        today: todayIso(),
         ...card,
         nextId: next?.id ?? null,
         doneCount: items.filter((item) => item.done_at).length

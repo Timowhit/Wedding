@@ -1116,6 +1116,11 @@ export default {
     'schedule.added': '«{title}» agregado al programa.',
     'schedule.saved': '«{title}» guardado.',
     'schedule.removed': 'Quitado del programa.',
+    'schedule.removedNamed': '«{title}» quitado del programa.',
+    'dayof.changes': 'Cambios de última hora',
+    'dayof.changesHint':
+        'Cambios en el programa y la información de emergencia de las últimas 24 horas, primero los más recientes.',
+    'dayof.changeBy': 'por {name}',
     'nav.website': 'Web',
     'website.title': 'Web de la boda',
     'website.heading': 'La *web* de tu boda',
