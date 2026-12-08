@@ -42,7 +42,8 @@
     <% if (theme.colors) { %><link rel="stylesheet" href="/css/custom/<%= theme.colors %>.css" data-custom-theme><% } %>
     <script src="<%= asset('/js/tick-queue.js') %>" defer></script>
     <script src="<%= asset('/js/app.js') %>" defer></script>
+    <script src="<%= asset('/js/date-picker.js') %>" defer></script>
     <% (locals.scripts || []).forEach((src) => { %><script src="<%= asset(src) %>" defer></script><% }); %>
 </head>
-<body<% if (locals.bodyClass) { %> class="<%= bodyClass %>"<% } %><% if (locals.user && !locals.publicPage) { %> data-offline<% } %><% if (locals.signedOut) { %> data-signed-out<% } %><% if (locals.wedding) { %> data-wedding="<%= wedding.id %>"<% } %> data-rendered-at="<%= renderedAt %>">
+<body<% if (locals.bodyClass) { %> class="<%= bodyClass %>"<% } %><% if (locals.user && !locals.publicPage) { %> data-offline<% } %><% if (locals.signedOut) { %> data-signed-out<% } %><% if (locals.wedding) { %> data-wedding="<%= wedding.id %>"<% } %> data-rendered-at="<%= renderedAt %>" data-picker-text="<%= JSON.stringify({ chooseDate: t('picker.chooseDate'), chooseTime: t('picker.chooseTime'), previousMonth: t('picker.previousMonth'), nextMonth: t('picker.nextMonth'), today: t('picker.today'), clear: t('picker.clear'), done: t('picker.done'), hour: t('picker.hour'), minute: t('picker.minute'), period: t('picker.period') }) %>">
     <a class="skip-link" href="#main-content"><%= t('nav.skip') %></a>

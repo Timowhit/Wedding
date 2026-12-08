@@ -23,6 +23,17 @@ export default {
         'Creen una cuenta gratis en Forever Planner y planifiquen su boda juntos: presupuesto, invitados, proveedores, tareas, música e inspiración.',
     'meta.registerPlanner':
         'Crea tu cuenta de organizador en Forever Planner y añade la boda de tu primer cliente: plazos, decisiones, presupuestos, invitados y mesas.',
+    // Date and time pickers (public/js/date-picker.js)
+    'picker.chooseDate': 'Elegir una fecha para {field}',
+    'picker.chooseTime': 'Elegir una hora para {field}',
+    'picker.previousMonth': 'Mes anterior',
+    'picker.nextMonth': 'Mes siguiente',
+    'picker.today': 'Hoy',
+    'picker.clear': 'Borrar',
+    'picker.done': 'Listo',
+    'picker.hour': 'Hora',
+    'picker.minute': 'Minuto',
+    'picker.period': 'a. m. o p. m.',
     'nav.skip': 'Saltar al contenido principal',
     'nav.label': 'Principal',
     'nav.menu': 'Menú',

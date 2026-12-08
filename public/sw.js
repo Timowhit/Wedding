@@ -12,10 +12,16 @@
 (function () {
     'use strict';
 
-    const VERSION = 'v8';
+    const VERSION = 'v9';
     const STATIC_CACHE = `fp-static-${VERSION}`;
     const PAGE_CACHE = `fp-pages-${VERSION}`;
-    const STATIC_PRECACHE = ['/css/main.css', '/css/themes.css', '/js/tick-queue.js', '/js/app.js'];
+    const STATIC_PRECACHE = [
+        '/css/main.css',
+        '/css/themes.css',
+        '/js/tick-queue.js',
+        '/js/app.js',
+        '/js/date-picker.js'
+    ];
     const OFFLINE_PAGE = '/offline';
     const WEDDING_KEY = '/__fp-wedding'; // which wedding the saved pages belong to
     const NETWORK_TIMEOUT_MS = 4000; // weak signal: show the saved copy instead of waiting

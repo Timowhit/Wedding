@@ -93,4 +93,26 @@ describe('template markup', () => {
         const result = balance(markupOf(source));
         assert.deepEqual(result, { open: { form: 0, details: 0 }, nestedForm: false, closedTooSoon: [] });
     });
+
+    it('every date and time field is a native input with a name, an id and a label, which the picker relies on (CLD-067)', async () => {
+        // public/js/date-picker.js enhances the native fields in place (they stay the form fields
+        // without JavaScript) and names its button and dialog after the field's label.
+        const problems = [];
+        let count = 0;
+        for (const file of await templates(VIEWS)) {
+            const name = path.relative(VIEWS, file).split(path.sep).join('/');
+            const source = await readFile(file, 'utf8');
+            for (const [field] of source.matchAll(/<input\b[^>]*\btype="(?:date|time|datetime-local)"[^>]*>/g)) {
+                count += 1;
+                const id = field.match(/\bid="([^"]+)"/)?.[1];
+                if (/type="datetime-local"/.test(field)) problems.push(`${name}: datetime-local has no picker`);
+                if (!/\bname="[^"]+"/.test(field)) problems.push(`${name}: a date or time field without a name`);
+                if (!id) problems.push(`${name}: a date or time field without an id`);
+                else if (!source.includes(`for="${id}"`)) problems.push(`${name}: #${id} has no <label for>`);
+                if (/\breadonly\b/.test(field)) problems.push(`${name}: #${id} is read-only`);
+            }
+        }
+        assert.ok(count >= 31, `found ${count} date and time fields`);
+        assert.deepEqual(problems, []);
+    });
 });

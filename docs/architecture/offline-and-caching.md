@@ -20,7 +20,7 @@ How the event-day pages keep working with a weak or missing connection, how save
 ## 3. Current implementation and data flow
 
 - `sw.js` is registered by `app.js` on signed-in pages only.
-- **Static files** (`/css/`, `/js/`, `/images/`): stale-while-revalidate from `fp-static-<VERSION>`; `main.css`, `themes.css`, `tick-queue.js` and `app.js` are precached with the offline page on install.
+- **Static files** (`/css/`, `/js/`, `/images/`): stale-while-revalidate from `fp-static-<VERSION>`; `main.css`, `themes.css`, `tick-queue.js`, `app.js` and `date-picker.js` are precached with the offline page on install.
 - **Event-day pages** (`EVENT_PATHS`: `/schedule`, `/schedule/day`, `/layout`, `/vendors`, `/vendors/<uuid>`, `/offline`): network first with a 4-second timeout (`NETWORK_TIMEOUT_MS`), then the last good copy, marked with `data-saved-copy` so the page always shows the "offline copy" banner, even on venue Wi-Fi without internet. Only pages read on the day belong in that list.
 - **Every other page**: network only, with `/offline` when the network fails. A form sent offline also gets `/offline`.
 - `shouldStore` keeps only `200`, same-origin, non-redirected responses that are not `/login`.

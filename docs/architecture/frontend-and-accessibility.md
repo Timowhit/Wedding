@@ -10,7 +10,7 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Views                | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/`                                                   |
 | View helpers         | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`                                                                                                                             |
-| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js`                                                                                                        |
+| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js`, `public/js/date-picker.js` (date and time pickers)                                                    |
 | Styles               | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                                                                                                                                            |
 | Themes               | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`)                                                            |
 | Navigation           | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation`                         |
@@ -30,6 +30,16 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 - Close every `<form>` and `<details>` in the template that opens it (only `add-panel-start`/`add-panel-end` split one) and never put a form inside a form: the browser silently nests what follows, so a later form posts to the wrong place and content after a folded `<details>` disappears (QA-007). `tests/unit/views-markup.test.js` checks every template.
 - Hide controls a viewer cannot use (`canEdit`, `isOwner`), but the route guards are what enforce access.
 - Banners go in `.page-banners` after the header, never inside it.
+
+### Date and time fields
+
+Every date and time field is a native `<input type="date">` or `<input type="time">` with an `id`, a `name` and a `<label for>`; never `datetime-local`, a text field or `readonly` (`tests/unit/views-markup.test.js` checks every template). The native field is the form field: its value format (`YYYY-MM-DD`, `HH:MM`), `min`, `max`, `required` and the server-side validation are unchanged, and without JavaScript the browser's own picker shows, in the colour scheme of the chosen light or dark mode. `public/js/date-picker.js` (CLD-067, owner request 2026-12-08) adds, on every page that has `<body data-picker-text>` (the `picker.*` strings, set in `partials/head.ejs`):
+
+- a calendar or clock button inside the field, named after the label ("Choose a date for Wedding date"), that opens a picker drawn with the theme's tokens: a dialog with the month (weeks start on Sunday in English and Portuguese, Monday in Spanish and French; `min` and `max` respected; Today and, when not `required`, Clear) or hour and minute lists (12-hour with AM and PM in English, 24-hour otherwise; every 5 minutes plus a saved minute between them). Arrow keys, Page Up and Page Down (with Shift, a year), Home and End, Enter and Escape work; Tab stays inside. Alt+Down in the field opens it in place of the browser's own picker. On screens up to 40rem it is a sheet along the bottom.
+- on touch, a tap anywhere in the field opens that picker: the field is made read-only for the tap (so neither the phone's picker nor its keyboard opens) and editable again when the picker closes or the tap turns into a scroll.
+- with a mouse, a click that enters the field puts the caret on its first part, whichever part was clicked; once the field has focus, a click picks the part to correct.
+
+The browser's own picker button is hidden only on enhanced fields. Panel positions are set with `element.style` from the script (allowed by the CSP, unlike `style=""` in markup), because the panel lives at the end of `<body>` so no scrolling card clips it. "Today" is the device's calendar day, as in the browser's own picker. How the browser writes the date inside the field (for example `mm/dd/yyyy`) follows the browser's language, not the app's.
 
 ### Navigation
 
