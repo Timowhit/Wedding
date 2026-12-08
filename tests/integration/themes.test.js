@@ -1,5 +1,6 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
 
 const themeOf = (body) => body.match(/<html lang="\w+" data-palette="(\w+)" data-mode="(\w+)">/)?.slice(1);
@@ -57,8 +58,8 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
         assert.deepEqual(themeOf((await client.get('/')).body), ['navy', 'auto'], 'clients see the brand');
 
         await planner.get('/settings');
-        await planner.post('/settings/business', { business_name: 'Pia Events', brand_palette: 'champagne' });
-        assert.deepEqual(themeOf((await client.get('/')).body), ['champagne', 'auto']);
+        await planner.post('/settings/business', { business_name: 'Pia Events', brand_palette: 'sage' });
+        assert.deepEqual(themeOf((await client.get('/')).body), ['sage', 'auto']);
 
         const own = await app.pool.query(
             `SELECT wedding_id FROM wedding_members WHERE user_id = $1 AND role = 'owner';`,
@@ -75,5 +76,55 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
             (await couple.post('/settings/business', { business_name: 'X', brand_palette: 'navy' })).status,
             404
         );
+    });
+
+    it('offers three palettes plus your own colours, and refuses a retired palette', async () => {
+        const couple = await registeredClient(app.baseUrl, 'Rui', 'rui@example.com');
+        const settings = await couple.get('/settings');
+        const offered = [...settings.body.matchAll(/name="palette" value="(\w+)"/g)].map((match) => match[1]);
+        assert.deepEqual(offered, ['rose', 'sage', 'navy', 'custom']);
+
+        const refused = await couple.post('/settings/appearance', { palette: 'slate', mode: 'light' });
+        assert.equal(refused.status, 400);
+        assert.deepEqual(themeOf((await couple.get('/settings')).body), ['rose', 'auto'], 'nothing was saved');
+    });
+
+    it('a saved retired palette shows as its successor until the migration rewrites it', async () => {
+        const couple = await registeredClient(app.baseUrl, 'Sol', 'sol@example.com');
+        await app.pool.query(`UPDATE users SET theme_palette = 'slate', theme_mode = 'dark' WHERE email = $1;`, [
+            'sol@example.com'
+        ]);
+        const page = await couple.get('/settings');
+        assert.deepEqual(themeOf(page.body), ['navy', 'dark']);
+        assert.match(page.body, /name="palette" value="navy" checked/, 'Settings selects the successor');
+    });
+
+    it('migration 049 moves retired palettes and brands to their successors and keeps custom colours', async () => {
+        await registeredClient(app.baseUrl, 'Tia', 'tia@example.com');
+        await registeredClient(app.baseUrl, 'Ugo', 'ugo@example.com');
+        await app.pool.query(
+            `UPDATE users SET theme_palette = 'champagne', brand_palette = 'slate', theme_colors = 'a85a73-4f7a59-b8862b-p'
+             WHERE email = 'tia@example.com';`
+        );
+        await app.pool.query(
+            `UPDATE users SET theme_palette = 'slate', brand_palette = 'champagne' WHERE email = 'ugo@example.com';`
+        );
+        const sql = await readFile(new URL('../../src/db/migrations/049_three_palettes.sql', import.meta.url), 'utf8');
+        await app.pool.query(sql);
+        await app.pool.query(sql); // idempotent
+
+        const rows = await app.pool.query(
+            `SELECT email, theme_palette, brand_palette, theme_colors FROM users
+             WHERE email IN ('tia@example.com', 'ugo@example.com') ORDER BY email;`
+        );
+        assert.deepEqual(rows.rows, [
+            {
+                email: 'tia@example.com',
+                theme_palette: 'rose',
+                brand_palette: 'navy',
+                theme_colors: 'a85a73-4f7a59-b8862b-p'
+            },
+            { email: 'ugo@example.com', theme_palette: 'navy', brand_palette: 'rose', theme_colors: null }
+        ]);
     });
 });

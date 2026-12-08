@@ -277,8 +277,29 @@ const findOpenInvoicesFor = async (weddingIds) => {
     return attachItems(result.rows);
 };
 
+/**
+ * Every invoice of the weddings a planner runs (they are its owner and it is a planner wedding),
+ * archived weddings included, with items and the wedding's name, for the business view. A wedding
+ * they only help on as an editor is not theirs to bill, so its invoices are left out.
+ * @param {string} userId
+ * @returns {Promise<Array<Object>>} Invoices as findInvoices returns them, plus `wedding_name`.
+ */
+const findPlannerInvoices = async (userId) => {
+    const result = await db.query(
+        `SELECT ${INVOICE_COLUMNS}, w.name AS wedding_name
+         FROM invoices i
+         JOIN weddings w ON w.id = i.wedding_id AND w.planner_managed
+         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $1 AND wm.role = 'owner'
+         LEFT JOIN users u ON u.id = i.issuer_id
+         ORDER BY i.issued_on, i.number;`,
+        [userId]
+    );
+    return attachItems(result.rows);
+};
+
 export {
     findInvoiceIssuer,
+    findPlannerInvoices,
     findInvoices,
     findInvoice,
     createInvoice,

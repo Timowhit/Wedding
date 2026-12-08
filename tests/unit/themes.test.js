@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { PALETTES, THEME_MODES } from '../../src/constants.js';
-import { PALETTE_TOKENS, contrastRatio, renderThemesCss, resolveTheme } from '../../src/themes.js';
+import { PALETTES, RETIRED_PALETTES, THEME_MODES } from '../../src/constants.js';
+import { PALETTE_TOKENS, contrastRatio, foldPalette, renderThemesCss, resolveTheme } from '../../src/themes.js';
 
 const TEXT_AA = 4.5;
 const NON_TEXT_AA = 3;
@@ -43,6 +43,36 @@ describe('colour themes', () => {
                     assert.ok(ratio >= NON_TEXT_AA, `${palette}/${mode}: field-border on ${bg} is ${ratio.toFixed(2)}`);
                 }
             }
+        }
+    });
+
+    it('offers exactly three palettes, each with its own primary colour', () => {
+        assert.equal(PALETTES.length, 3);
+        for (const mode of ['light', 'dark']) {
+            const primaries = PALETTES.map((palette) => PALETTE_TOKENS[palette][mode].primary);
+            assert.equal(new Set(primaries).size, PALETTES.length, mode);
+        }
+    });
+
+    it('folds retired palettes onto a current one, for the person and for a planner brand', () => {
+        for (const [retired, successor] of Object.entries(RETIRED_PALETTES)) {
+            assert.ok(!PALETTES.includes(retired), `${retired} is no longer offered`);
+            assert.ok(PALETTES.includes(successor), `${retired} folds to a current palette`);
+            assert.equal(foldPalette(retired), successor);
+        }
+        assert.deepEqual(resolveTheme({ user: { themePalette: 'slate', themeMode: 'dark' } }), {
+            palette: 'navy',
+            mode: 'dark'
+        });
+        assert.deepEqual(
+            resolveTheme({
+                user: { themePalette: 'sage', themeMode: 'auto' },
+                wedding: { planner_managed: true, owner_brand_palette: 'champagne' }
+            }),
+            { palette: 'rose', mode: 'auto' }
+        );
+        for (const value of [null, undefined, '', 'neon', 'custom', 'toString', '__proto__']) {
+            assert.equal(foldPalette(value), null, String(value));
         }
     });
 

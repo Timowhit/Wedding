@@ -1,0 +1,104 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<% const bar = (value, largest) => largest > 0 ? Math.round((value / largest) * 100) : 0; %>
+<% const reasonText = (reason) => t(reason.key, reason.vars.amount === undefined ? reason.vars : { ...reason.vars, amount: formatCurrency(reason.vars.amount) }); %>
+
+<main id="main-content" class="business">
+    <%- include('partials/page-header', { heading: 'business.heading', subtitle: 'business.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <section class="card" aria-labelledby="business-money-heading">
+        <h2 class="card-title" id="business-money-heading"><%= t('business.money') %></h2>
+        <dl class="stats-grid stats-grid--compact business__figures">
+            <div class="stat-card"><dt class="stat-label"><%= t('business.invoicedThisMonth') %></dt><dd class="stat-value"><%= formatCurrency(revenue.thisMonth.invoiced) %></dd></div>
+            <div class="stat-card"><dt class="stat-label"><%= t('business.collectedThisMonth') %></dt><dd class="stat-value"><%= formatCurrency(revenue.thisMonth.collected) %></dd></div>
+            <div class="stat-card"><dt class="stat-label"><%= t('business.invoicedThisYear') %></dt><dd class="stat-value"><%= formatCurrency(revenue.thisYear.invoiced) %></dd></div>
+            <div class="stat-card"><dt class="stat-label"><%= t('business.collectedThisYear') %></dt><dd class="stat-value"><%= formatCurrency(revenue.thisYear.collected) %></dd></div>
+            <div class="stat-card"><dt class="stat-label"><%= t('business.outstanding') %></dt><dd class="stat-value"><%= formatCurrency(revenue.outstanding) %></dd></div>
+            <div class="stat-card"><dt class="stat-label"><%= t('business.overdue') %></dt><dd class="stat-value <%= revenue.overdue > 0 ? 'text-danger' : '' %>"><%= formatCurrency(revenue.overdue) %></dd></div>
+        </dl>
+        <p class="hint"><%= t('business.moneyHint') %></p>
+        <div class="table-scroll">
+            <table class="time-totals business__table">
+                <caption class="visually-hidden"><%= t('business.byMonth', { months }) %></caption>
+                <thead><tr><th scope="col"><%= t('time.month') %></th><th scope="col"><%= t('business.invoiced') %></th><th scope="col"><%= t('business.collected') %></th></tr></thead>
+                <tbody>
+                    <% revenue.months.slice().reverse().forEach((row) => { %>
+                        <tr>
+                            <th scope="row"><%= formatMonth(row.month) %></th>
+                            <td><span class="business__amount"><%= formatCurrency(row.invoiced) %></span><progress class="progress progress--thin" max="100" value="<%= bar(row.invoiced, revenue.largest) %>" aria-hidden="true"></progress></td>
+                            <td><span class="business__amount"><%= formatCurrency(row.collected) %></span><progress class="progress progress--thin" max="100" value="<%= bar(row.collected, revenue.largest) %>" aria-hidden="true"></progress></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="business-pipeline-heading">
+        <h2 class="card-title" id="business-pipeline-heading"><%= t('business.pipeline') %></h2>
+        <p>
+            <% if (pipeline.conversion === null) { %>
+                <%= t('business.conversionNone', { since: formatMonth(sinceMonth) }) %>
+            <% } else { %>
+                <%= t('business.conversion', { pct: pipeline.conversion, booked: pipeline.booked, lost: pipeline.lost, since: formatMonth(sinceMonth) }) %>
+            <% } %>
+        </p>
+        <p><a href="/leads"><%= t(pipeline.due === 1 ? 'business.followUpsDueOne' : 'business.followUpsDue', { count: pipeline.due }) %></a></p>
+        <div class="table-scroll">
+            <table class="time-totals business__table">
+                <caption class="visually-hidden"><%= t('business.byStage') %></caption>
+                <thead><tr><th scope="col"><%= t('field.lead_stage') %></th><th scope="col"><%= t('business.leads') %></th></tr></thead>
+                <tbody>
+                    <% pipeline.stages.forEach((stage) => { %>
+                        <tr><th scope="row"><%= t(`leads.stage.${stage}`) %></th><td><%= pipeline.byStage[stage] %></td></tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="business-capacity-heading">
+        <h2 class="card-title" id="business-capacity-heading"><%= t('business.capacity') %></h2>
+        <p><%= t('business.hoursThisMonth', { hours: formatDuration(capacity.minutes), month: formatMonth(thisMonth) }) %> <a href="/time"><%= t('nav.time') %></a></p>
+        <div class="table-scroll">
+            <table class="time-totals business__table">
+                <caption class="visually-hidden"><%= t('business.weddingsAhead', { months }) %></caption>
+                <thead><tr><th scope="col"><%= t('time.month') %></th><th scope="col"><%= t('business.weddings') %></th></tr></thead>
+                <tbody>
+                    <% capacity.months.forEach((row) => { %>
+                        <tr>
+                            <th scope="row"><%= formatMonth(row.month) %></th>
+                            <td><span class="business__amount"><%= row.weddings %></span><progress class="progress progress--thin" max="100" value="<%= bar(row.weddings, capacity.largest) %>" aria-hidden="true"></progress></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="business-risk-heading">
+        <h2 class="card-title" id="business-risk-heading"><%= t('business.atRisk') %></h2>
+        <% if (atRisk.length === 0) { %>
+            <p class="empty-state"><%= t('business.noneAtRisk') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% atRisk.forEach((w) => { %>
+                    <li class="item-card business__risk">
+                        <form method="post" action="/planner/weddings/<%= w.id %>/open">
+                            <%- include('partials/csrf-field') %>
+                            <button type="submit" class="link-button" aria-label="<%= t('business.openNamed', { name: w.name }) %>"><%= w.name %></button>
+                        </form>
+                        <p class="item-meta"><%= w.wedding_date ? formatDate(w.wedding_date) : t('settings.noDate') %></p>
+                        <ul class="business__reasons">
+                            <% w.reasons.forEach((reason) => { %><li><%= reasonText(reason) %></li><% }); %>
+                        </ul>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

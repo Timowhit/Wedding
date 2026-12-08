@@ -1,6 +1,9 @@
 import { LEAD_OPEN_STAGES, LEAD_STAGES } from '../constants.js';
 import db, { withTransaction } from './db.js';
 import { createClientWedding } from './planner.js';
+import { isValidTimeZone } from '../utils/today.js';
+
+const FALLBACK_TIME_ZONE = 'UTC';
 
 /**
  * A lead can still change while it is not booked, or when the wedding booked from it was deleted
@@ -55,6 +58,32 @@ const countLeadsDue = async (userId, today) => {
         [userId, today, LEAD_OPEN_STAGES]
     );
     return result.rows[0].n;
+};
+
+/**
+ * The planner's pipeline for the business view: how many leads are at each stage, and of the
+ * leads that came in since `since`, how many were booked and how many lost (the day a lead came
+ * in never changes, unlike the day it was last edited).
+ * @param {string} userId
+ * @param {string} since - YYYY-MM-DD, counted in `timeZone`.
+ * @param {string} [timeZone] - IANA name; defaults to APP_TIME_ZONE, falling back to UTC.
+ * @returns {Promise<{byStage: Object<string, number>, booked: number, lost: number}>}
+ */
+const findLeadPipeline = async (userId, since, timeZone = process.env.APP_TIME_ZONE) => {
+    const zone = isValidTimeZone(timeZone) ? timeZone : FALLBACK_TIME_ZONE;
+    const result = await db.query(
+        `SELECT stage, COUNT(*)::int AS total,
+                COUNT(*) FILTER (WHERE (created_at AT TIME ZONE $3)::date >= $2::date)::int AS recent
+         FROM leads WHERE user_id = $1 GROUP BY stage;`,
+        [userId, since, zone]
+    );
+    const byStage = Object.fromEntries(LEAD_STAGES.map((stage) => [stage, 0]));
+    const recent = { booked: 0, lost: 0 };
+    for (const row of result.rows) {
+        byStage[row.stage] = row.total;
+        if (row.stage in recent) recent[row.stage] = row.recent;
+    }
+    return { byStage, ...recent };
 };
 
 const valuesOf = (data) => [
@@ -251,6 +280,7 @@ const setInquiryForm = async (userId, action, newKey) => {
 };
 
 export {
+    findLeadPipeline,
     createFormLead,
     findInquiryPlanner,
     findInquiryForm,

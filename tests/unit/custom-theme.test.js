@@ -1,6 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    DEFAULT_PALETTE,
+    PALETTE_TOKENS,
     colorsKey,
     contrastRatio,
     customTokens,
@@ -88,9 +90,10 @@ describe('custom colours', () => {
     it('keeps reasonable colours close to what was picked', () => {
         const { light } = customTokens('a85a73-4f7a59-b8862b-n');
         assert.equal(light.primary, '#a85a73', 'a colour that already passes is not changed');
-        assert.equal(light.bg, '#faf8f5', 'a neutral background stays the default');
+        const defaultBg = PALETTE_TOKENS[DEFAULT_PALETTE].light.bg;
+        assert.equal(light.bg, defaultBg, 'a neutral background stays the default palette background');
         const tinted = customTokens('a85a73-4f7a59-b8862b-s').light.bg;
-        assert.notEqual(tinted, '#faf8f5');
+        assert.notEqual(tinted, defaultBg);
     });
 
     it('renders CSS for the custom palette only', () => {

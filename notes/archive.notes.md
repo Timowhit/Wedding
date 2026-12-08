@@ -421,6 +421,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** routes `/settings/navigation`, `/settings/navigation/reset`; `users.nav_prefs` (migration `040_nav_prefs.sql`); `tests/integration/nav-settings.test.js`; `tests/unit/nav.test.js`.
 - **Open follow-ups:** CLD-038.
 
+#### CLD-079: Menu shortcuts work with Shift, on hidden pages and on any keyboard
+
+- **Source:** owner feedback, 2026-12-08 ("shortcuts don't seem to work as I expected"), recorded as QA-020. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08.
+- **Objective:** make "g" then a page's key (Settings > Menu) do what the settings hint promises: work on any page, however the keys are typed.
+- **What was wrong (reproduced in Chromium):** holding Shift for the second key, or typing "G" then "L" with Shift, did nothing, because pressing Shift on its own cancelled the "g"; a page hidden from the menu lost its shortcut although the form accepted one, because shortcuts were read from the menu's links; digit keys needed their typed character, so on a French keyboard (where the 1 key types "&") digit shortcuts never fired.
+- **Implementation:** `public/js/nav-shortcuts.js` (pure key reader: modifier presses are ignored, digits come from `event.code`); `navShortcuts()` in `src/utils/nav.js` lists every page the person can open and gave a key, hidden ones included, as `data-nav-shortcuts` on the menu; `public/js/app.js` follows them; the new file is in `head.ejs` and the service worker's precache.
+- **Verification evidence:** `tests/unit/nav-shortcuts.test.js` (new: Shift, Caps Lock, French and number-pad digits, timing, Ctrl/Alt/Cmd); `tests/unit/nav.test.js` (hidden page keeps its shortcut, pages the person cannot open are left out); `tests/integration/nav-settings.test.js` (hidden page's shortcut in the header, none in a vendor's menu); `npm run check` with `TEST_DB_URL`. Re-driven in Chromium: every case above now opens the page.
+- **Outcome:** shortcuts are still not shown in the menu itself; the only description is the hint on Settings > Menu.
+
 #### REQ-071: Every page starts with the side menu minimized
 
 - **Source:** `notes.txt` and the owner's raw request (REQ-075). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PRs #56 and #57).
@@ -510,6 +519,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Implementation:** `public/js/app.js` ("Offline day-of ticks"): every tick goes into the device queue first; online on a fresh page it is posted at once with the page's own form token and `X-FP-Background` (so the success message is kept for the page loaded next, and the activity log entry is written as before); on success the tick leaves the queue and day-of mode reloads on the item the server would have chosen (`pageAfterTick` in `public/js/tick-queue.js`, since `fetch` drops the redirect's `#fragment`; a fragment-only change reloads instead of just scrolling); no answer within 15 seconds or a network error keeps it "waiting to send" for the existing retries; a refusal with the page's token is retried once with a fresh token. The sent and refused messages now say "waiting on this phone" instead of "made offline" (all four languages). No server, schema or service-worker change.
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: 785 tests, all pass; new case in `tests/unit/tick-queue.test.js`. Manual run in headless Chromium at 390 px with Playwright: an online tick shows "Ceremony done." and lands on the next item; a tick whose request is cut (`internetdisconnected`) stays on day-of mode as "Waiting to send" with "1 tick is waiting on this phone…", and is sent when the connection event fires; an undo and a second tick from a page that already had a `#fragment` both reload with their messages; a request that never answers leaves the tick waiting after 15 seconds; the activity log shows each change once.
 - **Not verified:** a real phone on weak signal (ENG-006). Without JavaScript or `localStorage`, ticking still needs a connection, as before.
+
+#### REQ-078: Three attractive colour templates plus your own colours
+
+- **Source:** Timothy's feedback in the project chat, 2026-12-08 ("choose more attractive color template options and limit the count to 3 templated options + your own colors"). **Owner:** Claude. **Final status:** Completed; the owner approved the three palettes on 2026-12-08. **Completed:** 2026-12-08 (branch `claude/project-thread-9i6p7n`).
+- **Objective:** Settings > Appearance and the planner brand palette offer three curated palettes (Rose "Blush and gold", Sage "Eucalyptus", Navy "Midnight", with new colours) plus your own colours; Champagne and Slate are retired without losing anyone's choice.
+- **Evidence:** `npm run check` with `TEST_DB_URL` on a disposable database: lint, format, migrations check and 857 tests passed. `tests/unit/themes.test.js` (AA contrast in light and dark for every palette, exactly three palettes, retired names fold), `tests/integration/themes.test.js` (three choices plus custom offered, a retired name refused, a stored retired name shown as its successor, migration 049 rewrites personal and brand palettes and keeps custom colours, idempotent).
+- **Implementation:** `src/themes.js` (`ACCENTS`, `foldPalette`), `PALETTES`/`RETIRED_PALETTES` in `src/constants.js`, migration `049_three_palettes.sql`, regenerated `public/css/themes.css`, `main.css` defaults matched to Rose, labels in all four languages.
+- **Outcome:** Stored ids (`rose`, `sage`, `navy`) are unchanged; Champagne users move to Rose, Slate users to Navy. The owner runs `npm run migrate` after deploying (until then `resolveTheme` folds the old names on the fly).
 
 ### Engineering process and tooling
 
@@ -614,12 +631,27 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** 200% zoom, dark theme, and a real printer (print media emulated only).
 - **Outcome:** QA-002 resolved.
 
+#### CLD-071: Business view, first release
+
+- **Source:** roadmap feature audit, Priority 1 item 4 approved by the owner on 2026-12-08 (prompt 8.4); plan gating by owner decision D1 (Professional and Agency). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-b0gbhb`, pull request pending merge).
+- **Objective:** A read-only page where the person who runs a planning business sees how it is doing as a whole: money, sales, workload and the weddings at risk.
+- **Implementation:** `GET /business` on the planner chain with `requireFeature('business')` (`PLAN_FEATURES.business = ['professional', 'agency']`), menu entry "Business" in the planner group. `src/controllers/business.js`; queries `findPlannerInvoices` (`models/invoices.js`), `findLeadPipeline` (`models/leads.js`), `findWeddingsPerMonth` and `findWeddingRiskCounts` (`models/planner.js`), reusing `countLeadsDue`, `findPlannerPaymentsDue`, `findTimeTotals` and `findCommittedByWedding`; pure arithmetic in `src/utils/business.js` on top of `summarizeInvoice`. `src/views/business.ejs` (tables and `<progress>` bars, no chart library, no JavaScript), 35 `business.*` keys and `nav.business` in all four languages. Not in the service worker. No schema change. Rules in [financial-calculations.md](../docs/architecture/financial-calculations.md) and [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md); plan gate in [billing-and-entitlements.md](../docs/architecture/billing-and-entitlements.md).
+- **Choices made:** lead conversion counts the leads that came in during the 12 months shown (the day a lead came in never changes; the day it was last edited does). Overdue client installments on the at-risk list come only from the planner's own invoices. Profitability per wedding (revenue per hour), operating expenses, CSV download and the agency rollup are not in this release (audit section 5.3).
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 877 tests, 876 passing; the one failure (`vendor-role.test.js`, which lists every account page checked for vendors) was fixed by adding `/business` and re-run alone, 17 of 17 passing. New `tests/unit/business.test.js` (11 tests: month arithmetic across years, invoiced by issue month with voids left out, collected net of refunds agreeing with `summarizeInvoice`, overpaid and overdue, conversion, every risk reason and the 30-day edge) and `tests/integration/business.test.js` (8 tests: empty state; only invoices of weddings the planner runs, archived included, a shared wedding where they are an editor and a non-planner wedding left out; another planner's leads, invoices and hours never shown; workload and risk include a shared wedding but not archived or vendor ones; open links; couples 404 and signed-out to login; Spanish, French, Portuguese). `billing.test.js`: trial 200, Solo to `/billing`, lapsed can still read. `role-matrix.test.js`: `/business` shows nothing of another planner. In Chromium: desktop 1100 px and iPhone 13 screenshots, no console errors, no page overflow, the at-risk button opened the right wedding by keyboard.
+- **Not verified:** 200% zoom, dark theme, and month boundaries with a non-UTC `APP_TIME_ZONE` in the browser (unit-tested through stored calendar dates).
+
 ## 2. Resolved tester findings
 
 #### QA-002: Budget terminology should be consistent
 
 - **Source:** the advisor's review in `tester_findings.txt`. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08 (CLD-048, with CLD-070).
 - **Verification evidence:** each summary figure on the budget page has a definition under it in all four languages; "remaining" is now "Left in budget" (French "Disponible" instead of "Reste", which sat next to "Reste dû"); `tests/integration/budget-overview.test.js` checks the labels in every language.
+
+#### QA-020: Keyboard shortcuts don't work as expected
+
+- **Source:** owner feedback in the project chat, 2026-12-08 ("shortcuts don't seem to work as I expected"). **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08 (CLD-079).
+- **Reproduced (Chromium, local build):** "g" then Shift+L, and Shift+G then Shift+L, did nothing; a hidden page's shortcut did nothing; digit shortcuts depended on the keyboard layout.
+- **Verification evidence:** see the CLD-079 record above.
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
 
@@ -735,3 +767,4 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-006 and REQ-076** (`notes.txt` lines 489 to 495): "What I'd improve: 1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved. 2. Explain what the 40% lifetime discount actually applies to. 3. Add a short reassurance below the button: "No credit card required." 4. Consider adding a link to your Terms of Service and Privacy Policy. 5. Make sure the founding-member count is dynamically calculated and truthful."
 - **REQ-077** (project thread, 2026-12-05): "In the Wedding repo, when a vendor is marked Booked, create its standard tasks (deposit, final payment, confirm arrival time) dated back from the wedding date; when a lead is booked, apply the planner's default template. No AI."
 - **REQ-078** (project chat, 2026-12-08): "the confetti only shows on half the screen if I mark many items as complete in quick succession, if things are hit in quick succession the confetti animation should stack and the item fading from the top should increase in speed to allow the user to press faster"
+- **REQ-079** (project chat, 2026-12-08): "choose more attractive color template options and limit the count to 3 templated options + your own colors"
