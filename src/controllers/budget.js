@@ -1,4 +1,5 @@
 import {
+    PAYMENT_DUE_WINDOW_DAYS,
     BUDGET_CATEGORIES,
     BUDGET_CATEGORY_NAME_MAX,
     FALLBACK_BUDGET_CATEGORY,
@@ -18,6 +19,7 @@ import {
 } from '../models/budget.js';
 import {
     findBudgetCategoryTotals,
+    findBudgetOverview,
     findContractRows,
     findDuplicateExpenseHints,
     findMoneySummary
@@ -83,8 +85,9 @@ const categoryRows = (categories, totals, label) => {
  */
 const renderBudget = async (req, res, { status = 200, limitForm, expenseForm, categoryForm, planForm } = {}) => {
     const weddingId = req.wedding.id;
-    const [money, categories, categoryTotals, contracts, duplicateHint] = await Promise.all([
+    const [money, overview, categories, categoryTotals, contracts, duplicateHint] = await Promise.all([
         findMoneySummary(weddingId),
+        findBudgetOverview(weddingId),
         findBudgetCategories(weddingId),
         findBudgetCategoryTotals(weddingId),
         findContractRows(weddingId),
@@ -104,6 +107,8 @@ const renderBudget = async (req, res, { status = 200, limitForm, expenseForm, ca
             pct: percentOf(committed),
             paidPct: percentOf(money.paid)
         },
+        overview,
+        dueWindowDays: PAYMENT_DUE_WINDOW_DAYS,
         contracts,
         duplicateHint,
         expenses,

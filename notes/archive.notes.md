@@ -604,7 +604,21 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 852 tests, all pass. New `tests/integration/schema-integrity.test.js` (7 tests): cross-wedding inserts and updates refused with a foreign-key error, same-wedding ones accepted; deleting a vendor still clears an appointment link and removes its vendor member, deleting a hotel block still clears a guest; the vendor, hotel and placing-a-guest pages still work; every foreign key to `weddings` is CASCADE or SET NULL; a whole-wedding template applied to a wedding, then replaced with changed content, renamed and deleted, leaves that wedding's tasks, schedule, budget and vendors unchanged. Without migration 048 the four link tests fail. On an upgraded database: cross-wedding appointment and guest links planted with the new keys dropped were cleared by re-running 048, a planted cross-wedding vendor member stopped it with its message, and running it twice is safe.
 - **Not verified:** the production data (whether any cross-wedding links exist there; the app has refused them since PRs #26 and #32, so none are expected). CLD-043's other items stay open.
 
+#### CLD-070 and CLD-048: Budget money overview, with every figure defined
+
+- **Source:** roadmap feature audit, Priority 1 item 3 approved by the owner on 2026-12-08 (prompt 8.3); CLD-048 from QA-002. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-b0gbhb`, pull request pending merge).
+- **Objective:** One place on the budget page that shows what is overdue, what is due soon and how much of the budget is planned, and labels that cannot confuse "left in the budget" with "still owed".
+- **Implementation:** `findBudgetOverview` in `src/models/payments.js` (NUMERIC sums in SQL, `todayIso()`, the same payments as `findPaymentsDue`); `src/controllers/budget.js`, `src/views/budget.ejs`: a second row of boxes (Overdue with the number of payments, Due in the next 30 days, Planned in categories with the unplanned or over-planned amount), a one-line definition under every summary figure, "Remaining" renamed "Left in budget" (es/fr "Disponible", pt "Disponível"; fr was "Reste", next to "Reste dû"), a "Print this summary" button (JavaScript only, `data-print`) and the forms hidden when printing. Fifteen new `budget.*` keys in all four languages. Rules in [financial-calculations.md](../docs/architecture/financial-calculations.md).
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 858 tests, all pass. New `tests/integration/budget-overview.test.js` (6 tests): empty wedding; overdue before today, due from today through today + 30 (day 31 left out), paid, undated, Declined and Researching vendors' payments left out, another wedding's payments left out, cents exact (100.10 + 200.20 = 300.30), totals equal to the "Payments due" list; singular wording; planned against the budget, then over-planned; a viewer sees the figures without forms; Spanish, French and Portuguese labels with no missing key. In Chromium: desktop 1100 px, iPhone 13 and print media screenshots, no console errors.
+- **Not verified:** 200% zoom, dark theme, and a real printer (print media emulated only).
+- **Outcome:** QA-002 resolved.
+
 ## 2. Resolved tester findings
+
+#### QA-002: Budget terminology should be consistent
+
+- **Source:** the advisor's review in `tester_findings.txt`. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08 (CLD-048, with CLD-070).
+- **Verification evidence:** each summary figure on the budget page has a definition under it in all four languages; "remaining" is now "Left in budget" (French "Disponible" instead of "Reste", which sat next to "Reste dû"); `tests/integration/budget-overview.test.js` checks the labels in every language.
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
 
