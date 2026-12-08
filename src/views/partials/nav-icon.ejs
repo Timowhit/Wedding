@@ -1,0 +1,3 @@
+<%# A menu group's icon (utils/nav-icons.js resolveNavIcon): a library icon drawn in the text colour,
+    or a picture the person uploaded (theirs alone). Decorative: the group's name is beside it. -%>
+<% if (icon.upload) { %><img class="nav-icon" src="/settings/navigation/icons/<%= icon.upload %>" alt="" width="20" height="20"><% } else { %><svg class="nav-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><% icon.paths.forEach((d) => { %><path d="<%= d %>"/><% }); %></svg><% } %>

@@ -1,7 +1,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildNav, navContext, navFormRows, navItemsFor, navShortcuts } from '../../src/utils/nav.js';
-import { NAV_LIMITS, addNavGroup, normaliseNavPrefs, validateNavPrefs } from '../../src/validators/nav.js';
+import {
+    NAV_LIMITS,
+    addNavGroup,
+    normaliseNavPrefs,
+    validateNavIconUpload,
+    validateNavPrefs,
+    withoutIcon
+} from '../../src/validators/nav.js';
+import { DEFAULT_NAV_ICONS, NAV_ICONS, NAV_ICON_NAMES, resolveNavIcon } from '../../src/utils/nav-icons.js';
+import { NAV_GROUPS, NAV_ICON_MAX_BYTES } from '../../src/constants.js';
 
 const couple = {
     hasWedding: true,
@@ -135,7 +144,8 @@ describe('stored menu choices are cleaned before use', () => {
                 pinned: [],
                 labels: {},
                 groupLabels: {},
-                keys: {}
+                keys: {},
+                icons: {}
             });
         }
     });
@@ -488,5 +498,113 @@ describe('menu groups (review fixes)', () => {
             addNavGroup({ restore: 'guests' }, { current }).errors.map((error) => error.key),
             ['validation.choice']
         );
+    });
+});
+
+describe('menu group icons', () => {
+    const UPLOAD = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
+    const OTHER = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+    const items = navItemsFor(couple).filter((item) => ['budget', 'checklist'].includes(item.id));
+    const form = (fields) => ({
+        group_order_planning: '1',
+        group_order_money: '2',
+        group_budget: 'money',
+        order_budget: '1',
+        show_budget: 'on',
+        group_checklist: 'planning',
+        order_checklist: '1',
+        show_checklist: 'on',
+        ...fields
+    });
+
+    it('every built-in group, the pinned group and groups of your own have a library icon by default', () => {
+        for (const id of [...NAV_GROUPS.map((group) => group.id), 'pinned', 'custom'])
+            assert.ok(NAV_ICON_NAMES.includes(DEFAULT_NAV_ICONS[id]), id);
+        const nav = buildNav({ prefs: { pinned: ['budget'] }, context: couple, currentPath: '/' });
+        assert.deepEqual(
+            nav.map((group) => group.icon.name),
+            ['pin', 'list', 'wallet', 'users', 'clock']
+        );
+        assert.ok(nav.every((group) => group.icon.paths.length > 0));
+    });
+
+    it('every library icon is outline paths only (nothing a browser could run)', () => {
+        for (const [name, paths] of Object.entries(NAV_ICONS)) {
+            assert.ok(paths.length > 0, name);
+            for (const d of paths) assert.match(d, /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/, name);
+        }
+    });
+
+    it("shows the person's choice: a library icon or their own upload", () => {
+        const prefs = { icons: { money: 'heart', planning: UPLOAD.toUpperCase() } };
+        const nav = buildNav({ prefs, context: couple, currentPath: '/' });
+        assert.deepEqual(nav.find((group) => group.id === 'money').icon, { name: 'heart', paths: NAV_ICONS.heart });
+        assert.deepEqual(nav.find((group) => group.id === 'planning').icon, { upload: UPLOAD });
+    });
+
+    it('stored icons for unknown groups, unknown names and anything that is not an id are dropped', () => {
+        const clean = normaliseNavPrefs({
+            icons: { money: 'nope', guests: '<svg onload=x>', nowhere: 'heart', day: 'star', planning: 7 }
+        });
+        assert.deepEqual(clean.icons, { day: 'star' });
+        assert.deepEqual(resolveNavIcon('constructor', 'list').name, 'list');
+        assert.deepEqual(normaliseNavPrefs({ icons: ['heart'] }).icons, {});
+    });
+
+    it('the form saves a changed icon, only differences from the default, and keeps icons of groups not on it', () => {
+        const { data, errors } = validateNavPrefs(form({ icon_money: 'heart', icon_planning: 'list' }), {
+            items,
+            current: { icons: { day: 'sun' } },
+            uploads: []
+        });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data.icons, { day: 'sun', money: 'heart' });
+    });
+
+    it("only the person's own uploads can be chosen, and a missing choice keeps the icon", () => {
+        const own = validateNavPrefs(form({ icon_money: UPLOAD }), { items, current: {}, uploads: [UPLOAD] });
+        assert.deepEqual(own.errors, []);
+        assert.equal(own.data.icons.money, UPLOAD);
+
+        const stolen = validateNavPrefs(form({ icon_money: OTHER }), { items, current: {}, uploads: [UPLOAD] });
+        assert.deepEqual(
+            stolen.errors.map((error) => error.field),
+            ['icon_money']
+        );
+        assert.equal(stolen.values.groups.money.icon, OTHER, 'the choice is shown again');
+
+        const kept = validateNavPrefs(form({}), { items, current: { icons: { money: 'cake' } }, uploads: [] });
+        assert.equal(kept.data.icons.money, 'cake');
+    });
+
+    it('deleting an upload puts the groups that showed it back to their usual icon', () => {
+        const prefs = withoutIcon({ icons: { money: UPLOAD, day: 'sun' } }, UPLOAD.toUpperCase());
+        assert.deepEqual(prefs.icons, { day: 'sun' });
+    });
+
+    it('an uploaded icon is checked by its content and size, never its name', () => {
+        const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+        const ok = validateNavIconUpload({ buffer: png, originalname: 'Rings & Bells.png' });
+        assert.deepEqual(ok.errors, []);
+        assert.equal(ok.data.contentType, 'image/png');
+        assert.equal(ok.data.name, 'Rings & Bells');
+
+        const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+        assert.equal(
+            validateNavIconUpload({ buffer: svg, originalname: 'icon.png' }).errors[0].key,
+            'navSettings.iconBadType'
+        );
+        const pdf = Buffer.from('%PDF-1.4');
+        assert.equal(
+            validateNavIconUpload({ buffer: pdf, originalname: 'icon.pdf' }).errors[0].key,
+            'navSettings.iconBadType'
+        );
+        const big = Buffer.concat([png, Buffer.alloc(NAV_ICON_MAX_BYTES)]);
+        assert.equal(
+            validateNavIconUpload({ buffer: big, originalname: 'big.png' }).errors[0].key,
+            'navSettings.iconTooBig'
+        );
+        assert.equal(validateNavIconUpload(undefined).errors[0].key, 'files.choose');
+        assert.equal(validateNavIconUpload({ buffer: png, originalname: '.png' }).data.name, 'icon');
     });
 });

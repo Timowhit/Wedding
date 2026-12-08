@@ -17,6 +17,7 @@ import { UNSPLASH_IMAGE_HOSTS, isUnsplashConfigured } from './services/unsplash.
 import { ARTWORK_HOSTS as SPOTIFY_ARTWORK_HOSTS } from './services/spotify.js';
 import { resolveTheme } from './themes.js';
 import { buildNav, navContext, navShortcuts } from './utils/nav.js';
+import { resolveNavIcon } from './utils/nav-icons.js';
 import { takeCelebration } from './utils/celebrate.js';
 import { assetUrl } from './utils/assets.js';
 import { appUrl as requestAppUrl } from './utils/app-url.js';
@@ -148,6 +149,7 @@ const createApp = (env = process.env) => {
         // A function, because the wedding is only loaded later by the route's own middleware.
         res.locals.currentTheme = () => resolveTheme({ user: res.locals.user, wedding: res.locals.wedding });
         // The main menu, arranged by the person's own choices (Settings > Menu); a function for the same reason.
+        res.locals.navIcon = resolveNavIcon;
         res.locals.mainNav = () =>
             buildNav({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals), currentPath: req.path });
         res.locals.navShortcuts = () =>

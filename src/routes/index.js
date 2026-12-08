@@ -86,8 +86,12 @@ import {
 } from '../controllers/settings.js';
 import {
     processAddNavGroup,
+    processDeleteNavIcon,
     processNavigation,
     processResetNavigation,
+    processSidebar,
+    processUploadNavIcon,
+    showNavIcon,
     showNavigation
 } from '../controllers/navigation.js';
 import {
@@ -657,6 +661,21 @@ router.get('/settings/navigation', account, showNavigation);
 router.post('/settings/navigation', account, processNavigation);
 router.post('/settings/navigation/reset', account, processResetNavigation);
 router.post('/settings/navigation/groups', account, processAddNavGroup);
+// Menu group icons a person uploads: theirs alone (account-owned), pictures only (multipart, see
+// middleware/upload.js), and a trial must sign up first, as for any upload.
+router.post(
+    '/settings/navigation/icons',
+    account,
+    requireRealAccount,
+    uploadLimiter,
+    parseUpload,
+    verifyUploadCsrf,
+    processUploadNavIcon
+);
+router.get('/settings/navigation/icons/:id', account, showNavIcon);
+router.post('/settings/navigation/icons/:id/delete', account, processDeleteNavIcon);
+// Whether the side header is shown or minimized, kept on the account.
+router.post('/settings/sidebar', account, processSidebar);
 router.post('/settings/reminders', account, processReminders);
 router.post('/settings/notifications', account, processNotifications);
 

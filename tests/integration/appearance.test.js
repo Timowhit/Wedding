@@ -142,7 +142,11 @@ describe('appearance', { skip: skipWithoutDb }, () => {
             const page = await couple.get('/seating');
             const groups = page.body.match(/<details class="nav-group[^"]*"/g) || [];
             assert.ok(groups.length >= 4, `found ${groups.length} groups`);
-            assert.match(page.body, /<details class="nav-group nav-group--current"[^>]*>\s*<summary[^>]*>[^<]*Guests/);
+            // The summary holds the group's icon, then its name.
+            assert.match(
+                page.body,
+                /<details class="nav-group nav-group--current"[^>]*>\s*<summary[^>]*>(?:(?!<\/summary>)[\s\S])*<span class="nav-group__name">Guests/
+            );
             assert.match(page.body, /href="\/seating" aria-current="page"/);
             assert.match(page.body, /<a href="\/settings"/, 'Settings stays on its own');
             const bar = page.body.slice(

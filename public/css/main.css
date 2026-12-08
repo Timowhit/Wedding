@@ -5135,9 +5135,8 @@ input[type='color'] {
         padding-left: var(--sidebar-width);
     }
 
-    /* Minimized unless the menu was opened: by app.js (class removed) or, with no script, by a
-       link to #site-nav (:target). */
-    body:has(.site-header--collapsed):not(:has(.site-nav:target)) {
+    /* Minimized to the rail as the person left it (users.sidebar_open; app.js toggles the class). */
+    body:has(.site-header--collapsed) {
         padding-left: var(--sidebar-rail);
     }
 
@@ -5256,25 +5255,106 @@ input[type='color'] {
         box-shadow: none;
     }
 
-    /* Hidden: only the ring (home) and the button to show the menu again. */
-    .site-header--collapsed:not(:has(.site-nav:target)) {
+    /* Minimized: a rail with the ring (home), the button to show the menu again, and one icon per
+       group. A group opens as a small menu beside the rail (a dropdown again, see app.js). */
+    .site-header--collapsed {
         width: var(--sidebar-rail);
         padding-inline: var(--space-2);
         overflow: visible;
     }
 
-    .site-header--collapsed:not(:has(.site-nav:target)) .site-header__bar {
+    .site-header--collapsed .site-header__bar {
         grid-template-columns: 1fr;
         justify-items: center;
         gap: var(--space-3);
     }
 
-    .site-header--collapsed:not(:has(.site-nav:target)) .site-header__bar .brand__name,
-    .site-header--collapsed:not(:has(.site-nav:target)) .wedding-menu,
-    .site-header--collapsed:not(:has(.site-nav:target)) .wedding-current,
-    .site-header--collapsed:not(:has(.site-nav:target)) .site-nav {
+    .site-header--collapsed .site-header__bar .brand__name,
+    .site-header--collapsed .wedding-menu,
+    .site-header--collapsed .wedding-current,
+    .site-header--collapsed .site-nav .account,
+    .site-header--collapsed .nav-group__name {
         display: none;
     }
+
+    .site-header--collapsed .site-nav ul.site-nav__groups {
+        align-items: center;
+        gap: var(--space-1);
+    }
+
+    .site-header--collapsed .nav-group__label,
+    .site-header--collapsed .nav-group[open] > .nav-group__label,
+    .site-header--collapsed .nav-group--current > .nav-group__label,
+    .site-header--collapsed .site-nav__groups > li > a {
+        justify-content: center;
+        width: var(--target);
+        min-height: var(--target);
+        padding: 0;
+    }
+
+    .site-header--collapsed .nav-group__label::after {
+        display: none;
+    }
+
+    .site-header--collapsed .nav-group[open] > .nav-group__label,
+    .site-header--collapsed .nav-group--current > .nav-group__label {
+        background: var(--primary-soft);
+        color: var(--primary-hover);
+    }
+
+    .site-header--collapsed .nav-group[open] {
+        position: relative;
+    }
+
+    .site-header--collapsed .nav-group[open] > .nav-group__flyout-title,
+    .site-header--collapsed .site-nav .nav-group > .nav-group__items {
+        position: absolute;
+        left: calc(100% + var(--space-2));
+        z-index: 30;
+        min-width: 13rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .site-header--collapsed .nav-group[open] > .nav-group__flyout-title {
+        display: block;
+        top: 0;
+        margin: 0;
+        padding: var(--space-2) var(--space-3) 0;
+        border-bottom: 0;
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .site-header--collapsed .site-nav .nav-group > .nav-group__items {
+        top: 1.75rem;
+        padding: var(--space-1) var(--space-2) var(--space-2);
+        border-top: 0;
+        border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+        box-shadow: var(--shadow);
+    }
+}
+
+/* The group name above a group's pages, only in the minimized rail's small menu. */
+.nav-group__flyout-title {
+    display: none;
+}
+
+.nav-icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    object-fit: contain;
+}
+
+/* Group names sit after their icon; the chevron goes to the far end. */
+.nav-group__name {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .sidebar-toggle__button {
@@ -5310,17 +5390,8 @@ input[type='color'] {
     transform: rotate(45deg);
 }
 
-/* One of the two links shows: "open" while minimized, "close" while open. */
-.sidebar-toggle__open,
-.site-header--collapsed:not(:has(.site-nav:target)) .sidebar-toggle__close {
-    display: none;
-}
-
-.site-header--collapsed:not(:has(.site-nav:target)) .sidebar-toggle__open {
-    display: grid;
-}
-
-.sidebar-toggle__open .sidebar-toggle__icon {
+/* Pointing left while the menu is shown, right (to bring it back) while minimized. */
+.site-header--collapsed .sidebar-toggle__icon {
     margin: 0 0.2rem 0 0;
     transform: rotate(225deg);
 }
@@ -5391,6 +5462,97 @@ input[type='color'] {
 
 .nav-settings__add {
     margin-top: var(--space-5);
+}
+
+/* Settings > Menu: each group's icon, picked from tiles (radio buttons whose circles are hidden;
+   the tile shows the choice and keyboard focus). */
+.nav-icon-picker {
+    min-width: 0;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.nav-icon-picker legend {
+    margin-bottom: var(--space-2);
+    font-weight: 600;
+}
+
+.nav-icon-picker__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+}
+
+.nav-icon-choice {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.nav-icon-choice input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.nav-icon-choice:hover {
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.nav-icon-choice:has(input:checked) {
+    border: 2px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+}
+
+.nav-icon-choice:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.nav-icon-choice:has(input[aria-invalid='true']) {
+    border-color: var(--danger);
+}
+
+/* Settings > Menu: the person's own icons. */
+.nav-settings__icons {
+    margin-top: var(--space-5);
+}
+
+.nav-icon-uploads {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+.nav-icon-uploads li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.nav-icon-uploads .nav-icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+.nav-icon-uploads__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* ---------- Settings: sections that fold, cards that move ---------- */

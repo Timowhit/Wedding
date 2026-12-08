@@ -7,6 +7,7 @@ import { DICTIONARIES, languageFromHeader, translate } from '../../src/i18n/inde
 import { COMING_NEXT, FEATURES, OUTCOMES } from '../../src/controllers/home.js';
 import { LEGAL_SECTIONS } from '../../src/utils/legal.js';
 import { MILESTONES } from '../../src/utils/celebrate.js';
+import { NAV_ICON_NAMES } from '../../src/utils/nav-icons.js';
 import {
     BUDGET_CATEGORIES,
     CUSTOM_FIELD_ENTITIES,
@@ -160,6 +161,8 @@ const dynamicKeys = () => [
     // The menu (utils/nav.js) names its groups nav.group.<id> and its pages nav.<id>.
     ...['pinned', ...NAV_GROUPS.map((group) => group.id)].map((id) => `nav.group.${id}`),
     ...SETTINGS_SECTIONS.map((section) => `settingsSection.${section.id}`),
+    // Menu group icons (utils/nav-icons.js) are named navIcons.<name> on Settings > Menu.
+    ...NAV_ICON_NAMES.map((name) => `navIcons.${name}`),
     ...NAV_GROUPS.flatMap((group) => group.items.map((item) => `nav.${item.id}`)),
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
     ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),

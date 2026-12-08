@@ -127,6 +127,7 @@ const PARAM_TABLES = [
     [/^\/seating\/guests\/:id/, 'id', 'guests'],
     [/^\/seating\/tables\/:id/, 'id', 'seating_tables'],
     [/^\/settings\/invites\/:id/, 'id', 'wedding_invites'],
+    [/^\/settings\/navigation\/icons\/:id/, 'id', 'nav_icons'],
     [/^\/settings\/members\/:userId/, 'userId', 'member_user'],
     [/^\/templates\/:id/, 'id', 'templates'],
     [/^\/time\/:id/, 'id', 'time_entries']
@@ -450,6 +451,17 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             [w, alphaUserId]
         );
         // Alpha's own account records.
+        // A menu icon whose bytes carry the marker too, so serving it to anyone else would show.
+        await insert(
+            'nav_icons',
+            `INSERT INTO nav_icons (user_id, name, content_type, size, data) VALUES ($1, $2, 'image/png', $4, $3) RETURNING id;`,
+            [
+                alphaUserId,
+                `${MARK} icon`,
+                Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(MARK)]),
+                8 + MARK.length
+            ]
+        );
         await insert('leads', `INSERT INTO leads (user_id, name, notes) VALUES ($1, $2, $2) RETURNING id;`, [
             alphaUserId,
             `${MARK} lead`

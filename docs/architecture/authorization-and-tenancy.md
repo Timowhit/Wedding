@@ -86,6 +86,10 @@ Private public pages send `X-Robots-Tag: noindex` (see [frontend-and-accessibili
 
 Files are stored in `wedding_files.data` (BYTEA); lists must never select `data` (`FILE_COLUMNS` in `models/files.js`). New upload routes go in `UPLOAD_PATHS` (`middleware/csrf.js`) and use `parseUpload` + `verifyUploadCsrf` **after** the role check. Accept types only through `detectFileType` (first bytes; no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox`, `private, no-store`, and `inline` only for images and PDFs. Limits: `MAX_FILE_MB`, `MAX_WEDDING_FILES_MB`, `MAX_USER_FILES_GB` in `constants.js`.
 
+### Menu icons
+
+Pictures a person uploads for their menu groups (Settings > Menu) are account-owned: `nav_icons` rows scoped by `user_id` in every query (`models/nav-icons.js`), shown only to their owner (`GET /settings/navigation/icons/:id`; anyone else's id is a 404), and deleted with the account. Uploads follow the file rules above (`UPLOAD_PATHS`, `parseUpload` + `verifyUploadCsrf`, trials must sign up first) but accept only PNG, JPEG, GIF and WebP (`NAV_ICON_TYPES`, never SVG), up to `NAV_ICON_MAX_KB` each and `NAV_ICON_LIMIT` per person, enforced again by the table's checks and an advisory lock. They are served with `nosniff`, `sandbox` and `private` caching (an id's picture never changes). The menu form accepts an uploaded icon only if it is one of the person's own; deleting one resets the groups that showed it in the same transaction.
+
 ### Deleting or leaving a wedding
 
 Only its owner, after typing its name (`validateDeleteWedding`, case and spacing ignored; no JavaScript needed), through `deleteWedding`, which keeps any wedding with invoices or anyone's time entries (records kept for billing are never deleted; archive it instead) and locks the wedding row while it checks. Everything else in it goes with it (`ON DELETE CASCADE`; leads keep a NULL `wedding_id`). Other members leave with `POST /settings/leave`; the owner cannot leave.

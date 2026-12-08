@@ -1,11 +1,12 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
 
-describe('side header: the menu on the left, minimized on every page', { skip: skipWithoutDb }, () => {
+describe('side header: the menu on the left, shown or minimized as the person left it', { skip: skipWithoutDb }, () => {
     let app;
     let couple;
+    const openOf = async (email) =>
+        (await app.pool.query(`SELECT sidebar_open FROM users WHERE email = $1;`, [email])).rows[0].sidebar_open;
 
     before(async () => {
         app = await startTestApp();
@@ -13,37 +14,59 @@ describe('side header: the menu on the left, minimized on every page', { skip: s
     });
     after(() => app?.close());
 
-    it('every signed-in page starts with the menu minimized to the rail, its groups closed', async () => {
+    it('a new account starts with the menu minimized to the rail of group icons, its groups closed', async () => {
+        assert.equal(await openOf('ana@example.com'), false);
         for (const path of ['/', '/checklist', '/budget', '/settings']) {
             const page = (await couple.get(path)).body;
             assert.match(page, /<header class="site-header site-header--side site-header--collapsed"/, path);
             assert.doesNotMatch(page, /<details class="nav-group[^"]*"[^>]* open/, `${path}: groups closed`);
+            // Each group shows its icon (the rail shows only these), named by the group beside it.
+            assert.match(page, /<summary class="nav-group__label" title="Planning"><svg class="nav-icon"/, path);
+            assert.match(page, /<span class="nav-group__name">Planning<\/span><\/summary>/, path);
         }
+        const page = (await couple.get('/')).body;
+        assert.match(page, /name="open" value="1"/);
+        assert.match(page, /aria-expanded="false"\s+aria-label="Show menu"/);
     });
 
-    it('the menu opens without JavaScript through a link to it, and closes the same way; nothing is saved', async () => {
-        const page = (await couple.get('/checklist')).body;
-        assert.match(
-            page,
-            /<a href="#site-nav" class="sidebar-toggle__button sidebar-toggle__open"[^>]* aria-controls="site-nav"/
-        );
-        assert.match(
-            page,
-            /<a href="#main-content" class="sidebar-toggle__button sidebar-toggle__close"[^>]* aria-controls="site-nav"/
-        );
-        assert.doesNotMatch(page, /action="\/settings\/sidebar"/);
-        assert.equal((await couple.post('/settings/sidebar', { collapsed: '0' })).status, 404);
+    it('showing the menu is saved on the account, without JavaScript too; its groups still start closed', async () => {
+        const shown = await couple.post('/settings/sidebar', { open: '1', return_to: '/budget?view=all' });
+        assert.equal(shown.status, 302);
+        assert.equal(shown.location, '/budget?view=all', 'back to the page it was used on');
+        assert.equal(await openOf('ana@example.com'), true);
+        for (const path of ['/', '/guests']) {
+            const page = (await couple.get(path)).body;
+            assert.match(page, /<header class="site-header site-header--side"/, path);
+            assert.doesNotMatch(page, /<details class="nav-group[^"]*"[^>]* open/, `${path}: groups closed`);
+            assert.match(page, /name="open" value="0"/, `${path}: the button now minimizes it`);
+            assert.match(page, /aria-expanded="true"\s+aria-label="Hide menu"/);
+        }
 
-        // The CSS that opens it for the targeted nav, so it works with no script at all.
-        const css = readFileSync(new URL('../../public/css/main.css', import.meta.url), 'utf8');
-        assert.match(css, /\.site-header--collapsed:not\(:has\(\.site-nav:target\)\)/);
+        // The page's script saves it in the background and gets JSON back.
+        const hidden = await couple.request('/settings/sidebar', {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ _csrf: couple.csrfToken, open: '0' }).toString()
+        });
+        assert.equal(hidden.status, 200);
+        assert.deepEqual(JSON.parse(hidden.body), { open: false });
+        assert.equal(await openOf('ana@example.com'), false);
+        assert.match((await couple.get('/')).body, /site-header--collapsed/);
     });
 
-    it('the old saved choice is gone from the database (CLD-039)', async () => {
-        const { rows } = await app.pool.query(
-            `SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'sidebar_collapsed';`
-        );
-        assert.deepEqual(rows, []);
+    it('the choice needs a valid form, a local return address and a signed-in person', async () => {
+        const forged = await couple.post('/settings/sidebar', { _csrf: 'forged', open: '1' });
+        assert.equal(forged.status, 403);
+        assert.equal(await openOf('ana@example.com'), false);
+
+        const offsite = await couple.post('/settings/sidebar', { open: '1', return_to: '//evil.example/' });
+        assert.equal(offsite.location, '/');
+        await couple.post('/settings/sidebar', { open: '0' });
+
+        const visitor = new TestClient(app.baseUrl);
+        const refused = await visitor.post('/settings/sidebar', { open: '1' });
+        assert.equal(refused.status, 302);
+        assert.match(refused.location, /^\/login/);
     });
 
     it('visitors who are not signed in keep the top header', async () => {
