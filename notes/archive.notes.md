@@ -412,6 +412,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** routes `/settings/navigation`, `/settings/navigation/reset`; `users.nav_prefs` (migration `040_nav_prefs.sql`); `tests/integration/nav-settings.test.js`; `tests/unit/nav.test.js`.
 - **Open follow-ups:** CLD-038.
 
+#### CLD-079: Menu shortcuts work with Shift, on hidden pages and on any keyboard
+
+- **Source:** owner feedback, 2026-12-08 ("shortcuts don't seem to work as I expected"), recorded as QA-020. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08.
+- **Objective:** make "g" then a page's key (Settings > Menu) do what the settings hint promises: work on any page, however the keys are typed.
+- **What was wrong (reproduced in Chromium):** holding Shift for the second key, or typing "G" then "L" with Shift, did nothing, because pressing Shift on its own cancelled the "g"; a page hidden from the menu lost its shortcut although the form accepted one, because shortcuts were read from the menu's links; digit keys needed their typed character, so on a French keyboard (where the 1 key types "&") digit shortcuts never fired.
+- **Implementation:** `public/js/nav-shortcuts.js` (pure key reader: modifier presses are ignored, digits come from `event.code`); `navShortcuts()` in `src/utils/nav.js` lists every page the person can open and gave a key, hidden ones included, as `data-nav-shortcuts` on the menu; `public/js/app.js` follows them; the new file is in `head.ejs` and the service worker's precache.
+- **Verification evidence:** `tests/unit/nav-shortcuts.test.js` (new: Shift, Caps Lock, French and number-pad digits, timing, Ctrl/Alt/Cmd); `tests/unit/nav.test.js` (hidden page keeps its shortcut, pages the person cannot open are left out); `tests/integration/nav-settings.test.js` (hidden page's shortcut in the header, none in a vendor's menu); `npm run check` with `TEST_DB_URL`. Re-driven in Chromium: every case above now opens the page.
+- **Outcome:** shortcuts are still not shown in the menu itself; the only description is the hint on Settings > Menu.
+
 #### REQ-071: Every page starts with the side menu minimized
 
 - **Source:** `notes.txt` and the owner's raw request (REQ-075). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PRs #56 and #57).
@@ -611,6 +620,12 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** the advisor's review in `tester_findings.txt`. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08 (CLD-048, with CLD-070).
 - **Verification evidence:** each summary figure on the budget page has a definition under it in all four languages; "remaining" is now "Left in budget" (French "Disponible" instead of "Reste", which sat next to "Reste dû"); `tests/integration/budget-overview.test.js` checks the labels in every language.
+
+#### QA-020: Keyboard shortcuts don't work as expected
+
+- **Source:** owner feedback in the project chat, 2026-12-08 ("shortcuts don't seem to work as I expected"). **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08 (CLD-079).
+- **Reproduced (Chromium, local build):** "g" then Shift+L, and Shift+G then Shift+L, did nothing; a hidden page's shortcut did nothing; digit shortcuts depended on the keyboard layout.
+- **Verification evidence:** see the CLD-079 record above.
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
 

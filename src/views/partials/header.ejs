@@ -29,6 +29,8 @@
     const groups = !hasNav ? [] : locals.isVendor
         ? vendorGroups.map((group) => ({ ...group, label: null, items: group.items.map((item) => ({ ...item, label: null, shortcut: null })) }))
         : mainNav();
+    // Every page given a key, hidden ones included (app.js and nav-shortcuts.js follow them).
+    const shortcuts = hasNav && !locals.isVendor ? navShortcuts() : {};
     const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });
     // Signed-in pages keep the menu in a side header on wide screens (CSS). Every page starts with
@@ -89,7 +91,7 @@
     </div>
 
     <% if (hasNav) { %>
-        <nav id="site-nav" class="site-nav" aria-label="<%= t('nav.label') %>">
+        <nav id="site-nav" class="site-nav" aria-label="<%= t('nav.label') %>"<% if (Object.keys(shortcuts).length > 0) { %> data-nav-shortcuts="<%= JSON.stringify(shortcuts) %>"<% } %>>
             <ul class="site-nav__groups">
                 <% groups.forEach((group) => { const current = group.items.some((item) => isCurrent(item.href)); %>
                     <li>
@@ -97,7 +99,7 @@
                             <summary class="nav-group__label"><%= group.label ?? t(group.key) %></summary>
                             <ul class="nav-group__items">
                                 <% group.items.forEach((item) => { %>
-                                    <li><a href="<%= item.href %>"<% if (item.shortcut) { %> data-nav-key="<%= item.shortcut %>"<% } %><%- isCurrent(item.href) ? ' aria-current="page"' : '' %>><%= item.label ?? t(item.key) %></a></li>
+                                    <li><a href="<%= item.href %>"<%- isCurrent(item.href) ? ' aria-current="page"' : '' %>><%= item.label ?? t(item.key) %></a></li>
                                 <% }); %>
                             </ul>
                         </details>
