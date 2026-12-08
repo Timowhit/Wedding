@@ -4,7 +4,7 @@
         <li class="item-card"><div class="item-info">
             <p class="item-name"><%= appointment.title %></p>
             <p class="item-meta">
-                <span><%= formatDate(appointment.starts_on) %><% if (appointment.starts_at) { %>, <%= formatTime(appointment.starts_at) %><% if (appointment.ends_at) { %> – <%= formatTime(appointment.ends_at) %><% } %><% } %></span>
+                <span><%= formatDate(appointment.starts_on) %><% if (appointment.starts_at) { %>, <%= formatTime(appointment.starts_at) %><% if (appointment.ends_at) { %> – <%= formatTime(appointment.ends_at) %><% if (appointment.ends_at < appointment.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %><% } %><% } %></span>
                 <% if (appointment.location) { %><span><%= appointment.location %></span><% } %>
                 <% if (appointment.vendor_name && !isVendor) { %><a href="/vendors/<%= appointment.vendor_id %>"><%= appointment.vendor_name %></a><% } %>
             </p>

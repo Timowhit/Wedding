@@ -1102,7 +1102,6 @@ export default {
     'schedulePhase.setup': 'Setup',
     'schedulePhase.event': 'The event',
     'schedulePhase.teardown': 'Teardown',
-    'schedule.endBeforeStart': 'The end time is before the start time.',
     'schedule.added': '“{title}” added to the schedule.',
     'schedule.saved': '“{title}” saved.',
     'schedule.removed': 'Removed from the schedule.',

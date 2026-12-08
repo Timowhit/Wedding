@@ -1079,7 +1079,6 @@ export default {
     'schedulePhase.setup': 'Installation',
     'schedulePhase.event': 'L’événement',
     'schedulePhase.teardown': 'Démontage',
-    'schedule.endBeforeStart': 'L’heure de fin est avant l’heure de début.',
     'schedule.added': '« {title} » ajouté au déroulé.',
     'schedule.saved': '« {title} » enregistré.',
     'schedule.removed': 'Retiré du déroulé.',

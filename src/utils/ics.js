@@ -8,7 +8,8 @@ const CRLF = '\r\n';
 const MAX_LINE_OCTETS = 75;
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60 * MS_PER_SECOND;
-const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+const MINUTES_PER_DAY = 24 * 60;
+const MS_PER_DAY = MINUTES_PER_DAY * MS_PER_MINUTE;
 /** How long an appointment with a start time but no end time lasts in the calendar. */
 const DEFAULT_DURATION_MINUTES = 60;
 const UID_DOMAIN = 'forever-planner';
@@ -88,13 +89,15 @@ const nextDay = (date) => digits(new Date(Date.parse(`${date}T00:00:00Z`) + MS_P
 /**
  * The start and end lines. Times are the wedding's wall-clock times (APP_TIME_ZONE), sent as UTC
  * so a calendar in another zone shows the right moment; untimed appointments are all-day events.
+ * An end earlier than the start is on the next day (a dinner until 12:30 AM).
  */
 const whenLines = ({ starts_on: date, starts_at: start, ends_at: end }, timeZone) => {
     if (!start) return [`DTSTART;VALUE=DATE:${digits(date)}`, `DTEND;VALUE=DATE:${nextDay(date)}`];
-    return [
-        `DTSTART:${wallClockToUtc(date, start, timeZone)}`,
-        `DTEND:${end ? wallClockToUtc(date, end, timeZone) : wallClockToUtc(date, start, timeZone, DEFAULT_DURATION_MINUTES)}`
-    ];
+    // Shifting the wall-clock end by a whole day (not 24 hours of UTC) keeps it right across a DST change.
+    const endUtc = end
+        ? wallClockToUtc(date, end, timeZone, end < start ? MINUTES_PER_DAY : 0)
+        : wallClockToUtc(date, start, timeZone, DEFAULT_DURATION_MINUTES);
+    return [`DTSTART:${wallClockToUtc(date, start, timeZone)}`, `DTEND:${endUtc}`];
 };
 
 /** Seconds between creation and the last edit: grows with every edit, so calendars replace their copy. */

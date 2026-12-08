@@ -28,6 +28,33 @@ describe('appointment .ics files', () => {
         assert.ok(all.includes('DTEND:20270613T003000Z'));
     });
 
+    it('an end time earlier than the start ends the next day (CLD-002)', () => {
+        const all = lines(buildIcs({ ...base, starts_at: '22:00', ends_at: '00:30' }, { now: NOW }));
+        assert.ok(all.includes('DTSTART:20270612T220000Z'));
+        assert.ok(all.includes('DTEND:20270613T003000Z'));
+    });
+
+    it('past midnight in the wedding’s time zone, across year ends and daylight-saving changes', () => {
+        const zoned = (starts_on, starts_at, ends_at, timeZone) =>
+            lines(buildIcs({ ...base, starts_on, starts_at, ends_at }, { now: NOW, timeZone }));
+        // New Year's Eve in New York (UTC-5): the end is on 1 January.
+        const newYear = zoned('2027-12-31', '22:00', '01:00', 'America/New_York');
+        assert.ok(newYear.includes('DTSTART:20280101T030000Z'));
+        assert.ok(newYear.includes('DTEND:20280101T060000Z'));
+        // Clocks go back at 2 AM on 7 November 2027: 10 PM EDT to 1:30 AM EDT (first 1:30).
+        const fallBack = zoned('2027-11-06', '22:00', '01:30', 'America/New_York');
+        assert.ok(fallBack.includes('DTSTART:20271107T020000Z'));
+        assert.ok(fallBack.includes('DTEND:20271107T053000Z'));
+        // Clocks go forward at 2 AM on 14 March 2027: 11 PM EST to 3 AM EDT is three real hours.
+        const springForward = zoned('2027-03-13', '23:00', '03:00', 'America/New_York');
+        assert.ok(springForward.includes('DTSTART:20270314T040000Z'));
+        assert.ok(springForward.includes('DTEND:20270314T070000Z'));
+        // East of UTC the whole evening is the previous UTC day: 9 PM to 12:30 AM in Tokyo (UTC+9).
+        const tokyo = zoned('2027-06-12', '21:00', '00:30', 'Asia/Tokyo');
+        assert.ok(tokyo.includes('DTSTART:20270612T120000Z'));
+        assert.ok(tokyo.includes('DTEND:20270612T153000Z'));
+    });
+
     it('without a time it is an all-day event', () => {
         const all = lines(buildIcs(base, { now: NOW }));
         assert.ok(all.includes('DTSTART;VALUE=DATE:20270612'));
