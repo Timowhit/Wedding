@@ -205,6 +205,46 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         );
     });
 
+    it("each wedding card shows that wedding's next appointment (CLD-001)", async () => {
+        const planner = new TestClient(app.baseUrl);
+        await planner.get('/login');
+        await planner.post('/login', { email: 'paula@example.com', password: PASSWORD });
+        const ana = (await app.pool.query(`SELECT id FROM weddings WHERE name = 'Ana & Luis';`)).rows[0].id;
+        const stranger = (
+            await app.pool.query(
+                `INSERT INTO weddings (name, wedding_date) VALUES ('Not Paula', '2099-12-01') RETURNING id;`
+            )
+        ).rows[0].id;
+        await app.pool.query(
+            `INSERT INTO appointments (wedding_id, title, starts_on, starts_at) VALUES
+                ($1, 'Old fitting', '2020-03-01', '09:00'),
+                ($1, 'Untimed call', '2099-01-05', NULL),
+                ($1, 'Venue walkthrough', '2099-01-05', '10:00'),
+                ($1, 'Cake tasting', '2099-02-01', '15:00'),
+                ($2, 'Not yours', '2099-01-01', '08:00');`,
+            [ana, stranger]
+        );
+
+        const body = (await planner.get('/planner?when=all')).body;
+        const card = (name) =>
+            body
+                .split('<li class="card wedding-card">')
+                .slice(1)
+                .find((part) => part.includes(`<h3 class="card-title">${name}</h3>`)) ?? '';
+        assert.match(
+            card('Ana &amp; Luis'),
+            /<dt>Next appointment<\/dt><dd>Venue walkthrough · [^<]*2099[^<]*, 10:00 AM<\/dd>/,
+            'the soonest from today, timed before untimed on the same day'
+        );
+        assert.doesNotMatch(body, /Old fitting|Untimed call|Cake tasting/, 'only the next one, never a past one');
+        assert.ok(card('Mia &amp; Theo'), 'Mia & Theo has a card');
+        assert.doesNotMatch(card('Mia &amp; Theo'), /Next appointment/, 'a wedding without one shows nothing');
+        assert.doesNotMatch(body, /Not yours/, "another wedding's appointment never shows");
+
+        await app.pool.query(`DELETE FROM appointments WHERE wedding_id = ANY($1);`, [[ana, stranger]]);
+        await app.pool.query(`DELETE FROM weddings WHERE id = $1;`, [stranger]);
+    });
+
     describe('handover', () => {
         const tokenIn = (body) => body.match(/\/invite\/([0-9a-f-]{36})/)?.[1];
         const idOf = async (email) =>

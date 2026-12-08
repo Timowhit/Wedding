@@ -125,6 +125,9 @@
                             <% if (timeThisMonth.has(w.id)) { %>
                                 <div><dt><%= t('planner.timeThisMonth') %></dt><dd><a href="/time?wedding=<%= w.id %>"><%= formatDuration(timeThisMonth.get(w.id)) %></a></dd></div>
                             <% } %>
+                            <% if (w.next_appointment) { %>
+                                <div><dt><%= t('planner.nextAppointment') %></dt><dd><%= w.next_appointment.title %> · <%= formatDate(w.next_appointment.starts_on) %><% if (w.next_appointment.starts_at) { %>, <%= formatTime(w.next_appointment.starts_at) %><% } %></dd></div>
+                            <% } %>
                             <% if (w.overdue_tasks > 0) { %>
                                 <div><dt><%= t('nav.checklist') %></dt><dd class="text-danger"><%= t(w.overdue_tasks === 1 ? 'planner.overdueTask' : 'planner.overdueTasks', { count: w.overdue_tasks }) %></dd></div>
                             <% } %>

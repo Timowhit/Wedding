@@ -3,6 +3,10 @@
  */
 export default {
     // Navegación
+    'preview.invitedTitle': 'Tienes una invitación',
+    'preview.invitedBody': 'Abre el enlace para ver los detalles.',
+    'preview.imageAlt': 'Logotipo de Forever Planner: dos anillos de boda',
+    'preview.inviteImageAlt': 'Dos anillos de boda',
     'meta.home':
         'Software de planificación de bodas para organizadores: plazos, decisiones, presupuestos, invitados, mesas y el programa del día. Gratis para parejas.',
     'meta.privacy':
@@ -946,6 +950,7 @@ export default {
     'planner.overdueTask': '{count} tarea vencida',
     'planner.overdueTasks': '{count} tareas vencidas',
     'planner.nextDeadlines': 'Próximos plazos',
+    'planner.nextAppointment': 'Próxima cita',
     'planner.kind.task': 'Tarea',
     'planner.kind.decision': 'Decisión',
     'planner.open': 'Abrir',

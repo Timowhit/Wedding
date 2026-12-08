@@ -2,6 +2,10 @@
  * French strings. Must have exactly the same keys as en.js (tests/i18n.test.js checks this).
  */
 export default {
+    'preview.invitedTitle': 'Une invitation pour vous',
+    'preview.invitedBody': 'Ouvrez le lien pour voir les détails.',
+    'preview.imageAlt': 'Logo de Forever Planner : deux alliances',
+    'preview.inviteImageAlt': 'Deux alliances',
     'meta.home':
         'Logiciel de planification de mariage pour organisateurs : échéances, décisions, budgets, invités, plan de table et déroulé du jour J. Gratuit pour les couples.',
     'meta.privacy':
@@ -912,6 +916,7 @@ export default {
     'planner.overdueTask': '{count} tâche en retard',
     'planner.overdueTasks': '{count} tâches en retard',
     'planner.nextDeadlines': 'Prochaines échéances',
+    'planner.nextAppointment': 'Prochain rendez-vous',
     'planner.kind.task': 'Tâche',
     'planner.kind.decision': 'Décision',
     'planner.open': 'Ouvrir',

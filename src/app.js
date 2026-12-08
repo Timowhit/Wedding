@@ -19,6 +19,7 @@ import { resolveTheme } from './themes.js';
 import { buildNav, navContext } from './utils/nav.js';
 import { takeCelebration } from './utils/celebrate.js';
 import { assetUrl } from './utils/assets.js';
+import { appUrl as requestAppUrl } from './utils/app-url.js';
 import { findTaskBadge } from './models/checklist.js';
 import { takeFlash } from './utils/flash.js';
 import { emphasize, fieldState } from './utils/view-helpers.js';
@@ -151,6 +152,9 @@ const createApp = (env = process.env) => {
             buildNav({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals), currentPath: req.path });
         // Offline copies of pages show when they were saved (see public/sw.js).
         res.locals.renderedAt = new Date().toISOString();
+        // Link previews need absolute addresses (APP_URL in production); the path only, never a query or token.
+        res.locals.siteUrl = requestAppUrl(req);
+        res.locals.pageUrl = `${res.locals.siteUrl}${req.path}`;
         // Every rendered page names its wedding ("none" when signed out or without one). The
         // service worker drops its saved pages when this changes, so an offline copy never
         // outlives a wedding switch, a sign-in as someone else or an expired session.
