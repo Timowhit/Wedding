@@ -66,7 +66,7 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.3 Billing, plans and the planner's business
 
-- [ ] **CLD-018** — Agency-only features: multiple planner accounts, shared client weddings, team workload. Agency is Professional plus these, once they exist. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064 (archived); `PLAN_FEATURES`
+- [ ] **CLD-018** — Agency-only features: multiple planner accounts, shared client weddings, team workload. Agency is Professional plus these, once they exist. Owner decided 2026-12-08 to build them now; plan in three releases awaiting approval. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064 (archived); `PLAN_FEATURES`; [agency teams plan](future/2026-12-08-agency-teams.md); decision D2
 - [ ] **CLD-020** — Stripe Tax and invoices with the planner's business details; regional prices. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064
 - [ ] **CLD-021** — Billing review leftovers: two webhook events in the same second can apply in either order (Stripe timestamps are whole seconds); the public inquiry form still creates leads for Solo or lapsed planners; two checkouts started at once can leave an unused Stripe customer; library and business settings stay editable while lapsed. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064
 - [ ] **CLD-026** — Inquiry form features: let planners pick which fields to ask; an embeddable version for their own website. (Emailing the planner when an inquiry arrives is done; see "Event emails" in the archive.) | Owner: Claude | Status: In Progress | Priority: Unprioritized | Refs: REQ-063 (archived), `/inquire/:key`
