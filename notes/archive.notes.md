@@ -26,7 +26,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 - **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
 - **Evidence:** `FLASH_VISIBLE_MS = 4000` in `public/js/app.js`.
-- **Note (2026-12-08):** notices now float over the page instead of taking room in it: REQ-078.
+- **Note (2026-12-08):** notices now float over the page instead of taking room in it: REQ-082.
 
 #### REQ-016: Wedding colour palette page
 
@@ -60,7 +60,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Evidence:** `src/i18n/{en,es,fr,pt}.js`; `tests/unit/i18n.test.js` (missing, unused and mismatched keys).
 - **Limitation:** the native-speaker review cannot be confirmed from the repository. Wording leftovers are tracked under CLD-031, CLD-038, CLD-040, CLD-043, CLD-044 and CLD-045.
 
-#### REQ-078: Notices float over the page; saving keeps the scroll position
+#### REQ-082: Notices float over the page; saving keeps the scroll position
 
 - **Source:** the owner's feedback in the project chat (2026-12-08), the first two items of a longer list. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-3i3ygf`, pending merge).
 - **Objective:** Success, info and error notices (flash) hover over the page instead of pushing it down, so nothing moves when one appears or fades; saving a form or ticking a task off brings the page back where it was instead of at the top.
@@ -530,7 +530,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: 785 tests, all pass; new case in `tests/unit/tick-queue.test.js`. Manual run in headless Chromium at 390 px with Playwright: an online tick shows "Ceremony done." and lands on the next item; a tick whose request is cut (`internetdisconnected`) stays on day-of mode as "Waiting to send" with "1 tick is waiting on this phone…", and is sent when the connection event fires; an undo and a second tick from a page that already had a `#fragment` both reload with their messages; a request that never answers leaves the tick waiting after 15 seconds; the activity log shows each change once.
 - **Not verified:** a real phone on weak signal (ENG-006). Without JavaScript or `localStorage`, ticking still needs a connection, as before.
 
-#### REQ-078: Three attractive colour templates plus your own colours
+#### REQ-079: Three attractive colour templates plus your own colours
 
 - **Source:** Timothy's feedback in the project chat, 2026-12-08 ("choose more attractive color template options and limit the count to 3 templated options + your own colors"). **Owner:** Claude. **Final status:** Completed; the owner approved the three palettes on 2026-12-08. **Completed:** 2026-12-08 (branch `claude/project-thread-9i6p7n`).
 - **Objective:** Settings > Appearance and the planner brand palette offer three curated palettes (Rose "Blush and gold", Sage "Eucalyptus", Navy "Midnight", with new colours) plus your own colours; Champagne and Slate are retired without losing anyone's choice.
@@ -776,6 +776,6 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-075** (`notes.txt` line 509): sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it.
 - **REQ-006 and REQ-076** (`notes.txt` lines 489 to 495): "What I'd improve: 1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved. 2. Explain what the 40% lifetime discount actually applies to. 3. Add a short reassurance below the button: "No credit card required." 4. Consider adding a link to your Terms of Service and Privacy Policy. 5. Make sure the founding-member count is dynamically calculated and truthful."
 - **REQ-077** (project thread, 2026-12-05): "In the Wedding repo, when a vendor is marked Booked, create its standard tasks (deposit, final payment, confirm arrival time) dated back from the wedding date; when a lead is booked, apply the planner's default template. No AI."
-- **REQ-078** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
-- **REQ-080** (project chat, 2026-12-08): "the confetti only shows on half the screen if I mark many items as complete in quick succession, if things are hit in quick succession the confetti animation should stack and the item fading from the top should increase in speed to allow the user to press faster"
+- **REQ-078** (project chat, 2026-12-08): "the confetti only shows on half the screen if I mark many items as complete in quick succession, if things are hit in quick succession the confetti animation should stack and the item fading from the top should increase in speed to allow the user to press faster"
 - **REQ-079** (project chat, 2026-12-08): "choose more attractive color template options and limit the count to 3 templated options + your own colors"
+- **REQ-082** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
