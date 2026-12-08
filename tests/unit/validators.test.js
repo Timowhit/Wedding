@@ -10,6 +10,8 @@ import {
 import { extractInviteToken, validateInvite, validateWedding } from '../../src/validators/weddings.js';
 import { validateContract, validatePayment } from '../../src/validators/payments.js';
 import { validateScheduleItem } from '../../src/validators/schedule.js';
+import { validateAppointment } from '../../src/validators/appointments.js';
+import { validateCalendarEvent } from '../../src/validators/calendar.js';
 import { validateEmergencyInfo } from '../../src/validators/emergency.js';
 import {
     validateExpense,
@@ -300,6 +302,35 @@ describe('validateScheduleItem end times', () => {
     it('keeps same-day end times as before', () => {
         assert.equal(endError('15:00', '15:45'), undefined);
         assert.equal(endError('15:00', '15:00'), undefined);
+    });
+});
+
+describe('appointment and calendar event end times', () => {
+    const fields = (starts_at, ends_at) => ({ title: 'Rehearsal dinner', starts_on: '2027-06-11', starts_at, ends_at });
+    const endErrors = (starts_at, ends_at) => [
+        validateAppointment(fields(starts_at, ends_at)).errors.find((error) => error.field === 'ends_at')?.key,
+        validateCalendarEvent(fields(starts_at, ends_at)).errors.find((error) => error.field === 'ends_at')?.key
+    ];
+
+    it('an earlier end time is the next day: 10 PM to 12:30 AM is accepted (CLD-002)', () => {
+        assert.deepEqual(endErrors('22:00', '00:30'), [undefined, undefined]);
+        assert.deepEqual(endErrors('23:59', '00:00'), [undefined, undefined]);
+        assert.equal(validateAppointment(fields('22:00', '00:30')).data.endsAt, '00:30', 'kept as typed');
+    });
+
+    it('up to 12 hours after the start, and no further', () => {
+        assert.deepEqual(endErrors('19:00', '07:00'), [undefined, undefined]);
+        assert.deepEqual(endErrors('19:00', '07:01'), ['schedule.endTooLate', 'schedule.endTooLate']);
+        assert.deepEqual(endErrors('16:00', '15:00'), ['schedule.endTooLate', 'schedule.endTooLate']);
+    });
+
+    it('same-day end times and an end without a start work as before', () => {
+        assert.deepEqual(endErrors('14:30', '16:00'), [undefined, undefined]);
+        assert.deepEqual(endErrors('14:30', '14:30'), [undefined, undefined]);
+        assert.equal(
+            validateAppointment(fields('', '00:30')).errors.find((error) => error.field === 'starts_at')?.key,
+            'appointments.needStart'
+        );
     });
 });
 

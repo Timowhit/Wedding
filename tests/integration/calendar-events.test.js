@@ -71,6 +71,16 @@ describe('calendar events: added, edited and deleted from the calendar', { skip:
         assert.doesNotMatch(textOf((await zoe.get('/calendar?month=2027-03')).body), /Bridal fair/);
     });
 
+    it('a personal event can run past midnight (CLD-002)', async () => {
+        const late = event({ title: 'Late fair teardown', starts_at: '22:00', ends_at: '00:30' });
+        assert.equal((await ana.post('/calendar/events', late)).status, 302);
+        const saved = await one(
+            `SELECT to_char(starts_at, 'HH24:MI') AS starts, to_char(ends_at, 'HH24:MI') AS ends FROM calendar_events WHERE title = 'Late fair teardown';`
+        );
+        assert.deepEqual(saved, { starts: '22:00', ends: '00:30' });
+        await q(`DELETE FROM calendar_events WHERE title = 'Late fair teardown';`);
+    });
+
     it('an event added to a wedding becomes one of its appointments, logged in that wedding', async () => {
         const response = await ana.post(
             '/calendar/events',
