@@ -4599,6 +4599,40 @@ input[type='color'] {
     border-bottom: 0;
     font-weight: 700;
 }
+/* ---------- Business view ---------- */
+.business .card {
+    margin-bottom: var(--space-5);
+}
+
+.business__figures {
+    margin: 0 0 var(--space-3);
+}
+
+.business__figures dd {
+    margin: 0;
+}
+
+.business__table td .business__amount {
+    display: block;
+}
+
+.business__table td .progress {
+    width: 100%;
+    min-width: 3rem;
+}
+
+@media (max-width: 30rem) {
+    .business__table th,
+    .business__table td {
+        padding-inline: var(--space-2);
+    }
+}
+
+.business__reasons {
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-5);
+}
+
 /* Budget "what if" ------------------------------------------------------------------------------- */
 
 .budget__what-if {
