@@ -2,8 +2,9 @@
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.profile) }) }) %>
     <h3 class="card-title" id="profile-heading"><%= t('settings.profile') %></h3>
     <%- include('../partials/form-errors', { errors: profileForm.errors, id: 'profile-errors' }) %>
-    <form method="post" action="/settings/profile" class="form-stack">
+    <form method="post" action="/settings/profile" class="form-stack" data-autosave>
         <%- include('../partials/csrf-field') %>
+        <p class="hint" data-autosave-hint hidden><%= t('autosave.hint') %></p>
         <div class="field">
             <label for="display_name"><%= t('field.display_name') %></label>
             <input type="text" id="display_name" name="display_name" required maxlength="80" autocomplete="name"
@@ -18,7 +19,7 @@
             </select>
         </div>
         <p class="hint"><%= t('settings.signedInAs', { email: user.email }) %></p>
-        <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
+        <%- include('../partials/autosave-status', { buttonClass: 'btn-primary' }) %>
     </form>
     <%- include('../partials/resize-handle', { name: t(cardTitles.profile), width: cardWidths.profile }) %>
 </section>

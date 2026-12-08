@@ -237,14 +237,30 @@ const processWeddingDetails = async (req, res) => {
     res.redirect('/settings');
 };
 
+/**
+ * Whether the request is an auto-save from a settings form (public/js/autosave.js), which asks for
+ * JSON: `{ saved: true }`, or a 400 with `{ saved: false, errors: [message, ...] }`.
+ */
+const wantsJson = (req) => req.accepts(['html', 'json']) === 'json';
+
+/** The 400 answer to an auto-save whose values need fixing: the messages, translated. */
+const autosaveErrors = (req, res, errors) =>
+    res.status(400).json({ saved: false, errors: errors.map((error) => req.t(error.key, error.vars)) });
+
+/** Name and language. Auto-saves; a new language asks the page to load again in it. */
 const processProfile = async (req, res) => {
     const { values, data, errors } = validateProfile(req.body);
-    if (errors.length > 0) return renderSettings(req, res, { status: 400, forms: { profile: { values, errors } } });
+    if (errors.length > 0) {
+        if (wantsJson(req)) return autosaveErrors(req, res, errors);
+        return renderSettings(req, res, { status: 400, forms: { profile: { values, errors } } });
+    }
 
+    const previousLanguage = req.session.user.language;
     const updated = await updateProfile(req.session.user.id, data);
     if (!updated) throw new Error('Current user disappeared during update');
     req.session.user = toSessionUser(updated);
     req.session.language = updated.language;
+    if (wantsJson(req)) return res.json({ saved: true, reload: updated.language !== previousLanguage });
     setFlash(req, 'success', 'settings.profileSaved');
     res.redirect('/settings');
 };
@@ -274,10 +290,14 @@ const processReminders = async (req, res) => {
         frequency: user.reminderFrequency,
         kinds: user.reminderKinds
     });
-    if (errors.length > 0) return renderSettings(req, res, { status: 400, forms: { reminders: { values, errors } } });
+    if (errors.length > 0) {
+        if (wantsJson(req)) return autosaveErrors(req, res, errors);
+        return renderSettings(req, res, { status: 400, forms: { reminders: { values, errors } } });
+    }
     const updated = await setReminderPreferences(user.id, data);
     if (!updated) throw new Error('Current user disappeared during update');
     req.session.user = toSessionUser(updated);
+    if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', updated.reminder_emails ? 'settings.remindersOn' : 'settings.remindersOff');
     res.redirect('/settings');
 };
@@ -289,6 +309,7 @@ const processNotifications = async (req, res) => {
     const kinds = await setNotifyKinds(user.id, data.kinds);
     if (!kinds) throw new Error('Current user disappeared during update');
     req.session.user = { ...user, notifyKinds: kinds };
+    if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', 'notify.saved');
     res.redirect('/settings');
 };
@@ -343,17 +364,16 @@ const processVendorInvite = async (req, res, next) => {
  * wedding with its own colours or a planner's brand, the personal choice applies elsewhere).
  */
 const processAppearance = async (req, res) => {
-    const wantsJson = req.accepts(['html', 'json']) === 'json';
     const { values, data, errors } = validateAppearance(req.body);
     if (errors.length > 0) {
-        if (wantsJson) return res.status(400).json({ errors: errors.map((error) => req.t(error.key, error.vars)) });
+        if (wantsJson(req)) return autosaveErrors(req, res, errors);
         return renderSettings(req, res, { status: 400, forms: { appearance: { values, errors } } });
     }
 
     const updated = await updateAppearance(req.session.user.id, data);
     if (!updated) throw new Error('Current user disappeared during update');
     req.session.user = toSessionUser(updated);
-    if (wantsJson) {
+    if (wantsJson(req)) {
         const personal = resolveTheme({ user: req.session.user });
         const shown = resolveTheme({ user: req.session.user, wedding: req.wedding });
         return res.json({
@@ -528,13 +548,12 @@ const processSettingsLayout = async (req, res) => {
         available: availableCards(req, res),
         current: await findSettingsLayout(userId)
     });
-    const wantsJson = req.accepts(['html', 'json']) === 'json';
     if (errors.length > 0) {
-        if (wantsJson) return res.status(400).json({ saved: false });
+        if (wantsJson(req)) return res.status(400).json({ saved: false });
         return renderSettings(req, res, { status: 400, forms: { layout: { values, errors } } });
     }
     await updateSettingsLayout(userId, data);
-    if (wantsJson) return res.json({ saved: true });
+    if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', 'settingsLayout.saved');
     res.redirect('/settings');
 };

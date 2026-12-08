@@ -66,6 +66,7 @@
                 </li>
             <% }); %>
         </ul>
+        <%- include('partials/plan-compare', { comparison, plans, trialDays }) %>
         <% if (subscribed) { %><p class="hint"><%= t('billing.changePlanHint') %></p><% } %>
         <p class="hint"><%= t('billing.readOnlyHint') %></p>
     </section>

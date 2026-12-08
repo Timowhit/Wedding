@@ -22,7 +22,7 @@
                     <span class="role role--<%= member.role %>"><%= t(`role.${member.role}`) %></span>
                 <% } else { %>
                     <div class="item-actions">
-                        <form method="post" action="/settings/members/<%= member.user_id %>/role" class="inline-form">
+                        <form method="post" action="/settings/members/<%= member.user_id %>/role" class="inline-form" data-confirm="<%= t('confirm.changeRole', { name: label }) %>">
                             <%- include('../partials/csrf-field') %>
                             <label class="visually-hidden" for="role-<%= member.user_id %>"><%= t('settings.roleFor', { name: label }) %></label>
                             <select id="role-<%= member.user_id %>" name="role">

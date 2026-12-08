@@ -6,18 +6,18 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 
 ## 2. Components and files
 
-| Concern              | Where                                                                                                                                                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Views                | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/`                                                   |
-| View helpers         | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`                                                                                                                             |
-| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js`, `public/js/date-picker.js` (date and time pickers), `public/js/nav-shortcuts.js` (menu shortcut keys) |
-| Styles               | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                                                                                                                                            |
-| Themes               | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`)                                                            |
-| Navigation           | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation`                         |
-| Settings arrangement | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`) |
-| Venue layout         | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js`                                                              |
-| Translations         | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js`                                                                                                               |
-| SEO and legal        | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs`                                                                                 |
+| Concern              | Where                                                                                                                                                                                                                                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Views                | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/`                                                                                                        |
+| View helpers         | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`                                                                                                                                                                                  |
+| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners, notices, scroll keeping), `public/js/scroll-keep.js`, `public/js/palette.js`, `public/js/date-picker.js` (date and time pickers), `public/js/nav-shortcuts.js` (menu shortcut keys) |
+| Styles               | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                                                                                                                                                                                                 |
+| Themes               | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`)                                                                                                                 |
+| Navigation           | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation`                                                                              |
+| Settings arrangement | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`)                                                      |
+| Venue layout         | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js`                                                                                                                   |
+| Translations         | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js`                                                                                                                                                                    |
+| SEO and legal        | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs`                                                                                                                                      |
 
 ## 3. Current implementation and rules
 
@@ -30,6 +30,8 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 - Close every `<form>` and `<details>` in the template that opens it (only `add-panel-start`/`add-panel-end` split one) and never put a form inside a form: the browser silently nests what follows, so a later form posts to the wrong place and content after a folded `<details>` disappears (QA-007). `tests/unit/views-markup.test.js` checks every template.
 - Hide controls a viewer cannot use (`canEdit`, `isOwner`), but the route guards are what enforce access.
 - Banners go in `.page-banners` after the header, never inside it.
+- Notices (`partials/flash`) float at the bottom of the screen when scripts run (`@media (scripting: enabled)`), so they never move the page; without scripts they stay in the page, because only `app.js` can close them. Success and info fade; errors stay until closed.
+- After a form posts and the server redirects back to the same page, `app.js` restores the scroll position (`public/js/scroll-keep.js`, `sessionStorage`, 30 seconds), except when the page shows form errors or opens at a `#anchor`. A form handled with `fetch` must call `preventDefault()` before the document `submit` listeners run. Without scripts the page opens at the top.
 
 ### Date and time fields
 
@@ -52,6 +54,24 @@ Signed-in pages show the menu as a side header on wide screens (`.site-header--s
 Cards are partials in `views/settings/` grouped into `SETTINGS_SECTIONS` (`constants.js`; section and card ids are stored in people's arrangements, so never rename one; a card's title key is in `SETTINGS_CARD_TITLES`). Sections are `<details>` that start folded, except one holding a form error. Each person's arrangement is `users.settings_layout` (cleaned by `normaliseSettingsLayout`, laid out by `buildSettingsLayout` with only the cards `availableCards` allows); it is not in `PUBLIC_COLUMNS`. Drag handles (cards any direction, sections up and down) and each card's resize grip only fill in and send the arrange form, which works without JavaScript.
 
 Cards sit on a 12-column grid. Each card's width (`data-width`, from `settingsCardWidths`) is the person's choice in `settings_layout.widths` (whole columns from `SETTINGS_LAYOUT_LIMITS.minWidth` to `columns`), else 12 for the wide cards and 4 for the rest; the arrange form's "usual width" clears a choice, and a missing width field keeps it. The section's card list is a CSS size container: narrower than 52rem, cards under 6 columns show at 6; narrower than 30rem (phones), every card takes the whole row and the grip is hidden. While dragging, the item floats under the pointer and a dashed placeholder marks where it will land (that place is what is saved); while resizing, the card follows the pointer, taking as many columns as it needs, and settles on the nearest column on release. The grip is a `role="slider"` (arrows, Page Up/Down, Home/End). Sliding and settling use the Web Animations API and are skipped under `prefers-reduced-motion`; inline sizes are set through `element.style`, which the CSP allows (it blocks only `style=""` in markup).
+
+### Auto-saving settings
+
+Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
+
+| Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                        |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile (name, language), reminder emails, email notifications, appearance, Menu page | Wedding details (shared with every member; the date drives reminders, payments due and day-of), business name and brand (shown to clients and on invoices), password |
+| Settings page arrangement (drag and drop, as before)                                  | Invites, share links and handover (sharing); member roles (confirmation) and removal (confirmation); delete or leave a wedding, become a planner (confirmation)      |
+| —                                                                                     | Menu page: removing a group (`data-autosave-hold`: the form waits for Save); resetting the menu or the Settings page (confirmation)                                  |
+
+A new setting goes in the explicit column unless it affects only its own person. How it works:
+
+- The form carries `data-autosave` and ends with `partials/autosave-status` (a `role="status"` line and a Save button marked `data-autosave-submit`). Without JavaScript the button is the normal Save and the controller redirects with a notice, as everywhere.
+- `public/js/autosave.js` holds the timing rules (no DOM, unit-tested): 800 ms after typing stops, 300 ms after a choice, one request at a time (a change made meanwhile is sent after the answer, so an older save can never land last), nothing sent while the form is invalid or held. `app.js` wires it to forms, posts with `Accept: application/json` and `keepalive`, sends a waiting change when the page is left, and warns before leaving a change that failed.
+- The controller answers `{ saved: true }` (profile adds `reload: true` after a language change, and the page reloads in it), or 400 `{ saved: false, errors: [translated message, ...] }`. A redirect or HTML answer (expired session) counts as a failure.
+- States shown: saving, saved (with a tick), refused (the server's messages), failed (connection), invalid, held. On the last four the Save button reappears and posts the form normally, so the server's usual error page, sign-in redirect or flash takes over.
+- CSRF, the route guards and the validators are unchanged: auto-save is the same POST with a different `Accept` header.
 
 ### Themes
 
@@ -106,13 +126,13 @@ Authorization (`needs` rules and view flags mirror route guards), offline (`asse
 
 ## 7. Failure scenarios
 
-- JavaScript blocked or failing: every form and menu still works (auto-submit selects show buttons; `#site-nav` opens with `:target`).
+- JavaScript blocked or failing: every form and menu still works (auto-submit selects show buttons; auto-saving settings keep their Save button; `#site-nav` opens with `:target`).
 - Unknown stored palette, nav or settings value: normalisers drop it and fall back to defaults.
 - Missing translation in production: `translate` falls back to English, then the key (tests prevent this shipping).
 
 ## 8. Tests and verification
 
-`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/unit/views-markup.test.js` (forms and folding sections closed, no nested forms), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`. Manual: README checklist.
+`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/unit/views-markup.test.js` (forms and folding sections closed, no nested forms), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`, `tests/integration/settings-autosave.test.js` and `tests/unit/autosave.test.js` (auto-save). Manual: README checklist.
 
 ## 9. Related documentation
 

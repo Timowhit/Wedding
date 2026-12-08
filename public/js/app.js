@@ -2,9 +2,11 @@
  * Progressive enhancement only. Every feature works without JavaScript: forms post normally
  * and the server renders the result. This file adds conveniences on top:
  * - success and info notices fade after a few seconds; every notice gets a close button
- * - Settings > Appearance previews every change and saves it with fetch
+ * - settings forms marked [data-autosave] save themselves (public/js/autosave.js); Appearance
+ *   also previews every change
  * - selects marked [data-autosubmit] submit their form on change (their button is then hidden)
  * - forms marked [data-confirm] ask for confirmation before submitting
+ * - after a form posts, the page that comes back keeps its scroll position (public/js/scroll-keep.js)
  * - buttons marked [data-copy] copy the value of the input they name
  * - the mobile navigation toggle
  * - menu shortcuts: "g" then the key a person chose for a page in Settings > Menu
@@ -69,20 +71,105 @@
         element.hidden = false;
     });
 
-    // Settings > Appearance: every change shows at once and saves itself. The custom colours'
-    // stylesheet comes from the server (/css/custom/<key>.css), so the colour rules live in one
-    // place. A new stylesheet replaces the old one only once it has loaded, so nothing flickers.
+    // Settings forms marked [data-autosave] save themselves as people change them (the rules on
+    // timing and order are in autosave.js). Which settings may do this, and which keep an explicit
+    // Save, is listed in docs/architecture/frontend-and-accessibility.md ("Auto-saving settings").
+    // The status line says what happened; after a failure, an invalid field or a "held" choice the
+    // Save button comes back and posts the form the usual way, so nothing depends on this script.
+    const TYPING_DELAY_MS = 800;
+    const CHOICE_DELAY_MS = 300;
+    const autosaveForms = [];
+    if (window.FPAutosave && window.fetch && window.URLSearchParams) {
+        document.querySelectorAll('form[data-autosave]').forEach(function (form) {
+            const status = form.querySelector('[data-save-status]');
+            const submit = form.querySelector('[data-autosave-submit]');
+            const hint = form.querySelector('[data-autosave-hint]');
+            const holds = form.querySelectorAll('[data-autosave-hold]');
+            let manual = false; // Save posts the form normally (after a failure, or for a held choice)
+            if (submit) submit.hidden = true;
+            if (hint) hint.hidden = false;
+            const setStatus = function (key, extra) {
+                if (!status) return;
+                const text = status.getAttribute('data-' + key) || '';
+                status.textContent = extra ? text + ' ' + extra : text;
+            };
+            const saver = window.FPAutosave.createAutosave({
+                send: function () {
+                    return fetch(form.action, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        // keepalive lets a save started while leaving the page finish.
+                        keepalive: true,
+                        headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams(new FormData(form))
+                    }).then(function (response) {
+                        // A signed-out session redirects to the sign-in page (HTML): a failure.
+                        return response.json().then(function (body) {
+                            return { ok: response.ok && body.saved !== false, body: body };
+                        });
+                    });
+                },
+                isValid: function () {
+                    return form.checkValidity();
+                },
+                isHeld: function () {
+                    return Array.prototype.some.call(holds, function (input) {
+                        return input.checked;
+                    });
+                },
+                onState: function (state, result) {
+                    const body = (result && result.body) || {};
+                    manual = state === 'failed' || state === 'invalid' || state === 'held';
+                    if (submit) submit.hidden = !manual;
+                    // Refused (a 400 naming what to fix) reads differently from a lost connection.
+                    const refused = state === 'failed' && Array.isArray(body.errors) && body.errors.length > 0;
+                    form.setAttribute('data-autosave-state', state);
+                    setStatus(refused ? 'refused' : state, refused ? body.errors.join(' ') : '');
+                    if (state === 'saved') form.dispatchEvent(new CustomEvent('autosave:saved', { detail: body }));
+                    // A new language needs the page drawn again in it.
+                    if (state === 'saved' && body.reload === true) window.location.reload();
+                }
+            });
+            const typing = function (target) {
+                return target.matches('input[type="text"], input[type="number"], input[type="email"], textarea');
+            };
+            form.addEventListener('input', function (event) {
+                saver.schedule(typing(event.target) ? TYPING_DELAY_MS : CHOICE_DELAY_MS);
+            });
+            form.addEventListener('change', function () {
+                saver.schedule(CHOICE_DELAY_MS);
+            });
+            form.addEventListener('submit', function (event) {
+                if (manual) return; // the usual post: the server shows the result or the mistakes
+                event.preventDefault();
+                saver.flush();
+            });
+            autosaveForms.push(saver);
+        });
+        // Leaving with a change still waiting sends it now; leaving with one that did not save warns.
+        window.addEventListener('beforeunload', function (event) {
+            let lost = false;
+            autosaveForms.forEach(function (saver) {
+                if (saver.isWaiting()) saver.flush();
+                else if (saver.hasUnsaved()) lost = true;
+            });
+            if (lost) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+    }
+
+    // Settings > Appearance: every change shows at once (and saves itself, as above). The custom
+    // colours' stylesheet comes from the server (/css/custom/<key>.css), so the colour rules live in
+    // one place. A new stylesheet replaces the old one only once it has loaded, so nothing flickers.
     const appearance = document.querySelector('form[data-live-appearance]');
-    if (appearance && window.fetch && window.URLSearchParams) {
+    if (appearance) {
         const html = document.documentElement;
-        const status = appearance.querySelector('[data-save-status]');
         // Inside a wedding with its own colours or a planner's brand, the choice applies elsewhere.
         const previewHere = appearance.getAttribute('data-theme-source') === 'personal';
         const PREVIEW_DELAY_MS = 150;
-        const SAVE_DELAY_MS = 600;
         let previewTimer = null;
-        let saveTimer = null;
-        let saveCount = 0;
 
         const colorsKey = function (form) {
             const hex = function (name) {
@@ -91,9 +178,6 @@
                     .toLowerCase();
             };
             return [hex('primary'), hex('secondary'), hex('accent'), form.get('background')].join('-');
-        };
-        const setStatus = function (key, text) {
-            if (status) status.textContent = text || status.getAttribute(key) || '';
         };
         const useCustomSheet = function (href, done) {
             const current = document.querySelector('link[data-custom-theme]');
@@ -130,38 +214,12 @@
                 apply();
             }
         };
-        const save = function () {
-            const attempt = ++saveCount;
-            setStatus('data-saving');
-            fetch(appearance.action, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams(new FormData(appearance))
-            })
-                .then(function (response) {
-                    return response.json().then(function (body) {
-                        if (attempt !== saveCount) return; // a newer change is on its way
-                        if (response.ok) setStatus('data-saved');
-                        else setStatus('data-failed', (body.errors || []).join(' '));
-                    });
-                })
-                .catch(function () {
-                    if (attempt === saveCount) setStatus('data-failed');
-                });
-        };
         const changed = function () {
             clearTimeout(previewTimer);
-            clearTimeout(saveTimer);
             previewTimer = setTimeout(preview, PREVIEW_DELAY_MS);
-            saveTimer = setTimeout(save, SAVE_DELAY_MS);
         };
         appearance.addEventListener('input', changed);
         appearance.addEventListener('change', changed);
-        appearance.addEventListener('submit', function (event) {
-            event.preventDefault();
-            changed();
-        });
     }
 
     // Dropdowns (navigation groups, the wedding menu, the task badge): <details> elements that
@@ -372,6 +430,67 @@
         const message = event.target.getAttribute('data-confirm');
         if (message && !window.confirm(message)) event.preventDefault();
     });
+
+    // Keep the scroll position: saving or ticking something off reloads the page (post/redirect/
+    // get), which would open it at the top. Note where the page was when a form posts, and go back
+    // there when the same page comes back (helpers in public/js/scroll-keep.js). Registered after
+    // the confirm handler, so a cancelled confirmation is not noted. Without JavaScript the page
+    // opens at the top, as before.
+    const scrollKeep = window.FPScrollKeep;
+    let scrollStorage = null;
+    try {
+        scrollStorage = window.sessionStorage; // reading it throws where storage is blocked
+    } catch {
+        scrollStorage = null;
+    }
+    if (scrollKeep && scrollStorage) {
+        const storage = scrollStorage;
+        let saved = null;
+        try {
+            saved = storage.getItem(scrollKeep.STORAGE_KEY);
+            storage.removeItem(scrollKeep.STORAGE_KEY);
+        } catch {
+            saved = null;
+        }
+        const target = scrollKeep.restoreTo(saved, {
+            path: location.pathname,
+            now: Date.now(),
+            hasHash: location.hash.length > 1,
+            hasErrors: Boolean(document.querySelector('.form-errors, [aria-invalid="true"]'))
+        });
+        if (target !== null) {
+            const jump = function () {
+                window.scrollTo({ top: target, left: 0, behavior: 'instant' });
+            };
+            jump();
+            // Late images and fonts can make a short page longer; try once more on load unless
+            // the person has already moved.
+            let moved = false;
+            const noteMove = function () {
+                moved = true;
+            };
+            ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
+                window.addEventListener(type, noteMove, { once: true, passive: true });
+            });
+            window.addEventListener('load', function () {
+                if (!moved) jump();
+            });
+        }
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (event.defaultPrevented || form.method !== 'post') return;
+            const target = form.getAttribute('target');
+            if (target && target !== '_self') return;
+            try {
+                storage.setItem(
+                    scrollKeep.STORAGE_KEY,
+                    scrollKeep.noteFor(location.pathname, window.scrollY, Date.now())
+                );
+            } catch {
+                // Storage full or blocked: the page simply opens at the top.
+            }
+        });
+    }
 
     document.querySelectorAll('button[data-copy]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('data-copy'));

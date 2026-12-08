@@ -488,6 +488,65 @@ const NAV_GROUPS = [
     }
 ];
 
+/**
+ * What each plan includes, as shown on the landing page and /billing (`billing.compare.*` keys).
+ * A row with `feature` is included only in the plans PLAN_FEATURES gives that feature, so the list
+ * follows the real gate; a row with `comingSoon` names plans it will be part of once it is built
+ * (CLD-018); any other row is in every plan. `vars` fill the row's wording from the real limits.
+ */
+const PLAN_COMPARISON = Object.freeze([
+    Object.freeze({
+        group: 'planning',
+        rows: Object.freeze([
+            Object.freeze({ key: 'weddings' }),
+            Object.freeze({ key: 'budget' }),
+            Object.freeze({ key: 'vendors' }),
+            Object.freeze({ key: 'guests' }),
+            Object.freeze({ key: 'seating' }),
+            Object.freeze({ key: 'timeline' }),
+            Object.freeze({ key: 'dayOf' }),
+            Object.freeze({ key: 'website' }),
+            Object.freeze({ key: 'style' }),
+            Object.freeze({
+                key: 'files',
+                vars: Object.freeze({ fileMb: MAX_FILE_MB, weddingMb: MAX_WEDDING_FILES_MB })
+            })
+        ])
+    }),
+    Object.freeze({
+        group: 'clients',
+        rows: Object.freeze([
+            Object.freeze({ key: 'couples' }),
+            Object.freeze({ key: 'assistants' }),
+            Object.freeze({ key: 'vendorPages' }),
+            Object.freeze({ key: 'decisions' }),
+            Object.freeze({ key: 'reminders' }),
+            Object.freeze({ key: 'activity' })
+        ])
+    }),
+    Object.freeze({
+        group: 'business',
+        rows: Object.freeze([
+            Object.freeze({ key: 'dashboard' }),
+            Object.freeze({ key: 'calendar' }),
+            Object.freeze({ key: 'time' }),
+            Object.freeze({ key: 'invoices' }),
+            Object.freeze({ key: 'library' }),
+            Object.freeze({ key: 'leads', feature: 'leads' }),
+            Object.freeze({ key: 'inquiryForm', feature: 'leads' }),
+            Object.freeze({ key: 'businessView', feature: 'business' })
+        ])
+    }),
+    Object.freeze({
+        group: 'team',
+        rows: Object.freeze([
+            Object.freeze({ key: 'teamAccounts', comingSoon: Object.freeze(['agency']) }),
+            Object.freeze({ key: 'sharedWeddings', comingSoon: Object.freeze(['agency']) }),
+            Object.freeze({ key: 'workload', comingSoon: Object.freeze(['agency']) })
+        ])
+    })
+]);
+
 export {
     INQUIRY_DAILY_LIMIT,
     ACTIVITY_SECTIONS,
@@ -512,6 +571,7 @@ export {
     PLAN_PRICES_USD,
     TRIAL_DAYS,
     PLAN_FEATURES,
+    PLAN_COMPARISON,
     WRITABLE_SUBSCRIPTION_STATUSES,
     ENDED_SUBSCRIPTION_STATUSES,
     PALETTES,

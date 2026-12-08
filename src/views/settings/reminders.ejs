@@ -2,8 +2,9 @@
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.reminders) }) }) %>
     <h3 class="card-title" id="reminders-heading"><%= t('settings.reminders') %></h3>
     <%- include('../partials/form-errors', { errors: remindersForm.errors, id: 'reminders-errors' }) %>
-    <form method="post" action="/settings/reminders" class="form-stack">
+    <form method="post" action="/settings/reminders" class="form-stack" data-autosave>
         <%- include('../partials/csrf-field') %>
+        <p class="hint" data-autosave-hint hidden><%= t('autosave.hint') %></p>
         <label class="choice">
             <input type="checkbox" name="reminder_emails" value="on" aria-describedby="reminders-hint" <%= remindersForm.values.on ? 'checked' : '' %>>
             <%= t('settings.remindersLabel') %>
@@ -34,7 +35,7 @@
                 </label>
             <% }); %>
         </fieldset>
-        <button type="submit" class="btn btn-secondary"><%= t('action.save') %></button>
+        <%- include('../partials/autosave-status') %>
     </form>
     <%- include('../partials/resize-handle', { name: t(cardTitles.reminders), width: cardWidths.reminders }) %>
 </section>
