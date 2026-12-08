@@ -90,13 +90,30 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.deepEqual(groupLinks(html, 'Pinned'), ['/budget']);
         assert.deepEqual(groupLinks(html, 'Plan').slice(0, 2), ['/vendors', '/']);
         assert.deepEqual(groupLinks(html, 'Money'), null, 'money is empty once budget is pinned and vendors moved');
-        assert.match(html, /<a href="\/checklist" data-nav-key="c">To do<\/a>/);
+        assert.match(html, /<a href="\/checklist">To do<\/a>/);
+        assert.match(html, /data-nav-shortcuts="\{&#34;c&#34;:&#34;\/checklist&#34;\}"/);
         assert.doesNotMatch(html, /href="\/gifts"/);
         assert.match((await couple.get('/gifts')).body, /href="\/gifts" aria-current="page"/, 'shown while on it');
 
         const form = (await couple.get('/settings/navigation')).body;
         assert.match(form, /name="label_checklist" value="To do"/);
         assert.match(form, /id="nav-show-gifts" name="show_gifts"(?![^>]*checked)/);
+    });
+
+    it('a page hidden from the menu keeps its shortcut', async () => {
+        const saved = await couple.post('/settings/navigation', {
+            ...defaultForm(),
+            show_gifts: null,
+            key_gifts: 'F',
+            key_guests: 'l'
+        });
+        assert.equal(saved.status, 302);
+        const html = (await couple.get('/budget')).body;
+        assert.doesNotMatch(html, /href="\/gifts"/, 'not in the menu');
+        const shortcuts = /data-nav-shortcuts="([^"]*)"/.exec(html);
+        assert.ok(shortcuts, 'the header lists the shortcuts');
+        assert.deepEqual(JSON.parse(shortcuts[1].replaceAll('&#34;', '"')), { l: '/guests', f: '/gifts' });
+        assert.match(html, /<script src="\/js\/nav-shortcuts\.js\?v=[0-9a-f]+" defer><\/script>/);
     });
 
     it('a mistake shows the form again with what was typed, and saves nothing', async () => {
@@ -138,6 +155,11 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
             [weddingId, vendor.rows[0].id]
         );
         await flo.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        // Shortcuts saved for the person's own menu do nothing in a vendor's fixed one.
+        await app.pool.query(
+            `UPDATE users SET nav_prefs = '{"keys": {"budget": "b", "schedule": "s"}}' WHERE email = 'flo@example.com';`
+        );
+        assert.doesNotMatch((await flo.get('/')).body, /data-nav-shortcuts/);
 
         const page = await flo.get('/settings/navigation');
         assert.equal(page.status, 200);

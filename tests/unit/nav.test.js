@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNav, navContext, navFormRows, navItemsFor } from '../../src/utils/nav.js';
+import { buildNav, navContext, navFormRows, navItemsFor, navShortcuts } from '../../src/utils/nav.js';
 import {
     NAV_LIMITS,
     addNavGroup,
@@ -21,6 +21,25 @@ const couple = {
 };
 const planner = { hasWedding: true, isPlanner: true, isPlannerWedding: true, canViewInvoices: true, inspiration: true };
 const ids = (group) => group.items.map((item) => item.id);
+
+describe('menu shortcuts: every page the person gave a key and can open', () => {
+    it('keeps the shortcut of a page hidden from the menu', () => {
+        const prefs = { keys: { guests: 'l', vendors: 'v' }, hidden: ['vendors'] };
+        assert.deepEqual(navShortcuts({ prefs, context: couple }), { l: '/guests', v: '/vendors' });
+        assert.equal(
+            buildNav({ prefs, context: couple, currentPath: '/' }).some((group) => ids(group).includes('vendors')),
+            false,
+            'the page itself stays off the menu'
+        );
+    });
+
+    it('leaves out pages the person cannot open, and stored keys that are not usable', () => {
+        const prefs = { keys: { leads: 'l', budget: 'b', guests: 'g', checklist: '!!' } };
+        assert.deepEqual(navShortcuts({ prefs, context: couple }), { b: '/budget' });
+        assert.deepEqual(navShortcuts({ prefs, context: planner }), { l: '/leads', b: '/budget' });
+        assert.deepEqual(navShortcuts({ prefs: null, context: couple }), {});
+    });
+});
 
 describe("the menu: built from the defaults and the person's choices", () => {
     it('without choices it lists the default groups and pages the person can open', () => {
