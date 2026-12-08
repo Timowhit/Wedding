@@ -2254,6 +2254,20 @@ input[type='color'] {
     display: none;
 }
 
+/* Auto-saving settings forms (app.js sets data-autosave-state): a quiet tick once saved, and a
+   failure in the danger colour, never by colour alone (the words say what happened). */
+[data-autosave-state='saved'] .live-status::before {
+    content: '✓ ';
+    content: '✓ ' / ''; /* decorative: the words already say it */
+    color: var(--success);
+}
+
+[data-autosave-state='failed'] .live-status,
+[data-autosave-state='invalid'] .live-status {
+    color: var(--danger);
+    font-weight: 600;
+}
+
 /* ---------- Wedding colours ---------- */
 .swatch-list {
     display: grid;

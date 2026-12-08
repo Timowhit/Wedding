@@ -3,7 +3,7 @@
     <h3 class="card-title" id="appearance-heading"><%= t('settings.appearance') %></h3>
     <p class="hint"><a href="/templates"><%= t('templates.manage') %></a></p>
     <%- include('../partials/form-errors', { errors: appearanceForm.errors, id: 'appearance-errors' }) %>
-    <form method="post" action="/settings/appearance" class="form-stack" data-live-appearance data-theme-source="<%= themeSource %>">
+    <form method="post" action="/settings/appearance" class="form-stack" data-autosave data-live-appearance data-theme-source="<%= themeSource %>">
         <%- include('../partials/csrf-field') %>
         <p class="hint" data-show-with-js hidden><%= t('settings.liveHint') %></p>
         <fieldset class="choice-group">
@@ -48,7 +48,6 @@
         <% } else if (themeSource === 'wedding') { %>
             <p class="hint"><%= t('settings.weddingColorsInUse') %></p>
         <% } %>
-        <p class="hint live-status" data-save-status role="status" data-saving="<%= t('settings.liveSaving') %>" data-saved="<%= t('settings.liveSaved') %>" data-failed="<%= t('settings.liveFailed') %>"></p>
-        <button type="submit" class="btn btn-primary" data-hide-with-js><%= t('action.save') %></button>
+        <%- include('../partials/autosave-status', { buttonClass: 'btn-primary' }) %>
     </form>
 </section>

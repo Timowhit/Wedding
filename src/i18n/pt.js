@@ -1545,7 +1545,17 @@ export default {
     'settings.liveHint': 'As alterações aparecem na hora e são salvas sozinhas.',
     'settings.liveSaving': 'Salvando…',
     'settings.liveSaved': 'Salvo.',
-    'settings.liveFailed': 'Não foi possível salvar. Verifique sua conexão e tente novamente.',
+    'autosave.hint': 'As alterações aqui são salvas sozinhas.',
+    'autosave.failed':
+        'Não foi possível salvar. Verifique sua conexão e toque em Salvar alterações para tentar de novo.',
+    'autosave.refused': 'Não salvo:',
+    'autosave.invalid': 'Ainda não salvo: um campo precisa ser corrigido. Toque em Salvar alterações para ver qual.',
+    'autosave.held': 'Esta alteração precisa que você toque em Salvar alterações.',
+    'navSettings.autosaveHint':
+        'As alterações aqui são salvas sozinhas. Remover um grupo espera você tocar em Salvar alterações.',
+    'navSettings.savedLive': 'Salvo. O menu mostra suas alterações na próxima página que você abrir.',
+    'navSettings.removeHeld': 'Remover um grupo não é salvo sozinho. Toque em Salvar alterações para removê-lo.',
+    'confirm.changeRole': 'Mudar o que {name} pode ver e fazer neste casamento?',
     'settings.weddingColorsInUse':
         'Este casamento usa as próprias cores (veja Cores do casamento). Sua escolha vale nos seus outros casamentos.',
     'nav.colors': 'Cores',

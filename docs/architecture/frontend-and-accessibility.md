@@ -53,6 +53,24 @@ Signed-in pages show the menu as a side header on wide screens (`.site-header--s
 
 Cards are partials in `views/settings/` grouped into `SETTINGS_SECTIONS` (`constants.js`; section and card ids are stored in people's arrangements, so never rename one; a card's title key is in `SETTINGS_CARD_TITLES`). Sections are `<details>` that start folded, except one holding a form error. Each person's arrangement is `users.settings_layout` (cleaned by `normaliseSettingsLayout`, laid out by `buildSettingsLayout` with only the cards `availableCards` allows); it is not in `PUBLIC_COLUMNS`. Drag handles (cards any direction, sections up and down) only fill in and send the arrange form, which works without JavaScript.
 
+### Auto-saving settings
+
+Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
+
+| Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                        |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile (name, language), reminder emails, email notifications, appearance, Menu page | Wedding details (shared with every member; the date drives reminders, payments due and day-of), business name and brand (shown to clients and on invoices), password |
+| Settings page arrangement (drag and drop, as before)                                  | Invites, share links and handover (sharing); member roles (confirmation) and removal (confirmation); delete or leave a wedding, become a planner (confirmation)      |
+| —                                                                                     | Menu page: removing a group (`data-autosave-hold`: the form waits for Save); resetting the menu or the Settings page (confirmation)                                  |
+
+A new setting goes in the explicit column unless it affects only its own person. How it works:
+
+- The form carries `data-autosave` and ends with `partials/autosave-status` (a `role="status"` line and a Save button marked `data-autosave-submit`). Without JavaScript the button is the normal Save and the controller redirects with a notice, as everywhere.
+- `public/js/autosave.js` holds the timing rules (no DOM, unit-tested): 800 ms after typing stops, 300 ms after a choice, one request at a time (a change made meanwhile is sent after the answer, so an older save can never land last), nothing sent while the form is invalid or held. `app.js` wires it to forms, posts with `Accept: application/json` and `keepalive`, sends a waiting change when the page is left, and warns before leaving a change that failed.
+- The controller answers `{ saved: true }` (profile adds `reload: true` after a language change, and the page reloads in it), or 400 `{ saved: false, errors: [translated message, ...] }`. A redirect or HTML answer (expired session) counts as a failure.
+- States shown: saving, saved (with a tick), refused (the server's messages), failed (connection), invalid, held. On the last four the Save button reappears and posts the form normally, so the server's usual error page, sign-in redirect or flash takes over.
+- CSRF, the route guards and the validators are unchanged: auto-save is the same POST with a different `Accept` header.
+
 ### Themes
 
 - Page palette comes from `resolveTheme({ user, wedding })`: inside a wedding whose colours are applied to the app, those; inside a planner wedding whose owner set a brand palette, that palette; otherwise the person's own palette or colours. Light/dark/automatic is always personal. Retired palette names (`RETIRED_PALETTES`: Champagne → Rose, Slate → Navy, retired 2026-12-08 by migration 049) fold to their successor through `foldPalette()`; other unknown stored values fall back to Rose and automatic.
@@ -106,13 +124,13 @@ Authorization (`needs` rules and view flags mirror route guards), offline (`asse
 
 ## 7. Failure scenarios
 
-- JavaScript blocked or failing: every form and menu still works (auto-submit selects show buttons; `#site-nav` opens with `:target`).
+- JavaScript blocked or failing: every form and menu still works (auto-submit selects show buttons; auto-saving settings keep their Save button; `#site-nav` opens with `:target`).
 - Unknown stored palette, nav or settings value: normalisers drop it and fall back to defaults.
 - Missing translation in production: `translate` falls back to English, then the key (tests prevent this shipping).
 
 ## 8. Tests and verification
 
-`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/unit/views-markup.test.js` (forms and folding sections closed, no nested forms), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`. Manual: README checklist.
+`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/unit/views-markup.test.js` (forms and folding sections closed, no nested forms), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`, `tests/integration/settings-autosave.test.js` and `tests/unit/autosave.test.js` (auto-save). Manual: README checklist.
 
 ## 9. Related documentation
 
