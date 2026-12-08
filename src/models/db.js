@@ -103,4 +103,4 @@ const PG_ERRORS = Object.freeze({ UNIQUE_VIOLATION: '23505', FOREIGN_KEY_VIOLATI
 const db = { query };
 
 // `pool` is exported for the session store and the migration runner, which need the real Pool.
-export { db as default, pool, withTransaction, testConnection, PG_ERRORS };
+export { db as default, pool, withTransaction, testConnection, buildSslOptions, PG_ERRORS };
