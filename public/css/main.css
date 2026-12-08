@@ -3407,11 +3407,38 @@ input[type='color'] {
     height: 0.8rem;
     border-radius: 2px;
     opacity: 0;
-    animation: confetti-fall 1.6s ease-in var(--delay) forwards;
+    animation: confetti-fall 1.6s ease-in calc(var(--delay) + var(--burst-delay, 0s)) forwards;
 }
 
-.celebrate:not(.celebrate--milestone) .celebrate__confetti span:nth-child(n + 10) {
-    display: none; /* a small burst for every task, the full one for milestones */
+.celebrate:not(.celebrate--milestone) .celebrate__confetti span:nth-child(even) {
+    display: none; /* a small burst for every task, spread over the whole width; the full one for milestones */
+}
+
+/* Quick successive ticks stack bursts (one per tick, partials/celebrate.ejs). Each extra burst is
+   mirrored or shifted and a little later, so they fill the screen instead of overlapping. */
+.celebrate__confetti {
+    position: absolute;
+    inset: 0;
+}
+
+.celebrate__confetti:nth-child(2) {
+    --burst-delay: 0.12s;
+    transform: scaleX(-1);
+}
+
+.celebrate__confetti:nth-child(3) {
+    --burst-delay: 0.24s;
+    transform: translateX(3vw);
+}
+
+.celebrate__confetti:nth-child(4) {
+    --burst-delay: 0.36s;
+    transform: scaleX(-1) translateX(3vw);
+}
+
+.celebrate__confetti:nth-child(5) {
+    --burst-delay: 0.48s;
+    transform: translateX(-3vw);
 }
 
 .celebrate__confetti span:nth-child(1) {
@@ -3565,7 +3592,7 @@ input[type='color'] {
     }
     100% {
         opacity: 0;
-        transform: translate(var(--drift), 70vh) rotate(var(--spin));
+        transform: translate(var(--drift), 100vh) rotate(var(--spin));
     }
 }
 
