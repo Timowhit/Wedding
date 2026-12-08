@@ -6,17 +6,17 @@ Where every money figure in the app comes from: vendor contracts and payments, t
 
 ## 2. Components and files
 
-| Concern                           | Where                                                                                                                                                                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Vendor and budget figures         | `src/models/payments.js`: `vendorMoneySql`, `findVendorMoney`, `findMoneySummary`, `findCommittedByWedding`, `findBudgetCategoryTotals`, `findPaymentsDue`, `findPlannerPaymentsDue`, `countPlannerOverdue`, payment CRUD |
-| Status rules                      | `src/constants.js`: `COUNTED_STATUS` (Booked), `PAID_ONLY_STATUS` (Declined), `VENDOR_BUDGET_CATEGORY`, `PAYMENT_DUE_WINDOW_DAYS`                                                                                         |
-| Amount parsing                    | `src/validators/common.js` `parseMoney` (`MONEY_PATTERN`, `MONEY_MAX`); `src/validators/payments.js`, `src/validators/invoices.js`                                                                                        |
-| Invoice arithmetic (pure)         | `src/utils/invoices.js`: `summarizeInvoice`, `lineAmount`, `invoiceNumberLabel`                                                                                                                                           |
-| Invoice persistence and numbering | `src/models/invoices.js` (`findInvoiceIssuer`, `voidInvoice`, `deleteInvoice`, `findOpenInvoicesFor`); `src/models/packages.js`                                                                                           |
-| "What if" budget                  | `src/validators/what-if.js` (`validateWhatIf`), `whatIfTotals` in `src/models/payments.js`, `src/controllers/what-if.js`                                                                                                  |
-| Display                           | `src/utils/format.js` (currency through `Intl.NumberFormat`, USD for every language)                                                                                                                                      |
-| Today                             | `src/utils/today.js` `todayIso()` in `APP_TIME_ZONE`                                                                                                                                                                      |
-| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                                           |
+| Concern                           | Where                                                                                                                                                                                                                                           |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendor and budget figures         | `src/models/payments.js`: `vendorMoneySql`, `findVendorMoney`, `findMoneySummary`, `findCommittedByWedding`, `findBudgetCategoryTotals`, `findPaymentsDue`, `findBudgetOverview`, `findPlannerPaymentsDue`, `countPlannerOverdue`, payment CRUD |
+| Status rules                      | `src/constants.js`: `COUNTED_STATUS` (Booked), `PAID_ONLY_STATUS` (Declined), `VENDOR_BUDGET_CATEGORY`, `PAYMENT_DUE_WINDOW_DAYS`                                                                                                               |
+| Amount parsing                    | `src/validators/common.js` `parseMoney` (`MONEY_PATTERN`, `MONEY_MAX`); `src/validators/payments.js`, `src/validators/invoices.js`                                                                                                              |
+| Invoice arithmetic (pure)         | `src/utils/invoices.js`: `summarizeInvoice`, `lineAmount`, `invoiceNumberLabel`                                                                                                                                                                 |
+| Invoice persistence and numbering | `src/models/invoices.js` (`findInvoiceIssuer`, `voidInvoice`, `deleteInvoice`, `findOpenInvoicesFor`); `src/models/packages.js`                                                                                                                 |
+| "What if" budget                  | `src/validators/what-if.js` (`validateWhatIf`), `whatIfTotals` in `src/models/payments.js`, `src/controllers/what-if.js`                                                                                                                        |
+| Display                           | `src/utils/format.js` (currency through `Intl.NumberFormat`, USD for every language)                                                                                                                                                            |
+| Today                             | `src/utils/today.js` `todayIso()` in `APP_TIME_ZONE`                                                                                                                                                                                            |
+| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                                                                 |
 
 ## 3. Current implementation and data flow
 
@@ -28,7 +28,8 @@ All vendor and budget figures come from `models/payments.js`, so the vendor page
 - **Researching / Contacted** count nothing; a contract total is shown as a quote.
 - **Declined** count only payments already paid (as both committed and paid).
 - Each vendor is worked out on its own, then summed: still owed = committed − paid, never below zero per vendor, so overpaying one vendor never hides money owed to another. Ordinary budget expenses count as committed and paid.
-- Remaining = budget limit − vendor commitments − expenses; it is not "owed" (QA-002, CLD-048).
+- Remaining = budget limit − vendor commitments − expenses; it is not "owed". The page calls it "Left in budget" ("Disponible" / "Disponível" in the other languages, never a word like the "still owed" label), and every summary figure carries a one-line definition under it (QA-002, CLD-048).
+- **Overdue and due soon** on the budget page (`findBudgetOverview`) add up exactly the payments `findPaymentsDue` lists for the same window: unpaid, dated payments of Booked vendors, overdue before today and due from today to today + `PAYMENT_DUE_WINDOW_DAYS`. Declined and unbooked vendors' payments are never due. **Planned in categories** is the sum of `budget_categories.planned`; with a budget limit, the page also shows how much is not planned yet, or how much more is planned than the budget.
 - Contracts count in the budget category mapped from the vendor's category (`VENDOR_BUDGET_CATEGORY`).
 - "Today" (overdue, due within `PAYMENT_DUE_WINDOW_DAYS`, the date "Mark paid" records) is `todayIso()`, never `new Date()` or `CURRENT_DATE`.
 - **Becoming Booked has side effects.** A change that makes a vendor Booked (add, edit, status button, accepting a proposal at its amount) calls `addBookedVendorTasks`, which adds `BOOKED_VENDOR_TASKS` through `bookedVendorTasks` (`utils/vendor-tasks.js`). It needs the vendor's previous status, so any new way of booking a vendor returns `previous_status` from its UPDATE and calls it too.
@@ -46,9 +47,19 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 - Service packages are a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.
 - `/activity` hides `invoices.*` entries from people who cannot see invoices.
 
+### Business view
+
+`/business` adds up a planner's invoices with `utils/business.js`, which only aggregates `summarizeInvoice` results in whole cents (`summarizeRevenue`, `overdueByWedding`):
+
+- **Invoiced**: totals of invoices that are not void, in the month of `issued_on`.
+- **Collected**: payments less refunds, in the month of `received_on` (each month is `summarizeInvoice(...).paid` over that month's payments, so the months add up to the invoice's paid figure). Payments on a voided invoice still count, since the money came in; a refund recorded on it takes them out.
+- **Still owed**: the sum of positive balances (an overpaid invoice does not reduce what others owe). **Overdue**: `summarizeInvoice(...).overdue` summed.
+- Months and years are those of the stored calendar dates, so no time zone moves them; the table shows `BUSINESS_MONTHS` months up to the current one (`todayIso()`).
+- Vendor payments and client installments are different money and are never added together: on the at-risk list a wedding shows overdue vendor payments as a count (from `findPlannerPaymentsDue`) and overdue installments as an amount.
+
 ## 4. Rules and invariants
 
-1. Never sum or recompute money outside `models/payments.js` and `utils/invoices.js`. A new screen, email, export or report reuses them.
+1. Never sum or recompute money outside `models/payments.js` and `utils/invoices.js`. A new screen, email, export or report reuses them (`utils/business.js` only adds up their results, in cents).
 2. Store amounts as `NUMERIC(12,2)` with database `CHECK`s; parse input only with `parseMoney` (non-negative, `MONEY_MAX`). Add in SQL `NUMERIC` or whole cents, never by adding JavaScript floats.
 3. Day boundaries use `todayIso()`/`dayIso()`.
 4. Financial multi-step writes run in one transaction with a row lock.
@@ -74,7 +85,7 @@ Budget page, vendor page and compare page, dashboard, planner dashboard cards (`
 
 ## 8. Tests and verification
 
-`tests/unit/invoices.test.js` (cents, ordering, void, numbering), `tests/integration/payments.test.js` (status rules, cross-wedding forgery, budget figures), `tests/integration/invoices.test.js` (permissions, void, refunds, numbering per planner), `tests/integration/budget-categories.test.js`, `tests/integration/budget-what-if.test.js`, `tests/integration/reminders.test.js`. Cover zero, one-cent, `MONEY_MAX`, refunds, voids, partial payments and consistency between budget, vendor page and dashboards.
+`tests/unit/invoices.test.js` (cents, ordering, void, numbering), `tests/integration/payments.test.js` (status rules, cross-wedding forgery, budget figures), `tests/integration/invoices.test.js` (permissions, void, refunds, numbering per planner), `tests/integration/budget-categories.test.js`, `tests/integration/budget-what-if.test.js`, `tests/integration/reminders.test.js`, `tests/unit/business.test.js` and `tests/integration/business.test.js` (business view totals, voids, refunds, month boundaries). Cover zero, one-cent, `MONEY_MAX`, refunds, voids, partial payments and consistency between budget, vendor page and dashboards.
 
 ## 9. Related documentation
 

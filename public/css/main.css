@@ -10,16 +10,16 @@
 :root {
     --primary: #a85a73; /* dusty rose, AA contrast on white */
     --primary-hover: #8d475e;
-    --primary-soft: #f6e6eb;
-    --secondary: #4f7a59; /* sage */
-    --secondary-hover: #3f6448;
+    --primary-soft: #f7e7ec;
+    --secondary: #5a7a60; /* sage */
+    --secondary-hover: #47634d;
     --accent: #b8862b; /* champagne gold */
-    --bg: #faf8f5;
+    --bg: #fbf7f3;
     --surface: #ffffff;
-    --surface-2: #f4f0ec;
+    --surface-2: #f6eee8;
     --text: #3d3535;
     --text-muted: #6f6464;
-    --border: #e1d9d2; /* decorative lines only */
+    --border: #eadcd4; /* decorative lines only */
     --field-border: #8c807b; /* form controls: 3:1 against surfaces (WCAG 1.4.11) */
     --danger: #b3261e;
     --danger-soft: #fbe9e8;
@@ -51,19 +51,19 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --primary: #e59ab2;
-        --primary-hover: #f0b5c7;
-        --primary-soft: #3b2730;
-        --secondary: #9cc6a5;
-        --secondary-hover: #b4d6bb;
-        --accent: #e0b866;
-        --bg: #1b1718;
-        --surface: #262122;
-        --surface-2: #312a2c;
+        --primary: #eba4ba;
+        --primary-hover: #f4bfcf;
+        --primary-soft: #3d2631;
+        --secondary: #a3c9ab;
+        --secondary-hover: #bad8c0;
+        --accent: #e3bd6c;
+        --bg: #1c1618;
+        --surface: #272022;
+        --surface-2: #33292c;
         --text: #f1eaea;
         --text-muted: #c2b5b5;
-        --border: #463c3e;
-        --field-border: #8a7d7f;
+        --border: #4a3d41;
+        --field-border: #8d7e82;
         --danger: #ff8a80;
         --danger-soft: #3d2120;
         --success: #8fd19e;
@@ -1963,6 +1963,22 @@ select.status-select {
     color: var(--danger);
 }
 
+.budget-box dd.budget-box__hint {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.budget-summary--secondary .budget-box dd:not(.budget-box__hint) {
+    font-size: 1.375rem;
+}
+
+.budget__print {
+    margin: 0 0 var(--space-4);
+}
+
 .progress-label {
     display: block;
     margin-bottom: var(--space-2);
@@ -3405,11 +3421,38 @@ input[type='color'] {
     height: 0.8rem;
     border-radius: 2px;
     opacity: 0;
-    animation: confetti-fall 1.6s ease-in var(--delay) forwards;
+    animation: confetti-fall 1.6s ease-in calc(var(--delay) + var(--burst-delay, 0s)) forwards;
 }
 
-.celebrate:not(.celebrate--milestone) .celebrate__confetti span:nth-child(n + 10) {
-    display: none; /* a small burst for every task, the full one for milestones */
+.celebrate:not(.celebrate--milestone) .celebrate__confetti span:nth-child(even) {
+    display: none; /* a small burst for every task, spread over the whole width; the full one for milestones */
+}
+
+/* Quick successive ticks stack bursts (one per tick, partials/celebrate.ejs). Each extra burst is
+   mirrored or shifted and a little later, so they fill the screen instead of overlapping. */
+.celebrate__confetti {
+    position: absolute;
+    inset: 0;
+}
+
+.celebrate__confetti:nth-child(2) {
+    --burst-delay: 0.12s;
+    transform: scaleX(-1);
+}
+
+.celebrate__confetti:nth-child(3) {
+    --burst-delay: 0.24s;
+    transform: translateX(3vw);
+}
+
+.celebrate__confetti:nth-child(4) {
+    --burst-delay: 0.36s;
+    transform: scaleX(-1) translateX(3vw);
+}
+
+.celebrate__confetti:nth-child(5) {
+    --burst-delay: 0.48s;
+    transform: translateX(-3vw);
 }
 
 .celebrate__confetti span:nth-child(1) {
@@ -3563,7 +3606,7 @@ input[type='color'] {
     }
     100% {
         opacity: 0;
-        transform: translate(var(--drift), 70vh) rotate(var(--spin));
+        transform: translate(var(--drift), 100vh) rotate(var(--spin));
     }
 }
 
@@ -4597,6 +4640,40 @@ input[type='color'] {
     border-bottom: 0;
     font-weight: 700;
 }
+/* ---------- Business view ---------- */
+.business .card {
+    margin-bottom: var(--space-5);
+}
+
+.business__figures {
+    margin: 0 0 var(--space-3);
+}
+
+.business__figures dd {
+    margin: 0;
+}
+
+.business__table td .business__amount {
+    display: block;
+}
+
+.business__table td .progress {
+    width: 100%;
+    min-width: 3rem;
+}
+
+@media (max-width: 30rem) {
+    .business__table th,
+    .business__table td {
+        padding-inline: var(--space-2);
+    }
+}
+
+.business__reasons {
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-5);
+}
+
 /* Budget "what if" ------------------------------------------------------------------------------- */
 
 .budget__what-if {

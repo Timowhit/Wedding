@@ -3,6 +3,7 @@
 
 <main id="main-content">
     <%- include('partials/page-header', { heading: 'budget.heading', subtitle: 'budget.subtitle' }) %>
+    <p class="budget__print print-hide"><button type="button" class="btn btn-secondary btn-small" data-print hidden><%= t('budget.print') %></button></p>
     <%- include('partials/flash') %>
     <%- include('partials/read-only-notice') %>
 
@@ -10,11 +11,25 @@
         <h2 class="visually-hidden" id="summary-heading"><%= t('budget.summary') %></h2>
         <dl class="budget-summary">
             <div class="budget-box"><dt><%= t('budget.total') %></dt><dd><%= summary.limit > 0 ? formatCurrency(summary.limit) : t('budget.notSet') %></dd></div>
-            <div class="budget-box"><dt><%= t('budget.committed') %></dt><dd><%= formatCurrency(summary.committed) %></dd></div>
-            <div class="budget-box"><dt><%= t('budget.paid') %></dt><dd><%= formatCurrency(summary.paid) %></dd></div>
-            <div class="budget-box"><dt><%= t('budget.owed') %></dt><dd><%= formatCurrency(summary.owed) %></dd></div>
+            <div class="budget-box"><dt><%= t('budget.committed') %></dt><dd><%= formatCurrency(summary.committed) %></dd><dd class="budget-box__hint"><%= t('budget.hintCommitted') %></dd></div>
+            <div class="budget-box"><dt><%= t('budget.paid') %></dt><dd><%= formatCurrency(summary.paid) %></dd><dd class="budget-box__hint"><%= t('budget.hintPaid') %></dd></div>
+            <div class="budget-box"><dt><%= t('budget.owed') %></dt><dd><%= formatCurrency(summary.owed) %></dd><dd class="budget-box__hint"><%= t('budget.hintOwed') %></dd></div>
             <div class="budget-box <%= summary.remaining < 0 ? 'budget-box--over' : '' %>">
-                <dt><%= t('budget.remaining') %></dt><dd><%= summary.limit > 0 ? formatCurrency(summary.remaining) : '—' %></dd>
+                <dt><%= t('budget.remaining') %></dt><dd><%= summary.limit > 0 ? formatCurrency(summary.remaining) : '—' %></dd><dd class="budget-box__hint"><%= t('budget.hintRemaining') %></dd>
+            </div>
+        </dl>
+        <dl class="budget-summary budget-summary--secondary">
+            <div class="budget-box <%= overview.overdue > 0 ? 'budget-box--over' : '' %>">
+                <dt><%= t('budget.overdue') %></dt><dd><%= formatCurrency(overview.overdue) %></dd>
+                <dd class="budget-box__hint"><%= t(overview.overdueCount === 1 ? 'budget.overdueCountOne' : 'budget.overdueCount', { count: overview.overdueCount }) %></dd>
+            </div>
+            <div class="budget-box">
+                <dt><%= t('budget.dueSoon', { days: dueWindowDays }) %></dt><dd><%= formatCurrency(overview.dueSoon) %></dd>
+                <dd class="budget-box__hint"><%= t(overview.dueSoonCount === 1 ? 'budget.dueSoonCountOne' : 'budget.dueSoonCount', { count: overview.dueSoonCount }) %></dd>
+            </div>
+            <div class="budget-box <%= overview.unallocated !== null && overview.unallocated < 0 ? 'budget-box--over' : '' %>">
+                <dt><%= t('budget.allocated') %></dt><dd><%= formatCurrency(overview.allocated) %></dd>
+                <dd class="budget-box__hint"><% if (overview.unallocated === null) { %><%= t('budget.hintAllocated') %><% } else if (overview.unallocated < 0) { %><%= t('budget.overAllocated', { amount: formatCurrency(-overview.unallocated) }) %><% } else { %><%= t('budget.unallocated', { amount: formatCurrency(overview.unallocated) }) %><% } %></dd>
             </div>
         </dl>
         <% if (summary.limit > 0) { %>
@@ -25,7 +40,7 @@
         <% if (duplicateHint) { %><p class="notice"><%= t('budget.duplicateHint') %> <a href="#expenses-heading"><%= t('budget.reviewExpenses') %></a></p><% } %>
 
         <% if (canEdit) { %>
-            <details class="disclosure" <%= summary.limit === 0 || limitForm.errors.length > 0 ? 'open' : '' %>>
+            <details class="disclosure print-hide" <%= summary.limit === 0 || limitForm.errors.length > 0 ? 'open' : '' %>>
                 <summary><%= t(summary.limit > 0 ? 'budget.editLimit' : 'budget.setLimit') %></summary>
                 <%- include('partials/form-errors', { errors: limitForm.errors, id: 'limit-errors' }) %>
                 <form method="post" action="/budget/limit" class="inline-form inline-form--start">
@@ -40,7 +55,7 @@
         <% } %>
     </section>
 
-    <p class="budget__what-if"><a href="/budget/what-if"><%= t('whatIf.link') %></a></p>
+    <p class="budget__what-if print-hide"><a href="/budget/what-if"><%= t('whatIf.link') %></a></p>
     <% if (categoryRows.length > 0 || canEdit) { %>
         <section class="card" aria-labelledby="by-category-heading">
             <h2 class="card-title" id="by-category-heading"><%= t('budget.byCategory') %></h2>

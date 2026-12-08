@@ -107,6 +107,57 @@ const findPlannerWorkload = async (userId, today = todayIso()) => {
     };
 };
 
+// The weddings a planner works on now: every membership except as a vendor, archived ones left out.
+const CURRENT_WEDDINGS = `SELECT wm.wedding_id FROM wedding_members wm JOIN weddings cw ON cw.id = wm.wedding_id
+                          WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND cw.archived_at IS NULL`;
+
+/**
+ * How many of a planner's current weddings fall in each month from `fromMonth` on, for the
+ * business view's capacity table. Months with none are included as 0.
+ * @param {string} userId
+ * @param {string} fromMonth - YYYY-MM.
+ * @param {number} months - How many months, `fromMonth` included.
+ * @returns {Promise<Array<{month: string, weddings: number}>>}
+ */
+const findWeddingsPerMonth = async (userId, fromMonth, months) => {
+    const result = await db.query(
+        `SELECT to_char(m.month, 'YYYY-MM') AS month, COUNT(w.id)::int AS weddings
+         FROM generate_series($2::date, $2::date + make_interval(months => $3 - 1), INTERVAL '1 month') AS m(month)
+         LEFT JOIN weddings w ON date_trunc('month', w.wedding_date) = m.month AND w.id IN (${CURRENT_WEDDINGS})
+         GROUP BY m.month ORDER BY m.month;`,
+        [userId, `${fromMonth}-01`, months]
+    );
+    return result.rows;
+};
+
+/**
+ * What can put each of a planner's current weddings at risk, counted per wedding: overdue tasks,
+ * decisions still waiting after their due date, and the budget limit with what is committed
+ * against it (findCommittedByWedding). Overdue vendor payments and client installments come from
+ * models/payments.js and the invoices, and the rules that turn these into reasons from
+ * utils/business.js.
+ * @param {string} userId
+ * @param {string} [today] - YYYY-MM-DD in the app's time zone (see todayIso).
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: string|null, overdue_tasks: number, overdue_decisions: number, budget_limit: number, committed: number}>>}
+ */
+const findWeddingRiskCounts = async (userId, today = todayIso()) => {
+    const weddings = await db.query(
+        `SELECT w.id, w.name, to_char(w.wedding_date, 'YYYY-MM-DD') AS wedding_date,
+                (SELECT COUNT(*) FROM checklist_tasks t
+                  WHERE t.wedding_id = w.id AND NOT t.done AND t.due_date < $2::date)::int AS overdue_tasks,
+                (SELECT COUNT(*) FROM decisions d
+                  WHERE d.wedding_id = w.id AND d.status <> 'approved' AND d.due_date < $2::date)::int
+                    AS overdue_decisions,
+                (SELECT COALESCE(MAX(total), 0) FROM budget_limits l WHERE l.wedding_id = w.id)::float AS budget_limit
+         FROM weddings w
+         WHERE w.id IN (${CURRENT_WEDDINGS})
+         ORDER BY w.wedding_date ASC NULLS LAST, LOWER(w.name) ASC, w.id ASC;`,
+        [userId, today]
+    );
+    const committed = await findCommittedByWedding(weddings.rows.map((w) => w.id));
+    return weddings.rows.map((wedding) => ({ ...wedding, committed: committed.get(wedding.id) ?? 0 }));
+};
+
 /**
  * A planner adds a client wedding. In one transaction: the wedding is created with the planner
  * as owner, marked as a planner wedding, and the planner's founding number is claimed if this is
@@ -126,4 +177,4 @@ const createClientWedding = async (plannerId, { name, weddingDate }, client) => 
     return client ? create(client) : withTransaction(create);
 };
 
-export { findPlannerOverview, findPlannerWorkload, createClientWedding };
+export { findPlannerOverview, findPlannerWorkload, findWeddingsPerMonth, findWeddingRiskCounts, createClientWedding };

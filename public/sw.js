@@ -19,6 +19,7 @@
         '/css/main.css',
         '/css/themes.css',
         '/js/tick-queue.js',
+        '/js/nav-shortcuts.js',
         '/js/app.js',
         '/js/date-picker.js'
     ];
