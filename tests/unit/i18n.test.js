@@ -14,6 +14,7 @@ import {
     CUSTOM_FIELD_TYPES,
     EXAMPLE_TASKS,
     PALETTES,
+    PLAN_COMPARISON,
     PLANNER_PAYMENT_FILTERS,
     LEAD_STAGES,
     NOTIFY_KINDS,
@@ -110,6 +111,11 @@ const dynamicKeys = () => [
         `billing.planFor.${p}`,
         ...[1, 2, 3].map((n) => `billing.feature.${p}.${n}`)
     ]),
+    ...PLAN_COMPARISON.flatMap(({ group, rows }) => [
+        `billing.compare.group.${group}`,
+        ...rows.map((row) => `billing.compare.row.${row.key}`)
+    ]),
+    ...['yes', 'no'].map((mark) => `billing.compare.${mark}`),
     ...['month', 'year'].flatMap((i) => [
         `billing.billed.${i}`,
         `billing.subscribe.${i}`,

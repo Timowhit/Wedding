@@ -2,9 +2,11 @@
  * Progressive enhancement only. Every feature works without JavaScript: forms post normally
  * and the server renders the result. This file adds conveniences on top:
  * - success and info notices fade after a few seconds; every notice gets a close button
- * - Settings > Appearance previews every change and saves it with fetch
+ * - settings forms marked [data-autosave] save themselves (public/js/autosave.js); Appearance
+ *   also previews every change
  * - selects marked [data-autosubmit] submit their form on change (their button is then hidden)
  * - forms marked [data-confirm] ask for confirmation before submitting
+ * - after a form posts, the page that comes back keeps its scroll position (public/js/scroll-keep.js)
  * - buttons marked [data-copy] copy the value of the input they name
  * - the mobile navigation toggle
  * - menu shortcuts: "g" then the key a person chose for a page in Settings > Menu
@@ -69,20 +71,105 @@
         element.hidden = false;
     });
 
-    // Settings > Appearance: every change shows at once and saves itself. The custom colours'
-    // stylesheet comes from the server (/css/custom/<key>.css), so the colour rules live in one
-    // place. A new stylesheet replaces the old one only once it has loaded, so nothing flickers.
+    // Settings forms marked [data-autosave] save themselves as people change them (the rules on
+    // timing and order are in autosave.js). Which settings may do this, and which keep an explicit
+    // Save, is listed in docs/architecture/frontend-and-accessibility.md ("Auto-saving settings").
+    // The status line says what happened; after a failure, an invalid field or a "held" choice the
+    // Save button comes back and posts the form the usual way, so nothing depends on this script.
+    const TYPING_DELAY_MS = 800;
+    const CHOICE_DELAY_MS = 300;
+    const autosaveForms = [];
+    if (window.FPAutosave && window.fetch && window.URLSearchParams) {
+        document.querySelectorAll('form[data-autosave]').forEach(function (form) {
+            const status = form.querySelector('[data-save-status]');
+            const submit = form.querySelector('[data-autosave-submit]');
+            const hint = form.querySelector('[data-autosave-hint]');
+            const holds = form.querySelectorAll('[data-autosave-hold]');
+            let manual = false; // Save posts the form normally (after a failure, or for a held choice)
+            if (submit) submit.hidden = true;
+            if (hint) hint.hidden = false;
+            const setStatus = function (key, extra) {
+                if (!status) return;
+                const text = status.getAttribute('data-' + key) || '';
+                status.textContent = extra ? text + ' ' + extra : text;
+            };
+            const saver = window.FPAutosave.createAutosave({
+                send: function () {
+                    return fetch(form.action, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        // keepalive lets a save started while leaving the page finish.
+                        keepalive: true,
+                        headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams(new FormData(form))
+                    }).then(function (response) {
+                        // A signed-out session redirects to the sign-in page (HTML): a failure.
+                        return response.json().then(function (body) {
+                            return { ok: response.ok && body.saved !== false, body: body };
+                        });
+                    });
+                },
+                isValid: function () {
+                    return form.checkValidity();
+                },
+                isHeld: function () {
+                    return Array.prototype.some.call(holds, function (input) {
+                        return input.checked;
+                    });
+                },
+                onState: function (state, result) {
+                    const body = (result && result.body) || {};
+                    manual = state === 'failed' || state === 'invalid' || state === 'held';
+                    if (submit) submit.hidden = !manual;
+                    // Refused (a 400 naming what to fix) reads differently from a lost connection.
+                    const refused = state === 'failed' && Array.isArray(body.errors) && body.errors.length > 0;
+                    form.setAttribute('data-autosave-state', state);
+                    setStatus(refused ? 'refused' : state, refused ? body.errors.join(' ') : '');
+                    if (state === 'saved') form.dispatchEvent(new CustomEvent('autosave:saved', { detail: body }));
+                    // A new language needs the page drawn again in it.
+                    if (state === 'saved' && body.reload === true) window.location.reload();
+                }
+            });
+            const typing = function (target) {
+                return target.matches('input[type="text"], input[type="number"], input[type="email"], textarea');
+            };
+            form.addEventListener('input', function (event) {
+                saver.schedule(typing(event.target) ? TYPING_DELAY_MS : CHOICE_DELAY_MS);
+            });
+            form.addEventListener('change', function () {
+                saver.schedule(CHOICE_DELAY_MS);
+            });
+            form.addEventListener('submit', function (event) {
+                if (manual) return; // the usual post: the server shows the result or the mistakes
+                event.preventDefault();
+                saver.flush();
+            });
+            autosaveForms.push(saver);
+        });
+        // Leaving with a change still waiting sends it now; leaving with one that did not save warns.
+        window.addEventListener('beforeunload', function (event) {
+            let lost = false;
+            autosaveForms.forEach(function (saver) {
+                if (saver.isWaiting()) saver.flush();
+                else if (saver.hasUnsaved()) lost = true;
+            });
+            if (lost) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+    }
+
+    // Settings > Appearance: every change shows at once (and saves itself, as above). The custom
+    // colours' stylesheet comes from the server (/css/custom/<key>.css), so the colour rules live in
+    // one place. A new stylesheet replaces the old one only once it has loaded, so nothing flickers.
     const appearance = document.querySelector('form[data-live-appearance]');
-    if (appearance && window.fetch && window.URLSearchParams) {
+    if (appearance) {
         const html = document.documentElement;
-        const status = appearance.querySelector('[data-save-status]');
         // Inside a wedding with its own colours or a planner's brand, the choice applies elsewhere.
         const previewHere = appearance.getAttribute('data-theme-source') === 'personal';
         const PREVIEW_DELAY_MS = 150;
-        const SAVE_DELAY_MS = 600;
         let previewTimer = null;
-        let saveTimer = null;
-        let saveCount = 0;
 
         const colorsKey = function (form) {
             const hex = function (name) {
@@ -91,9 +178,6 @@
                     .toLowerCase();
             };
             return [hex('primary'), hex('secondary'), hex('accent'), form.get('background')].join('-');
-        };
-        const setStatus = function (key, text) {
-            if (status) status.textContent = text || status.getAttribute(key) || '';
         };
         const useCustomSheet = function (href, done) {
             const current = document.querySelector('link[data-custom-theme]');
@@ -130,38 +214,12 @@
                 apply();
             }
         };
-        const save = function () {
-            const attempt = ++saveCount;
-            setStatus('data-saving');
-            fetch(appearance.action, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams(new FormData(appearance))
-            })
-                .then(function (response) {
-                    return response.json().then(function (body) {
-                        if (attempt !== saveCount) return; // a newer change is on its way
-                        if (response.ok) setStatus('data-saved');
-                        else setStatus('data-failed', (body.errors || []).join(' '));
-                    });
-                })
-                .catch(function () {
-                    if (attempt === saveCount) setStatus('data-failed');
-                });
-        };
         const changed = function () {
             clearTimeout(previewTimer);
-            clearTimeout(saveTimer);
             previewTimer = setTimeout(preview, PREVIEW_DELAY_MS);
-            saveTimer = setTimeout(save, SAVE_DELAY_MS);
         };
         appearance.addEventListener('input', changed);
         appearance.addEventListener('change', changed);
-        appearance.addEventListener('submit', function (event) {
-            event.preventDefault();
-            changed();
-        });
     }
 
     // Dropdowns (navigation groups, the wedding menu, the task badge): <details> elements that
@@ -378,6 +436,67 @@
         const message = event.target.getAttribute('data-confirm');
         if (message && !window.confirm(message)) event.preventDefault();
     });
+
+    // Keep the scroll position: saving or ticking something off reloads the page (post/redirect/
+    // get), which would open it at the top. Note where the page was when a form posts, and go back
+    // there when the same page comes back (helpers in public/js/scroll-keep.js). Registered after
+    // the confirm handler, so a cancelled confirmation is not noted. Without JavaScript the page
+    // opens at the top, as before.
+    const scrollKeep = window.FPScrollKeep;
+    let scrollStorage = null;
+    try {
+        scrollStorage = window.sessionStorage; // reading it throws where storage is blocked
+    } catch {
+        scrollStorage = null;
+    }
+    if (scrollKeep && scrollStorage) {
+        const storage = scrollStorage;
+        let saved = null;
+        try {
+            saved = storage.getItem(scrollKeep.STORAGE_KEY);
+            storage.removeItem(scrollKeep.STORAGE_KEY);
+        } catch {
+            saved = null;
+        }
+        const target = scrollKeep.restoreTo(saved, {
+            path: location.pathname,
+            now: Date.now(),
+            hasHash: location.hash.length > 1,
+            hasErrors: Boolean(document.querySelector('.form-errors, [aria-invalid="true"]'))
+        });
+        if (target !== null) {
+            const jump = function () {
+                window.scrollTo({ top: target, left: 0, behavior: 'instant' });
+            };
+            jump();
+            // Late images and fonts can make a short page longer; try once more on load unless
+            // the person has already moved.
+            let moved = false;
+            const noteMove = function () {
+                moved = true;
+            };
+            ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
+                window.addEventListener(type, noteMove, { once: true, passive: true });
+            });
+            window.addEventListener('load', function () {
+                if (!moved) jump();
+            });
+        }
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (event.defaultPrevented || form.method !== 'post') return;
+            const target = form.getAttribute('target');
+            if (target && target !== '_self') return;
+            try {
+                storage.setItem(
+                    scrollKeep.STORAGE_KEY,
+                    scrollKeep.noteFor(location.pathname, window.scrollY, Date.now())
+                );
+            } catch {
+                // Storage full or blocked: the page simply opens at the top.
+            }
+        });
+    }
 
     document.querySelectorAll('button[data-copy]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('data-copy'));
@@ -1096,9 +1215,10 @@
         }
     }
     // Settings: sections fold (plain <details>) and can be reordered up and down by their handle;
-    // cards move anywhere, within or between sections. Pointer drag, or focus a handle and use the
-    // arrow keys. After a move the arrange form is filled in from the page and sent with fetch, so
-    // the order is the one people see; without JavaScript that same form does the work.
+    // cards move anywhere, within or between sections, and resize by the grip in their bottom
+    // corner. Pointer drag, or focus a handle or grip and use the arrow keys. After a change the
+    // arrange form is filled in from the page and sent with fetch, so the arrangement is the one
+    // people see; without JavaScript that same form does the work.
     const sectionsRoot = document.querySelector('[data-settings-sections]');
     const layoutForm = document.querySelector('form[data-layout-form]');
     if (sectionsRoot && layoutForm && window.fetch && window.URLSearchParams) {
@@ -1205,26 +1325,67 @@
             return true;
         };
 
-        // Pointer drag: the item follows the pointer by changing places in the page as it moves
-        // (no floating copy), so what people see while dragging is what gets saved.
+        // Smooth, but still on the grid: a dragged card or section floats under the pointer while a
+        // dashed placeholder shows the place it will settle into, other cards slide out of the way,
+        // and on release it glides into that place. Widths follow the pointer while resizing and
+        // settle on the nearest of 12 columns. All of it is skipped for people who reduce motion.
+        const reduceMotion =
+            !Element.prototype.animate ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const SETTLE_MS = 160;
+        const allCards = function () {
+            return Array.prototype.slice.call(sectionsRoot.querySelectorAll('[data-settings-card]'));
+        };
+        // Runs a change of places, then slides each element from where it was to where it is now.
+        const slide = function (elements, change) {
+            if (reduceMotion) {
+                change();
+                return;
+            }
+            const before = elements.map(function (element) {
+                return element.getBoundingClientRect();
+            });
+            change();
+            elements.forEach(function (element, index) {
+                const now = element.getBoundingClientRect();
+                const was = before[index];
+                // Hidden in a folded section before or after: nothing to slide from or to.
+                if (!was.width || !now.width) return;
+                const dx = was.left - now.left;
+                const dy = was.top - now.top;
+                if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+                element.animate([{ transform: 'translate(' + dx + 'px, ' + dy + 'px)' }, { transform: 'none' }], {
+                    duration: SETTLE_MS,
+                    easing: 'ease-out'
+                });
+            });
+        };
+        const glideFrom = function (element, from) {
+            if (reduceMotion) return;
+            const now = element.getBoundingClientRect();
+            const dx = from.left - now.left;
+            const dy = from.top - now.top;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+            element.animate([{ transform: 'translate(' + dx + 'px, ' + dy + 'px)' }, { transform: 'none' }], {
+                duration: SETTLE_MS,
+                easing: 'ease-out'
+            });
+        };
+
+        // Pointer drag. What is saved is the placeholder's place, which is what people see.
         let drag = null;
-        const placeCard = function (card, x, y) {
+        const placeCard = function (placeholder, x, y) {
             const under = document.elementFromPoint(x, y);
             if (!under) return;
             let list = under.closest('[data-section-cards]');
             if (!list) {
                 // Over a folded section's heading: drop at the end of it, opening it.
                 const section = under.closest('[data-settings-section]');
-                if (!section || section.contains(card)) return;
+                if (!section || section.contains(placeholder)) return;
                 openSection(section);
                 list = cardsOf(section);
             }
-            const others = Array.prototype.filter.call(
-                list.querySelectorAll(':scope > [data-settings-card]'),
-                function (c) {
-                    return c !== card;
-                }
-            );
+            const others = Array.prototype.slice.call(list.querySelectorAll(':scope > [data-settings-card]'));
             let before = null;
             for (let i = 0; i < others.length; i += 1) {
                 const box = others[i].getBoundingClientRect();
@@ -1234,16 +1395,18 @@
                     break;
                 }
             }
-            if (before !== card.nextElementSibling || list !== card.parentNode) list.insertBefore(card, before);
+            if (before !== placeholder.nextElementSibling || list !== placeholder.parentNode) {
+                slide(allCards(), function () {
+                    list.insertBefore(placeholder, before);
+                });
+            }
             document.querySelectorAll('.is-drop-target').forEach(function (element) {
                 if (element !== list) element.classList.remove('is-drop-target');
             });
             list.classList.add('is-drop-target');
         };
-        const placeSection = function (section, y) {
-            const others = sections().filter(function (s) {
-                return s !== section;
-            });
+        const placeSection = function (placeholder, y) {
+            const others = sections();
             let before = null;
             for (let i = 0; i < others.length; i += 1) {
                 const box = others[i].getBoundingClientRect();
@@ -1252,26 +1415,65 @@
                     break;
                 }
             }
-            if (before !== section.nextElementSibling) sectionsRoot.insertBefore(section, before);
+            if (before !== placeholder.nextElementSibling) {
+                slide(others, function () {
+                    sectionsRoot.insertBefore(placeholder, before);
+                });
+            }
+        };
+        // Lifts the item out of the page (so the lists hold only the placeholder) and pins it
+        // where it was, from where it follows the pointer.
+        const startFloat = function (d) {
+            const item = d.item;
+            const box = item.getBoundingClientRect();
+            const placeholder = document.createElement('div');
+            placeholder.className = 'layout-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            if (!d.isSection) placeholder.setAttribute('data-width', item.getAttribute('data-width') || '');
+            placeholder.style.height = box.height + 'px';
+            item.parentNode.insertBefore(placeholder, item);
+            d.placeholder = placeholder;
+            d.offsetX = d.startX - box.left;
+            d.offsetY = d.startY - box.top;
+            d.left = box.left;
+            item.style.width = box.width + 'px';
+            item.style.left = box.left + 'px';
+            item.style.top = box.top + 'px';
+            item.classList.add('is-floating');
+            document.body.appendChild(item);
+            document.body.classList.add('is-layout-dragging');
+        };
+        const EDGE_PX = 48;
+        const scrollNearEdge = function (y) {
+            if (y < EDGE_PX) window.scrollBy(0, -Math.ceil((EDGE_PX - y) / 2));
+            else if (y > window.innerHeight - EDGE_PX)
+                window.scrollBy(0, Math.ceil((y - window.innerHeight + EDGE_PX) / 2));
         };
         const endDrag = function (cancelled) {
             if (!drag) return;
             const done = drag;
             drag = null;
-            done.item.classList.remove('is-dragging');
             document.body.classList.remove('is-layout-dragging');
             document.querySelectorAll('.is-drop-target').forEach(function (element) {
                 element.classList.remove('is-drop-target');
             });
+            if (!done.placeholder) return;
+            const from = done.item.getBoundingClientRect();
             if (cancelled) {
+                done.placeholder.remove();
                 done.home.parent.insertBefore(done.item, done.home.next);
-                return;
+            } else {
+                done.placeholder.replaceWith(done.item);
             }
-            if (done.moved) {
-                announce('data-moved', nameOf(done.item));
-                save();
-            }
-            done.handle.focus();
+            done.item.classList.remove('is-floating');
+            done.item.style.width = '';
+            done.item.style.left = '';
+            done.item.style.top = '';
+            glideFrom(done.item, from);
+            if (cancelled) return;
+            announce('data-moved', nameOf(done.item));
+            save();
+            done.handle.focus({ preventScroll: true });
         };
 
         sectionsRoot.querySelectorAll('[data-drag-handle]').forEach(function (handle) {
@@ -1283,7 +1485,11 @@
                 event.preventDefault();
                 const before = item.previousElementSibling;
                 const parent = item.parentNode;
-                if (!moveByKey(item, event.key, event.shiftKey)) return;
+                let handled = false;
+                slide(item.matches('[data-settings-section]') ? sections() : allCards(), function () {
+                    handled = moveByKey(item, event.key, event.shiftKey);
+                });
+                if (!handled) return;
                 handle.focus();
                 if (item.parentNode !== parent || item.previousElementSibling !== before) {
                     announce('data-moved', nameOf(item));
@@ -1291,7 +1497,7 @@
                 }
             });
             handle.addEventListener('pointerdown', function (event) {
-                if (event.button !== 0) return;
+                if (event.button !== 0 || drag || resize) return;
                 const item = itemOf(handle);
                 if (!item) return;
                 event.preventDefault();
@@ -1303,34 +1509,182 @@
                     home: { parent: item.parentNode, next: item.nextElementSibling },
                     startX: event.clientX,
                     startY: event.clientY,
-                    moved: false
+                    placeholder: null,
+                    placedAt: 0
                 };
             });
         });
-        // Followed on the document, not the handle: the handle moves with its card or section, and
-        // a browser drops pointer capture from an element taken out of the page, which would leave
-        // the drag stuck after its first move.
+
+        // Resizing: the grip in a card's bottom corner is a slider of grid columns. Dragging it lets
+        // the card follow the pointer exactly (taking as many columns as it needs, so nothing
+        // overlaps), and on release it settles on the nearest column count.
+        const COLUMNS = 12;
+        const widthText = status ? status.getAttribute('data-width-text') || '' : '';
+        let resize = null;
+        const gridOf = function (list) {
+            const style = window.getComputedStyle(list);
+            const gap = parseFloat(style.columnGap) || 0;
+            const inner = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            return { gap: gap, inner: inner, column: (inner - gap * (COLUMNS - 1)) / COLUMNS };
+        };
+        const columnsIn = function (px, grid) {
+            return (px + grid.gap) / (grid.column + grid.gap);
+        };
+        const clampWidth = function (handle, value) {
+            const min = Number(handle.getAttribute('aria-valuemin')) || 1;
+            const max = Number(handle.getAttribute('aria-valuemax')) || COLUMNS;
+            return Math.min(max, Math.max(min, value));
+        };
+        // The chosen width, everywhere it shows: the grid, the slider and the arrange form.
+        const setWidth = function (card, handle, width) {
+            card.setAttribute('data-width', String(width));
+            handle.setAttribute('aria-valuenow', String(width));
+            if (widthText) handle.setAttribute('aria-valuetext', widthText.replace('{n}', String(width)));
+            const select = layoutForm.querySelector(
+                '[data-layout-card-width="' + card.getAttribute('data-settings-card') + '"]'
+            );
+            if (select) select.value = String(width);
+        };
+        const WIDTH_KEYS = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -3, PageUp: 3 };
+        const endResize = function (cancelled) {
+            if (!resize) return;
+            const done = resize;
+            resize = null;
+            document.body.classList.remove('is-layout-resizing');
+            done.list.classList.remove('is-resizing');
+            done.card.classList.remove('is-resizing');
+            const from = done.card.getBoundingClientRect().width;
+            done.card.style.width = '';
+            const width = cancelled
+                ? done.startWidth
+                : clampWidth(done.handle, Math.round(columnsIn(done.width, done.grid)));
+            slide(
+                allCards().filter(function (card) {
+                    return card !== done.card;
+                }),
+                function () {
+                    if (cancelled) done.card.setAttribute('data-width', String(width));
+                    else setWidth(done.card, done.handle, width);
+                }
+            );
+            if (!reduceMotion) {
+                const to = done.card.getBoundingClientRect().width;
+                if (Math.abs(to - from) >= 1) {
+                    done.card.animate([{ width: from + 'px' }, { width: to + 'px' }], {
+                        duration: SETTLE_MS,
+                        easing: 'ease-out'
+                    });
+                }
+            }
+            if (!cancelled && done.moved && String(width) !== String(done.startWidth)) save();
+        };
+        sectionsRoot.querySelectorAll('[data-resize-handle]').forEach(function (handle) {
+            const card = handle.closest('[data-settings-card]');
+            if (!card) return;
+            handle.hidden = false;
+            handle.addEventListener('keydown', function (event) {
+                const current = Number(card.getAttribute('data-width')) || COLUMNS;
+                let next = current + (WIDTH_KEYS[event.key] || 0);
+                if (event.key === 'Home') next = clampWidth(handle, 0);
+                else if (event.key === 'End') next = clampWidth(handle, COLUMNS);
+                else if (!WIDTH_KEYS[event.key]) return;
+                event.preventDefault();
+                next = clampWidth(handle, next);
+                if (next === current) return;
+                slide(allCards(), function () {
+                    setWidth(card, handle, next);
+                });
+                save();
+            });
+            handle.addEventListener('pointerdown', function (event) {
+                if (event.button !== 0 || drag || resize) return;
+                event.preventDefault();
+                const list = card.parentNode;
+                const grid = gridOf(list);
+                const box = card.getBoundingClientRect();
+                const min = clampWidth(handle, 0);
+                resize = {
+                    card: card,
+                    handle: handle,
+                    list: list,
+                    grid: grid,
+                    pointerId: event.pointerId,
+                    startX: event.clientX,
+                    startBox: box.width,
+                    startWidth: Number(card.getAttribute('data-width')) || COLUMNS,
+                    minPx: min * grid.column + (min - 1) * grid.gap,
+                    width: box.width,
+                    moved: false
+                };
+                list.style.setProperty('--layout-col', grid.column + 'px');
+                list.style.setProperty('--layout-gap', grid.gap + 'px');
+                list.classList.add('is-resizing');
+                card.classList.add('is-resizing');
+                document.body.classList.add('is-layout-resizing');
+                handle.focus({ preventScroll: true });
+            });
+        });
+        const followResize = function (event) {
+            const r = resize;
+            const width = Math.max(r.minPx, Math.min(r.grid.inner, r.startBox + (event.clientX - r.startX)));
+            if (Math.abs(width - r.width) < 0.5) return;
+            r.moved = true;
+            r.width = width;
+            r.card.style.width = width + 'px';
+            // Enough columns to hold the card as drawn, so it never covers its neighbour.
+            const span = String(clampWidth(r.handle, Math.ceil(columnsIn(width, r.grid) - 0.01)));
+            if (span !== r.card.getAttribute('data-width')) {
+                slide(
+                    allCards().filter(function (card) {
+                        return card !== r.card;
+                    }),
+                    function () {
+                        r.card.setAttribute('data-width', span);
+                    }
+                );
+            }
+        };
+
+        // Followed on the document, not the handle: a dragged item leaves its place in the page,
+        // and a browser drops pointer capture from an element taken out of the page.
         document.addEventListener('pointermove', function (event) {
+            if (resize && event.pointerId === resize.pointerId) {
+                followResize(event);
+                return;
+            }
             if (!drag || event.pointerId !== drag.pointerId) return;
-            if (!drag.moved) {
+            if (!drag.placeholder) {
                 const DRAG_THRESHOLD_PX = 4;
                 if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) < DRAG_THRESHOLD_PX)
                     return;
-                drag.moved = true;
-                drag.item.classList.add('is-dragging');
-                document.body.classList.add('is-layout-dragging');
+                startFloat(drag);
             }
-            if (drag.isSection) placeSection(drag.item, event.clientY);
-            else placeCard(drag.item, event.clientX, event.clientY);
+            drag.item.style.left = (drag.isSection ? drag.left : event.clientX - drag.offsetX) + 'px';
+            drag.item.style.top = event.clientY - drag.offsetY + 'px';
+            scrollNearEdge(event.clientY);
+            // Give the last change of places time to finish sliding before the next one, so the
+            // placeholder does not flicker between two places at a boundary.
+            const now = Date.now();
+            if (now - drag.placedAt < SETTLE_MS) return;
+            const placeholder = drag.placeholder;
+            const parent = placeholder.parentNode;
+            const next = placeholder.nextElementSibling;
+            if (drag.isSection) placeSection(placeholder, event.clientY);
+            else placeCard(placeholder, event.clientX, event.clientY);
+            if (placeholder.parentNode !== parent || placeholder.nextElementSibling !== next) drag.placedAt = now;
         });
         document.addEventListener('pointerup', function (event) {
+            if (resize && event.pointerId === resize.pointerId) endResize(false);
             if (drag && event.pointerId === drag.pointerId) endDrag(false);
         });
         document.addEventListener('pointercancel', function (event) {
+            if (resize && event.pointerId === resize.pointerId) endResize(true);
             if (drag && event.pointerId === drag.pointerId) endDrag(true);
         });
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && drag) endDrag(true);
+            if (event.key !== 'Escape') return;
+            if (resize) endResize(true);
+            if (drag) endDrag(true);
         });
     }
 

@@ -1,5 +1,6 @@
-<%# The arrange form: what drag and drop does, without JavaScript (and what app.js sends after a
-    drop, filled in from the page). Positions are numbers; equal numbers keep the current order. %>
+<%# The arrange form: what drag and drop and resizing do, without JavaScript (and what app.js sends
+    after a drop or resize, filled in from the page). Positions are numbers; equal numbers keep the
+    current order. Widths are grid columns; the default keeps the card's own width. %>
 <details class="disclosure settings-arrange" id="arrange"<%= layoutForm.errors.length > 0 ? ' open' : '' %>>
     <summary><%= t('settingsLayout.arrange') %></summary>
     <p class="hint"><%= t('settingsLayout.arrangeHelp') %></p>
@@ -29,6 +30,15 @@
                             <label for="layout-card-order-<%= card %>"><%= t('settingsLayout.cardPosition', { name: cardName }) %></label>
                             <input type="number" id="layout-card-order-<%= card %>" name="card_order_<%= card %>" value="<%= v.order %>" min="0" max="<%= layoutLimits.order %>" step="1" inputmode="numeric" data-layout-card-order="<%= card %>"
                                    <%- fieldState(layoutForm.errors, `card_order_${card}`, 'layout-errors') %>>
+                        </div>
+                        <div class="field">
+                            <label for="layout-card-width-<%= card %>"><%= t('settingsLayout.cardWidth', { name: cardName }) %></label>
+                            <select id="layout-card-width-<%= card %>" name="card_width_<%= card %>" data-layout-card-width="<%= card %>" <%- fieldState(layoutForm.errors, `card_width_${card}`, 'layout-errors') %>>
+                                <option value=""<%= v.width === '' ? ' selected' : '' %>><%= t('settingsLayout.widthDefault') %></option>
+                                <% for (let n = layoutLimits.minWidth; n <= layoutLimits.columns; n += 1) { %>
+                                    <option value="<%= n %>"<%= String(n) === v.width ? ' selected' : '' %>><%= t('settingsLayout.widthValue', { n, max: layoutLimits.columns }) %></option>
+                                <% } %>
+                            </select>
                         </div>
                     </div>
                 <% }); %>

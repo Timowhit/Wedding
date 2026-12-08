@@ -1,5 +1,5 @@
 <%# Deleting needs the wedding's name typed: a confirmation that works without JavaScript. %>
-<section class="card settings-card danger-zone" data-settings-card="delete" aria-labelledby="delete-heading">
+<section class="card settings-card danger-zone" data-settings-card="delete" data-width="<%= cardWidths.delete %>" aria-labelledby="delete-heading">
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.delete) }) }) %>
     <h3 class="card-title" id="delete-heading"><%= t('settings.deleteWedding') %></h3>
     <p><%= t('settings.deleteWeddingHelp', { name: wedding.name }) %></p>
@@ -22,4 +22,5 @@
             <button type="submit" class="btn btn-ghost btn-small"><%= t('wrapup.archive') %></button>
         </form>
     <% } %>
+    <%- include('../partials/resize-handle', { name: t(cardTitles.delete), width: cardWidths.delete }) %>
 </section>

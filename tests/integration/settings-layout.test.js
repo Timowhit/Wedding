@@ -20,6 +20,9 @@ const formFields = (html) => {
     )) {
         fields[match[1]] = match[2].match(/<option value="([a-z]+)" selected/)[1];
     }
+    for (const match of html.matchAll(/<select id="[^"]+" name="(card_width_[a-zA-Z]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
+        fields[match[1]] = match[2].match(/<option value="(\d*)" selected/)[1];
+    }
     return fields;
 };
 
@@ -107,6 +110,67 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
             /data-settings-section="preferences">\s*<%?[\s\S]*?<details class="settings-section__fold" open>/
         );
         assert.equal((response.body.match(/<details class="settings-section__fold" open>/g) ?? []).length, 1);
+    });
+
+    it('each card spans its default width on a 12-column grid, with a labelled resize grip and a width choice', async () => {
+        const html = (await ana.get('/settings')).body;
+        assert.match(html, /data-settings-card="details" data-width="4"/);
+        assert.match(html, /data-settings-card="members" data-width="12"/);
+        assert.match(
+            html,
+            /<span class="resize-handle" role="slider" tabindex="0" data-resize-handle aria-label="Width of Wedding details"[^>]* aria-valuemin="3" aria-valuemax="12" aria-valuenow="4" aria-valuetext="4 of 12 columns" hidden>/
+        );
+        assert.match(html, /<label for="layout-card-width-profile">Width of /);
+        assert.match(html, /<option value="" selected>Its usual width<\/option>/);
+        assert.match(html, /data-width-text="\{n\} of 12 columns"/);
+    });
+
+    it('a resized card keeps its width on every visit, wherever it moves, and the usual width puts it back', async () => {
+        const fields = formFields((await ana.get('/settings')).body);
+        const saved = await ana.request('/settings/layout', {
+            method: 'POST',
+            headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+            body: new URLSearchParams({
+                _csrf: ana.csrfToken,
+                ...fields,
+                card_width_details: '7',
+                card_width_members: '5'
+            })
+        });
+        assert.equal(saved.status, 200);
+        assert.deepEqual((await layoutOf('ana@example.com')).widths, { details: 7, members: 5 });
+        let html = (await ana.get('/settings')).body;
+        assert.match(html, /data-settings-card="details" data-width="7"/);
+        assert.match(html, /aria-valuenow="7" aria-valuetext="7 of 12 columns"/);
+        assert.match(html, /name="card_width_details"[^>]*>[\s\S]*?<option value="7" selected>/);
+
+        const moved = await ana.post('/settings/layout', {
+            ...formFields(html),
+            card_section_details: 'account',
+            card_width_members: ''
+        });
+        assert.equal(moved.status, 302);
+        html = (await ana.get('/settings')).body;
+        assert.match(html, /data-settings-card="details" data-width="7"/);
+        assert.match(html, /data-settings-card="members" data-width="12"/);
+        assert.deepEqual((await layoutOf('ana@example.com')).widths, { details: 7 });
+    });
+
+    it('a width out of range is refused with the arrange form open, and saves nothing', async () => {
+        const before = await layoutOf('ana@example.com');
+        const fields = formFields((await ana.get('/settings')).body);
+        const response = await ana.post('/settings/layout', { ...fields, card_width_profile: '2' });
+        assert.equal(response.status, 400);
+        assert.match(response.body, /<details class="disclosure settings-arrange" id="arrange" open>/);
+        assert.match(response.body, /Choose a width from 3 to 12 columns\./);
+        assert.match(response.body, /name="card_width_profile"[^>]*aria-invalid="true"/);
+        assert.deepEqual(await layoutOf('ana@example.com'), before);
+    });
+
+    it("one person's widths never change another person's page", async () => {
+        const ben = await registeredClient(app.baseUrl, 'Ben', 'ben@example.com');
+        assert.match((await ben.get('/settings')).body, /data-settings-card="details" data-width="4"/);
+        assert.equal((await layoutOf('ben@example.com')).widths, undefined);
     });
 
     it('the arrangement can be put back as it started', async () => {

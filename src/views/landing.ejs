@@ -75,6 +75,7 @@
                 </li>
             <% }); %>
         </ul>
+        <%- include('partials/plan-compare', { comparison, plans, trialDays }) %>
         <p class="hint"><%= t('landing.pricingNote') %></p>
     </section>
 

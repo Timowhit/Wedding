@@ -82,7 +82,11 @@ const saveAndReturn = async (req, res, prefs, flashKey, target = '/settings/navi
     res.redirect(target);
 };
 
-/** POST /settings/navigation */
+/**
+ * POST /settings/navigation. The page auto-saves it (public/js/autosave.js), asking for JSON:
+ * `{ saved: true }`, or a 400 naming each field to fix. Removing a group is never auto-saved: the
+ * page holds it for the Save button, which posts the form as usual.
+ */
 const processNavigation = async (req, res) => {
     const items = navItemsFor(navContext(res.locals));
     const uploads = (await findNavIcons(req.session.user.id)).map((icon) => icon.id);
@@ -91,8 +95,20 @@ const processNavigation = async (req, res) => {
         current: req.session.user.navPrefs,
         uploads
     });
-    if (errors.length > 0) return renderNavigation(req, res, { status: 400, values, errors });
-    return saveAndReturn(req, res, data, 'navSettings.saved');
+    const wantsJson = req.accepts(['html', 'json']) === 'json';
+    if (errors.length > 0) {
+        if (!wantsJson) return renderNavigation(req, res, { status: 400, values, errors });
+        const form = navFormRows({ prefs: req.session.user.navPrefs, context: navContext(res.locals) });
+        const messages = labelErrors(req, errors, form.groups).map(
+            (error) => `${error.label}: ${req.t(error.key, error.vars)}`
+        );
+        return res.status(400).json({ saved: false, errors: messages });
+    }
+    if (!wantsJson) return saveAndReturn(req, res, data, 'navSettings.saved');
+    const updated = await updateNavPrefs(req.session.user.id, data);
+    if (!updated) throw new Error('Current user disappeared during update');
+    req.session.user = toSessionUser(updated);
+    return res.json({ saved: true });
 };
 
 /**

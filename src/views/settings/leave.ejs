@@ -1,4 +1,4 @@
-<section class="card settings-card danger-zone" data-settings-card="leave" aria-labelledby="leave-heading">
+<section class="card settings-card danger-zone" data-settings-card="leave" data-width="<%= cardWidths.leave %>" aria-labelledby="leave-heading">
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.leave) }) }) %>
     <h3 class="card-title" id="leave-heading"><%= t('settings.leave') %></h3>
     <p><%= t('settings.leaveHelp', { name: wedding.name }) %></p>
@@ -6,4 +6,5 @@
         <%- include('../partials/csrf-field') %>
         <button type="submit" class="btn btn-danger"><%= t('settings.leaveSubmit') %></button>
     </form>
+    <%- include('../partials/resize-handle', { name: t(cardTitles.leave), width: cardWidths.leave }) %>
 </section>
