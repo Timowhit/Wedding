@@ -47,9 +47,19 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 - Service packages are a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.
 - `/activity` hides `invoices.*` entries from people who cannot see invoices.
 
+### Business view
+
+`/business` adds up a planner's invoices with `utils/business.js`, which only aggregates `summarizeInvoice` results in whole cents (`summarizeRevenue`, `overdueByWedding`):
+
+- **Invoiced**: totals of invoices that are not void, in the month of `issued_on`.
+- **Collected**: payments less refunds, in the month of `received_on` (each month is `summarizeInvoice(...).paid` over that month's payments, so the months add up to the invoice's paid figure). Payments on a voided invoice still count, since the money came in; a refund recorded on it takes them out.
+- **Still owed**: the sum of positive balances (an overpaid invoice does not reduce what others owe). **Overdue**: `summarizeInvoice(...).overdue` summed.
+- Months and years are those of the stored calendar dates, so no time zone moves them; the table shows `BUSINESS_MONTHS` months up to the current one (`todayIso()`).
+- Vendor payments and client installments are different money and are never added together: on the at-risk list a wedding shows overdue vendor payments as a count (from `findPlannerPaymentsDue`) and overdue installments as an amount.
+
 ## 4. Rules and invariants
 
-1. Never sum or recompute money outside `models/payments.js` and `utils/invoices.js`. A new screen, email, export or report reuses them.
+1. Never sum or recompute money outside `models/payments.js` and `utils/invoices.js`. A new screen, email, export or report reuses them (`utils/business.js` only adds up their results, in cents).
 2. Store amounts as `NUMERIC(12,2)` with database `CHECK`s; parse input only with `parseMoney` (non-negative, `MONEY_MAX`). Add in SQL `NUMERIC` or whole cents, never by adding JavaScript floats.
 3. Day boundaries use `todayIso()`/`dayIso()`.
 4. Financial multi-step writes run in one transaction with a row lock.
@@ -75,7 +85,7 @@ Budget page, vendor page and compare page, dashboard, planner dashboard cards (`
 
 ## 8. Tests and verification
 
-`tests/unit/invoices.test.js` (cents, ordering, void, numbering), `tests/integration/payments.test.js` (status rules, cross-wedding forgery, budget figures), `tests/integration/invoices.test.js` (permissions, void, refunds, numbering per planner), `tests/integration/budget-categories.test.js`, `tests/integration/budget-what-if.test.js`, `tests/integration/reminders.test.js`. Cover zero, one-cent, `MONEY_MAX`, refunds, voids, partial payments and consistency between budget, vendor page and dashboards.
+`tests/unit/invoices.test.js` (cents, ordering, void, numbering), `tests/integration/payments.test.js` (status rules, cross-wedding forgery, budget figures), `tests/integration/invoices.test.js` (permissions, void, refunds, numbering per planner), `tests/integration/budget-categories.test.js`, `tests/integration/budget-what-if.test.js`, `tests/integration/reminders.test.js`, `tests/unit/business.test.js` and `tests/integration/business.test.js` (business view totals, voids, refunds, month boundaries). Cover zero, one-cent, `MONEY_MAX`, refunds, voids, partial payments and consistency between budget, vendor page and dashboards.
 
 ## 9. Related documentation
 

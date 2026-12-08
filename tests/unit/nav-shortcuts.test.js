@@ -1,0 +1,84 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+/** Loads public/js/nav-shortcuts.js as the browser would, and returns what it exposes. */
+const load = () => {
+    const window = {};
+    vm.runInNewContext(readFileSync(new URL('../../public/js/nav-shortcuts.js', import.meta.url), 'utf8'), {
+        window
+    });
+    return window.FPNavShortcuts;
+};
+
+const { WINDOW_MS, keyOf, createReader } = load();
+const SHORTCUTS = { l: '/guests', b: '/budget', 2: '/checklist' };
+
+/** A keydown as the browser reports it: `key` is the character, `code` the key's place. */
+const press = (key, extra = {}) => ({
+    key,
+    code: /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : '',
+    ...extra
+});
+const shift = (key) => press(key.toUpperCase(), { shiftKey: true });
+const SHIFT = { key: 'Shift', code: 'ShiftLeft', shiftKey: true };
+
+/** Feeds key presses one millisecond apart (or `gap` apart) and returns the last result. */
+const type = (presses, { gap = 1, shortcuts = SHORTCUTS } = {}) => {
+    const read = createReader(shortcuts);
+    let result = null;
+    presses.forEach((event, i) => {
+        result = read(event, 1000 + i * gap);
+    });
+    return result;
+};
+
+describe('menu shortcuts (public/js/nav-shortcuts.js)', () => {
+    it('"g" then a page\'s key opens that page', () => {
+        assert.equal(type([press('g'), press('l')]), '/guests');
+        assert.equal(type([press('g'), press('b')]), '/budget');
+    });
+
+    it('works with capitals: Shift held for either key, or Caps Lock', () => {
+        assert.equal(type([SHIFT, shift('g'), press('l')]), '/guests', 'Shift+G, then l');
+        assert.equal(type([press('g'), SHIFT, shift('l')]), '/guests', 'g, then Shift+L');
+        assert.equal(type([SHIFT, shift('g'), SHIFT, shift('l')]), '/guests', 'Shift+G, then Shift+L');
+        assert.equal(type([press('G'), press('L')]), '/guests', 'Caps Lock');
+    });
+
+    it('takes a digit from the key pressed, whatever the keyboard types for it', () => {
+        assert.equal(type([press('g'), { key: '2', code: 'Digit2' }]), '/checklist');
+        assert.equal(type([press('g'), { key: 'é', code: 'Digit2' }]), '/checklist', 'French keyboard, no Shift');
+        assert.equal(type([press('g'), SHIFT, { key: '2', code: 'Digit2', shiftKey: true }]), '/checklist');
+        assert.equal(type([press('g'), { key: '2', code: 'Numpad2' }]), '/checklist', 'number pad');
+        assert.equal(keyOf({ key: 'ArrowDown', code: 'ArrowDown' }), 'arrowdown');
+    });
+
+    it('needs "g" first, and the page key soon after', () => {
+        assert.equal(type([press('l')]), null);
+        assert.equal(type([press('g'), press('l')], { gap: WINDOW_MS }), null, 'too slow');
+        assert.equal(type([press('g'), press('l')], { gap: WINDOW_MS - 1 }), '/guests', 'just in time');
+        assert.equal(type([press('g'), press('x'), press('l')]), null, 'another key in between cancels it');
+        assert.equal(type([press('g'), press('g'), press('l')]), '/guests', 'a second "g" starts again');
+    });
+
+    it('uses each "g" once', () => {
+        const read = createReader(SHORTCUTS);
+        assert.equal(read(press('g'), 1), null);
+        assert.equal(read(press('l'), 2), '/guests');
+        assert.equal(read(press('b'), 3), null, 'a second key without a new "g" does nothing');
+    });
+
+    it('leaves Ctrl, Alt and Cmd combinations to the browser and screen readers', () => {
+        assert.equal(type([press('g'), press('l', { ctrlKey: true })]), null);
+        assert.equal(type([press('g'), press('l', { metaKey: true })]), null);
+        assert.equal(type([press('g', { altKey: true }), press('l')]), null);
+    });
+
+    it('ignores keys that are not shortcuts, including names inherited from objects', () => {
+        assert.equal(type([press('g'), { key: 'Enter', code: 'Enter' }]), null);
+        assert.equal(type([press('g'), press('l')], { shortcuts: {} }), null);
+        assert.equal(type([press('g'), { key: 'constructor', code: '' }]), null);
+    });
+});

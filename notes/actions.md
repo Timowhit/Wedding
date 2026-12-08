@@ -66,7 +66,7 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.3 Billing, plans and the planner's business
 
-- [ ] **CLD-018** — Agency-only features: multiple planner accounts, shared client weddings, team workload. Agency is Professional plus these, once they exist. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064 (archived); `PLAN_FEATURES`
+- [ ] **CLD-018** — Agency-only features: multiple planner accounts, shared client weddings, team workload. Agency is Professional plus these, once they exist. Owner decided 2026-12-08 to build them now; plan in three releases awaiting approval. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064 (archived); `PLAN_FEATURES`; [agency teams plan](future/2026-12-08-agency-teams.md); decision D2
 - [ ] **CLD-020** — Stripe Tax and invoices with the planner's business details; regional prices. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064
 - [ ] **CLD-021** — Billing review leftovers: two webhook events in the same second can apply in either order (Stripe timestamps are whole seconds); the public inquiry form still creates leads for Solo or lapsed planners; two checkouts started at once can leave an unused Stripe customer; library and business settings stay editable while lapsed. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-064
 - [ ] **CLD-026** — Inquiry form features: let planners pick which fields to ask; an embeddable version for their own website. (Emailing the planner when an inquiry arrives is done; see "Event emails" in the archive.) | Owner: Claude | Status: In Progress | Priority: Unprioritized | Refs: REQ-063 (archived), `/inquire/:key`
@@ -125,7 +125,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 Work in this order. Each line's prompt is in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) section 8. Already-recorded tasks in the same band: CLD-058 and CLD-060 (with item 1); CLD-068, CLD-069, CLD-007, CLD-010, CLD-070 and CLD-048 are done (archived).
 
-- [ ] **CLD-071** — Business view, first release: read-only `/business` with revenue, pipeline, capacity and weddings at risk for the signed-in planner (prompt 8.4). | Owner: Claude | Status: Not Started (owner decision D1, 2026-12-08: Professional and Agency, like leads) | Priority: P1 | Refs: roadmap audit section 5
 - [ ] **CLD-072** — Task dependencies on the checklist ("waits for"), enforced in the database, kept through templates (prompt 8.5). | Owner: Claude | Status: Not Started | Priority: P1 | Refs: roadmap audit 4.3
 - [ ] **CLD-073** — Approval-triggered tasks: an approved decision adds the checklist template the planner chose for it, once (owner decision D3, 2026-12-08; prompt 8.6). | Owner: Claude | Status: Not Started | Priority: P1 | Refs: roadmap audit 4.3, REQ-003 (the rest stays Deferred)
 - [ ] **CLD-074** — Client progress timeline: a milestone strip on the couple's wedding home (vendors booked, decisions done, payments, final details) (owner decision D5, 2026-12-08). | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: roadmap audit 4.4, SHR-003 (archived)

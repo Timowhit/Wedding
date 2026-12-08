@@ -28,7 +28,7 @@ import {
     settingsCardWidths,
     validateSettingsLayout
 } from '../validators/settings-layout.js';
-import { parseColorsKey, resolveTheme } from '../themes.js';
+import { foldPalette, parseColorsKey, resolveTheme } from '../themes.js';
 import {
     assignableRoles,
     deleteWedding,
@@ -70,12 +70,13 @@ const takeCreatedInviteUrl = (req) => {
 };
 
 // What the custom colour pickers start from before someone has saved their own: the Rose palette.
-const DEFAULT_CUSTOM_COLORS = 'a85a73-4f7a59-b8862b-n';
+const DEFAULT_CUSTOM_COLORS = 'a85a73-5a7a60-b8862b-n';
 
 /** The appearance form's values from the session user, custom colours included. */
 const appearanceValues = (user) => {
     const colors = parseColorsKey(user.themeColors) ?? parseColorsKey(DEFAULT_CUSTOM_COLORS);
-    return { palette: user.themePalette, mode: user.themeMode, ...colors };
+    // A retired palette shows as its successor, so one choice is always selected.
+    return { palette: foldPalette(user.themePalette) ?? user.themePalette, mode: user.themeMode, ...colors };
 };
 
 /** Whose colours this page shows: the person's own, the wedding's, or the planner's brand. */
@@ -212,7 +213,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         businessForm: forms.business ?? {
             values: {
                 business_name: req.session.user.businessName ?? '',
-                brand_palette: req.session.user.brandPalette ?? ''
+                brand_palette: foldPalette(req.session.user.brandPalette) ?? ''
             },
             errors: []
         },
