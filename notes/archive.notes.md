@@ -449,7 +449,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/unit/nav-shortcuts.test.js` (new: Shift, Caps Lock, French and number-pad digits, timing, Ctrl/Alt/Cmd); `tests/unit/nav.test.js` (hidden page keeps its shortcut, pages the person cannot open are left out); `tests/integration/nav-settings.test.js` (hidden page's shortcut in the header, none in a vendor's menu); `npm run check` with `TEST_DB_URL`. Re-driven in Chromium: every case above now opens the page.
 - **Outcome:** shortcuts are still not shown in the menu itself; the only description is the hint on Settings > Menu.
 
-#### REQ-085: Shortcuts are two keys of the person's choosing, with a group letter and number by default
+#### REQ-089: Shortcuts are two keys of the person's choosing, with a group letter and number by default
 
 - **Source:** the owner in the project chat, 2026-12-08, after CLD-079: "I was expecting a key combo like you have with g+ but I would like the user to be able to pick both a + b", then on a decision card "Pick both keys (A then B)", then "Start each combination as the first letter of the group and a number". **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08.
 - **Objective:** a shortcut is two keys pressed one after the other, both chosen by the person on Settings > Menu; every page starts with a default of its group's first letter and its place in the group (P1, M2); shortcuts saved before ("g" then a key) keep working.
