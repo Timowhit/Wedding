@@ -946,6 +946,7 @@ export default {
     'planner.overdueTask': '{count} tarea vencida',
     'planner.overdueTasks': '{count} tareas vencidas',
     'planner.nextDeadlines': 'Próximos plazos',
+    'planner.nextAppointment': 'Próxima cita',
     'planner.kind.task': 'Tarea',
     'planner.kind.decision': 'Decisión',
     'planner.open': 'Abrir',

@@ -912,6 +912,7 @@ export default {
     'planner.overdueTask': '{count} tâche en retard',
     'planner.overdueTasks': '{count} tâches en retard',
     'planner.nextDeadlines': 'Prochaines échéances',
+    'planner.nextAppointment': 'Prochain rendez-vous',
     'planner.kind.task': 'Tâche',
     'planner.kind.decision': 'Décision',
     'planner.open': 'Ouvrir',

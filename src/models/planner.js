@@ -21,7 +21,7 @@ const likePattern = (text) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
  * @param {string} userId
  * @param {{q?: string, when?: 'upcoming'|'past'|'all'}} [filters] - Already validated.
  * @param {string} [today] - YYYY-MM-DD in the app's time zone (see todayIso).
- * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, role: string, open_decisions: number, changes_requested: number, overdue_tasks: number, committed: number, budget_limit: number, guests_total: number, guests_confirmed: number, deadlines: Array<{kind: 'task'|'decision', title: string, due_date: Date, overdue: boolean}>}>>}
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, role: string, open_decisions: number, changes_requested: number, overdue_tasks: number, committed: number, budget_limit: number, guests_total: number, guests_confirmed: number, deadlines: Array<{kind: 'task'|'decision', title: string, due_date: Date, overdue: boolean}>, next_appointment: {title: string, starts_on: string, starts_at: string|null}|null}>>}
  */
 const findPlannerOverview = async (userId, { q = '', when = 'upcoming' } = {}, today = todayIso()) => {
     const whenSql = WHEN_FILTERS[when] ?? WHEN_FILTERS.upcoming;
@@ -60,11 +60,22 @@ const findPlannerOverview = async (userId, { q = '', when = 'upcoming' } = {}, t
          ORDER BY due_date, title;`,
         [weddings.rows.map((w) => w.id), DEADLINES_PER_WEDDING, today]
     );
+    // Each wedding's next appointment from today, in the order the appointments page lists them.
+    const appointments = await db.query(
+        `SELECT DISTINCT ON (wedding_id) wedding_id, title, to_char(starts_on, 'YYYY-MM-DD') AS starts_on,
+                to_char(starts_at, 'HH24:MI') AS starts_at
+         FROM appointments
+         WHERE wedding_id = ANY($1) AND starts_on >= $2::date
+         ORDER BY wedding_id, starts_on, starts_at NULLS LAST, created_at, id;`,
+        [weddings.rows.map((w) => w.id), today]
+    );
+    const nextAppointment = new Map(appointments.rows.map(({ wedding_id: id, ...next }) => [id, next]));
     const committed = await findCommittedByWedding(weddings.rows.map((w) => w.id));
     return weddings.rows.map((wedding) => ({
         ...wedding,
         committed: committed.get(wedding.id) ?? 0,
-        deadlines: deadlines.rows.filter((d) => d.wedding_id === wedding.id)
+        deadlines: deadlines.rows.filter((d) => d.wedding_id === wedding.id),
+        next_appointment: nextAppointment.get(wedding.id) ?? null
     }));
 };
 

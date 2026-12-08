@@ -937,6 +937,7 @@ export default {
     'planner.overdueTask': '{count} overdue task',
     'planner.overdueTasks': '{count} overdue tasks',
     'planner.nextDeadlines': 'Next deadlines',
+    'planner.nextAppointment': 'Next appointment',
     'planner.kind.task': 'Task',
     'planner.kind.decision': 'Decision',
     'planner.open': 'Open',

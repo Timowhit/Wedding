@@ -536,6 +536,13 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Implementation:** migration `047_drop_sidebar_collapsed.sql` (`DROP COLUMN IF EXISTS`). Numbered 047 because 046 is taken by the CLD-002 pull request; migrations apply by name and skip applied files, so either may merge first. Nothing in `src` or `tests` referred to the column (checked with `grep`), and no query uses `SELECT *` on `users`.
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 807 tests, all pass. New test "the old saved choice is gone from the database (CLD-039)" in `tests/integration/side-header.test.js`.
 - **Outcome:** The stored true/false values are deleted when the migration runs on the server; they were not shown or used anywhere.
+#### CLD-001: Each wedding's next appointment on the planner's all-weddings page
+
+- **Source:** `actions.md` (origin PR #24); picked up at the owner's request in the project thread on 2026-12-08. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/cld-001-planner-next-appointment`, pending merge).
+- **Objective:** On `/planner`, each wedding card shows its next appointment, so a planner sees the coming meetings across clients without opening each wedding.
+- **Implementation:** `findPlannerOverview` in `src/models/planner.js` adds `next_appointment` (title, date, time) per wedding: one `DISTINCT ON` query over the weddings already listed for the planner (their memberships, vendors excluded), from `todayIso()` on, in the appointments page's order (timed before untimed on the same day). `src/views/planner.ejs` shows it as a "Next appointment" fact, only when there is one. New key `planner.nextAppointment` in all four languages.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 807 tests, all pass. New test "each wedding card shows that wedding's next appointment (CLD-001)" in `tests/integration/planner.test.js` (the soonest from today, timed before untimed, past and later ones left out, none shown for a wedding without one, another wedding's appointment never shown).
+- **Not verified:** a browser check of the card at phone width; the fact uses the card's existing `dl` layout. Native-speaker review of the es, fr and pt wording. Like the appointments page, an appointment counts as coming up until the end of its day (CLD-003).
 
 ## 2. Resolved tester findings
 
