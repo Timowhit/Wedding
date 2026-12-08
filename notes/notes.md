@@ -38,6 +38,8 @@ Not started and not approved for building unless a task says otherwise. The advi
 
 The advisor's differentiator list, for reference (no task unless named): AI-assisted wedding timelines (REQ-003); automatic task generation from the wedding date and services (REQ-003); a vendor coordination dashboard; automated deadline reminders (built, REQ-039); reusable wedding templates (built); centralized communication (REQ-002); a multiple-wedding dashboard (built, REQ-013); planner-branded client portals (brand palette built, REQ-025; SHR-003 closed, nothing more needed); a mobile wedding-day mode (built, REQ-056); automated budget tracking (built, REQ-022).
 
+The owner's 2026-12-08 question about automating more of the project (pull request hand-off checks, ticked tasks in actions.md, deploy checks, dependency update pull requests) is answered in [future/2026-12-08-automation-proposals.md](future/2026-12-08-automation-proposals.md) (PROPOSED, nothing approved). Error and email monitoring stay CLD-058 and CLD-059.
+
 ## 3. Program-level status
 
 As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
