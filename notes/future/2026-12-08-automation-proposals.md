@@ -71,7 +71,7 @@ Not proposed: a GitHub Action that rewrites actions.md and commits to `main` on 
 
 **Risks.** A parser over hand-written Markdown is brittle; keep it to the line format the legend defines and let it warn, not fail, while the format settles. A scheduled run uses Claude time weekly even when nothing changed (it should stop at "nothing ticked").
 
-**Depends on.** An owner decision: report only, or report plus a weekly archiving run (section 8, decision A).
+**Depends on.** Owner decision A (2026-12-08): **report only**. No weekly archiving run; Claude archives ticked tasks in a reviewed PR when a thread finds them. Revisit if ticks still wait more than a week.
 
 ## 5. A3. Error and email monitoring
 
@@ -122,11 +122,11 @@ Every Dependabot PR runs the existing CI, including the full test suite against 
 
 ## 8. Open owner decisions
 
-| ID  | Question                                                                                    | Options                                                                     | Suggested                                                                  |
-| --- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| A   | Ticked tasks (A2): report only, or report plus a weekly Claude run that opens archiving PRs | Report only; report plus weekly run                                         | Report only first; add the weekly run if ticks still wait more than a week |
-| B   | Which of A1, A2, A4 and A5 to approve, and in what order                                    | Any subset                                                                  | A5 and A1 now, A2 next, A4 with CLD-058                                    |
-| C   | Deploy settings (A4): does Render run `npm run migrate` today, and on which instance type   | Owner checks the Render dashboard                                           | Needed before A4 is built                                                  |
-| D   | One alert channel for automated warnings (A3, A4)                                           | Email to the owner; the monitoring service chosen in CLD-058; GitHub issues | Decide with CLD-058                                                        |
+| ID  | Question                                                                                    | Options                                                                     | Suggested                                        |
+| --- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
+| A   | Ticked tasks (A2): report only, or report plus a weekly Claude run that opens archiving PRs | Report only; report plus weekly run                                         | **Decided 2026-12-08 by the owner: report only** |
+| B   | Which of A1, A2, A4 and A5 to approve, and in what order                                    | Any subset                                                                  | A5 and A1 now, A2 next, A4 with CLD-058          |
+| C   | Deploy settings (A4): does Render run `npm run migrate` today, and on which instance type   | Owner checks the Render dashboard                                           | Needed before A4 is built                        |
+| D   | One alert channel for automated warnings (A3, A4)                                           | Email to the owner; the monitoring service chosen in CLD-058; GitHub issues | Decide with CLD-058                              |
 
 Once approved, each item becomes one `CLD-` task in [actions.md](../actions.md) (with an `ENG-` task for any repository or Render setting the owner must change), and this file stays as the record of why.
