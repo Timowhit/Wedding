@@ -416,6 +416,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** `actions.md` (event emails, PR #63). **Owner:** the owner delegated the choice to Claude on 2026-12-07. **Final status:** Decided 2026-12-07; the build is CLD-057.
 - **Decision:** delete `email_log` rows after 12 months; event emails stay on by default with the per-person switch. Reasoning in [notes.md](notes.md) "Important decisions".
 
+#### REQ-083: Pricing pages list exactly what each plan includes
+
+- **Source:** the owner's improvement list in the project thread, 2026-12-08 ("make the price plans much more specific on what features are available"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-18yyp9`, pull request pending merge).
+- **Objective:** Planners can see, before paying, which features each plan has, matching the limits the app enforces. Prices and plan limits unchanged.
+- **Implementation:** `PLAN_COMPARISON` in `src/constants.js` (rows in four groups; a row with `feature` follows `PLAN_FEATURES`, a row with `comingSoon` is an unbuilt Agency feature, CLD-018; the file row takes `MAX_FILE_MB` and `MAX_WEDDING_FILES_MB`); `planIncludes` and `planComparison` in `src/utils/billing.js`; new partial `src/views/partials/plan-compare.ejs` (a table with one column per plan, marks read out as "Included" or "Not included") under the plan cards on the landing page and `/billing`; sharper card bullets; `.plan-compare` styles in `public/css/main.css`; 36 new and 5 reworded `billing.*` keys in all four languages. Rule in [billing-and-entitlements.md](../docs/architecture/billing-and-entitlements.md).
+- **Verification evidence:** unit tests in `tests/unit/billing.test.js` (a gated row is marked exactly where `hasFeature` allows an active subscriber; every `PLAN_FEATURES` key must have a row; Agency team rows are "coming soon"; the file row uses the real limits) and every new key checked in all languages by `tests/unit/i18n.test.js`; `tests/integration/landing.test.js` and `tests/integration/billing.test.js` check the table, the lead pipeline marks (no, yes, yes) and the Spanish heading. `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 (result in the pull request). In Chromium: landing page at 1280 px and iPhone 13, no console errors and no sideways scrolling.
+- **Not verified:** 200% zoom, dark theme, and the French and Portuguese tables by eye (the text is checked by tests only).
+- **Outcome:** Today Solo has everything except the lead pipeline and inquiry form; Agency equals Professional until CLD-018 is built, and its team rows say "Coming soon". When CLD-056 gates invoices, the invoices row needs `feature: 'invoices'` (a test fails until it has one).
+
 ### Menu, settings and account
 
 #### REQ-068: Side header with a hide and show button
@@ -779,3 +788,4 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-078** (project chat, 2026-12-08): "the confetti only shows on half the screen if I mark many items as complete in quick succession, if things are hit in quick succession the confetti animation should stack and the item fading from the top should increase in speed to allow the user to press faster"
 - **REQ-079** (project chat, 2026-12-08): "choose more attractive color template options and limit the count to 3 templated options + your own colors"
 - **REQ-082** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
+- **REQ-083** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"

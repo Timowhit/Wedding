@@ -1,5 +1,6 @@
 import { FOUNDING_DISCOUNT_PCT, FOUNDING_SPOTS, PLAN_PRICES_USD, PLANS, TRIAL_DAYS } from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
+import { planComparison } from '../utils/billing.js';
 
 /** Screenshots shown on the landing page (public/images, made by scripts/screenshots.cjs). */
 const FEATURES = Object.freeze([
@@ -36,6 +37,7 @@ const showLanding = async (req, res, next) => {
         comingNext: COMING_NEXT,
         outcomes: OUTCOMES,
         plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
+        comparison: planComparison(),
         trialDays: TRIAL_DAYS
     });
 };
