@@ -27,6 +27,7 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 - Every form includes `partials/csrf-field`. Forms in list pages also include `partials/return-to` so filters survive.
 - `helmet` sets a CSP that allows only this site's scripts and styles plus the exact third-party hosts in use (Google Fonts, Spotify artwork and embed, Unsplash images). No inline `<script>`, event handlers or `style=""`. Styles go in `public/css/main.css` with its tokens; behaviour goes in `public/js/app.js`, and every feature must work without it (for example selects show their submit buttons).
 - Link CSS and JS from `public/` through `asset('/css/main.css')`: it adds a hash of the file.
+- Close every `<form>` and `<details>` in the template that opens it (only `add-panel-start`/`add-panel-end` split one) and never put a form inside a form: the browser silently nests what follows, so a later form posts to the wrong place and content after a folded `<details>` disappears (QA-007). `tests/unit/views-markup.test.js` checks every template.
 - Hide controls a viewer cannot use (`canEdit`, `isOwner`), but the route guards are what enforce access.
 - Banners go in `.page-banners` after the header, never inside it.
 
@@ -99,7 +100,7 @@ Authorization (`needs` rules and view flags mirror route guards), offline (`asse
 
 ## 8. Tests and verification
 
-`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`. Manual: README checklist.
+`tests/unit/i18n.test.js`, `tests/unit/themes.test.js` (AA contrast, `themes.css` up to date), `tests/unit/custom-theme.test.js`, `tests/unit/nav.test.js`, `tests/unit/settings-layout.test.js`, `tests/unit/layout.test.js`, `tests/unit/views-csp.test.js` (static check of every template), `tests/unit/views-markup.test.js` (forms and folding sections closed, no nested forms), `tests/integration/planning.test.js` (rendered pages have no inline styles or handlers), `tests/integration/nav-settings.test.js`, `tests/integration/side-header.test.js`, `tests/integration/seo.test.js`, `tests/integration/legal.test.js`, `tests/integration/appearance.test.js`. Manual: README checklist.
 
 ## 9. Related documentation
 

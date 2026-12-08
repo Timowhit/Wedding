@@ -25,19 +25,9 @@ QA records for Forever Planner: the single place where findings are described an
 
 ### UX/UI audit of 2026-12-08: how these findings were made
 
-QA-007 to QA-019 come from a UX/UI audit by Claude on 2026-12-08 (commit `f5927e0`). The app ran locally with a seeded couple's wedding and was driven in Chromium (Playwright) at phone (390 px, touch), tablet (820 px), desktop (1280 px) and 200 % zoom (640 px), in light and dark mode, in all four languages, with axe-core checks on 25 signed-in and 8 public pages. Not checked: real phones and screen readers (ENG-006), JavaScript turned off, custom colour palettes on screen (only their contrast tests), the `edit-*` pages, the published website and RSVP pages, and print. The suggested priorities are Claude's; the owner sets the real ones. Screenshots were taken but are not kept in the repository.
+QA-008 to QA-019 come from a UX/UI audit by Claude on 2026-12-08 (commit `f5927e0`). The app ran locally with a seeded couple's wedding and was driven in Chromium (Playwright) at phone (390 px, touch), tablet (820 px), desktop (1280 px) and 200 % zoom (640 px), in light and dark mode, in all four languages, with axe-core checks on 25 signed-in and 8 public pages. Not checked: real phones and screen readers (ENG-006), JavaScript turned off, custom colour palettes on screen (only their contrast tests), the `edit-*` pages, the published website and RSVP pages, and print. The suggested priorities are Claude's; the owner sets the real ones. Screenshots were taken but are not kept in the repository.
 
-What passed: no missing labels or names apart from QA-009; every light-mode page meets AA contrast; no page scrolls sideways apart from `/files` (QA-008), in any language; colours come only from tokens; `prefers-reduced-motion` turns off all motion.
-
-### QA-007: Guest page markup is broken: the guest list can disappear, and two forms fail
-
-- **Classification:** Defect, confirmed (reproduced in Chromium). **Suggested priority:** P0 (the guest list, a core page, is hidden for any wedding whose guests all have RSVP links). **Status:** Not Started.
-- **Affected:** `/guests`; `src/views/guests.ejs` lines 44 to 52: the "Answers close on" `<form>` and the "Guest RSVP links" `<details>` are never closed.
-- **Steps:** add guests, press "Create links for all guests", reload `/guests`.
-- **Expected:** the guest list shows below the RSVP and import panels; saving "Answers close on" and "Import guests from a spreadsheet" both work.
-- **Actual:** (1) the guest list section is inside the RSVP links panel, which starts closed once every guest has a link, so the page shows no guests at all until that panel is opened; (2) the import form is nested inside the close-date form, so its button posts to `/guests/rsvp-settings`; (3) that form then holds two `_csrf` fields, so both "Save" (close date) and the import "Preview" return 403 "Form expired". Integration tests post to the routes directly, so they did not catch it. A sweep of 33 other pages found no other nested forms.
-- **Smallest fix:** add `</form>` and `</details>` after line 51, plus a regression test that renders `/guests` and checks the guest list is outside `details.rsvp-links` and that no form carries two `_csrf` fields.
-- **Implementation task:** CLD-061.
+What passed: no missing labels or names apart from QA-009; the one urgent defect, QA-007 (guest list hidden, two guest-page forms failing), is fixed and archived; every light-mode page meets AA contrast; no page scrolls sideways apart from `/files` (QA-008), in any language; colours come only from tokens; `prefers-reduced-motion` turns off all motion.
 
 ### QA-008: The file upload field makes the page scroll sideways on phones
 
@@ -118,7 +108,7 @@ These are suggestions. They are not defects and are only built if the owner asks
 
 ### UX/UI suggestions from the audit of 2026-12-08
 
-How these were found is under QA-007. These are suggestions, not approved work: none has a task until the owner asks for it.
+How these were found is under "UX/UI audit of 2026-12-08" in section 1. These are suggestions, not approved work: none has a task until the owner asks for it.
 
 #### QA-013: Delete looks the same as Edit on touch screens
 

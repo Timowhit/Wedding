@@ -108,7 +108,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.8 UX/UI audit defects (2026-12-08)
 
-- [ ] **CLD-061** — Fix the guest page markup: close the "Answers close on" form and the RSVP links panel, so the guest list is not hidden inside that panel and the close-date and import forms stop failing with "Form expired". Add a regression test. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P0) | Refs: QA-007; `src/views/guests.ejs` lines 44 to 52
 - [ ] **CLD-062** — Keep the file upload field inside its card on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-008; `.upload-form input[type='file']` in `public/css/main.css`
 - [ ] **CLD-063** — Give the home link an accessible name when only the logo shows. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-009; `.brand` in `partials/header.ejs`, `.brand__name` rules in `main.css`
 - [ ] **CLD-064** — Show a visible focus outline on the wedding switcher's options. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-010; `.wedding-menu__option:focus-visible` in `main.css`

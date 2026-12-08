@@ -564,6 +564,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 812 tests (the four changes together), all pass. New `tests/integration/link-previews.test.js`: the product card on each marketing page with absolute addresses; on the website, RSVP and invitation links, the preview tags never contain the couple's or guest's names, the venue, the year or the token, have exactly one image (the neutral one) and no `og:url`; Spanish wording for a Spanish visitor; no preview tags on signed-in pages.
 - **Not verified:** how WhatsApp, iMessage, Slack and Facebook draw the card (they need the deployed address; Facebook's Sharing Debugger can check it). The page `<title>` on the wedding website and RSVP page still names the couple for the browser tab; apps use `og:title` when it is there. The inquiry form is left without preview tags.
 
+#### CLD-061: The guest list was hidden inside the RSVP links panel
+
+- **Source:** `actions.md`, from the UX/UI audit of 2026-12-08 (QA-007); fixed at the owner's request in the project thread the same day. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-gn2zd7`, pull request pending merge).
+- **Objective:** The guest list shows whether or not the RSVP links panel is open, and the "Answers close on" and "Import guests from a spreadsheet" forms work in a browser.
+- **Implementation:** `src/views/guests.ejs` closes the close-date `<form>` and the RSVP links `<details>`, which were left open, so the browser had put the import form and the whole guest list inside them.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 823 tests, all pass. New `tests/unit/views-markup.test.js` checks every template closes its forms and folding sections and never nests a form (it failed on the old `guests.ejs`); new test in `tests/integration/guest-import.test.js` checks the rendered page once every guest has a link (failed before the fix). In Chromium at 390 px: the guest list shows with the panel folded, saving the close date says "Closing date saved." and the import preview opens (before: no list, and 403 "Form expired" for both).
+- **Outcome:** QA-007 resolved.
+
 ## 2. Resolved tester findings
 
 #### QA-001a: A schedule item from 10 PM to 1 AM was refused as "end before start"
@@ -576,6 +584,12 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** `tester_findings.txt` (the reviewer asked to verify what editors and assistants can access, edit, delete and invite, and that couple accounts never receive planner-level permissions). **Owner:** Claude. **Final status:** Resolved (verified; no defect found). **Completed:** 2026-12-07.
 - **Verification evidence:** the CLD-046 record above and `tests/integration/role-matrix.test.js`.
+
+#### QA-007: Guest page markup was broken: the guest list disappeared and two forms failed
+
+- **Source:** UX/UI audit by Claude, 2026-12-08 (commit `f5927e0`), reproduced in Chromium. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08.
+- **What happened:** once every guest had an RSVP link, the RSVP links panel started folded and the guest list, left inside it by an unclosed `<details>`, was hidden; the import form sat inside the unclosed close-date form, so both posted to `/guests/rsvp-settings` with two CSRF fields and got 403 "Form expired". Route tests post directly, so none caught it.
+- **Verification evidence:** see the CLD-061 record above.
 
 ## 3. Cancelled, superseded and retired
 
