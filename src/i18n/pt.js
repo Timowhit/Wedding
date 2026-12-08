@@ -1057,7 +1057,6 @@ export default {
     'schedulePhase.setup': 'Montagem',
     'schedulePhase.event': 'O evento',
     'schedulePhase.teardown': 'Desmontagem',
-    'schedule.endBeforeStart': 'O horário de término é antes do início.',
     'schedule.added': '“{title}” adicionado ao cronograma.',
     'schedule.saved': '“{title}” salvo.',
     'schedule.removed': 'Removido do cronograma.',

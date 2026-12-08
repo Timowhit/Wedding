@@ -139,8 +139,29 @@ const checkText = (fail, field, value, { required = false, max, min = 0 }) => {
     return true;
 };
 
+const MINUTES_PER_HOUR = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+// Longest stretch an earlier end time may mean "the next day": 6 PM to 5 PM is a typo, not a
+// 23-hour item, while a party until 1 AM or a shuttle at 2 AM is real.
+const MAX_OVERNIGHT_MINUTES = 12 * MINUTES_PER_HOUR;
+
+/**
+ * Whether an end time earlier than the start is too far ahead to mean the next day.
+ * An end at or after the start is the same day and always fine.
+ * @param {string} start - "HH:MM", already checked.
+ * @param {string} end - "HH:MM", already checked.
+ * @returns {boolean} True when the end is more than 12 hours after the start, counted into the next day.
+ */
+const endsTooLate = (start, end) => {
+    // "HH:MM" texts compare in time order.
+    if (end >= start) return false;
+    const minutes = (text) => Number(text.slice(0, 2)) * MINUTES_PER_HOUR + Number(text.slice(3));
+    return minutes(end) + MINUTES_PER_DAY - minutes(start) > MAX_OVERNIGHT_MINUTES;
+};
+
 export {
     EMAIL_MAX,
+    endsTooLate,
     readText,
     readChoice,
     isUuid,

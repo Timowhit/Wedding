@@ -1,4 +1,4 @@
-import { checkText, collectErrors, isValidDate, readText } from './common.js';
+import { checkText, collectErrors, endsTooLate, isValidDate, readText } from './common.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FIELDS = ['title', 'starts_on', 'starts_at', 'ends_at', 'location', 'attendees', 'notes', 'vendor_id'];
@@ -6,7 +6,8 @@ const LIMITS = Object.freeze({ title: 200, location: 200, attendees: 500, notes:
 
 /**
  * One appointment: a title and a date, with optional times, place, attendees and notes.
- * An end time needs a start time and can't be before it.
+ * An end time needs a start time. An end earlier than the start is the next day (a dinner from
+ * 10 PM to 12:30 AM), up to 12 hours after the start, as on the event-day schedule.
  * @param {object} [body] - req.body
  * @param {string[]} [vendorIds] - Ids of this wedding's vendors; any other vendor id is refused.
  * @returns {{values: object, data: {title: string, startsOn: string, startsAt: string|null, endsAt: string|null, location: string|null, attendees: string|null, notes: string|null, vendorId: string|null}, errors: Array}}
@@ -23,8 +24,7 @@ const validateAppointment = (body = {}, vendorIds = []) => {
     if (values.ends_at.length > 0) {
         if (!TIME_PATTERN.test(values.ends_at)) fail('ends_at', 'validation.time');
         else if (values.starts_at.length === 0) fail('starts_at', 'appointments.needStart');
-        // "HH:MM" strings compare correctly as text.
-        else if (startOk && values.ends_at < values.starts_at) fail('ends_at', 'schedule.endBeforeStart');
+        else if (startOk && endsTooLate(values.starts_at, values.ends_at)) fail('ends_at', 'schedule.endTooLate');
     }
     for (const field of ['location', 'attendees', 'notes'])
         checkText(fail, field, values[field], { max: LIMITS[field] });

@@ -122,4 +122,38 @@ describe('appointments', { skip: skipWithoutDb }, () => {
         await owner.post(`/appointments/${id}/delete`, {});
         assert.equal(await appointmentId('Menu tasting'), undefined);
     });
+
+    it('runs past midnight: an earlier end time is the next day (CLD-002)', async () => {
+        const dinner = {
+            ...tasting,
+            title: 'Rehearsal dinner',
+            starts_on: '2027-06-11',
+            starts_at: '22:00',
+            ends_at: '00:30'
+        };
+        assert.equal((await owner.post('/appointments', dinner)).location, '/appointments');
+        const id = await appointmentId('Rehearsal dinner');
+        assert.ok(id, 'saved, not refused as "end before start"');
+        assert.match(textOf((await owner.get('/appointments')).body), /10:00 PM – 12:30 AM \(next day\)/);
+        const ics = (await owner.get(`/appointments/${id}/calendar.ics`)).body;
+        assert.match(ics, /DTSTART:20270611T220000Z/);
+        assert.match(ics, /DTEND:20270612T003000Z/, 'calendar apps get the next day');
+
+        const typo = await owner.post('/appointments', {
+            ...dinner,
+            title: 'Typo',
+            starts_at: '18:00',
+            ends_at: '17:00'
+        });
+        assert.equal(typo.status, 400, 'more than 12 hours on is still refused');
+        assert.match(textOf(typo.body), /up to 12 hours after the start/);
+        await assert.rejects(
+            q(
+                `INSERT INTO appointments (wedding_id, title, starts_on, ends_at) VALUES ($1, 'No start', '2027-06-11', '01:00');`,
+                [weddingId]
+            ),
+            { code: '23514' },
+            'the database still needs a start time for an end time'
+        );
+    });
 });

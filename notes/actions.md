@@ -41,7 +41,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 ### 2.2 Follow-ups from reviews of earlier pull requests
 
 - [ ] **CLD-001** — Planner's all-weddings page: show each wedding's next appointment. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: PR #24; verified open: no appointment code in `src/models/planner.js` or `src/controllers/planner.js`
-- [ ] **CLD-002** — Appointments that end after midnight (22:00 to 00:30) are refused as "end before start". The schedule already allows this (see `overnightMinutes`). | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: PR #24; verified open: `src/validators/appointments.js` line 27
 - [ ] **CLD-003** — An appointment stays under "Coming up" until the end of its day, not its end time. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: PR #24; verified open: `src/models/appointments.js` compares `starts_on >= today`
 - [ ] **CLD-004** — A weekly email looking 7 days ahead lists next Monday's items in both emails. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: PR #24; `src/models/reminders.js`, `REMINDER_WINDOW_DAYS = 7`, `REMINDER_WEEKLY_DAY = 1`; not reproduced in this audit
 - [ ] **CLD-005** — A proposal whose file is deleted while the form is being sent gives an error page instead of a message. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: PR #24; `src/controllers/proposals.js` checks the file ids before saving, so only the race remains
