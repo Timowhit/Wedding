@@ -16,6 +16,7 @@ Each fact lives in exactly one place.
 | What each automated check enforces                                           | [Quality gates](docs/architecture/quality-gates.md)                        |
 | Open work for everyone (`ENG-` owner, `CLD-` Claude, `SHR-` shared, `REQ-`)  | [notes/actions.md](notes/actions.md), the only task tracker                |
 | Requests, plans, decisions, open questions (refer to tasks by ID, no status) | [notes/notes.md](notes/notes.md)                                           |
+| Proposed specs and audits, not approved (status PROPOSED)                    | `notes/future/`                                                            |
 | QA findings (`QA-` IDs; Defect, Improvement, Enhancement)                    | [notes/tester_findings.md](notes/tester_findings.md)                       |
 | Completed, superseded and retired work (append only)                         | [notes/archive.notes.md](notes/archive.notes.md)                           |
 | Reusable workflows                                                           | `.claude/skills/` (feature development, security audit, QA, tester triage) |

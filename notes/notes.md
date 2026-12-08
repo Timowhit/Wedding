@@ -30,6 +30,8 @@ Requests the owner has made or accepted that are not finished. Each one is track
 
 Not started and not approved for building unless a task says otherwise. The advisor's roadmap, in its order, with what is already built.
 
+The owner's six-phase development action plan (2026-12-08) and the proposed business level are audited against the code in [future/2026-12-08-roadmap-feature-audit.md](future/2026-12-08-roadmap-feature-audit.md) (PROPOSED, nothing approved). Its open owner decisions are D1 to D5 in that file's section 9.
+
 1. **Phase 1, monetization (Critical).** Stripe subscriptions, pricing tiers and entitlements, billing dashboard, subscription lifecycle: built (REQ-064). Organization-level security audit: done 2026-12-07 (CLD-046, archived; no leak found).
 2. **Phase 2, business operations (High).** Lead management, inquiry forms, proposals and quotes, invoicing and payment tracking, calendar integration: built, except two-way calendar sync (CLD-022, CLD-023) and the invoice extras (CLD-033 to CLD-035).
 3. **Phase 3, planner productivity (High).** Reusable wedding templates and the mobile event-day experience are built (REQ-029, REQ-034, REQ-056). Open: automated task generation (REQ-003; the booked-vendor tasks and default template part is built, REQ-077), email integration (REQ-002), advanced vendor coordination (no task: the vendor comparison, proposals and availability that exist may already cover it; the owner decides).
