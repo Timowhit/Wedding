@@ -502,7 +502,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: 785 tests, all pass; new case in `tests/unit/tick-queue.test.js`. Manual run in headless Chromium at 390 px with Playwright: an online tick shows "Ceremony done." and lands on the next item; a tick whose request is cut (`internetdisconnected`) stays on day-of mode as "Waiting to send" with "1 tick is waiting on this phone…", and is sent when the connection event fires; an undo and a second tick from a page that already had a `#fragment` both reload with their messages; a request that never answers leaves the tick waiting after 15 seconds; the activity log shows each change once.
 - **Not verified:** a real phone on weak signal (ENG-006). Without JavaScript or `localStorage`, ticking still needs a connection, as before.
 
-#### REQ-078: Settings cards resize, and moving snaps to the grid less rigidly
+#### REQ-080: Settings cards resize, and moving snaps to the grid less rigidly
 
 - **Source:** the owner's improvement list in the project chat, 2026-12-08: "improve the settings rearranging to allow resizing options and less rigid but still existing snapping to grid". **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-bdqcmp`, pending merge).
 - **Objective:** Each person can make Settings cards wider or narrower, and dragging feels smooth while still landing on the grid. Keyboard and touch keep working, phones stay usable, and the arrangement stays per person.
