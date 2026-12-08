@@ -34,7 +34,10 @@ const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'pas
 const ENDED_SUBSCRIPTION_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
 
 /** Colour themes. Values are stored in users.theme_palette / brand_palette and theme_mode. */
-const PALETTES = Object.freeze(['rose', 'sage', 'navy', 'champagne', 'slate']);
+const PALETTES = Object.freeze(['rose', 'sage', 'navy']);
+// Palettes offered before 2026-12-08, and the current palette closest to each. Migration 049
+// rewrites stored values; resolveTheme folds any it has not reached yet. Never reuse these names.
+const RETIRED_PALETTES = Object.freeze({ champagne: 'rose', slate: 'navy' });
 const THEME_MODES = Object.freeze(['auto', 'light', 'dark']);
 // The palette whose colours a person (or a wedding) picks; its stylesheet is /css/custom/<key>.css.
 const CUSTOM_PALETTE = 'custom';
@@ -506,6 +509,7 @@ export {
     WRITABLE_SUBSCRIPTION_STATUSES,
     ENDED_SUBSCRIPTION_STATUSES,
     PALETTES,
+    RETIRED_PALETTES,
     THEME_MODES,
     CUSTOM_PALETTE,
     CUSTOM_BACKGROUNDS,

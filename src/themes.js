@@ -1,4 +1,4 @@
-import { CUSTOM_BACKGROUNDS, CUSTOM_PALETTE, PALETTES, THEME_MODES } from './constants.js';
+import { CUSTOM_BACKGROUNDS, CUSTOM_PALETTE, PALETTES, RETIRED_PALETTES, THEME_MODES } from './constants.js';
 
 /**
  * Colour themes. Every colour token of public/css/main.css is defined here per palette and mode;
@@ -44,141 +44,93 @@ const BASE = {
     }
 };
 
-/** What makes each palette distinct, per mode. Rose matches the original design exactly. */
+/**
+ * What makes each palette distinct, per mode. Three curated wedding palettes (chosen 2026-12-08);
+ * anything else is a person's own colours. Rose keeps the brand's dusty rose as its primary.
+ */
 const ACCENTS = {
+    // Blush and gold: dusty rose, eucalyptus green and gold on warm ivory.
     rose: {
         light: {
             primary: '#a85a73',
             'primary-hover': '#8d475e',
-            'primary-soft': '#f6e6eb',
-            secondary: '#4f7a59',
-            'secondary-hover': '#3f6448',
+            'primary-soft': '#f7e7ec',
+            secondary: '#5a7a60',
+            'secondary-hover': '#47634d',
             accent: '#b8862b',
-            bg: '#faf8f5',
-            'surface-2': '#f4f0ec',
-            border: '#e1d9d2',
+            bg: '#fbf7f3',
+            'surface-2': '#f6eee8',
+            border: '#eadcd4',
             'field-border': '#8c807b'
         },
         dark: {
-            primary: '#e59ab2',
-            'primary-hover': '#f0b5c7',
-            'primary-soft': '#3b2730',
-            secondary: '#9cc6a5',
-            'secondary-hover': '#b4d6bb',
-            accent: '#e0b866',
-            bg: '#1b1718',
-            surface: '#262122',
-            'surface-2': '#312a2c',
-            border: '#463c3e',
-            'field-border': '#8a7d7f'
+            primary: '#eba4ba',
+            'primary-hover': '#f4bfcf',
+            'primary-soft': '#3d2631',
+            secondary: '#a3c9ab',
+            'secondary-hover': '#bad8c0',
+            accent: '#e3bd6c',
+            bg: '#1c1618',
+            surface: '#272022',
+            'surface-2': '#33292c',
+            border: '#4a3d41',
+            'field-border': '#8d7e82'
         }
     },
+    // Eucalyptus: deep eucalyptus green, terracotta and antique gold on a soft green-white.
     sage: {
         light: {
-            primary: '#3f6b4e',
-            'primary-hover': '#2f5440',
-            'primary-soft': '#e4efe7',
-            secondary: '#8a5a44',
-            'secondary-hover': '#704736',
+            primary: '#3a6656',
+            'primary-hover': '#2b5143',
+            'primary-soft': '#e2eee8',
+            secondary: '#9c5434',
+            'secondary-hover': '#80432a',
             accent: '#a8802c',
-            bg: '#f7f9f6',
-            'surface-2': '#eef2ec',
-            border: '#d8e0d6',
-            'field-border': '#7d8a7f'
+            bg: '#f6f8f4',
+            'surface-2': '#ecf1ec',
+            border: '#d5e0d8',
+            'field-border': '#788a80'
         },
         dark: {
-            primary: '#9cc6a5',
-            'primary-hover': '#b7d8be',
-            'primary-soft': '#22332a',
-            secondary: '#e0b39a',
-            'secondary-hover': '#ecc8b4',
+            primary: '#93c9b4',
+            'primary-hover': '#b1dac9',
+            'primary-soft': '#1f3029',
+            secondary: '#eaa486',
+            'secondary-hover': '#f2bda6',
             accent: '#dcc07a',
-            bg: '#161a17',
-            surface: '#1f2520',
-            'surface-2': '#29302a',
-            border: '#3a443c',
-            'field-border': '#7f8c81'
+            bg: '#131917',
+            surface: '#1b2320',
+            'surface-2': '#242e2a',
+            border: '#36443e',
+            'field-border': '#7a8d85'
         }
     },
+    // Midnight: deep navy, burgundy and champagne gold on warm paper.
     navy: {
         light: {
-            primary: '#2c4a7a',
-            'primary-hover': '#1f3760',
-            'primary-soft': '#e6ecf6',
-            secondary: '#8a5a2f',
-            'secondary-hover': '#6f4824',
-            accent: '#b07f1f',
-            bg: '#f6f8fb',
-            'surface-2': '#edf1f7',
-            border: '#d6dde8',
-            'field-border': '#7b8597'
+            primary: '#26406b',
+            'primary-hover': '#1a2f52',
+            'primary-soft': '#e5ebf5',
+            secondary: '#8c3a4e',
+            'secondary-hover': '#722e3f',
+            accent: '#b38a35',
+            bg: '#f8f7f3',
+            'surface-2': '#efeee8',
+            border: '#dedbd2',
+            'field-border': '#7f8291'
         },
         dark: {
-            primary: '#a9c1ec',
-            'primary-hover': '#c3d4f3',
-            'primary-soft': '#1f2b40',
-            secondary: '#e3b98c',
-            'secondary-hover': '#eecba7',
-            accent: '#e0c070',
-            bg: '#141821',
-            surface: '#1c2230',
-            'surface-2': '#252d3d',
-            border: '#36405a',
-            'field-border': '#7c879e'
-        }
-    },
-    champagne: {
-        light: {
-            primary: '#80612a',
-            'primary-hover': '#664c1f',
-            'primary-soft': '#f5eedf',
-            secondary: '#5c6f4a',
-            'secondary-hover': '#4a5a3b',
-            accent: '#a8802c',
-            bg: '#fbf8f1',
-            'surface-2': '#f3ede0',
-            border: '#e3dac6',
-            'field-border': '#8c8170'
-        },
-        dark: {
-            primary: '#e2c58a',
-            'primary-hover': '#ecd6a9',
-            'primary-soft': '#352c1c',
-            secondary: '#b9cba2',
-            'secondary-hover': '#cddbbb',
-            accent: '#e8cf8f',
-            bg: '#1a1712',
-            surface: '#24201a',
-            'surface-2': '#2f2a21',
-            border: '#463e30',
-            'field-border': '#8a8170'
-        }
-    },
-    slate: {
-        light: {
-            primary: '#44546a',
-            'primary-hover': '#333f50',
-            'primary-soft': '#e8ecf1',
-            secondary: '#7a4f63',
-            'secondary-hover': '#633f50',
-            accent: '#9b7b2c',
-            bg: '#f7f8fa',
-            'surface-2': '#eef0f3',
-            border: '#d9dde3',
-            'field-border': '#7e8591'
-        },
-        dark: {
-            primary: '#b4c2d6',
-            'primary-hover': '#cbd6e4',
-            'primary-soft': '#252d38',
-            secondary: '#ddb3c5',
-            'secondary-hover': '#e8c8d6',
-            accent: '#d9be7c',
-            bg: '#16181c',
-            surface: '#1f2228',
-            'surface-2': '#282c33',
-            border: '#3b404a',
-            'field-border': '#7f8694'
+            primary: '#aec3ea',
+            'primary-hover': '#c8d6f2',
+            'primary-soft': '#1d2840',
+            secondary: '#e8a5b5',
+            'secondary-hover': '#f0bfcb',
+            accent: '#e2c27a',
+            bg: '#10141c',
+            surface: '#181e29',
+            'surface-2': '#212836',
+            border: '#333c50',
+            'field-border': '#7b869c'
         }
     }
 };
@@ -429,23 +381,33 @@ const renderCustomCss = (key) => {
 };
 
 /**
+ * A stored palette name as one of today's palettes: a retired one becomes its closest successor.
+ * @param {unknown} value - e.g. users.theme_palette or users.brand_palette.
+ * @returns {string|null} A name from PALETTES, or null when the value is not a palette.
+ */
+const foldPalette = (value) => {
+    if (PALETTES.includes(value)) return value;
+    return Object.hasOwn(RETIRED_PALETTES, value) ? RETIRED_PALETTES[value] : null;
+};
+
+/**
  * Which palette and mode a page uses. Inside a wedding with its own colours switched on, those
  * win; then, inside a planner wedding whose owner set a brand palette, that palette; otherwise the
  * person's own palette or custom colours. The mode is always personal. Unknown or malformed stored
- * values (e.g. a palette removed later) fall back to the next choice, then the defaults.
+ * values (e.g. a palette removed later) fall back to the next choice, then the defaults; retired
+ * palettes fold to their successor (see foldPalette).
  * @param {{user?: {themePalette?: string, themeMode?: string, themeColors?: string|null}|null, wedding?: {planner_managed?: boolean, owner_brand_palette?: string|null, theme_colors?: string|null}|null}} context
  * @returns {{palette: string, mode: string, colors?: string}} `colors` (a custom colours key) only when palette is "custom".
  */
 const resolveTheme = ({ user = null, wedding = null } = {}) => {
     const mode = THEME_MODES.includes(user?.themeMode) ? user.themeMode : DEFAULT_MODE;
     if (parseColorsKey(wedding?.theme_colors)) return { palette: CUSTOM_PALETTE, mode, colors: wedding.theme_colors };
-    const brand = wedding?.planner_managed ? wedding.owner_brand_palette : null;
-    if (PALETTES.includes(brand)) return { palette: brand, mode };
+    const brand = wedding?.planner_managed ? foldPalette(wedding.owner_brand_palette) : null;
+    if (brand) return { palette: brand, mode };
     if (user?.themePalette === CUSTOM_PALETTE && parseColorsKey(user.themeColors)) {
         return { palette: CUSTOM_PALETTE, mode, colors: user.themeColors };
     }
-    const palette = PALETTES.includes(user?.themePalette) ? user.themePalette : DEFAULT_PALETTE;
-    return { palette, mode };
+    return { palette: foldPalette(user?.themePalette) ?? DEFAULT_PALETTE, mode };
 };
 
 export {
@@ -455,6 +417,7 @@ export {
     colorsKey,
     contrastRatio,
     customTokens,
+    foldPalette,
     parseColorsKey,
     renderCustomCss,
     renderThemesCss,

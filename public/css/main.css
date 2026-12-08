@@ -10,16 +10,16 @@
 :root {
     --primary: #a85a73; /* dusty rose, AA contrast on white */
     --primary-hover: #8d475e;
-    --primary-soft: #f6e6eb;
-    --secondary: #4f7a59; /* sage */
-    --secondary-hover: #3f6448;
+    --primary-soft: #f7e7ec;
+    --secondary: #5a7a60; /* sage */
+    --secondary-hover: #47634d;
     --accent: #b8862b; /* champagne gold */
-    --bg: #faf8f5;
+    --bg: #fbf7f3;
     --surface: #ffffff;
-    --surface-2: #f4f0ec;
+    --surface-2: #f6eee8;
     --text: #3d3535;
     --text-muted: #6f6464;
-    --border: #e1d9d2; /* decorative lines only */
+    --border: #eadcd4; /* decorative lines only */
     --field-border: #8c807b; /* form controls: 3:1 against surfaces (WCAG 1.4.11) */
     --danger: #b3261e;
     --danger-soft: #fbe9e8;
@@ -51,19 +51,19 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --primary: #e59ab2;
-        --primary-hover: #f0b5c7;
-        --primary-soft: #3b2730;
-        --secondary: #9cc6a5;
-        --secondary-hover: #b4d6bb;
-        --accent: #e0b866;
-        --bg: #1b1718;
-        --surface: #262122;
-        --surface-2: #312a2c;
+        --primary: #eba4ba;
+        --primary-hover: #f4bfcf;
+        --primary-soft: #3d2631;
+        --secondary: #a3c9ab;
+        --secondary-hover: #bad8c0;
+        --accent: #e3bd6c;
+        --bg: #1c1618;
+        --surface: #272022;
+        --surface-2: #33292c;
         --text: #f1eaea;
         --text-muted: #c2b5b5;
-        --border: #463c3e;
-        --field-border: #8a7d7f;
+        --border: #4a3d41;
+        --field-border: #8d7e82;
         --danger: #ff8a80;
         --danger-soft: #3d2120;
         --success: #8fd19e;
