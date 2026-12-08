@@ -6,18 +6,18 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 
 ## 2. Components and files
 
-| Concern              | Where                                                                                                                                                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Views                | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/`                                                   |
-| View helpers         | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`                                                                                                                             |
-| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners), `public/js/palette.js`, `public/js/date-picker.js` (date and time pickers)                                                    |
-| Styles               | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                                                                                                                                            |
-| Themes               | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`)                                                            |
-| Navigation           | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation`                         |
-| Settings arrangement | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`) |
-| Venue layout         | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js`                                                              |
-| Translations         | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js`                                                                                                               |
-| SEO and legal        | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs`                                                                                 |
+| Concern              | Where                                                                                                                                                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Views                | `src/views/*.ejs`, `src/views/partials/` (`head`, `header`, `csrf-field`, `return-to`, `form-errors`, `flash`, field partials), `src/views/settings/` (Settings cards), `src/views/errors/`                                                     |
+| View helpers         | `src/utils/view-helpers.js` (`emphasize`, `fieldState`), `src/utils/assets.js` (`asset()`), `src/utils/format.js`                                                                                                                               |
+| Behaviour            | `public/js/app.js` (auto-submit, confirm, copy, menus, shortcuts, drag and drop, layout drag, offline banners, notices, scroll keeping), `public/js/scroll-keep.js`, `public/js/palette.js`, `public/js/date-picker.js` (date and time pickers) |
+| Styles               | `public/css/main.css` (tokens and components), `public/css/themes.css` (generated)                                                                                                                                                              |
+| Themes               | `src/themes.js` (`resolveTheme`, `customTokens`), `scripts/build-themes.js`, `PALETTES`/`THEME_MODES` in `src/constants.js`, `/css/custom/<key>.css` (`src/controllers/themes.js`)                                                              |
+| Navigation           | `NAV_GROUPS` in `src/constants.js`, `src/utils/nav.js` (`buildNav`, `navContext`, `navFormRows`, `NEEDS`), `src/validators/nav.js` (`normaliseNavPrefs`, `NAV_LIMITS`), `partials/header.ejs`, `/settings/navigation`                           |
+| Settings arrangement | `SETTINGS_SECTIONS`, `SETTINGS_CARD_TITLES` in `src/constants.js`, `src/validators/settings-layout.js` (`normaliseSettingsLayout`), `availableCards` in `src/controllers/settings.js`, `src/utils/settings-layout.js` (`buildSettingsLayout`)   |
+| Venue layout         | `src/validators/layout.js` (`clampToRoom`, `findFreeSpot`, `convertPiece`), `src/models/layout.js` (`findRooms`), `src/controllers/layout.js`, layout drag in `public/js/app.js`                                                                |
+| Translations         | `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js`, `src/i18n/index.js` (`translate`, `SUPPORTED_LANGUAGES`), `src/middleware/i18n.js`                                                                                                                 |
+| SEO and legal        | `src/controllers/seo.js` (`INDEXED_PATHS`, robots, sitemap), `src/utils/legal.js` (`legalDetails`, `LEGAL_SECTIONS`, `LEGAL_UPDATED_ON`), `partials/head.ejs`                                                                                   |
 
 ## 3. Current implementation and rules
 
@@ -30,6 +30,8 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 - Close every `<form>` and `<details>` in the template that opens it (only `add-panel-start`/`add-panel-end` split one) and never put a form inside a form: the browser silently nests what follows, so a later form posts to the wrong place and content after a folded `<details>` disappears (QA-007). `tests/unit/views-markup.test.js` checks every template.
 - Hide controls a viewer cannot use (`canEdit`, `isOwner`), but the route guards are what enforce access.
 - Banners go in `.page-banners` after the header, never inside it.
+- Notices (`partials/flash`) float at the bottom of the screen when scripts run (`@media (scripting: enabled)`), so they never move the page; without scripts they stay in the page, because only `app.js` can close them. Success and info fade; errors stay until closed.
+- After a form posts and the server redirects back to the same page, `app.js` restores the scroll position (`public/js/scroll-keep.js`, `sessionStorage`, 30 seconds), except when the page shows form errors or opens at a `#anchor`. A form handled with `fetch` must call `preventDefault()` before the document `submit` listeners run. Without scripts the page opens at the top.
 
 ### Date and time fields
 

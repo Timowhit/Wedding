@@ -5,6 +5,7 @@
  * - Settings > Appearance previews every change and saves it with fetch
  * - selects marked [data-autosubmit] submit their form on change (their button is then hidden)
  * - forms marked [data-confirm] ask for confirmation before submitting
+ * - after a form posts, the page that comes back keeps its scroll position (public/js/scroll-keep.js)
  * - buttons marked [data-copy] copy the value of the input they name
  * - the mobile navigation toggle
  * - menu shortcuts: "g" then the key a person chose for a page in Settings > Menu ([data-nav-key])
@@ -368,6 +369,67 @@
         const message = event.target.getAttribute('data-confirm');
         if (message && !window.confirm(message)) event.preventDefault();
     });
+
+    // Keep the scroll position: saving or ticking something off reloads the page (post/redirect/
+    // get), which would open it at the top. Note where the page was when a form posts, and go back
+    // there when the same page comes back (helpers in public/js/scroll-keep.js). Registered after
+    // the confirm handler, so a cancelled confirmation is not noted. Without JavaScript the page
+    // opens at the top, as before.
+    const scrollKeep = window.FPScrollKeep;
+    let scrollStorage = null;
+    try {
+        scrollStorage = window.sessionStorage; // reading it throws where storage is blocked
+    } catch {
+        scrollStorage = null;
+    }
+    if (scrollKeep && scrollStorage) {
+        const storage = scrollStorage;
+        let saved = null;
+        try {
+            saved = storage.getItem(scrollKeep.STORAGE_KEY);
+            storage.removeItem(scrollKeep.STORAGE_KEY);
+        } catch {
+            saved = null;
+        }
+        const target = scrollKeep.restoreTo(saved, {
+            path: location.pathname,
+            now: Date.now(),
+            hasHash: location.hash.length > 1,
+            hasErrors: Boolean(document.querySelector('.form-errors, [aria-invalid="true"]'))
+        });
+        if (target !== null) {
+            const jump = function () {
+                window.scrollTo({ top: target, left: 0, behavior: 'instant' });
+            };
+            jump();
+            // Late images and fonts can make a short page longer; try once more on load unless
+            // the person has already moved.
+            let moved = false;
+            const noteMove = function () {
+                moved = true;
+            };
+            ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (type) {
+                window.addEventListener(type, noteMove, { once: true, passive: true });
+            });
+            window.addEventListener('load', function () {
+                if (!moved) jump();
+            });
+        }
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (event.defaultPrevented || form.method !== 'post') return;
+            const target = form.getAttribute('target');
+            if (target && target !== '_self') return;
+            try {
+                storage.setItem(
+                    scrollKeep.STORAGE_KEY,
+                    scrollKeep.noteFor(location.pathname, window.scrollY, Date.now())
+                );
+            } catch {
+                // Storage full or blocked: the page simply opens at the top.
+            }
+        });
+    }
 
     document.querySelectorAll('button[data-copy]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('data-copy'));

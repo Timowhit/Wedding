@@ -26,6 +26,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 - **Source:** `notes.txt` Done (PR #9). **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
 - **Evidence:** `FLASH_VISIBLE_MS = 4000` in `public/js/app.js`.
+- **Note (2026-12-08):** notices now float over the page instead of taking room in it: REQ-078.
 
 #### REQ-016: Wedding colour palette page
 
@@ -58,6 +59,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** `notes.txt` Done (PR #23, "checked by native speakers"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29.
 - **Evidence:** `src/i18n/{en,es,fr,pt}.js`; `tests/unit/i18n.test.js` (missing, unused and mismatched keys).
 - **Limitation:** the native-speaker review cannot be confirmed from the repository. Wording leftovers are tracked under CLD-031, CLD-038, CLD-040, CLD-043, CLD-044 and CLD-045.
+
+#### REQ-078: Notices float over the page; saving keeps the scroll position
+
+- **Source:** the owner's feedback in the project chat (2026-12-08), the first two items of a longer list. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-3i3ygf`, pending merge).
+- **Objective:** Success, info and error notices (flash) hover over the page instead of pushing it down, so nothing moves when one appears or fades; saving a form or ticking a task off brings the page back where it was instead of at the top.
+- **Implementation:** `public/css/main.css`: inside `@media (scripting: enabled)` the `.flash` is fixed at the bottom centre of the screen (above the confetti and the side menu, clear of the phone's safe area, with a shadow); without scripts it stays in the page, because it cannot be closed there. A media query, not the `.js` class, so it never jumps at first paint. `public/js/scroll-keep.js` (pure helpers `noteFor`, `restoreTo`) and "Keep the scroll position" in `public/js/app.js`: a posting form notes the path and scroll position in `sessionStorage`; when the same path loads within 30 seconds the page scrolls back (once more on `load` unless the person has moved). Not restored on another page, with form errors (the summary is at the top), with a `#anchor`, or for forms whose submit was cancelled or handled with `fetch`. Loaded from `partials/head.ejs`; not precached by the service worker (`app.js` works without it), so `sw.js` `VERSION` is unchanged.
+- **Verification:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL 16 : 867 of 867 passed. New: `tests/unit/scroll-keep.test.js` (same page restored, other page, form errors, anchor, expiry, tampered notes; notice fixed only with scripts; script order). In Chromium on the checklist, at 1280 px and as an iPhone 13: ticking a task 1,176 px (desktop) and 1,791 px (phone) down came back at exactly that position; the notice was fixed 16 px above the bottom edge, inside the screen; the page did not move when it faded; no console errors. With JavaScript off at 390 px the notice stays in the page and the page opens at the top, as before.
+- **Not verified:** Safari and Firefox on real devices; browsers older than the `scripting` media feature (Chrome 120, Firefox 113, Safari 17) keep the notice in the page.
+- **Outcome:** The rest of the owner's list (confetti, music, settings, automations and more) is handled in other threads.
 
 ### Planning tools
 
@@ -725,3 +735,4 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-075** (`notes.txt` line 509): sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it.
 - **REQ-006 and REQ-076** (`notes.txt` lines 489 to 495): "What I'd improve: 1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved. 2. Explain what the 40% lifetime discount actually applies to. 3. Add a short reassurance below the button: "No credit card required." 4. Consider adding a link to your Terms of Service and Privacy Policy. 5. Make sure the founding-member count is dynamically calculated and truthful."
 - **REQ-077** (project thread, 2026-12-05): "In the Wedding repo, when a vendor is marked Booked, create its standard tasks (deposit, final payment, confirm arrival time) dated back from the wedding date; when a lead is booked, apply the planner's default template. No AI."
+- **REQ-078** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
