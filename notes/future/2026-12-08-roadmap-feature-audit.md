@@ -264,6 +264,7 @@ Paste one prompt per Claude Code session, after the owner approves it and the ta
 ## 9. Decisions the owner needs to make
 
 - **D1.** Should the business view be a Professional and Agency feature (recommended, matches the recorded plan descriptions), or available on every planner plan?
+  - **Decided 2026-12-08 by the owner: Professional and Agency.** `PLAN_FEATURES.business = ['professional', 'agency']`, like leads (CLD-071).
 - **D2.** When agencies exist, may an agency administrator see each planner's leads, time and revenue? Recommended: yes for figures, with planners told in the app; leads and time entries in detail stay with the planner.
   - **Decided 2026-12-08 by the owner: totals only, planners told.** An agency administrator sees each planner's revenue, pipeline and hours as figures; individual leads and time entries stay private to the planner, and planners are told in the app what their administrator sees.
 - **D3.** Lift part of the REQ-003 deferral to build approval-triggered tasks (recommended, it is non-AI and small), or keep all automation deferred until customers pay?

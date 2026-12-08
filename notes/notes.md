@@ -72,6 +72,7 @@ Still shape future work. Most recent first within each group.
 
 ### Product and pricing
 
+- **2026-12-08, owner decision (roadmap audit, D1):** the business view (CLD-071) is a Professional and Agency feature, gated like leads.
 - **2026-12-08, owner decision (roadmap audit, D3):** when a couple approves a decision, the checklist template the planner chose for it is added to the wedding once (approval-triggered tasks, prompt 8.6 in [future/2026-12-08-roadmap-feature-audit.md](future/2026-12-08-roadmap-feature-audit.md)). This lifts only that part of the REQ-003 deferral; AI and vendor communication automation stay deferred.
 - **2026-12-08, owner decision (roadmap audit, D2):** once agencies exist (CLD-018), an agency administrator sees each planner's revenue, pipeline and hours as totals only; individual leads and time entries stay private to the planner, and the app tells planners what their administrator can see.
 - **2026-12-08, owner decision (roadmap audit, D5):** add a progress timeline to the client portal: a milestone strip on the couple's wedding home (vendors booked, decisions done, payments, final details). This supersedes SHR-003's "nothing more needed" for this one feature.
