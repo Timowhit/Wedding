@@ -17,7 +17,7 @@ import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { toIsoDate } from '../utils/format.js';
 import { todayIso } from '../utils/today.js';
-import { celebrationFor } from '../utils/celebrate.js';
+import { celebrationFor, nextStreak } from '../utils/celebrate.js';
 import { findCustomFields, saveCustomValues } from '../models/custom-fields.js';
 import { readCustomForm } from './custom-fields.js';
 import { customFormValues } from '../validators/custom-fields.js';
@@ -157,11 +157,14 @@ const processToggleTask = async (req, res, next) => {
     const task = isUuid(req.params.id) ? await toggleTask(req.params.id, req.wedding.id) : null;
     if (!task) return next();
     // Ticking a task off is celebrated on the next page: confetti (partials/celebrate.ejs) and a
-    // notice, which fades, can be dismissed and is announced like every other notice.
+    // notice, which fades, can be dismissed and is announced like every other notice. Quick
+    // successive ticks are a streak: the confetti stacks and the notice clears sooner.
     if (task.done) {
         const reached = celebrationFor(await findTaskProgress(req.wedding.id));
         const isNew = reached.milestone !== null && (await claimMilestone(req.wedding.id, reached.milestone));
-        const celebration = { ...reached, milestone: isNew ? reached.milestone : null };
+        const streak = nextStreak(req.session.tickStreak, { weddingId: req.wedding.id, now: Date.now() });
+        req.session.tickStreak = streak;
+        const celebration = { ...reached, milestone: isNew ? reached.milestone : null, streak: streak.count };
         req.session.celebrate = { ...celebration, weddingId: req.wedding.id };
         const headline = req.t(
             celebration.milestone ? `celebrate.milestone${celebration.milestone}` : 'celebrate.nice'
