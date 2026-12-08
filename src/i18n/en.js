@@ -1965,8 +1965,9 @@ export default {
     'navSettings.colPin': 'Pin',
     'navSettings.colShortcut': 'Shortcut',
     'navSettings.fieldOf': '{field} for {page}',
+    'navSettings.useShortcuts': 'Use keyboard shortcuts',
     'navSettings.shortcutHint':
-        'A shortcut is one letter or number: press G, then that key, on any page (not while typing in a field).',
+        'Each page starts with a shortcut: the first letter of its group, then its place in the group, such as P1 then P2 (shown in the empty fields). To change one, type two letters or numbers here, such as GB, pressed one after the other (one key on its own means G, then that key). Shortcuts work on any page, but not while you type in a field.',
     'navSettings.settingsStays':
         'Pinned pages appear first, in their own group. Settings always stays in the menu, and a hidden page still shows while you are on it.',
     'navSettings.confirmReset':
@@ -1975,8 +1976,7 @@ export default {
     'navSettings.saved': 'Menu saved.',
     'navSettings.resetDone': 'The menu is back as it started.',
     'navSettings.badOrder': 'Use a whole number from 0 to {max}.',
-    'navSettings.keyReserved': 'G starts every shortcut, so choose another key.',
-    'navSettings.badKey': 'Use one letter or number.',
+    'navSettings.badKey': 'Use two letters or numbers, such as GB.',
     'navSettings.keyTaken': 'Another page already uses this shortcut.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText':

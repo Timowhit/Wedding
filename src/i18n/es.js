@@ -1986,8 +1986,9 @@ export default {
     'navSettings.colPin': 'Fijar',
     'navSettings.colShortcut': 'Atajo',
     'navSettings.fieldOf': '{field} de {page}',
+    'navSettings.useShortcuts': 'Usar atajos de teclado',
     'navSettings.shortcutHint':
-        'Un atajo es una letra o un número: pulsa G y luego esa tecla en cualquier página (no mientras escribes en un campo).',
+        'Cada página empieza con un atajo: la primera letra de su grupo y luego su posición en el grupo, como P1 y P2 (se muestran en los campos vacíos). Para cambiarlo, escribe aquí dos letras o números, como GB, que se pulsan uno tras otro (una sola tecla significa G y luego esa tecla). Los atajos funcionan en cualquier página, pero no mientras escribes en un campo.',
     'navSettings.settingsStays':
         'Las páginas fijadas aparecen primero, en su propio grupo. Ajustes siempre queda en el menú, y una página oculta se sigue viendo mientras estás en ella.',
     'navSettings.confirmReset':
@@ -1996,8 +1997,7 @@ export default {
     'navSettings.saved': 'Menú guardado.',
     'navSettings.resetDone': 'El menú está como al principio.',
     'navSettings.badOrder': 'Usa un número entero de 0 a {max}.',
-    'navSettings.keyReserved': 'La G inicia todos los atajos; elige otra tecla.',
-    'navSettings.badKey': 'Usa una letra o un número.',
+    'navSettings.badKey': 'Usa dos letras o números, como GB.',
     'navSettings.keyTaken': 'Otra página ya usa este atajo.',
     'navSettings.cardTitle': 'Menú',
     'navSettings.cardText': 'Elige qué páginas aparecen en el menú, cómo se llaman, dónde van y sus atajos de teclado.',

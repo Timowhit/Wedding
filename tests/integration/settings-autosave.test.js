@@ -176,7 +176,11 @@ describe('settings auto-save', { skip: skipWithoutDb }, () => {
             const saved = await autosave(ana, '/settings/navigation', { ...defaultForm(), key_budget: 'b' });
             assert.equal(saved.status, 200, saved.body);
             assert.deepEqual(JSON.parse(saved.body), { saved: true });
-            assert.deepEqual((await user('ana@example.com')).nav_prefs.keys, { budget: 'b' });
+            assert.deepEqual(
+                (await user('ana@example.com')).nav_prefs.keys,
+                { budget: 'gb' },
+                'one key is "g" then it'
+            );
 
             const clash = await autosave(ana, '/settings/navigation', {
                 ...defaultForm(),
@@ -185,7 +189,7 @@ describe('settings auto-save', { skip: skipWithoutDb }, () => {
             });
             assert.equal(clash.status, 400);
             assert.match(JSON.parse(clash.body).errors.join(' '), /Shortcut for (Budget|Vendors)/);
-            assert.deepEqual((await user('ana@example.com')).nav_prefs.keys, { budget: 'b' }, 'nothing saved');
+            assert.deepEqual((await user('ana@example.com')).nav_prefs.keys, { budget: 'gb' }, 'nothing saved');
         });
     });
 
