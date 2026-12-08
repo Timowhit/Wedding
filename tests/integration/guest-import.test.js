@@ -133,4 +133,29 @@ describe('guest import from a spreadsheet', { skip: skipWithoutDb }, () => {
         ]);
         assert.equal(added, 0);
     });
+
+    it('the guest list and the import form are outside the folded RSVP links panel (QA-007)', async () => {
+        await ana.get('/guests');
+        await ana.post('/guests/rsvp-links', {});
+        const body = (await ana.get('/guests')).body;
+        // Every guest has a link now, so the RSVP links panel starts folded: nothing after it may be inside it.
+        assert.match(body, /<details class="card disclosure rsvp-links"\s*>/);
+        const panel = body.slice(
+            body.indexOf('class="card disclosure rsvp-links"'),
+            body.indexOf('id="guest-list-heading"')
+        );
+        const opened = (panel.match(/<details\b/g) ?? []).length + 1;
+        assert.equal(
+            (panel.match(/<\/details>/g) ?? []).length,
+            opened,
+            'the panels before the guest list are all closed'
+        );
+        const forms = [...body.matchAll(/<form\b[\s\S]*?<\/form>/g)].map(([form]) => form);
+        for (const form of forms) {
+            assert.doesNotMatch(form.slice(1), /<form\b/, 'no form inside another form');
+            assert.ok((form.match(/name="_csrf"/g) ?? []).length <= 1, 'one CSRF field per form');
+        }
+        const closes = forms.find((form) => form.includes('action="/guests/rsvp-settings"'));
+        assert.doesNotMatch(closes, /guest-import-text/);
+    });
 });

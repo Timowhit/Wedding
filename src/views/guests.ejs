@@ -49,6 +49,9 @@
                     <p class="hint" id="rsvp-closes-hint"><%= t('rsvpLinks.closesHint') %></p>
                 </div>
                 <div class="form-actions"><button type="submit" class="btn btn-ghost btn-small"><%= t('action.save') %></button></div>
+            </form>
+        </details>
+
         <details class="card disclosure guest-import" <%= importForm.errors.length > 0 ? 'open' : '' %>>
             <summary><%= t('guestImport.heading') %></summary>
             <p class="hint" id="guest-import-hint"><%= t('guestImport.hint') %></p>
