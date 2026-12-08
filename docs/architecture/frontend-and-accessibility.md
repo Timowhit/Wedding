@@ -73,6 +73,24 @@ A new setting goes in the explicit column unless it affects only its own person.
 - States shown: saving, saved (with a tick), refused (the server's messages), failed (connection), invalid, held. On the last four the Save button reappears and posts the form normally, so the server's usual error page, sign-in redirect or flash takes over.
 - CSRF, the route guards and the validators are unchanged: auto-save is the same POST with a different `Accept` header.
 
+### Auto-saving settings
+
+Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
+
+| Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                        |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile (name, language), reminder emails, email notifications, appearance, Menu page | Wedding details (shared with every member; the date drives reminders, payments due and day-of), business name and brand (shown to clients and on invoices), password |
+| Settings page arrangement (drag and drop, as before)                                  | Invites, share links and handover (sharing); member roles (confirmation) and removal (confirmation); delete or leave a wedding, become a planner (confirmation)      |
+| —                                                                                     | Menu page: removing a group (`data-autosave-hold`: the form waits for Save); resetting the menu or the Settings page (confirmation)                                  |
+
+A new setting goes in the explicit column unless it affects only its own person. How it works:
+
+- The form carries `data-autosave` and ends with `partials/autosave-status` (a `role="status"` line and a Save button marked `data-autosave-submit`). Without JavaScript the button is the normal Save and the controller redirects with a notice, as everywhere.
+- `public/js/autosave.js` holds the timing rules (no DOM, unit-tested): 800 ms after typing stops, 300 ms after a choice, one request at a time (a change made meanwhile is sent after the answer, so an older save can never land last), nothing sent while the form is invalid or held. `app.js` wires it to forms, posts with `Accept: application/json` and `keepalive`, sends a waiting change when the page is left, and warns before leaving a change that failed.
+- The controller answers `{ saved: true }` (profile adds `reload: true` after a language change, and the page reloads in it), or 400 `{ saved: false, errors: [translated message, ...] }`. A redirect or HTML answer (expired session) counts as a failure.
+- States shown: saving, saved (with a tick), refused (the server's messages), failed (connection), invalid, held. On the last four the Save button reappears and posts the form normally, so the server's usual error page, sign-in redirect or flash takes over.
+- CSRF, the route guards and the validators are unchanged: auto-save is the same POST with a different `Accept` header.
+
 ### Themes
 
 - Page palette comes from `resolveTheme({ user, wedding })`: inside a wedding whose colours are applied to the app, those; inside a planner wedding whose owner set a brand palette, that palette; otherwise the person's own palette or colours. Light/dark/automatic is always personal. Retired palette names (`RETIRED_PALETTES`: Champagne → Rose, Slate → Navy, retired 2026-12-08 by migration 049) fold to their successor through `foldPalette()`; other unknown stored values fall back to Rose and automatic.
