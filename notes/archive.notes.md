@@ -546,6 +546,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** `npm run check` with `TEST_DB_URL` on a disposable database: lint, format, migrations check and 857 tests passed. `tests/unit/themes.test.js` (AA contrast in light and dark for every palette, exactly three palettes, retired names fold), `tests/integration/themes.test.js` (three choices plus custom offered, a retired name refused, a stored retired name shown as its successor, migration 049 rewrites personal and brand palettes and keeps custom colours, idempotent).
 - **Implementation:** `src/themes.js` (`ACCENTS`, `foldPalette`), `PALETTES`/`RETIRED_PALETTES` in `src/constants.js`, migration `049_three_palettes.sql`, regenerated `public/css/themes.css`, `main.css` defaults matched to Rose, labels in all four languages.
 - **Outcome:** Stored ids (`rose`, `sage`, `navy`) are unchanged; Champagne users move to Rose, Slate users to Navy. The owner runs `npm run migrate` after deploying (until then `resolveTheme` folds the old names on the fly).
+
 #### REQ-084: Non-critical settings save themselves
 
 - **Source:** the owner's feedback in the project chat (2026-12-08), item "all non critical changes in settings should auto save instead"; the coordinator added: critical settings (money, permissions, privacy, sharing) keep an explicit save with confirmation, progressive enhancement, a clear saved state, tested failure handling. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-unr4s3`, pending merge).
