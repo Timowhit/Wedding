@@ -1,5 +1,5 @@
 -- ============================================================
---  049: menu group icons and the remembered side header
+--  050: menu group icons and the remembered side header
 --  nav_icons: small pictures a person uploads to use as menu group icons (Settings > Menu).
 --  They belong to that person's account only (user_id), like the rest of their menu choices;
 --  which group shows which icon is in users.nav_prefs `icons`. Lists never select `data`.

@@ -157,7 +157,7 @@ const MAX_WEDDING_FILES_MB = 250;
 const MAX_FILE_BYTES = MAX_FILE_MB * BYTES_PER_MB;
 const MAX_WEDDING_FILE_BYTES = MAX_WEDDING_FILES_MB * BYTES_PER_MB;
 const FILE_NOTE_MAX = 300;
-// Menu group icons a person uploads (migration 049 checks the same byte limit).
+// Menu group icons a person uploads (migration 050 checks the same byte limit).
 const BYTES_PER_KB = 1024;
 const NAV_ICON_MAX_KB = 100;
 const NAV_ICON_MAX_BYTES = NAV_ICON_MAX_KB * BYTES_PER_KB;
