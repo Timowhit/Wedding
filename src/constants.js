@@ -369,6 +369,20 @@ const ACTIVITY_SKIPPED_KEYS = Object.freeze([
     'layout.lastRoom',
     'questionnaires.limit'
 ]);
+/**
+ * Day-of mode's "last-minute changes": schedule and emergency changes from the activity log, made
+ * in the last DAY_OF_CHANGES_HOURS, newest first. Ticks (dayof.*) are left out: the list shows them.
+ * 'schedule.removed' is the message of removals logged before they named the item.
+ */
+const DAY_OF_CHANGE_KEYS = Object.freeze([
+    'schedule.added',
+    'schedule.saved',
+    'schedule.removedNamed',
+    'schedule.removed',
+    'emergency.saved'
+]);
+const DAY_OF_CHANGES_HOURS = 24;
+const DAY_OF_CHANGES_LIMIT = 10;
 /** Entries on one page of the activity log. */
 const ACTIVITY_PAGE_SIZE = 100;
 
@@ -470,6 +484,9 @@ export {
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,
     ACTIVITY_PAGE_SIZE,
+    DAY_OF_CHANGE_KEYS,
+    DAY_OF_CHANGES_HOURS,
+    DAY_OF_CHANGES_LIMIT,
     RSVP_TOKEN_BYTES,
     MAX_GUEST_IMPORT_ROWS,
     VENDOR_AVAILABILITY,

@@ -109,8 +109,10 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
             'saved as sent'
         );
 
-        /** The time line of the item called `title` on a page. */
-        const timeOf = (page, title) => {
+        /** The time line of the item called `title` on a page (on day-of mode, in the list, not the changes). */
+        const timeOf = (html, title) => {
+            const list = html.indexOf('data-dayof-list');
+            const page = list >= 0 ? html.slice(list) : html;
             const end = page.indexOf(title);
             const start = page.lastIndexOf('time">', end);
             return page

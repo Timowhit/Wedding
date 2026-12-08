@@ -54,7 +54,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 ### Activity log
 
-`middleware/activity.js` records a POST's success flash just before its redirect, for keys whose section is in `ACTIVITY_SECTIONS`. A new wedding section adds its prefix there; a personal page (settings, templates, library, time) never does. Success keys that changed nothing go in `ACTIVITY_SKIPPED_KEYS`. Stored entries outlive their keys: a removed key or section shows as a plain "Something was changed", so renaming a logged key loses its wording in old entries. A failed log write is reported and never blocks the change. `/activity` hides `invoices.*` entries from people who cannot see invoices. Follow-ups: CLD-011.
+`middleware/activity.js` records a POST's success flash just before its redirect, for keys whose section is in `ACTIVITY_SECTIONS`. A new wedding section adds its prefix there; a personal page (settings, templates, library, time) never does. Success keys that changed nothing go in `ACTIVITY_SKIPPED_KEYS`. Stored entries outlive their keys: a removed key or section shows as a plain "Something was changed", so renaming a logged key loses its wording in old entries. A failed log write is reported and never blocks the change. `/activity` hides `invoices.*` entries from people who cannot see invoices. Day-of mode reads the same log for its "last-minute changes" (`findRecentActivity`, the keys in `DAY_OF_CHANGE_KEYS`, last 24 hours, at most 10): members only, never vendors, who cannot read the log. A schedule removal is logged as `schedule.removedNamed` with the item's title; older entries keep `schedule.removed`. Follow-ups: CLD-011.
 
 ## 4. Rules and invariants
 

@@ -1054,6 +1054,11 @@ export default {
     'schedule.added': '“{title}” adicionado ao cronograma.',
     'schedule.saved': '“{title}” salvo.',
     'schedule.removed': 'Removido do cronograma.',
+    'schedule.removedNamed': '“{title}” removido do cronograma.',
+    'dayof.changes': 'Mudanças de última hora',
+    'dayof.changesHint':
+        'Mudanças no cronograma e nas informações de emergência nas últimas 24 horas, as mais recentes primeiro.',
+    'dayof.changeBy': 'por {name}',
     'nav.website': 'Site',
     'website.title': 'Site do casamento',
     'website.heading': 'O *site* do seu casamento',

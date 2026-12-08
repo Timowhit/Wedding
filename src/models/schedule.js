@@ -80,11 +80,14 @@ const updateScheduleItem = async (id, weddingId, values) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<{title: string}|null>} The removed item's title; null when it is not in this wedding.
  */
 const deleteScheduleItem = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM schedule_items WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM schedule_items WHERE id = $1 AND wedding_id = $2 RETURNING title;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0] ?? null;
 };
 
 /**
