@@ -42,6 +42,7 @@
     <% if (theme.colors) { %><link rel="stylesheet" href="/css/custom/<%= theme.colors %>.css" data-custom-theme><% } %>
     <script src="<%= asset('/js/tick-queue.js') %>" defer></script>
     <script src="<%= asset('/js/scroll-keep.js') %>" defer></script>
+    <script src="<%= asset('/js/nav-shortcuts.js') %>" defer></script>
     <script src="<%= asset('/js/app.js') %>" defer></script>
     <script src="<%= asset('/js/date-picker.js') %>" defer></script>
     <% (locals.scripts || []).forEach((src) => { %><script src="<%= asset(src) %>" defer></script><% }); %>
