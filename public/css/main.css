@@ -1963,6 +1963,22 @@ select.status-select {
     color: var(--danger);
 }
 
+.budget-box dd.budget-box__hint {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+
+.budget-summary--secondary .budget-box dd:not(.budget-box__hint) {
+    font-size: 1.375rem;
+}
+
+.budget__print {
+    margin: 0 0 var(--space-4);
+}
+
 .progress-label {
     display: block;
     margin-bottom: var(--space-2);

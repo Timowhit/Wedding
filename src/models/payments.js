@@ -225,6 +225,52 @@ const DUE_SELECT = `
     WHERE p.paid_on IS NULL AND p.due_date IS NOT NULL AND v.status = $1`;
 
 /**
+ * Timing and planning figures for the budget page, next to findMoneySummary: unpaid payments of
+ * booked vendors that are overdue or due within `days` (the same payments the "Payments due" lists
+ * show, so the totals and the lists agree), and how much of the budget is planned in categories.
+ * Sums stay NUMERIC in SQL, like findMoneySummary.
+ * @param {string} weddingId
+ * @param {{today?: string, days?: number}} [options] - today: YYYY-MM-DD (todayIso()); days: the window.
+ * @returns {Promise<{overdue: number, overdueCount: number, dueSoon: number, dueSoonCount: number, allocated: number, unallocated: number|null}>}
+ *   unallocated is the budget limit minus the planned amounts (negative when more is planned than
+ *   the budget), or null without a limit.
+ */
+const findBudgetOverview = async (weddingId, { today = todayIso(), days = PAYMENT_DUE_WINDOW_DAYS } = {}) => {
+    const result = await db.query(
+        `WITH due AS (
+                  -- The rows DUE_SELECT lists, with the amount kept NUMERIC so the sums are exact.
+                  SELECT p.amount, p.due_date
+                  FROM vendor_payments p JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
+                  WHERE p.paid_on IS NULL AND p.due_date IS NOT NULL AND v.status = $1 AND p.wedding_id = $3),
+              figures AS (
+                  SELECT COALESCE(SUM(amount) FILTER (WHERE due_date < $2::date), 0) AS overdue,
+                         COUNT(*) FILTER (WHERE due_date < $2::date) AS overdue_count,
+                         COALESCE(SUM(amount) FILTER (WHERE due_date >= $2::date AND due_date <= $2::date + $4::int), 0)
+                             AS due_soon,
+                         COUNT(*) FILTER (WHERE due_date >= $2::date AND due_date <= $2::date + $4::int) AS due_soon_count
+                  FROM due),
+              plan AS (
+                  SELECT (SELECT COALESCE(SUM(planned), 0) FROM budget_categories WHERE wedding_id = $3) AS allocated,
+                         (SELECT COALESCE(MAX(total), 0) FROM budget_limits WHERE wedding_id = $3) AS limit_total)
+         SELECT f.overdue::float AS overdue, f.overdue_count::int AS overdue_count,
+                f.due_soon::float AS due_soon, f.due_soon_count::int AS due_soon_count,
+                p.allocated::float AS allocated,
+                CASE WHEN p.limit_total > 0 THEN (p.limit_total - p.allocated)::float END AS unallocated
+         FROM figures f, plan p;`,
+        [COUNTED_STATUS, today, weddingId, days]
+    );
+    const row = result.rows[0];
+    return {
+        overdue: row.overdue,
+        overdueCount: row.overdue_count,
+        dueSoon: row.due_soon,
+        dueSoonCount: row.due_soon_count,
+        allocated: row.allocated,
+        unallocated: row.unallocated
+    };
+};
+
+/**
  * "Payments due" for one wedding: overdue ones, then those due within `days`, soonest first.
  * @param {string} weddingId
  * @param {{today?: string, days?: number}} [options]
@@ -419,6 +465,7 @@ export {
     findBudgetCategoryTotals,
     findDuplicateExpenseHints,
     findPaymentsDue,
+    findBudgetOverview,
     findPlannerPaymentsDue,
     countPlannerOverdue,
     findPayments,
