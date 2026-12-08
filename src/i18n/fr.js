@@ -2355,6 +2355,8 @@ export default {
     'billing.compare.row.leads': 'Suivi des prospects, de la première demande au mariage signé',
     'billing.compare.row.inquiryForm':
         'Formulaire de demande pour votre propre site, relié à votre suivi des prospects',
+    'billing.compare.row.businessView':
+        'Vue d’activité : chiffre d’affaires, conversion des demandes et les mariages qui demandent votre attention, au même endroit',
     'billing.compare.row.teamAccounts': 'Plusieurs comptes d’organisateur dans une même entreprise',
     'billing.compare.row.sharedWeddings': 'Mariages clients partagés entre vos organisateurs',
     'billing.compare.row.workload': 'Charge de travail de l’équipe entre vos organisateurs',

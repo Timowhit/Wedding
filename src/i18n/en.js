@@ -2346,6 +2346,8 @@ export default {
     'billing.compare.row.library': 'Message library and reusable wedding, checklist and schedule templates',
     'billing.compare.row.leads': 'Lead pipeline from first inquiry to booked wedding',
     'billing.compare.row.inquiryForm': 'Inquiry form for your own website, feeding your lead pipeline',
+    'billing.compare.row.businessView':
+        'Business view: revenue, lead conversion and the weddings that need attention, in one place',
     'billing.compare.row.teamAccounts': 'Several planner accounts under one company',
     'billing.compare.row.sharedWeddings': 'Client weddings shared between your planners',
     'billing.compare.row.workload': 'Team workload across your planners',

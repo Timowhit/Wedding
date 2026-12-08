@@ -406,7 +406,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** `actions.md` (event emails, PR #63). **Owner:** the owner delegated the choice to Claude on 2026-12-07. **Final status:** Decided 2026-12-07; the build is CLD-057.
 - **Decision:** delete `email_log` rows after 12 months; event emails stay on by default with the per-person switch. Reasoning in [notes.md](notes.md) "Important decisions".
 
-#### REQ-079: Pricing pages list exactly what each plan includes
+#### REQ-083: Pricing pages list exactly what each plan includes
 
 - **Source:** the owner's improvement list in the project thread, 2026-12-08 ("make the price plans much more specific on what features are available"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/project-thread-18yyp9`, pull request pending merge).
 - **Objective:** Planners can see, before paying, which features each plan has, matching the limits the app enforces. Prices and plan limits unchanged.
@@ -775,7 +775,6 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-075** (`notes.txt` line 509): sidebar nav should default minimized, people should be able to delete or leave weddings, categorize settings on the same page for the user to hide or expand as much as they need without scrolling so much, and should be able to add or remove groups without pages under it.
 - **REQ-006 and REQ-076** (`notes.txt` lines 489 to 495): "What I'd improve: 1. Change "Start now" on the button to "Create my free planner account" or "Claim my founding membership." The latter is particularly effective if the offer is genuinely being reserved. 2. Explain what the 40% lifetime discount actually applies to. 3. Add a short reassurance below the button: "No credit card required." 4. Consider adding a link to your Terms of Service and Privacy Policy. 5. Make sure the founding-member count is dynamically calculated and truthful."
 - **REQ-077** (project thread, 2026-12-05): "In the Wedding repo, when a vendor is marked Booked, create its standard tasks (deposit, final payment, confirm arrival time) dated back from the wedding date; when a lead is booked, apply the planner's default template. No AI."
-- **REQ-081** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"
-- **REQ-080** (project chat, 2026-12-08): "choose more attractive color template options and limit the count to 3 templated options + your own colors"
 - **REQ-078** (project chat, 2026-12-08): "the confetti only shows on half the screen if I mark many items as complete in quick succession, if things are hit in quick succession the confetti animation should stack and the item fading from the top should increase in speed to allow the user to press faster"
 - **REQ-079** (project chat, 2026-12-08): "choose more attractive color template options and limit the count to 3 templated options + your own colors"
+- **REQ-083** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"

@@ -2325,6 +2325,8 @@ export default {
     'billing.compare.row.leads': 'Funil de leads, do primeiro contato ao casamento fechado',
     'billing.compare.row.inquiryForm':
         'Formulário de contato para o seu próprio site, que alimenta o seu funil de leads',
+    'billing.compare.row.businessView':
+        'Visão do negócio: receita, conversão de contatos e os casamentos que precisam de atenção, em um só lugar',
     'billing.compare.row.teamAccounts': 'Várias contas de cerimonialista em uma mesma empresa',
     'billing.compare.row.sharedWeddings': 'Casamentos de clientes compartilhados entre seus cerimonialistas',
     'billing.compare.row.workload': 'Carga de trabalho da equipe entre seus cerimonialistas',

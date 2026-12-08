@@ -533,7 +533,8 @@ const PLAN_COMPARISON = Object.freeze([
             Object.freeze({ key: 'invoices' }),
             Object.freeze({ key: 'library' }),
             Object.freeze({ key: 'leads', feature: 'leads' }),
-            Object.freeze({ key: 'inquiryForm', feature: 'leads' })
+            Object.freeze({ key: 'inquiryForm', feature: 'leads' }),
+            Object.freeze({ key: 'businessView', feature: 'business' })
         ])
     }),
     Object.freeze({

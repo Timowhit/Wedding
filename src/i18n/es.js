@@ -2376,6 +2376,8 @@ export default {
     'billing.compare.row.library': 'Biblioteca de mensajes y plantillas reutilizables de boda, tareas y cronograma',
     'billing.compare.row.leads': 'Embudo de contactos, de la primera consulta a la boda contratada',
     'billing.compare.row.inquiryForm': 'Formulario de consultas para tu propia web, que alimenta tu embudo',
+    'billing.compare.row.businessView':
+        'Vista de negocio: ingresos, conversión de consultas y las bodas que necesitan atención, en un solo lugar',
     'billing.compare.row.teamAccounts': 'Varias cuentas de organizador en una misma empresa',
     'billing.compare.row.sharedWeddings': 'Bodas de clientes compartidas entre tus organizadores',
     'billing.compare.row.workload': 'Carga de trabajo del equipo entre tus organizadores',
