@@ -136,4 +136,20 @@ const navFormRows = ({ prefs, context }) => {
     };
 };
 
-export { buildNav, navContext, navFormRows, navItemsFor };
+/**
+ * The person's menu shortcuts: the address of each page they gave a key, by that key. A page
+ * hidden from the menu keeps its shortcut (Settings > Menu offers one for every page); pages the
+ * person cannot open are left out, whatever the stored choices say.
+ * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0]}} options
+ * @returns {Object<string, string>}
+ */
+const navShortcuts = ({ prefs, context }) => {
+    const { keys } = normaliseNavPrefs(prefs);
+    return Object.fromEntries(
+        navItemsFor(context)
+            .filter((item) => keys[item.id])
+            .map((item) => [keys[item.id], item.href])
+    );
+};
+
+export { buildNav, navContext, navFormRows, navItemsFor, navShortcuts };

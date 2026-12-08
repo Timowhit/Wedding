@@ -33,7 +33,7 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
 
-Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads`, used for the lead pipeline and inquiry form; Agency's team features are not built, CLD-018). A lapsed planner may still read what they have.
+Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads`, used for the lead pipeline and inquiry form, and `business`, the business view at `/business`, owner decision D1 of 2026-12-08; Agency's team features are not built, CLD-018). A lapsed planner may still read what they have.
 
 ### What the pricing pages promise
 
@@ -66,7 +66,7 @@ Setup steps for the Stripe account are in README "Billing (Stripe)".
 
 ## 5. Dependencies
 
-Authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-and-tenancy.md)), calendar (`plannerSideFilter`), leads and inquiry form (`requireFeature('leads')`), plan banner partial (`partials/plan-banner.ejs`), landing and `/start` pages (founding count), i18n `billing.*` keys.
+Authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-and-tenancy.md)), calendar (`plannerSideFilter`), leads and inquiry form (`requireFeature('leads')`), business view (`requireFeature('business')`), plan banner partial (`partials/plan-banner.ejs`), landing and `/start` pages (founding count), i18n `billing.*` keys.
 
 ## 6. Common mistakes
 
@@ -88,7 +88,7 @@ Authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-a
 
 ## 8. Tests and verification
 
-`tests/unit/billing.test.js` (`planAccess`, `hasFeature`, founding tiers), `tests/integration/billing.test.js` (checkout, portal, webhook signature, idempotency, ordering, lapsed read-only, couples unaffected), `tests/integration/planner.test.js` (founding claims under concurrency), `tests/integration/leads.test.js` (feature gate). Never call live Stripe in tests.
+`tests/unit/billing.test.js` (`planAccess`, `hasFeature`, founding tiers), `tests/integration/billing.test.js` (checkout, portal, webhook signature, idempotency, ordering, lapsed read-only, couples unaffected), `tests/integration/planner.test.js` (founding claims under concurrency), `tests/integration/leads.test.js` (feature gate), `tests/integration/business.test.js` (business view figures and isolation; its plan gate is in `billing.test.js`). Never call live Stripe in tests.
 
 ## 9. Related documentation
 

@@ -26,7 +26,8 @@ const PLAN_PRICES_USD = Object.freeze({
 const TRIAL_DAYS = 14;
 /** Features that need more than Solo: feature -> plans that include it (a trial counts as Professional). */
 const PLAN_FEATURES = Object.freeze({
-    leads: Object.freeze(['professional', 'agency'])
+    leads: Object.freeze(['professional', 'agency']),
+    business: Object.freeze(['professional', 'agency'])
 });
 /** Stripe subscription statuses that keep planner features writable (past_due while Stripe retries). */
 const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'past_due']);
@@ -34,7 +35,10 @@ const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'pas
 const ENDED_SUBSCRIPTION_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
 
 /** Colour themes. Values are stored in users.theme_palette / brand_palette and theme_mode. */
-const PALETTES = Object.freeze(['rose', 'sage', 'navy', 'champagne', 'slate']);
+const PALETTES = Object.freeze(['rose', 'sage', 'navy']);
+// Palettes offered before 2026-12-08, and the current palette closest to each. Migration 049
+// rewrites stored values; resolveTheme folds any it has not reached yet. Never reuse these names.
+const RETIRED_PALETTES = Object.freeze({ champagne: 'rose', slate: 'navy' });
 const THEME_MODES = Object.freeze(['auto', 'light', 'dark']);
 // The palette whose colours a person (or a wedding) picks; its stylesheet is /css/custom/<key>.css.
 const CUSTOM_PALETTE = 'custom';
@@ -269,6 +273,10 @@ const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contr
 const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
 /** Leads still being worked on: their follow-up dates count as due. */
 const LEAD_OPEN_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract']);
+/** The business view looks back (revenue, lead conversion) and ahead (weddings) this many months. */
+const BUSINESS_MONTHS = 12;
+/** A wedding this close with open problems is flagged as at risk "soon" on the business view. */
+const BUSINESS_SOON_DAYS = 30;
 /** Form inquiries one planner takes in a rolling day: plenty for a business, a ceiling for a flood. */
 const INQUIRY_DAILY_LIMIT = 50;
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
@@ -470,6 +478,7 @@ const NAV_GROUPS = [
         id: 'planner',
         items: [
             { id: 'allWeddings', href: '/planner', needs: 'planner' },
+            { id: 'business', href: '/business', needs: 'planner' },
             { id: 'time', href: '/time', needs: 'planner' },
             { id: 'leads', href: '/leads', needs: 'planner' },
             { id: 'templates', href: '/templates', needs: 'planner' },
@@ -565,6 +574,7 @@ export {
     WRITABLE_SUBSCRIPTION_STATUSES,
     ENDED_SUBSCRIPTION_STATUSES,
     PALETTES,
+    RETIRED_PALETTES,
     THEME_MODES,
     CUSTOM_PALETTE,
     CUSTOM_BACKGROUNDS,
@@ -632,6 +642,8 @@ export {
     LEAD_STAGES,
     LEAD_PICKABLE_STAGES,
     LEAD_OPEN_STAGES,
+    BUSINESS_MONTHS,
+    BUSINESS_SOON_DAYS,
     TRIAL_WEDDING_DAYS_AHEAD,
     CUSTOM_FIELD_ENTITIES,
     CUSTOM_FIELD_TYPES,

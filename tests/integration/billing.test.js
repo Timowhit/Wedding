@@ -158,6 +158,7 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.match(text, /Compare plans in detail/);
         assert.match(text, /Inquiry form for your own website/);
         assert.equal((await pia.get('/leads')).status, 200, 'the trial includes the lead pipeline');
+        assert.equal((await pia.get('/business')).status, 200, 'the trial includes the business view');
         // Couples have no billing page.
         assert.equal((await cora.get('/billing')).status, 404);
     });
@@ -173,6 +174,7 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
 
         const lead = await pia.post('/leads', { name: 'Fay', email: '', phone: '', wedding_date: '', notes: '' });
         assert.equal(lead.location, '/billing');
+        assert.equal((await pia.get('/business')).status, 200, 'a lapsed planner can still read the business view');
 
         await pia.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
         const task = await pia.post('/checklist', {
@@ -292,6 +294,7 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.equal(await sendWebhook(solo), 200);
         assert.deepEqual([(await billingRow()).plan, (await billingRow()).billing_interval], ['solo', 'month']);
         assert.equal((await pia.get('/leads')).location, '/billing', 'Solo has no lead pipeline');
+        assert.equal((await pia.get('/business')).location, '/billing', 'Solo has no business view');
 
         // An older event that arrives late is ignored; a replayed event is applied only once.
         const older = { ...solo, id: 'evt_old', created: created - 3600 };

@@ -613,6 +613,7 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             `/calendar?wedding=${ids.weddings}`,
             '/search?q=phasecr',
             '/planner',
+            '/business',
             '/leads',
             '/library',
             '/templates',
