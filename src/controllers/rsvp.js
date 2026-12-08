@@ -34,6 +34,7 @@ const renderRsvp = (req, res, guest, { status = 200, values, errors = [] } = {})
     res.locals.publicPage = true;
     res.status(status).render('rsvp', {
         title: req.t('rsvpPage.title', { wedding: guest.wedding_name }),
+        invitationPreview: true,
         guest,
         token: req.params.token,
         closed: isClosed(guest),

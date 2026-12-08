@@ -32,6 +32,7 @@ const showInvite = async (req, res, next) => {
     res.set('X-Robots-Tag', 'noindex, nofollow');
     res.render('invite', {
         title: req.t('invite.title'),
+        invitationPreview: true,
         invite,
         isHandover: invite.role === 'planner',
         wrongAccount: isForSomeoneElse(invite, user),

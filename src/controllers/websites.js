@@ -80,6 +80,7 @@ const showPublicSite = async (req, res, next) => {
     res.locals.currentTheme = () => resolveTheme({ wedding: site });
     res.render('site', {
         title: site.headline || site.wedding_name,
+        invitationPreview: true,
         site,
         weddingDate: site.wedding_date ? toIsoDate(site.wedding_date) : null,
         preview,

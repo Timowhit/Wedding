@@ -9,6 +9,30 @@
     <%# Public pages set a search description; sign-in and sign-up steps also ask not to be listed. %>
     <% if (locals.description) { %><meta name="description" content="<%= description %>"><% } %>
     <% if (locals.noindex) { %><meta name="robots" content="noindex, follow"><% } %>
+    <%# Link previews (Open Graph). Wedding links (website, RSVP, invite) get a neutral card: never the couple's
+        names, date or photos, whoever the link is forwarded to. Its image also stops apps from picking a photo off
+        the page. Public marketing pages, the ones with a search description, get the product card. %>
+    <% if (locals.invitationPreview) { %>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= t('preview.invitedTitle') %>">
+    <meta property="og:description" content="<%= t('preview.invitedBody') %>">
+    <meta property="og:image" content="<%= siteUrl %>/images/og-invite.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="<%= t('preview.inviteImageAlt') %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <% } else if (locals.description) { %>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Forever Planner">
+    <meta property="og:title" content="<%= locals.title || 'Forever Planner' %>">
+    <meta property="og:description" content="<%= description %>">
+    <meta property="og:url" content="<%= pageUrl %>">
+    <meta property="og:image" content="<%= siteUrl %>/images/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="<%= t('preview.imageAlt') %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <% } %>
     <link rel="icon" href="/images/logo.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

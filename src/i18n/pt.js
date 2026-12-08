@@ -2,6 +2,10 @@
  * Brazilian Portuguese strings. Must have exactly the same keys as en.js (tests/i18n.test.js checks this).
  */
 export default {
+    'preview.invitedTitle': 'Você recebeu um convite',
+    'preview.invitedBody': 'Abra o link para ver os detalhes.',
+    'preview.imageAlt': 'Logotipo do Forever Planner: duas alianças',
+    'preview.inviteImageAlt': 'Duas alianças',
     'meta.home':
         'Software de planejamento de casamentos para cerimonialistas: prazos, decisões, orçamentos, convidados, mesas e o cronograma do dia. Grátis para casais.',
     'meta.privacy':

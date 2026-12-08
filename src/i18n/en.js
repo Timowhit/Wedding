@@ -6,6 +6,10 @@
  */
 export default {
     // Navigation and layout
+    'preview.invitedTitle': 'You’re invited',
+    'preview.invitedBody': 'Open the link to see the details.',
+    'preview.imageAlt': 'Forever Planner logo: two wedding rings',
+    'preview.inviteImageAlt': 'Two wedding rings',
     'meta.home':
         'Wedding planning software for planners: deadlines, decisions, budgets, guests, seating and event-day schedules. Free for couples planning their own wedding.',
     'meta.privacy':
