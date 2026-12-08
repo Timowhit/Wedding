@@ -80,14 +80,6 @@ Accepted because the advisor's P0 or P1 priority list names them and the owner f
 
 These are suggestions. They are not defects and are only built if the owner asks.
 
-### QA-002: Budget terminology should be consistent
-
-- **Classification:** Improvement (verification). **Status:** Needs Verification.
-- **Affected:** the budget and vendor payment pages; `src/models/payments.js`.
-- **Concern (as reported):** committed, paid, still owed and remaining must be defined consistently, and "remaining" must not be confused with outstanding vendor payments.
-- **Findings so far:** the model defines committed (Booked counts in full; Declined counts only what was paid), paid, owed (committed minus paid) and remaining (budget limit minus vendor commitments and expenses) as separate figures. Not checked: how the page labels and explains them in all four languages.
-- **Implementation task:** CLD-048.
-
 ### QA-004: Venue layout for larger venues, with export or print
 
 - **Classification:** Enhancement. **Status:** Not Started.
