@@ -529,6 +529,13 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Objective:** `COMING_NEXT` in `src/controllers/home.js` was described twice, once as "Ideas from notes.txt", a file that is now `notes/notes.md`.
 - **Implementation:** one JSDoc comment that says what the list is for and where plans live. Comment only; no behaviour change.
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 : lint, format, migration check and 806 tests, all pass.
+#### CLD-039: Drop the unused column `users.sidebar_collapsed`
+
+- **Source:** `actions.md` (follow-up to REQ-071); picked up at the owner's request in the project thread on 2026-12-08. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-08 (branch `claude/cld-039-drop-sidebar-column`, pending merge).
+- **Objective:** Remove the column added by `039_sidebar.sql`, unused since the side header stopped saving whether it was minimized, without editing the shipped migration.
+- **Implementation:** migration `047_drop_sidebar_collapsed.sql` (`DROP COLUMN IF EXISTS`). Numbered 047 because 046 is taken by the CLD-002 pull request; migrations apply by name and skip applied files, so either may merge first. Nothing in `src` or `tests` referred to the column (checked with `grep`), and no query uses `SELECT *` on `users`.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 807 tests, all pass. New test "the old saved choice is gone from the database (CLD-039)" in `tests/integration/side-header.test.js`.
+- **Outcome:** The stored true/false values are deleted when the migration runs on the server; they were not shown or used anywhere.
 
 ## 2. Resolved tester findings
 

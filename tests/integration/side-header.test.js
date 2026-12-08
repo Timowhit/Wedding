@@ -39,6 +39,13 @@ describe('side header: the menu on the left, minimized on every page', { skip: s
         assert.match(css, /\.site-header--collapsed:not\(:has\(\.site-nav:target\)\)/);
     });
 
+    it('the old saved choice is gone from the database (CLD-039)', async () => {
+        const { rows } = await app.pool.query(
+            `SELECT column_name FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'sidebar_collapsed';`
+        );
+        assert.deepEqual(rows, []);
+    });
+
     it('visitors who are not signed in keep the top header', async () => {
         const visitor = new TestClient(app.baseUrl);
         assert.doesNotMatch((await visitor.get('/')).body, /site-header--side/);
