@@ -54,7 +54,7 @@ Correct scoping inside SQL, whether a public route reveals too much, translation
 | Static check for missing CSRF                                      | Not needed: `csrfProtection` covers every non-GET request globally, exemptions are two named paths, and multipart is refused outside `UPLOAD_PATHS` |
 | Assert that named security and money tests exist                   | Deferred (CLD-055): a list of required test names is brittle; deleted tests show in review and the skills check them                                |
 | Scanning file contents for secrets                                 | Deferred (CLD-055): needs a dedicated tool (for example gitleaks in CI); weigh false positives first                                                |
-| A schema test that every wedding foreign key cascades or sets null | Already proposed in CLD-043                                                                                                                         |
+| A schema test that every wedding foreign key cascades or sets null | Built: `tests/integration/schema-integrity.test.js` (CLD-069)                                                                                       |
 | Running tests from a hook after each edit                          | Rejected: too slow for every edit; CI and `npm run check` cover it                                                                                  |
 
 ## 6. Related documentation

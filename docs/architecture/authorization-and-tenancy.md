@@ -126,7 +126,7 @@ Only its owner, after typing its name (`validateDeleteWedding`, case and spacing
 - `tests/integration/vendor-role.test.js`: every route that loads a wedding refuses vendors unless allowed; account routes are a fixed reviewed list; cross-wedding vendor links are refused.
 - `tests/integration/role-matrix.test.js` (CLD-046): every wedding route carries the rule this matrix gives it; an editor, a client and a viewer in a planner wedding are refused every action outside their role and change nothing; a couple never reaches planner-only routes; and a second planner, given the first planner's ids in every route parameter and in forged form fields, sees none of their data and changes nothing (a fingerprint of every row of the first planner's wedding, team and account). A new route with an `:id` parameter fails until its table is added to `PARAM_TABLES`, and a new table fails until the fingerprint knows how to scope it.
 - `tests/integration/collaboration.test.js` (viewer, editor, client versus couple), `invoices.test.js`, `calendar.test.js`, `calendar-feed.test.js`, `files.test.js`, `rsvp.test.js`, `inquiry.test.js`, `wedding-delete.test.js`, `billing.test.js`.
-- Open: CLD-007 and CLD-010 (database constraints for same-wedding vendor and hotel links).
+- `tests/integration/schema-integrity.test.js`: the database refuses a vendor member, vendor invite, appointment vendor or guest hotel block from another wedding (migration `048_same_wedding_links.sql`), and every foreign key to `weddings` cascades or sets null.
 - Run: `npm test` with `TEST_DB_URL` set; the `/security-audit` skill for a review.
 
 ## 9. Related documentation
