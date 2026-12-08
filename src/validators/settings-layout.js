@@ -1,12 +1,23 @@
 import { SETTINGS_SECTIONS } from '../constants.js';
 import { collectErrors, readText } from './common.js';
 
-/** `order` is the highest position number the arrange form takes. */
-const SETTINGS_LAYOUT_LIMITS = Object.freeze({ order: 99 });
+/**
+ * `order` is the highest position number the arrange form takes. Card widths are columns of a
+ * `columns`-wide grid, from `minWidth` (narrower cards squeeze their forms) to the whole row.
+ */
+const SETTINGS_LAYOUT_LIMITS = Object.freeze({ order: 99, minWidth: 3, columns: 12 });
+
+/** Cards with wide tables or many choices start the whole row wide; the others a third of it. */
+const WIDE_CARDS = Object.freeze(['menu', 'appearance', 'members', 'weddings']);
+const DEFAULT_WIDTH = 4;
 
 const SECTION_IDS = SETTINGS_SECTIONS.map((section) => section.id);
 const CARD_IDS = SETTINGS_SECTIONS.flatMap((section) => section.cards);
 const ORDER_PATTERN = /^\d{1,2}$/;
+const WIDTH_PATTERN = /^\d{1,2}$/;
+
+const isWidth = (value) =>
+    Number.isInteger(value) && value >= SETTINGS_LAYOUT_LIMITS.minWidth && value <= SETTINGS_LAYOUT_LIMITS.columns;
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -16,9 +27,9 @@ const knownIds = (list, known) =>
 
 /**
  * Cleans a stored Settings arrangement (users.settings_layout) before use: unknown sections and
- * cards, repeats, and a card listed in a second section are dropped.
+ * cards, repeats, a card listed in a second section, and widths out of range are dropped.
  * @param {unknown} raw - The stored JSON.
- * @returns {{sections: string[], cards: Object<string, string[]>}}
+ * @returns {{sections: string[], cards: Object<string, string[]>, widths: Object<string, number>}}
  */
 const normaliseSettingsLayout = (raw) => {
     const prefs = isObject(raw) ? raw : {};
@@ -30,8 +41,26 @@ const normaliseSettingsLayout = (raw) => {
         ids.forEach((id) => placed.add(id));
         if (ids.length > 0) cards[sectionId] = ids;
     }
-    return { sections: knownIds(prefs.sections, SECTION_IDS), cards };
+    const widths = Object.fromEntries(
+        Object.entries(isObject(prefs.widths) ? prefs.widths : {}).filter(
+            ([id, width]) => CARD_IDS.includes(id) && isWidth(width)
+        )
+    );
+    return { sections: knownIds(prefs.sections, SECTION_IDS), cards, widths };
 };
+
+/**
+ * How many grid columns each card spans: the person's choice, else the card's default.
+ * @param {{widths?: Object<string, number>}} prefs - Cleaned choices.
+ * @returns {Object<string, number>} Every card id with its width.
+ */
+const settingsCardWidths = (prefs) =>
+    Object.fromEntries(
+        CARD_IDS.map((id) => [
+            id,
+            prefs.widths?.[id] ?? (WIDE_CARDS.includes(id) ? SETTINGS_LAYOUT_LIMITS.columns : DEFAULT_WIDTH)
+        ])
+    );
 
 /**
  * The whole arrangement, every section and card included, from (cleaned) choices: chosen places
@@ -47,7 +76,7 @@ const fullSettingsLayout = (prefs) => {
     for (const section of SETTINGS_SECTIONS) {
         section.cards.filter((id) => !placed.has(id)).forEach((id) => cards[section.id].push(id));
     }
-    return { sections, cards };
+    return { sections, cards, widths: { ...(prefs.widths ?? {}) } };
 };
 
 /** Reads a position field: a whole number from 0 to the limit, or an error. */
@@ -59,17 +88,32 @@ const readOrder = (fail, field, raw) => {
     return Number(raw);
 };
 
+/** Reads a width field: '' for the card's default, a column count in range, or an error. */
+const readWidth = (fail, field, raw) => {
+    if (raw === '') return null;
+    const width = WIDTH_PATTERN.test(raw) ? Number(raw) : NaN;
+    if (!isWidth(width)) {
+        fail(field, 'settingsLayout.badWidth', {
+            min: SETTINGS_LAYOUT_LIMITS.minWidth,
+            max: SETTINGS_LAYOUT_LIMITS.columns
+        });
+        return undefined;
+    }
+    return width;
+};
+
 /** Sorts ids by their new position, keeping the current order between equal positions. */
 const byPosition = (ids, position, currentIndex) =>
     [...ids].sort((a, b) => position[a] - position[b] || currentIndex(a) - currentIndex(b));
 
 /**
- * The arrange form (also what the page's drag and drop sends): each shown section's position, and
- * each shown card's section and position. Cards and sections not on the form (not usable now) keep
- * their places, so arranging in one wedding never upsets another.
+ * The arrange form (also what the page's drag and drop and resizing send): each shown section's
+ * position, and each shown card's section, position and width ('' for its default). Cards and
+ * sections not on the form (not usable now) keep their places and widths, so arranging in one
+ * wedding never upsets another; so does a card whose width field is missing altogether.
  * @param {object} body - req.body
  * @param {{available: string[], current: object}} options - Cards on the form; the stored choices.
- * @returns {{values: {sections: Object, cards: Object}, data: {sections: string[], cards: Object<string, string[]>}, errors: Array}}
+ * @returns {{values: {sections: Object, cards: Object}, data: {sections: string[], cards: Object<string, string[]>, widths: Object<string, number>}, errors: Array}}
  */
 const validateSettingsLayout = (body = {}, { available, current }) => {
     const { errors, fail } = collectErrors();
@@ -86,14 +130,22 @@ const validateSettingsLayout = (body = {}, { available, current }) => {
     }
     const cardSection = {};
     const cardPosition = {};
+    const widths = { ...full.widths };
     const currentSection = (card) => full.sections.find((id) => full.cards[id].includes(card));
     for (const id of onForm) {
         const section = readText(body[`card_section_${id}`]);
         const order = readText(body[`card_order_${id}`]);
-        values.cards[id] = { section, order };
+        const hasWidth = body[`card_width_${id}`] !== undefined;
+        const width = readText(body[`card_width_${id}`]);
+        values.cards[id] = { section, order, width: hasWidth ? width : String(full.widths[id] ?? '') };
         if (!SECTION_IDS.includes(section)) fail(`card_section_${id}`, 'validation.choice');
         cardSection[id] = SECTION_IDS.includes(section) ? section : currentSection(id);
         cardPosition[id] = readOrder(fail, `card_order_${id}`, order);
+        if (hasWidth) {
+            const chosen = readWidth(fail, `card_width_${id}`, width);
+            if (chosen === null) delete widths[id];
+            else if (chosen !== undefined) widths[id] = chosen;
+        }
     }
     if (errors.length > 0) return { values, data: null, errors };
 
@@ -121,7 +173,13 @@ const validateSettingsLayout = (body = {}, { available, current }) => {
         });
         cards[sectionId] = list;
     }
-    return { values, data: { sections, cards }, errors };
+    return { values, data: { sections, cards, widths }, errors };
 };
 
-export { SETTINGS_LAYOUT_LIMITS, fullSettingsLayout, normaliseSettingsLayout, validateSettingsLayout };
+export {
+    SETTINGS_LAYOUT_LIMITS,
+    fullSettingsLayout,
+    normaliseSettingsLayout,
+    settingsCardWidths,
+    validateSettingsLayout
+};

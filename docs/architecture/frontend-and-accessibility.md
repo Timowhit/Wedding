@@ -51,7 +51,27 @@ Signed-in pages show the menu as a side header on wide screens (`.site-header--s
 
 ### Settings page
 
-Cards are partials in `views/settings/` grouped into `SETTINGS_SECTIONS` (`constants.js`; section and card ids are stored in people's arrangements, so never rename one; a card's title key is in `SETTINGS_CARD_TITLES`). Sections are `<details>` that start folded, except one holding a form error. Each person's arrangement is `users.settings_layout` (cleaned by `normaliseSettingsLayout`, laid out by `buildSettingsLayout` with only the cards `availableCards` allows); it is not in `PUBLIC_COLUMNS`. Drag handles (cards any direction, sections up and down) only fill in and send the arrange form, which works without JavaScript.
+Cards are partials in `views/settings/` grouped into `SETTINGS_SECTIONS` (`constants.js`; section and card ids are stored in people's arrangements, so never rename one; a card's title key is in `SETTINGS_CARD_TITLES`). Sections are `<details>` that start folded, except one holding a form error. Each person's arrangement is `users.settings_layout` (cleaned by `normaliseSettingsLayout`, laid out by `buildSettingsLayout` with only the cards `availableCards` allows); it is not in `PUBLIC_COLUMNS`. Drag handles (cards any direction, sections up and down) and each card's resize grip only fill in and send the arrange form, which works without JavaScript.
+
+Cards sit on a 12-column grid. Each card's width (`data-width`, from `settingsCardWidths`) is the person's choice in `settings_layout.widths` (whole columns from `SETTINGS_LAYOUT_LIMITS.minWidth` to `columns`), else 12 for the wide cards and 4 for the rest; the arrange form's "usual width" clears a choice, and a missing width field keeps it. The section's card list is a CSS size container: narrower than 52rem, cards under 6 columns show at 6; narrower than 30rem (phones), every card takes the whole row and the grip is hidden. While dragging, the item floats under the pointer and a dashed placeholder marks where it will land (that place is what is saved); while resizing, the card follows the pointer, taking as many columns as it needs, and settles on the nearest column on release. The grip is a `role="slider"` (arrows, Page Up/Down, Home/End). Sliding and settling use the Web Animations API and are skipped under `prefers-reduced-motion`; inline sizes are set through `element.style`, which the CSP allows (it blocks only `style=""` in markup).
+
+### Auto-saving settings
+
+Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
+
+| Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                        |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile (name, language), reminder emails, email notifications, appearance, Menu page | Wedding details (shared with every member; the date drives reminders, payments due and day-of), business name and brand (shown to clients and on invoices), password |
+| Settings page arrangement (drag and drop, as before)                                  | Invites, share links and handover (sharing); member roles (confirmation) and removal (confirmation); delete or leave a wedding, become a planner (confirmation)      |
+| —                                                                                     | Menu page: removing a group (`data-autosave-hold`: the form waits for Save); resetting the menu or the Settings page (confirmation)                                  |
+
+A new setting goes in the explicit column unless it affects only its own person. How it works:
+
+- The form carries `data-autosave` and ends with `partials/autosave-status` (a `role="status"` line and a Save button marked `data-autosave-submit`). Without JavaScript the button is the normal Save and the controller redirects with a notice, as everywhere.
+- `public/js/autosave.js` holds the timing rules (no DOM, unit-tested): 800 ms after typing stops, 300 ms after a choice, one request at a time (a change made meanwhile is sent after the answer, so an older save can never land last), nothing sent while the form is invalid or held. `app.js` wires it to forms, posts with `Accept: application/json` and `keepalive`, sends a waiting change when the page is left, and warns before leaving a change that failed.
+- The controller answers `{ saved: true }` (profile adds `reload: true` after a language change, and the page reloads in it), or 400 `{ saved: false, errors: [translated message, ...] }`. A redirect or HTML answer (expired session) counts as a failure.
+- States shown: saving, saved (with a tick), refused (the server's messages), failed (connection), invalid, held. On the last four the Save button reappears and posts the form normally, so the server's usual error page, sign-in redirect or flash takes over.
+- CSRF, the route guards and the validators are unchanged: auto-save is the same POST with a different `Accept` header.
 
 ### Auto-saving settings
 

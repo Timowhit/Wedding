@@ -5,6 +5,7 @@ import { buildSettingsLayout } from '../../src/utils/settings-layout.js';
 import {
     SETTINGS_LAYOUT_LIMITS,
     normaliseSettingsLayout,
+    settingsCardWidths,
     validateSettingsLayout
 } from '../../src/validators/settings-layout.js';
 
@@ -40,9 +41,32 @@ describe('settings page: sections and cards, arranged by each person', () => {
             sections: ['account', 'nope', 'account', 3],
             cards: { account: ['profile', 'ghost', 'profile'], wedding: ['profile', 'details'], nope: ['members'] }
         });
-        assert.deepEqual(clean, { sections: ['account'], cards: { account: ['profile'], wedding: ['details'] } });
+        assert.deepEqual(clean, {
+            sections: ['account'],
+            cards: { account: ['profile'], wedding: ['details'] },
+            widths: {}
+        });
         for (const raw of [null, 'x', [], 4])
-            assert.deepEqual(normaliseSettingsLayout(raw), { sections: [], cards: {} });
+            assert.deepEqual(normaliseSettingsLayout(raw), { sections: [], cards: {}, widths: {} });
+    });
+
+    it('stored widths are kept only for known cards and whole column counts in range', () => {
+        const clean = normaliseSettingsLayout({
+            widths: { profile: 6, password: 2, details: 13, menu: 7.5, ghost: 6, invite: '6', members: 12, leave: 3 }
+        });
+        assert.deepEqual(clean.widths, { profile: 6, members: 12, leave: 3 });
+        assert.deepEqual(normaliseSettingsLayout({ widths: ['x'] }).widths, {});
+    });
+
+    it('every card has a width: the chosen one, else the whole row for wide cards and a third for the rest', () => {
+        const widths = settingsCardWidths({ widths: { profile: 7, menu: 5 } });
+        assert.deepEqual(Object.keys(widths).sort(), [...ALL].sort());
+        assert.equal(widths.profile, 7);
+        assert.equal(widths.menu, 5);
+        assert.equal(widths.password, 4);
+        for (const wide of ['appearance', 'members', 'weddings']) assert.equal(widths[wide], 12);
+        assert.equal(SETTINGS_LAYOUT_LIMITS.columns, 12);
+        assert.equal(SETTINGS_LAYOUT_LIMITS.minWidth, 3);
     });
 });
 
@@ -95,5 +119,41 @@ describe('the arrange form', () => {
         ]);
         assert.equal(values.cards.profile.order, 'first');
         assert.equal(SETTINGS_LAYOUT_LIMITS.order, 99);
+    });
+
+    it('saves chosen widths, and the usual width clears a choice', () => {
+        const current = { widths: { details: 9, profile: 5 } };
+        const { data, errors } = validateSettingsLayout(
+            form({ card_width_members: '6', card_width_details: '', card_width_password: '12' }),
+            { available, current }
+        );
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data.widths, { profile: 5, members: 6, password: 12 });
+    });
+
+    it('a card without a width field, or not on the form, keeps its stored width', () => {
+        const current = { widths: { profile: 5, business: 8 } };
+        const { data, errors, values } = validateSettingsLayout(form(), { available, current });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data.widths, { profile: 5, business: 8 });
+        assert.equal(values.cards.profile.width, '5');
+        assert.equal(values.cards.details.width, '');
+    });
+
+    it('refuses a width that is not a whole column count from 3 to 12, and keeps what was sent', () => {
+        for (const bad of ['2', '13', '0', 'wide', '6.5', '-4', '100']) {
+            const { errors, values, data } = validateSettingsLayout(form({ card_width_profile: bad }), {
+                available,
+                current: {}
+            });
+            assert.deepEqual(
+                errors.map((error) => `${error.field}:${error.key}`),
+                ['card_width_profile:settingsLayout.badWidth'],
+                bad
+            );
+            assert.deepEqual(errors[0].vars, { min: 3, max: 12 });
+            assert.equal(values.cards.profile.width, bad);
+            assert.equal(data, null);
+        }
     });
 });

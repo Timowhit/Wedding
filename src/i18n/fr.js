@@ -739,14 +739,14 @@ export default {
     'settingsLayout.moveCard': 'Déplacer {name}',
     'settingsLayout.moveSection': 'Déplacer la section {name}',
     'settingsLayout.dragHelp':
-        'Faites glisser une carte par la poignée dans son coin pour la placer où vous voulez, ou une section par sa poignée pour la monter ou la descendre. Au clavier, placez le focus sur une poignée et utilisez les flèches.',
+        'Faites glisser une carte par la poignée dans son coin pour la placer où vous voulez, ou une section par sa poignée pour la monter ou la descendre. Au clavier, placez le focus sur une poignée et utilisez les flèches. Faites glisser latéralement la prise dans le coin inférieur d’une carte pour l’élargir ou la rétrécir ; elle se cale sur la colonne la plus proche. Au clavier, placez le focus sur la prise et utilisez les flèches gauche et droite.',
     'settingsLayout.savedLive': 'Disposition enregistrée.',
     'settingsLayout.failedLive':
         'La disposition n’a pas pu être enregistrée. Elle reste sur cette page jusqu’au rechargement.',
     'settingsLayout.movedLive': 'Déplacé.',
     'settingsLayout.arrange': 'Organiser cette page',
     'settingsLayout.arrangeHelp':
-        'Choisissez une section pour chaque carte et numérotez les positions ; le plus petit numéro vient en premier.',
+        'Choisissez une section pour chaque carte et numérotez les positions ; le plus petit numéro vient en premier. Les largeurs sont en colonnes sur 12.',
     'settingsLayout.sectionPosition': 'Position de cette section',
     'settingsLayout.cardSection': 'Section pour {name}',
     'settingsLayout.cardPosition': 'Position de {name}',
@@ -756,6 +756,11 @@ export default {
     'settingsLayout.saved': 'Page Paramètres organisée.',
     'settingsLayout.wasReset': 'La page Paramètres a retrouvé son ordre d’origine.',
     'settingsLayout.badOrder': 'Indiquez un nombre entier de 0 à {max}.',
+    'settingsLayout.resizeCard': 'Largeur de {name}',
+    'settingsLayout.widthValue': '{n} colonnes sur {max}',
+    'settingsLayout.widthDefault': 'Sa largeur habituelle',
+    'settingsLayout.cardWidth': 'Largeur de {name}',
+    'settingsLayout.badWidth': 'Choisissez une largeur de {min} à {max} colonnes.',
     'settings.leave': 'Quitter ce mariage',
     'settings.leaveHelp': 'Vous ne verrez plus « {name} ».',
     'settings.leaveSubmit': 'Quitter le mariage',

@@ -5443,13 +5443,77 @@ input[type='color'] {
     font-size: 1.15rem;
 }
 
+/* A 12-column grid: each card spans the columns in its data-width (chosen by the person, or the
+   card's default from settingsCardWidths), so widths snap to columns without being stuck to two or
+   three fixed sizes. The section is a size container so narrow screens can widen cards below. */
 .settings-section__cards {
+    container: settings-cards / inline-size;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     align-items: start;
     gap: var(--space-4);
     padding: 0 var(--space-4) var(--space-4);
     min-height: 3rem;
+}
+
+.settings-section__cards > * {
+    grid-column: span 12;
+}
+
+.settings-section__cards > [data-width='3'] {
+    grid-column: span 3;
+}
+
+.settings-section__cards > [data-width='4'] {
+    grid-column: span 4;
+}
+
+.settings-section__cards > [data-width='5'] {
+    grid-column: span 5;
+}
+
+.settings-section__cards > [data-width='6'] {
+    grid-column: span 6;
+}
+
+.settings-section__cards > [data-width='7'] {
+    grid-column: span 7;
+}
+
+.settings-section__cards > [data-width='8'] {
+    grid-column: span 8;
+}
+
+.settings-section__cards > [data-width='9'] {
+    grid-column: span 9;
+}
+
+.settings-section__cards > [data-width='10'] {
+    grid-column: span 10;
+}
+
+.settings-section__cards > [data-width='11'] {
+    grid-column: span 11;
+}
+
+/* A tablet-wide section: narrow cards take at least half the row so their forms stay usable. */
+@container settings-cards (max-width: 52rem) {
+    .settings-section__cards > [data-width='3'],
+    .settings-section__cards > [data-width='4'],
+    .settings-section__cards > [data-width='5'] {
+        grid-column: span 6;
+    }
+}
+
+/* A phone-wide section: every card takes the whole row, and there is nothing to resize. */
+@container settings-cards (max-width: 30rem) {
+    .settings-section__cards > [data-width] {
+        grid-column: span 12;
+    }
+
+    .settings-section__cards .resize-handle {
+        display: none;
+    }
 }
 
 .settings-card {
@@ -5461,12 +5525,69 @@ input[type='color'] {
     padding-right: 2.5rem;
 }
 
-/* Cards with wide tables or many choices take the whole row. */
-.settings-card[data-settings-card='menu'],
-.settings-card[data-settings-card='appearance'],
-.settings-card[data-settings-card='members'],
-.settings-card[data-settings-card='weddings'] {
-    grid-column: 1 / -1;
+/* The bottom-right grip that resizes a card (app.js shows it). */
+.resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-sm) 0 var(--radius) 0;
+    color: var(--text-muted);
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.resize-handle[hidden] {
+    display: none;
+}
+
+.resize-handle:hover,
+.resize-handle:focus-visible,
+.settings-card.is-resizing .resize-handle {
+    background: var(--primary-soft);
+    color: var(--text);
+}
+
+.resize-handle:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+/* While resizing, the card follows the pointer and the columns it can settle on show faintly. */
+.settings-section__cards.is-resizing {
+    background-image: repeating-linear-gradient(
+        to right,
+        var(--primary-soft) 0 var(--layout-col, 0),
+        transparent var(--layout-col, 0) calc(var(--layout-col, 0) + var(--layout-gap, 0))
+    );
+    background-clip: content-box;
+    background-origin: content-box;
+}
+
+.settings-card.is-resizing {
+    justify-self: start;
+    outline: 2px dashed var(--primary);
+    outline-offset: 2px;
+}
+
+/* A dragged card or section floats under the pointer; this marks the place it will settle into. */
+.layout-placeholder {
+    border: 2px dashed var(--primary);
+    border-radius: var(--radius);
+    background: var(--primary-soft);
+}
+
+.is-floating {
+    position: fixed;
+    z-index: 50;
+    margin: 0;
+    pointer-events: none;
+    box-shadow: var(--shadow);
 }
 
 .drag-handle {
@@ -5520,6 +5641,11 @@ input[type='color'] {
     outline-offset: 2px;
 }
 
+.settings-section.is-floating,
+.settings-card.is-floating {
+    opacity: 0.92;
+}
+
 .settings-section__cards.is-drop-target {
     outline: 2px dashed var(--border);
     outline-offset: -2px;
@@ -5529,6 +5655,12 @@ input[type='color'] {
 body.is-layout-dragging,
 body.is-layout-dragging * {
     cursor: grabbing;
+    user-select: none;
+}
+
+body.is-layout-resizing,
+body.is-layout-resizing * {
+    cursor: ew-resize;
     user-select: none;
 }
 

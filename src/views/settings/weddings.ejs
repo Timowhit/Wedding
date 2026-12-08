@@ -1,4 +1,4 @@
-<section class="card settings-card" data-settings-card="weddings" aria-labelledby="weddings-heading">
+<section class="card settings-card" data-settings-card="weddings" data-width="<%= cardWidths.weddings %>" aria-labelledby="weddings-heading">
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.weddings) }) }) %>
     <h3 class="card-title" id="weddings-heading"><%= t('settings.yourWeddings') %></h3>
     <ul class="item-list">
@@ -42,4 +42,5 @@
         <summary><%= t('join.heading') %></summary>
         <%- include('../partials/join-form') %>
     </details>
+    <%- include('../partials/resize-handle', { name: t(cardTitles.weddings), width: cardWidths.weddings }) %>
 </section>

@@ -17,10 +17,11 @@
     <% } %>
 
     <%# Sections fold (all start folded, unless one holds a mistake to fix) and can be reordered;
-        cards can be moved within and between them: by drag and drop or the arrow keys on their
-        handles (app.js), or with the arrange form below. Only cards the person can use are here. %>
+        cards can be moved within and between them and resized on a 12-column grid: by drag and drop
+        or the arrow keys on their handles (app.js), or with the arrange form below. Only cards the
+        person can use are here. %>
     <p class="hint" id="layout-drag-help" data-show-with-js hidden><%= t('settingsLayout.dragHelp') %></p>
-    <p class="visually-hidden" role="status" data-layout-status data-saved="<%= t('settingsLayout.savedLive') %>" data-failed="<%= t('settingsLayout.failedLive') %>" data-moved="<%= t('settingsLayout.movedLive') %>"></p>
+    <p class="visually-hidden" role="status" data-layout-status data-saved="<%= t('settingsLayout.savedLive') %>" data-failed="<%= t('settingsLayout.failedLive') %>" data-moved="<%= t('settingsLayout.movedLive') %>" data-width-text="<%= t('settingsLayout.widthValue', { n: '{n}', max: layoutLimits.columns }) %>"></p>
     <div class="settings-sections" data-settings-sections>
         <% layout.forEach((section) => { %>
             <div class="settings-section" data-settings-section="<%= section.id %>">

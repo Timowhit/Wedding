@@ -22,7 +22,12 @@ import {
     THEME_MODES
 } from '../constants.js';
 import { buildSettingsLayout } from '../utils/settings-layout.js';
-import { SETTINGS_LAYOUT_LIMITS, validateSettingsLayout } from '../validators/settings-layout.js';
+import {
+    SETTINGS_LAYOUT_LIMITS,
+    normaliseSettingsLayout,
+    settingsCardWidths,
+    validateSettingsLayout
+} from '../validators/settings-layout.js';
 import { foldPalette, parseColorsKey, resolveTheme } from '../themes.js';
 import {
     assignableRoles,
@@ -127,12 +132,15 @@ const availableCards = (req, res) => {
     return Object.keys(usable).filter((id) => usable[id]);
 };
 
-/** The arrange form's values for an arrangement: positions counted from 1. */
-const layoutFormValues = (layout) => ({
+/** The arrange form's values for an arrangement: positions counted from 1, chosen widths ('' = default). */
+const layoutFormValues = (layout, widths) => ({
     sections: Object.fromEntries(layout.map((section, index) => [section.id, { order: String(index + 1) }])),
     cards: Object.fromEntries(
         layout.flatMap((section) =>
-            section.cards.map((card, index) => [card, { section: section.id, order: String(index + 1) }])
+            section.cards.map((card, index) => [
+                card,
+                { section: section.id, order: String(index + 1), width: String(widths[card] ?? '') }
+            ])
         )
     )
 });
@@ -152,6 +160,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         findSettingsLayout(req.session.user.id)
     ]);
     const layout = buildSettingsLayout({ prefs: storedLayout, available: availableCards(req, res) });
+    const chosenWidths = normaliseSettingsLayout(storedLayout).widths;
     // Every section starts folded, except one holding a form that needs fixing.
     const cardsWithErrors = Object.entries(forms)
         .filter(([name, form]) => FORM_CARDS[name] && form.errors?.length > 0)
@@ -163,8 +172,9 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     res.status(status).render('settings', {
         layout,
         openSections,
-        layoutForm: forms.layout ?? { values: layoutFormValues(layout), errors: [] },
+        layoutForm: forms.layout ?? { values: layoutFormValues(layout, chosenWidths), errors: [] },
         layoutLimits: SETTINGS_LAYOUT_LIMITS,
+        cardWidths: settingsCardWidths({ widths: chosenWidths }),
         cardTitles: SETTINGS_CARD_TITLES,
         sectionIds: SETTINGS_SECTIONS.map((section) => section.id),
         title: req.t('settings.title'),

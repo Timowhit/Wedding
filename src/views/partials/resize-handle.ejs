@@ -1,0 +1,6 @@
+<%# A card's resize grip in its bottom corner, shown by app.js: drag it sideways, or focus it and use
+    the arrow keys. A slider of grid columns, so screen readers hear the width as it changes. The
+    arrange form's width choice does the same without JavaScript. %>
+<span class="resize-handle" role="slider" tabindex="0" data-resize-handle aria-label="<%= t('settingsLayout.resizeCard', { name }) %>" aria-describedby="layout-drag-help" aria-orientation="horizontal" aria-valuemin="<%= layoutLimits.minWidth %>" aria-valuemax="<%= layoutLimits.columns %>" aria-valuenow="<%= width %>" aria-valuetext="<%= t('settingsLayout.widthValue', { n: width, max: layoutLimits.columns }) %>" hidden>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21 11v2h-2v-2zm0 4v2h-2v-2zm0 4v2h-2v-2zm-4 0v2h-2v-2zm0-4v2h-2v-2zm-4 4v2h-2v-2z"/></svg>
+</span>
