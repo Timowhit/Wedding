@@ -290,6 +290,8 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /library/questionnaires/new',
             'GET /planner',
             'GET /billing',
+            // Only the planner's own figures; a wedding where they are a vendor is left out.
+            'GET /business',
             'POST /billing/checkout',
             'POST /billing/portal',
             'GET /search',

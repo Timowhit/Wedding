@@ -55,8 +55,8 @@ Cards are partials in `views/settings/` grouped into `SETTINGS_SECTIONS` (`const
 
 ### Themes
 
-- Page palette comes from `resolveTheme({ user, wedding })`: inside a wedding whose colours are applied to the app, those; inside a planner wedding whose owner set a brand palette, that palette; otherwise the person's own palette or colours. Light/dark/automatic is always personal. Unknown stored values fall back to Rose and automatic.
-- Palettes and modes are listed in `PALETTES`/`THEME_MODES`. Palettes are defined once, with every token for light and dark, in `src/themes.js`; run `npm run build:themes` to regenerate `public/css/themes.css` (never edit it by hand).
+- Page palette comes from `resolveTheme({ user, wedding })`: inside a wedding whose colours are applied to the app, those; inside a planner wedding whose owner set a brand palette, that palette; otherwise the person's own palette or colours. Light/dark/automatic is always personal. Retired palette names (`RETIRED_PALETTES`: Champagne → Rose, Slate → Navy, retired 2026-12-08 by migration 049) fold to their successor through `foldPalette()`; other unknown stored values fall back to Rose and automatic.
+- Three curated palettes are offered, plus custom colours: Rose ("Blush and gold"), Sage ("Eucalyptus") and Navy ("Midnight"); the ids are the stored values and never change, only the labels and colours. Keep the list at three unless the owner decides otherwise; to retire one, add it to `RETIRED_PALETTES` with a migration that rewrites stored values. Palettes and modes are listed in `PALETTES`/`THEME_MODES`. Palettes are defined once, with every token for light and dark, in `src/themes.js`; run `npm run build:themes` to regenerate `public/css/themes.css` (never edit it by hand).
 - Custom colours (personal or a wedding's) are a key (`a85a73-4f7a59-b8862b-p`) turned into AA-safe tokens by `customTokens()` and served at `/css/custom/<key>.css`; never put colours in `style=""` (use that stylesheet, or SVG `fill` attributes as `/colors` and `/layout` do).
 
 ### Venue layout

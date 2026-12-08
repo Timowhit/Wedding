@@ -32,8 +32,11 @@
 
     // Notices: success and info fade after a few seconds (paused while hovered or focused);
     // every notice gets a close button. Errors never fade, because people need them to fix a form.
-    const FLASH_VISIBLE_MS = 4000;
+    // After quick successive ticks the celebration (partials/celebrate.ejs) asks for a shorter
+    // time, so the notice clears before the next tick.
     const FLASH_FADE_MS = 400;
+    const celebration = document.querySelector('[data-celebrate][data-flash-ms]');
+    const FLASH_VISIBLE_MS = (celebration && Number(celebration.getAttribute('data-flash-ms'))) || 4000;
     document.querySelectorAll('.flash').forEach(function (flash) {
         const close = flash.querySelector('[data-dismiss]');
         const hide = function () {

@@ -112,6 +112,7 @@ import {
 import { processTry, showTry } from '../controllers/trial.js';
 import { processDeleteField, processNewField, showFields } from '../controllers/custom-fields.js';
 import { processNewClientWedding, processOpenWedding, showPlannerDashboard } from '../controllers/planner.js';
+import { showBusiness } from '../controllers/business.js';
 import { processDeleteTimeEntry, processHourlyRate, processNewTimeEntry, showTime } from '../controllers/time.js';
 import {
     processBookLead,
@@ -329,6 +330,7 @@ const account = [requireLogin, loadOptionalWedding];
 const planner = [requireLogin, requirePlanner, requirePlannerWrite, loadOptionalWedding];
 // Billing itself must work for a planner whose trial or plan has ended.
 const leadsPlan = requireFeature('leads');
+const businessPlan = requireFeature('business');
 const billingPage = [requireLogin, requirePlanner, loadOptionalWedding];
 
 /* Public ------------------------------------------------------------------------------------- */
@@ -383,6 +385,8 @@ router.post('/billing/webhook', processWebhook);
 router.post('/planner/weddings', planner, requireRealAccount, processNewClientWedding);
 // Opening a wedding only switches to it, so it stays open to a planner whose plan ended.
 router.post('/planner/weddings/:id/open', billingPage, processOpenWedding);
+// The business view: one planner's own revenue, pipeline, capacity and weddings at risk. Read-only.
+router.get('/business', planner, businessPlan, showBusiness);
 // Time tracking: each planner's own hours, on their weddings (never one where they are a vendor).
 router.get('/time', planner, showTime);
 router.post('/time', planner, processNewTimeEntry);
