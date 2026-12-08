@@ -106,6 +106,15 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 - [ ] **REQ-003** — Advanced automation: automatic task generation from the wedding date and selected services, AI-assisted timeline and task generation, vendor communication automation. | Owner: Claude | Status: Deferred (the advisor said not to prioritize AI features yet; resume once customers are paying) | Priority: P2 | Refs: [notes.md](notes.md) "Upcoming projects"; the non-AI part for booked vendors (standard tasks dated from the wedding day) and a planner's default wedding template are built in REQ-077 (archived). Still open: tasks generated from the services a couple picks, AI-assisted timelines and tasks, vendor communication automation
 - [ ] **REQ-004** — Growth items: referral program, planner directory, onboarding automation, customer testimonials, SEO and content marketing; also advanced reporting and agency management tools. | Owner: Claude | Status: Deferred (roadmap phases 4 and 5; no approval to build) | Priority: Unprioritized | Refs: [notes.md](notes.md) "Upcoming projects"; agency tools overlap CLD-018
 
+### 2.8 UX/UI audit defects (2026-12-08)
+
+- [ ] **CLD-061** — Fix the guest page markup: close the "Answers close on" form and the RSVP links panel, so the guest list is not hidden inside that panel and the close-date and import forms stop failing with "Form expired". Add a regression test. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P0) | Refs: QA-007; `src/views/guests.ejs` lines 44 to 52
+- [ ] **CLD-062** — Keep the file upload field inside its card on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-008; `.upload-form input[type='file']` in `public/css/main.css`
+- [ ] **CLD-063** — Give the home link an accessible name when only the logo shows. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-009; `.brand` in `partials/header.ejs`, `.brand__name` rules in `main.css`
+- [ ] **CLD-064** — Show a visible focus outline on the wedding switcher's options. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-010; `.wedding-menu__option:focus-visible` in `main.css`
+- [ ] **CLD-065** — Raise the contrast of days outside the month in the dark calendar. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-011; `.month-grid__day--outside` in `main.css`
+- [ ] **CLD-066** — Stop the task progress ring from covering page titles on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-012; `.task-badge-dock` in `main.css`
+
 ## 3. Shared responsibilities
 
 - [ ] **SHR-001** — Move to your own domain before investing more in search. The owner picks and buys the domain; Claude then updates `APP_URL`, the sitemap and canonical settings. | Owner: Engineer and Claude | Status: Not Started | Priority: Unprioritized | Unblocks: CLD-042 | Refs: REQ-070 (archived)
