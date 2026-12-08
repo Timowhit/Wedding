@@ -1,0 +1,30 @@
+<%# Usage: include('partials/plan-compare', { comparison, plans, trialDays }): every plan's features, from planComparison(). %>
+<section class="plan-compare" aria-labelledby="plan-compare-heading">
+    <h3 class="plan-compare__heading" id="plan-compare-heading"><%= t('billing.compare.heading') %></h3>
+    <p class="hint"><%= t('billing.compare.hint', { days: trialDays }) %></p>
+    <div class="table-scroll">
+        <table class="plan-compare__table">
+            <thead>
+                <tr>
+                    <th scope="col"><span class="visually-hidden"><%= t('billing.compare.feature') %></span></th>
+                    <% plans.forEach(({ plan }) => { %><th scope="col"><%= t(`billing.plan.${plan}`) %></th><% }); %>
+                </tr>
+            </thead>
+            <% comparison.forEach(({ group, rows }) => { %>
+                <tbody>
+                    <tr class="plan-compare__group"><th scope="colgroup" colspan="<%= plans.length + 1 %>"><%= t(`billing.compare.group.${group}`) %></th></tr>
+                    <% rows.forEach((row) => { %>
+                        <tr>
+                            <th scope="row"><%= t(`billing.compare.row.${row.key}`, row.vars) %></th>
+                            <% plans.forEach(({ plan }) => { const mark = row.plans[plan]; %>
+                                <td class="plan-compare__mark plan-compare__mark--<%= mark %>">
+                                    <% if (mark === 'soon') { %><%= t('billing.compare.soon') %><% } else { %><span aria-hidden="true"><%= mark === 'yes' ? '✓' : '–' %></span><span class="visually-hidden"><%= t(`billing.compare.${mark}`) %></span><% } %>
+                                </td>
+                            <% }); %>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            <% }); %>
+        </table>
+    </div>
+</section>

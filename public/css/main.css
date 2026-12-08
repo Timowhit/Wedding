@@ -907,6 +907,28 @@ main > * + * {
     transform: translateY(-0.5rem);
 }
 
+/* With scripts on, a notice floats at the bottom of the screen instead of pushing the page down,
+   so nothing moves when it appears or fades (app.js fades it and gives it a close button).
+   A media query rather than the .js class: that class arrives after the first paint, and the
+   notice would jump. Without scripts it stays in the page, where it can never cover anything. */
+@media (scripting: enabled) {
+    .flash {
+        position: fixed;
+        bottom: max(var(--space-4), env(safe-area-inset-bottom));
+        left: 50%;
+        z-index: 60; /* above the confetti and the side menu */
+        width: max-content;
+        max-width: min(36rem, calc(100vw - 2 * var(--space-4)));
+        margin: 0;
+        box-shadow: var(--shadow);
+        transform: translateX(-50%);
+    }
+
+    .flash--hiding {
+        transform: translate(-50%, 0.5rem);
+    }
+}
+
 .flash__close {
     position: absolute;
     top: 50%;
@@ -5637,4 +5659,76 @@ body.is-layout-dragging * {
 .emergency__fieldset legend {
     padding: 0 var(--space-1);
     font-weight: 600;
+}
+
+/* ---------- Plan comparison (landing and /billing) ---------- */
+.plan-compare {
+    margin: var(--space-5) 0 var(--space-3);
+}
+
+.plan-compare__heading,
+.plan-compare .hint {
+    margin: 0 0 var(--space-2);
+}
+
+.plan-compare__table {
+    width: 100%;
+    border-collapse: collapse;
+    /* Fixed layout takes the column widths from the header, leaving the rest for the feature names. */
+    table-layout: fixed;
+}
+
+.plan-compare__table th,
+.plan-compare__table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.plan-compare__table tbody th {
+    font-weight: 400;
+}
+
+.plan-compare__table thead th:not(:first-child),
+.plan-compare__table .plan-compare__mark {
+    width: 7rem;
+    text-align: center;
+}
+
+.plan-compare__table .plan-compare__group th {
+    padding-top: var(--space-4);
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.plan-compare__mark--yes {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.plan-compare__mark--no {
+    color: var(--text-muted);
+}
+
+.plan-compare__mark--soon {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+@media (max-width: 40rem) {
+    .plan-compare__table th,
+    .plan-compare__table td {
+        padding: var(--space-2) var(--space-1);
+    }
+
+    .plan-compare__table thead th:not(:first-child),
+    .plan-compare__table .plan-compare__mark {
+        width: 4.75rem;
+    }
+
+    .plan-compare__table thead th,
+    .plan-compare__mark--soon {
+        font-size: 0.75rem;
+    }
 }

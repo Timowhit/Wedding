@@ -1,4 +1,4 @@
-import { FOUNDING_TIERS, PLAN_FEATURES, WRITABLE_SUBSCRIPTION_STATUSES } from '../constants.js';
+import { FOUNDING_TIERS, PLAN_COMPARISON, PLAN_FEATURES, PLANS, WRITABLE_SUBSCRIPTION_STATUSES } from '../constants.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // A trial gives Professional features.
@@ -55,4 +55,31 @@ const hasFeature = (access, feature) => {
     return PLAN_FEATURES[feature]?.includes(access.plan) ?? false;
 };
 
-export { foundingDiscountPct, planAccess, hasFeature };
+/**
+ * Whether one plan includes one comparison row: from PLAN_FEATURES for a gated feature, so the
+ * pricing pages can never promise more (or less) than requireFeature allows.
+ * @param {{feature?: string, comingSoon?: readonly string[]}} row A PLAN_COMPARISON row.
+ * @param {string} plan One of PLANS.
+ * @returns {'yes'|'no'|'soon'}
+ */
+const planIncludes = (row, plan) => {
+    if (row.comingSoon) return row.comingSoon.includes(plan) ? 'soon' : 'no';
+    if (row.feature) return PLAN_FEATURES[row.feature]?.includes(plan) ? 'yes' : 'no';
+    return 'yes';
+};
+
+/**
+ * The pricing pages' comparison of plans: each group's rows with what every plan gets.
+ * @returns {{group: string, rows: {key: string, vars: object, plans: Record<string, 'yes'|'no'|'soon'>}[]}[]}
+ */
+const planComparison = () =>
+    PLAN_COMPARISON.map(({ group, rows }) => ({
+        group,
+        rows: rows.map((row) => ({
+            key: row.key,
+            vars: row.vars ?? {},
+            plans: Object.fromEntries(PLANS.map((plan) => [plan, planIncludes(row, plan)]))
+        }))
+    }));
+
+export { foundingDiscountPct, planAccess, hasFeature, planIncludes, planComparison };

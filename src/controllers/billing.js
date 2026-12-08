@@ -3,6 +3,7 @@ import {
     ENDED_SUBSCRIPTION_STATUSES,
     PLAN_PRICES_USD,
     PLANS,
+    TRIAL_DAYS,
     WRITABLE_SUBSCRIPTION_STATUSES
 } from '../constants.js';
 import { recordStripeEvent, saveSubscription, stripeEventSeen } from '../models/billing.js';
@@ -20,6 +21,7 @@ import {
     verifyStripeSignature
 } from '../services/stripe.js';
 import { appUrl } from '../utils/app-url.js';
+import { planComparison } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
 
@@ -101,6 +103,8 @@ const showBilling = async (req, res) => {
         title: req.t('billing.title'),
         configured: isStripeConfigured(),
         plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
+        comparison: planComparison(),
+        trialDays: TRIAL_DAYS,
         intervals: BILLING_INTERVALS,
         foundingPct: user.foundingPct ?? 0,
         subscribed: WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus),
