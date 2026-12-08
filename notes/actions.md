@@ -114,6 +114,18 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 - [ ] **CLD-065** — Raise the contrast of days outside the month in the dark calendar. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-011; `.month-grid__day--outside` in `main.css`
 - [ ] **CLD-066** — Stop the task progress ring from covering page titles on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-012; `.task-badge-dock` in `main.css`
 
+### 2.9 Roadmap Priority 1 (owner approved the order on 2026-12-08)
+
+Work in this order. Each line's prompt is in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) section 8. Already-recorded tasks in the same band: CLD-058 and CLD-060 (with item 1), CLD-007, CLD-010, CLD-043 and CLD-048 (with item 2).
+
+- [ ] **CLD-068** — Recovery runbook and restore drill: a "Backups and recovery" section in `docs/architecture/database-and-migrations.md` and a read-only `scripts/verify-restore.js` that prints row counts and the last migration of a restored database (prompt 8.1). | Owner: Claude | Status: Not Started | Priority: P1 | Depends on: ENG-008 for the hosting plan's backup facts | Refs: roadmap audit 4.1
+- [ ] **CLD-069** — A regression test that saving, editing and deleting a whole-wedding template after applying it leaves the applied wedding unchanged; build it with CLD-007, CLD-010 and CLD-043's cascade test (prompt 8.2). | Owner: Claude | Status: Not Started | Priority: P1 | Refs: roadmap audit 4.1, `models/templates.js`
+- [ ] **CLD-070** — Budget money overview: allocated and unallocated, overdue, due in the next 30 days, printable; figures only from `models/payments.js` (prompt 8.3). | Owner: Claude | Status: Not Started | Priority: P1 | Refs: roadmap audit 4.2, CLD-048
+- [ ] **CLD-071** — Business view, first release: read-only `/business` with revenue, pipeline, capacity and weddings at risk for the signed-in planner (prompt 8.4). | Owner: Claude | Status: Blocked (waiting for the owner's answer on which plans see it, decision D1) | Priority: P1 | Refs: roadmap audit section 5
+- [ ] **CLD-072** — Task dependencies on the checklist ("waits for"), enforced in the database, kept through templates (prompt 8.5). | Owner: Claude | Status: Not Started | Priority: P1 | Refs: roadmap audit 4.3
+- [ ] **CLD-073** — Approval-triggered tasks: an approved decision adds the checklist template the planner chose for it, once (owner decision D3, 2026-12-08; prompt 8.6). | Owner: Claude | Status: Not Started | Priority: P1 | Refs: roadmap audit 4.3, REQ-003 (the rest stays Deferred)
+- [ ] **CLD-074** — Client progress timeline: a milestone strip on the couple's wedding home (vendors booked, decisions done, payments, final details) (owner decision D5, 2026-12-08). | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: roadmap audit 4.4, SHR-003 (archived)
+
 ## 3. Shared responsibilities
 
 - [ ] **SHR-001** — Move to your own domain before investing more in search. The owner picks and buys the domain; Claude then updates `APP_URL`, the sitemap and canonical settings. | Owner: Engineer and Claude | Status: Not Started | Priority: Unprioritized | Unblocks: CLD-042 | Refs: REQ-070 (archived)
