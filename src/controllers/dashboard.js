@@ -1,7 +1,8 @@
 import { countThanksToSend } from '../models/gifts.js';
 import { showVendorHome } from './vendor-home.js';
 import { findUpcomingAppointments } from '../models/appointments.js';
-import { countOpenDecisions } from '../models/decisions.js';
+import { countOpenDecisions, findDecisionCounts } from '../models/decisions.js';
+import { countScheduleItems } from '../models/schedule.js';
 import { findMoneySummary, findPaymentsDue } from '../models/payments.js';
 import { findNextTasks, findTaskProgress } from '../models/checklist.js';
 import { findGuestStats } from '../models/guests.js';
@@ -13,7 +14,8 @@ import { COUNTED_STATUS } from '../constants.js';
 import { todayIso } from '../utils/today.js';
 import { countMembers, createWedding, updateWeddingDate } from '../models/weddings.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
-import { daysUntil, toIsoDate } from '../utils/format.js';
+import { daysUntil, formatCurrency, toIsoDate } from '../utils/format.js';
+import { weddingMilestones } from '../utils/milestones.js';
 import { setFlash } from '../utils/flash.js';
 import { isLocalPath } from '../utils/session.js';
 import { isUuid, readText } from '../validators/common.js';
@@ -42,6 +44,23 @@ const gettingStartedSteps = (wedding, stats, memberCount) => {
     return steps
         .filter((step) => !step.ownerOnly || wedding.role === 'owner')
         .map(({ ownerOnly: _owner, ...step }) => step);
+};
+
+/**
+ * The couple's progress strip (CLD-074): only in a planner's client wedding, and only until the
+ * wedding day has passed (the wrap-up card takes over then).
+ * @returns {Promise<Array<object>>} Empty when the strip is not shown.
+ */
+const progressMilestones = async (req, { money, guests, vendors }, weddingIso, today) => {
+    if (!req.wedding.planner_managed || (weddingIso && weddingIso < today)) return [];
+    const [decisions, scheduleItems] = await Promise.all([
+        findDecisionCounts(req.wedding.id),
+        countScheduleItems(req.wedding.id)
+    ]);
+    return weddingMilestones(
+        { vendors, decisions, money, guests, scheduleItems },
+        { formatMoney: (amount) => formatCurrency(amount, req.lang) }
+    );
 };
 
 const showDashboard = async (req, res, next) => {
@@ -87,6 +106,7 @@ const showDashboard = async (req, res, next) => {
     };
     const steps = gettingStartedSteps(req.wedding, stats, memberCount);
     const weddingIso = toIsoDate(req.wedding.wedding_date);
+    const milestones = await progressMilestones(req, { money, guests, vendors }, weddingIso, today);
     const wrapUp =
         weddingIso && weddingIso < today
             ? {
@@ -105,6 +125,7 @@ const showDashboard = async (req, res, next) => {
         today,
         steps: steps.every((step) => step.done) ? [] : steps,
         openDecisions,
+        milestones,
         wrapUp,
         archived: Boolean(req.wedding.archived_at),
         daysLeft: daysUntil(req.wedding.wedding_date),
