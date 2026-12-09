@@ -6,8 +6,10 @@
     <form method="post" action="/settings/appearance" class="form-stack" data-autosave data-live-appearance data-theme-source="<%= themeSource %>">
         <%- include('../partials/csrf-field') %>
         <p class="hint" data-show-with-js hidden><%= t('settings.liveHint') %></p>
-        <fieldset class="choice-group">
-            <legend><%= t('field.palette') %></legend>
+        <%# One colour choice per person. A planner's is their company colours: it changes only what they see, never their clients' pages (REQ-092). %>
+        <fieldset class="choice-group"<% if (user.isPlanner) { %> aria-describedby="company-colors-hint"<% } %>>
+            <legend><%= t(user.isPlanner ? 'settings.companyColors' : 'field.palette') %></legend>
+            <% if (user.isPlanner) { %><p class="hint" id="company-colors-hint"><%= t('settings.companyColorsHint') %></p><% } %>
             <% [...palettes, 'custom'].forEach((palette) => { %>
                 <label class="choice">
                     <input type="radio" name="palette" value="<%= palette %>" <%= palette === appearanceForm.values.palette ? 'checked' : '' %>>
@@ -43,9 +45,7 @@
                 </label>
             <% }); %>
         </fieldset>
-        <% if (themeSource === 'brand') { %>
-            <p class="hint"><%= t('settings.brandInUse') %></p>
-        <% } else if (themeSource === 'wedding') { %>
+        <% if (themeSource === 'wedding') { %>
             <p class="hint"><%= t('settings.weddingColorsInUse') %></p>
         <% } %>
         <%- include('../partials/autosave-status', { buttonClass: 'btn-primary' }) %>

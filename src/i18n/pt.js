@@ -886,14 +886,11 @@ export default {
     'settings.appearanceSaved': 'Aparência salva.',
     'settings.business': 'Sua empresa',
     'settings.businessSaved': 'Dados da empresa salvos.',
-    'settings.noBrand': 'Sem cores da marca (os clientes mantêm as deles)',
-    'settings.brandHint': 'Seus clientes veem o app nessas cores nos casamentos que você organiza.',
-    'settings.brandInUse':
-        'Seu cerimonialista escolheu as cores deste casamento. A sua escolha vale em todos os outros lugares.',
+    'settings.companyColors': 'Cores da empresa',
+    'settings.companyColorsHint': 'Suas cores em todas as páginas que você abre. Seus clientes mantêm as deles.',
     'field.palette': 'Cores',
     'field.mode': 'Claro ou escuro',
     'field.business_name': 'Nome da empresa',
-    'field.brand_palette': 'Cores da marca',
     'palette.rose': 'Rosa e dourado',
     'palette.sage': 'Eucalipto',
     'palette.navy': 'Meia-noite',
@@ -1283,7 +1280,7 @@ export default {
     'landing.feature.budget.alt': 'Página do orçamento com gastos por categoria',
     'landing.couplesHeading': 'Grátis para os casais',
     'landing.couplesBody':
-        'Seus clientes entram por um link enviado por você, nas cores da sua marca. Casais sem cerimonialista também podem planejar o casamento aqui de graça.',
+        'Seus clientes entram por um link enviado por você. Casais sem cerimonialista também podem planejar o casamento aqui de graça.',
     'landing.comingHeading': 'Em breve',
     'landing.finalHeading': 'Organize seu próximo casamento aqui',
     'landing.outcomesHeading': 'O que muda quando seus casamentos estão aqui',
@@ -1295,7 +1292,7 @@ export default {
         'Cada prazo, pagamento e pergunta em aberto de todos os seus casamentos aparece em um só painel e em um e-mail toda manhã.',
     'landing.outcome.clients.title': 'Clientes que se sentem bem cuidados',
     'landing.outcome.clients.body':
-        'Os casais têm um espaço compartilhado e tranquilo com as cores da sua marca, e acompanham o progresso sem precisar perguntar a você.',
+        'Os casais têm um espaço compartilhado e tranquilo, e acompanham o progresso sem precisar perguntar a você.',
     'landing.pricingHeading': 'Preços simples para assessores',
     'landing.pricingLead':
         'Todos os planos começam com um teste grátis de {days} dias com os recursos do Professional. Não precisa de cartão para começar.',

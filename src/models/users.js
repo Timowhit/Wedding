@@ -2,7 +2,7 @@ import db from './db.js';
 
 // Columns that are safe to load into a session or a view. Never includes password_hash.
 const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_at, account_type, founding_number, founding_pct,
-                        business_name, theme_palette, theme_mode, theme_colors, brand_palette, reminder_emails,
+                        business_name, theme_palette, theme_mode, theme_colors, reminder_emails,
                         reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
                         stripe_customer_id, subscription_id, nav_prefs, notify_kinds, sidebar_open`;
@@ -205,18 +205,18 @@ const updateNavPrefs = async (id, prefs) => {
 };
 
 /**
- * Saves a planner's business name and brand palette (null = clients see their own palette).
- * Only planner accounts are updated.
+ * Saves a planner's business name. Only planner accounts are updated. (Company colours are the
+ * planner's own palette, saved by updateAppearance.)
  * @param {string} id
- * @param {{businessName: string|null, brandPalette: string|null}} values - Already validated.
+ * @param {{businessName: string|null}} values - Already validated.
  * @returns {Promise<Object|null>} The updated user, or null when the account is not a planner.
  */
-const updateBusiness = async (id, { businessName, brandPalette }) => {
+const updateBusiness = async (id, { businessName }) => {
     const result = await db.query(
-        `UPDATE users SET business_name = $2, brand_palette = $3
+        `UPDATE users SET business_name = $2
          WHERE id = $1 AND account_type = 'planner'
          RETURNING ${PUBLIC_COLUMNS};`,
-        [id, businessName, brandPalette]
+        [id, businessName]
     );
     return result.rows[0] ?? null;
 };

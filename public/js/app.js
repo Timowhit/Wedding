@@ -166,7 +166,7 @@
     const appearance = document.querySelector('form[data-live-appearance]');
     if (appearance) {
         const html = document.documentElement;
-        // Inside a wedding with its own colours or a planner's brand, the choice applies elsewhere.
+        // Inside a wedding with its own colours switched on, the choice applies elsewhere.
         const previewHere = appearance.getAttribute('data-theme-source') === 'personal';
         const PREVIEW_DELAY_MS = 150;
         let previewTimer = null;
@@ -202,7 +202,7 @@
                 html.setAttribute('data-palette', palette);
                 html.setAttribute('data-mode', String(form.get('mode') || 'auto'));
             };
-            // Inside a wedding with its own colours (or a planner's brand) the page keeps those: the
+            // Inside a wedding with its own colours switched on the page keeps those: the
             // choice is saved for elsewhere, and swapping the stylesheet here would hide the wedding's.
             if (
                 previewHere &&

@@ -38,7 +38,7 @@ The owner's six-phase development action plan (2026-12-08) and the proposed busi
 4. **Phase 4, competitive advantages.** AI-assisted timelines and tasks, vendor communication automation, advanced reporting, agency tools: REQ-003, REQ-004, CLD-018. The advisor said not to prioritize AI features yet: "You have enough functionality to start validating whether customers will pay."
 5. **Phase 5, growth.** Referral program, planner directory, onboarding automation, testimonials, SEO and content marketing: REQ-004.
 
-The advisor's differentiator list, for reference (no task unless named): AI-assisted wedding timelines (REQ-003); automatic task generation from the wedding date and services (REQ-003); a vendor coordination dashboard; automated deadline reminders (built, REQ-039); reusable wedding templates (built); centralized communication (REQ-002); a multiple-wedding dashboard (built, REQ-013); planner-branded client portals (brand palette built, REQ-025; SHR-003 closed, nothing more needed); a mobile wedding-day mode (built, REQ-056); automated budget tracking (built, REQ-022).
+The advisor's differentiator list, for reference (no task unless named): AI-assisted wedding timelines (REQ-003); automatic task generation from the wedding date and services (REQ-003); a vendor coordination dashboard; automated deadline reminders (built, REQ-039); reusable wedding templates (built); centralized communication (REQ-002); a multiple-wedding dashboard (built, REQ-013); planner-branded client portals (a brand palette was built in REQ-025 and retired by the owner on 2026-12-09, REQ-092; SHR-003 closed, nothing more needed); a mobile wedding-day mode (built, REQ-056); automated budget tracking (built, REQ-022).
 
 The owner's 2026-12-08 question about automating more of the project (pull request hand-off checks, ticked tasks in actions.md, deploy checks, dependency update pull requests) is answered in [future/2026-12-08-automation-proposals.md](future/2026-12-08-automation-proposals.md) (PROPOSED, nothing approved). Error and email monitoring stay CLD-058 and CLD-059.
 
@@ -82,6 +82,7 @@ Still shape future work. Most recent first within each group.
 
 ### Product and pricing
 
+- **2026-12-09, owner decision (project chat, REQ-092):** one colour choice per person. Settings keeps light and dark mode and, for planners, "Company colours", which set only the planner's own colours and never recolour their clients' pages or the whole wedding; the separate brand palette under "Your business" is gone (it reverses the brand part of REQ-025). The landing page no longer says clients see the planner's brand colours. Open: whether a wedding's own colours (Wedding colours, "use in the app") should keep overriding everyone's colours, question 10 below.
 - **2026-12-08, owner decision (roadmap audit, D1):** the business view (CLD-071) is a Professional and Agency feature, gated like leads.
 - **2026-12-08, owner decision (roadmap audit, D3):** when a couple approves a decision, the checklist template the planner chose for it is added to the wedding once (approval-triggered tasks, prompt 8.6 in [future/2026-12-08-roadmap-feature-audit.md](future/2026-12-08-roadmap-feature-audit.md)). This lifts only that part of the REQ-003 deferral; AI and vendor communication automation stay deferred.
 - **2026-12-08, owner decision (roadmap audit, D2):** once agencies exist (CLD-018), an agency administrator sees each planner's revenue, pipeline and hours as totals only; individual leads and time entries stay private to the planner, and the app tells planners what their administrator can see.
@@ -160,6 +161,7 @@ The advisor's development priorities, with where each stands:
 7. **Invoices as a paid feature:** answered 2026-12-07: Professional and Agency (CLD-056).
 8. **Accuracy of the advisor's feature-gap table:** its "Not confirmed" rows (leads, proposals, invoicing, email integrations, templates, files, mobile) predate the builds; see the retired snapshot in the archive. The rating "Reporting and analytics: Implemented" was the owner's report, and the planner and calendar pages are the only reporting found in this audit; whether more is expected is not stated.
 9. **Founding program, launch and legal:** who reviews the Terms and Privacy text, and when (ENG-007).
+10. **Wedding colours in the app (REQ-092):** the Wedding colours page can still switch a wedding's own colours on for everyone in it, planner included, which overrides company colours there. Keep it, or limit it (for example to the couple's own view, or remove it)? Asked 2026-12-09.
 
 ## 7. Source conflicts found during the audit
 

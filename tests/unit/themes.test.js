@@ -54,7 +54,7 @@ describe('colour themes', () => {
         }
     });
 
-    it('folds retired palettes onto a current one, for the person and for a planner brand', () => {
+    it('folds retired palettes onto a current one', () => {
         for (const [retired, successor] of Object.entries(RETIRED_PALETTES)) {
             assert.ok(!PALETTES.includes(retired), `${retired} is no longer offered`);
             assert.ok(PALETTES.includes(successor), `${retired} folds to a current palette`);
@@ -64,13 +64,6 @@ describe('colour themes', () => {
             palette: 'navy',
             mode: 'dark'
         });
-        assert.deepEqual(
-            resolveTheme({
-                user: { themePalette: 'sage', themeMode: 'auto' },
-                wedding: { planner_managed: true, owner_brand_palette: 'champagne' }
-            }),
-            { palette: 'rose', mode: 'auto' }
-        );
         for (const value of [null, undefined, '', 'neon', 'custom', 'toString', '__proto__']) {
             assert.equal(foldPalette(value), null, String(value));
         }
@@ -81,23 +74,22 @@ describe('colour themes', () => {
         assert.equal(css, renderThemesCss());
     });
 
-    it('resolveTheme prefers the planner brand palette and falls back safely', () => {
+    it("resolveTheme uses the person's own palette in a planner's wedding and falls back safely", () => {
         const user = { themePalette: 'sage', themeMode: 'dark' };
         assert.deepEqual(resolveTheme({ user, wedding: null }), { palette: 'sage', mode: 'dark' });
         assert.deepEqual(
             resolveTheme({ user, wedding: { planner_managed: true, owner_brand_palette: 'navy' } }),
-            { palette: 'navy', mode: 'dark' },
-            'the brand palette wins; the mode stays personal'
+            { palette: 'sage', mode: 'dark' },
+            "a planner's colours never recolour their clients' pages (REQ-092)"
         );
         assert.deepEqual(
-            resolveTheme({ user, wedding: { planner_managed: false, owner_brand_palette: 'navy' } }),
-            { palette: 'sage', mode: 'dark' },
-            "a couple's own wedding ignores any brand"
+            resolveTheme({ wedding: { planner_managed: true, owner_brand_palette: 'navy' } }),
+            {
+                palette: 'rose',
+                mode: 'auto'
+            },
+            'a public wedding website ignores the planner too'
         );
-        assert.deepEqual(resolveTheme({ user, wedding: { planner_managed: true, owner_brand_palette: null } }), {
-            palette: 'sage',
-            mode: 'dark'
-        });
         assert.deepEqual(resolveTheme({ user: { themePalette: 'neon', themeMode: 'sepia' } }), {
             palette: 'rose',
             mode: 'auto'

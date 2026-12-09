@@ -923,13 +923,11 @@ export default {
     'settings.appearanceSaved': 'Appearance saved.',
     'settings.business': 'Your business',
     'settings.businessSaved': 'Business details saved.',
-    'settings.noBrand': 'No brand colours (clients keep their own)',
-    'settings.brandHint': 'Your clients see the app in these colours inside the weddings you run.',
-    'settings.brandInUse': 'Your planner has chosen the colours for this wedding. Your choice applies everywhere else.',
+    'settings.companyColors': 'Company colours',
+    'settings.companyColorsHint': 'Your colours on every page you open. Your clients keep their own.',
     'field.palette': 'Colours',
     'field.mode': 'Light or dark',
     'field.business_name': 'Business name',
-    'field.brand_palette': 'Brand colours',
     'palette.rose': 'Blush and gold',
     'palette.sage': 'Eucalyptus',
     'palette.navy': 'Midnight',
@@ -1325,7 +1323,7 @@ export default {
     'landing.feature.budget.alt': 'Budget page with spending by category',
     'landing.couplesHeading': 'Couples use it free',
     'landing.couplesBody':
-        'Your clients join with a link from you, in your brand colours. Couples without a planner can plan their own wedding here for free, too.',
+        'Your clients join with a link from you. Couples without a planner can plan their own wedding here for free, too.',
     'landing.comingHeading': 'Coming next',
     'landing.finalHeading': 'Run your next wedding here',
     'landing.outcomesHeading': 'What changes when your weddings live here',
@@ -1337,7 +1335,7 @@ export default {
         'Every deadline, payment and open question across all your weddings is on one dashboard and in a morning email.',
     'landing.outcome.clients.title': 'Clients who feel looked after',
     'landing.outcome.clients.body':
-        'Couples get a calm, shared space in your brand colours and see their progress without having to ask you.',
+        'Couples get a calm, shared space and see their progress without having to ask you.',
     'landing.pricingHeading': 'Simple pricing for planners',
     'landing.pricingLead':
         'Every plan starts with a {days}-day free trial with Professional features. No card needed to start.',

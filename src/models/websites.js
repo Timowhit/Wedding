@@ -23,9 +23,7 @@ const findWebsiteBySlug = async (slug) => {
         `SELECT ${SITE_COLUMNS.split(', ')
             .map((column) => `s.${column}`)
             .join(', ')},
-                w.id AS wedding_id, w.name AS wedding_name, w.wedding_date, w.theme_colors, w.planner_managed, w.archived_at,
-                (SELECT ou.brand_palette FROM wedding_members om JOIN users ou ON ou.id = om.user_id
-                 WHERE om.wedding_id = w.id AND om.role = 'owner' AND ou.account_type = 'planner') AS owner_brand_palette
+                w.id AS wedding_id, w.name AS wedding_name, w.wedding_date, w.theme_colors, w.planner_managed, w.archived_at
          FROM wedding_sites s JOIN weddings w ON w.id = s.wedding_id
          WHERE s.slug = $1;`,
         [slug]

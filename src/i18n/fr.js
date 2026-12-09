@@ -898,14 +898,11 @@ export default {
     'settings.appearanceSaved': 'Apparence enregistrée.',
     'settings.business': 'Votre entreprise',
     'settings.businessSaved': 'Informations de l’entreprise enregistrées.',
-    'settings.noBrand': 'Pas de couleurs de marque (les clients gardent les leurs)',
-    'settings.brandHint': 'Vos clients voient l’application dans ces couleurs dans les mariages que vous organisez.',
-    'settings.brandInUse':
-        'Votre organisateur a choisi les couleurs de ce mariage. Votre choix s’applique partout ailleurs.',
+    'settings.companyColors': 'Couleurs de l’entreprise',
+    'settings.companyColorsHint': 'Vos couleurs sur chaque page que vous ouvrez. Vos clients gardent les leurs.',
     'field.palette': 'Couleurs',
     'field.mode': 'Clair ou sombre',
     'field.business_name': 'Nom de l’entreprise',
-    'field.brand_palette': 'Couleurs de marque',
     'palette.rose': 'Rose et or',
     'palette.sage': 'Eucalyptus',
     'palette.navy': 'Minuit',
@@ -1300,7 +1297,7 @@ export default {
     'landing.feature.budget.alt': 'Page du budget avec les dépenses par catégorie',
     'landing.couplesHeading': 'Gratuit pour les couples',
     'landing.couplesBody':
-        'Vos clients rejoignent grâce à un lien de votre part, aux couleurs de votre marque. Les couples sans organisateur peuvent aussi préparer leur mariage ici gratuitement.',
+        'Vos clients rejoignent grâce à un lien de votre part. Les couples sans organisateur peuvent aussi préparer leur mariage ici gratuitement.',
     'landing.comingHeading': 'Bientôt',
     'landing.finalHeading': 'Organisez votre prochain mariage ici',
     'landing.outcomesHeading': 'Ce qui change quand vos mariages sont ici',
@@ -1312,7 +1309,7 @@ export default {
         'Chaque échéance, paiement et question en attente de tous vos mariages est sur un seul tableau de bord et dans un e-mail chaque matin.',
     'landing.outcome.clients.title': 'Des clients qui se sentent accompagnés',
     'landing.outcome.clients.body':
-        'Les couples ont un espace partagé et serein aux couleurs de votre marque, et voient leur avancement sans avoir à vous le demander.',
+        'Les couples ont un espace partagé et serein, et voient leur avancement sans avoir à vous le demander.',
     'landing.pricingHeading': 'Des tarifs simples pour les wedding planners',
     'landing.pricingLead':
         'Chaque formule commence par un essai gratuit de {days} jours avec les fonctions Professional. Aucune carte n’est demandée pour commencer.',

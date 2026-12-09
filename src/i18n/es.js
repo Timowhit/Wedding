@@ -929,13 +929,11 @@ export default {
     'settings.appearanceSaved': 'Apariencia guardada.',
     'settings.business': 'Tu negocio',
     'settings.businessSaved': 'Datos del negocio guardados.',
-    'settings.noBrand': 'Sin colores de marca (los clientes usan los suyos)',
-    'settings.brandHint': 'Tus clientes ven la aplicación con estos colores en las bodas que organizas.',
-    'settings.brandInUse': 'Tu organizador eligió los colores de esta boda. Tu elección se aplica en todo lo demás.',
+    'settings.companyColors': 'Colores de la empresa',
+    'settings.companyColorsHint': 'Tus colores en cada página que abres. Tus clientes mantienen los suyos.',
     'field.palette': 'Colores',
     'field.mode': 'Claro u oscuro',
     'field.business_name': 'Nombre del negocio',
-    'field.brand_palette': 'Colores de marca',
     'palette.rose': 'Rosa y oro',
     'palette.sage': 'Eucalipto',
     'palette.navy': 'Medianoche',
@@ -1342,7 +1340,7 @@ export default {
     'landing.feature.budget.alt': 'Página de presupuesto con gastos por categoría',
     'landing.couplesHeading': 'Gratis para las parejas',
     'landing.couplesBody':
-        'Tus clientes se unen con un enlace tuyo, con los colores de tu marca. Las parejas sin organizador también pueden planificar su boda aquí gratis.',
+        'Tus clientes se unen con un enlace tuyo. Las parejas sin organizador también pueden planificar su boda aquí gratis.',
     'landing.comingHeading': 'Próximamente',
     'landing.finalHeading': 'Organiza aquí tu próxima boda',
     'landing.outcomesHeading': 'Lo que cambia cuando tus bodas están aquí',
@@ -1354,7 +1352,7 @@ export default {
         'Cada plazo, pago y pregunta pendiente de todas tus bodas está en un solo panel y en un correo cada mañana.',
     'landing.outcome.clients.title': 'Clientes que se sienten cuidados',
     'landing.outcome.clients.body':
-        'Las parejas tienen un espacio compartido y tranquilo con los colores de tu marca, y ven su progreso sin tener que preguntarte.',
+        'Las parejas tienen un espacio compartido y tranquilo, y ven su progreso sin tener que preguntarte.',
     'landing.pricingHeading': 'Precios sencillos para organizadores',
     'landing.pricingLead':
         'Todos los planes empiezan con una prueba gratuita de {days} días con las funciones de Professional. No hace falta tarjeta para empezar.',

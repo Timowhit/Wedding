@@ -135,17 +135,15 @@ const validateAppearance = (body = {}) => {
 };
 
 /**
- * A planner's business details. An empty brand palette means "clients keep their own palette".
+ * A planner's business details.
  * @param {object} [body] - req.body
- * @returns {{values: {business_name: string, brand_palette: string}, data: {businessName: string|null, brandPalette: string|null}, errors: Array}}
+ * @returns {{values: {business_name: string}, data: {businessName: string|null}, errors: Array}}
  */
 const validateBusiness = (body = {}) => {
-    const values = { business_name: readText(body.business_name), brand_palette: readText(body.brand_palette) };
+    const values = { business_name: readText(body.business_name) };
     const { errors, fail } = collectErrors();
     checkText(fail, 'business_name', values.business_name, { max: BUSINESS_NAME_MAX });
-    const brandPalette = values.brand_palette === '' ? null : readChoice(values.brand_palette, PALETTES);
-    if (values.brand_palette !== '' && !brandPalette) fail('brand_palette', 'validation.choice');
-    return { values, data: { businessName: values.business_name || null, brandPalette }, errors };
+    return { values, data: { businessName: values.business_name || null }, errors };
 };
 
 export {

@@ -105,13 +105,11 @@ describe('custom colours', () => {
         assert.equal(renderCustomCss('nope'), null);
     });
 
-    it('resolveTheme: wedding colours, then brand, then the personal choice', () => {
+    it('resolveTheme: wedding colours, then the personal choice', () => {
         const user = { themePalette: 'custom', themeColors: '111111-222222-333333-n', themeMode: 'dark' };
         assert.deepEqual(resolveTheme({ user }), { palette: 'custom', mode: 'dark', colors: '111111-222222-333333-n' });
         assert.deepEqual(resolveTheme({ user: { ...user, themeColors: 'broken' } }), { palette: 'rose', mode: 'dark' });
-        const branded = { planner_managed: true, owner_brand_palette: 'navy' };
-        assert.deepEqual(resolveTheme({ user, wedding: branded }), { palette: 'navy', mode: 'dark' });
-        const colored = { ...branded, theme_colors: 'a85a73-4f7a59-b8862b-p' };
+        const colored = { planner_managed: true, theme_colors: 'a85a73-4f7a59-b8862b-p' };
         assert.deepEqual(resolveTheme({ user, wedding: colored }), {
             palette: 'custom',
             mode: 'dark',

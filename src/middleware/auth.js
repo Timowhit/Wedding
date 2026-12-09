@@ -6,7 +6,7 @@ import { setFlash } from '../utils/flash.js';
 /**
  * Builds the copy of a user kept in the session. Only what pages need; never the password hash.
  * @param {Object} row - A users row with the public columns (see models/users.js).
- * @returns {{id: string, email: string, name: string, avatarUrl: string|null, language: string, accountType: string, isPlanner: boolean, foundingNumber: number|null, foundingPct: number|null, businessName: string|null, themePalette: string, themeMode: string, themeColors: string|null, brandPalette: string|null}}
+ * @returns {{id: string, email: string, name: string, avatarUrl: string|null, language: string, accountType: string, isPlanner: boolean, foundingNumber: number|null, foundingPct: number|null, businessName: string|null, themePalette: string, themeMode: string, themeColors: string|null}}
  */
 const toSessionUser = (row) => ({
     id: row.id,
@@ -27,7 +27,6 @@ const toSessionUser = (row) => ({
     reminderFrequency: row.reminder_frequency ?? 'daily',
     reminderKinds: row.reminder_kinds ?? [...REMINDER_KINDS],
     notifyKinds: row.notify_kinds ?? [...NOTIFY_KINDS],
-    brandPalette: row.brand_palette ?? null,
     isTrial: row.is_trial === true,
     trialEndsAt: row.trial_ends_at ?? null,
     plan: row.plan ?? null,

@@ -382,7 +382,7 @@ const renderCustomCss = (key) => {
 
 /**
  * A stored palette name as one of today's palettes: a retired one becomes its closest successor.
- * @param {unknown} value - e.g. users.theme_palette or users.brand_palette.
+ * @param {unknown} value - e.g. users.theme_palette.
  * @returns {string|null} A name from PALETTES, or null when the value is not a palette.
  */
 const foldPalette = (value) => {
@@ -392,18 +392,16 @@ const foldPalette = (value) => {
 
 /**
  * Which palette and mode a page uses. Inside a wedding with its own colours switched on, those
- * win; then, inside a planner wedding whose owner set a brand palette, that palette; otherwise the
- * person's own palette or custom colours. The mode is always personal. Unknown or malformed stored
- * values (e.g. a palette removed later) fall back to the next choice, then the defaults; retired
- * palettes fold to their successor (see foldPalette).
- * @param {{user?: {themePalette?: string, themeMode?: string, themeColors?: string|null}|null, wedding?: {planner_managed?: boolean, owner_brand_palette?: string|null, theme_colors?: string|null}|null}} context
+ * win; otherwise the person's own palette or custom colours (a planner's company colours). A
+ * planner's colours never change what their clients see (REQ-092). The mode is always personal.
+ * Unknown or malformed stored values (e.g. a palette removed later) fall back to the defaults;
+ * retired palettes fold to their successor (see foldPalette).
+ * @param {{user?: {themePalette?: string, themeMode?: string, themeColors?: string|null}|null, wedding?: {theme_colors?: string|null}|null}} context
  * @returns {{palette: string, mode: string, colors?: string}} `colors` (a custom colours key) only when palette is "custom".
  */
 const resolveTheme = ({ user = null, wedding = null } = {}) => {
     const mode = THEME_MODES.includes(user?.themeMode) ? user.themeMode : DEFAULT_MODE;
     if (parseColorsKey(wedding?.theme_colors)) return { palette: CUSTOM_PALETTE, mode, colors: wedding.theme_colors };
-    const brand = wedding?.planner_managed ? foldPalette(wedding.owner_brand_palette) : null;
-    if (brand) return { palette: brand, mode };
     if (user?.themePalette === CUSTOM_PALETTE && parseColorsKey(user.themeColors)) {
         return { palette: CUSTOM_PALETTE, mode, colors: user.themeColors };
     }

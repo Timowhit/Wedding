@@ -79,13 +79,8 @@ const appearanceValues = (user) => {
     return { palette: foldPalette(user.themePalette) ?? user.themePalette, mode: user.themeMode, ...colors };
 };
 
-/** Whose colours this page shows: the person's own, the wedding's, or the planner's brand. */
-const themeSource = (user, wedding) => {
-    if (parseColorsKey(wedding?.theme_colors)) return 'wedding';
-    const personal = resolveTheme({ user });
-    const shown = resolveTheme({ user, wedding });
-    return shown.palette === personal.palette && shown.colors === personal.colors ? 'personal' : 'brand';
-};
+/** Whose colours this page shows: the wedding's (switched on in Colours) or the person's own. */
+const themeSource = (wedding) => (parseColorsKey(wedding?.theme_colors) ? 'wedding' : 'personal');
 
 /** Which card each form on the page belongs to, so a mistake in it opens that card's section. */
 const FORM_CARDS = Object.freeze({
@@ -209,12 +204,9 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         themeModes: THEME_MODES,
         customBackgrounds: CUSTOM_BACKGROUNDS,
         appearanceForm: forms.appearance ?? { values: appearanceValues(req.session.user), errors: [] },
-        themeSource: themeSource(req.session.user, wedding),
+        themeSource: themeSource(wedding),
         businessForm: forms.business ?? {
-            values: {
-                business_name: req.session.user.businessName ?? '',
-                brand_palette: foldPalette(req.session.user.brandPalette) ?? ''
-            },
+            values: { business_name: req.session.user.businessName ?? '' },
             errors: []
         },
         inviteForm: forms.invite ?? { values: { email: '', role: 'editor' }, errors: [] },
@@ -375,12 +367,11 @@ const processAppearance = async (req, res) => {
     req.session.user = toSessionUser(updated);
     if (wantsJson(req)) {
         const personal = resolveTheme({ user: req.session.user });
-        const shown = resolveTheme({ user: req.session.user, wedding: req.wedding });
         return res.json({
             palette: personal.palette,
             mode: personal.mode,
             colors: personal.colors ?? null,
-            applied: shown.palette === personal.palette && shown.colors === personal.colors
+            applied: themeSource(req.wedding) === 'personal'
         });
     }
     setFlash(req, 'success', 'settings.appearanceSaved');

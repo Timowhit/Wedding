@@ -69,6 +69,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not verified:** Safari and Firefox on real devices; browsers older than the `scripting` media feature (Chrome 120, Firefox 113, Safari 17) keep the notice in the page.
 - **Outcome:** The rest of the owner's list (confetti, music, settings, automations and more) is handled in other threads.
 
+#### REQ-092: One colour choice per person; company colours change only the planner's own view
+
+- **Source:** the owner in the project chat, 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (branch `claude/project-thread-vmvfif`, pending merge).
+- **Objective:** remove the duplicate colour palette choice in Settings, keeping light and dark mode and company colours; company colours set a planner's own palette and do not change the whole wedding.
+- **Before:** planners had two colour choices on Settings: their own palette (Appearance, three palettes or custom colours) and a brand palette (Your business) that recoloured every page of their clients inside the planner's weddings and the wedding's public website.
+- **Implementation:** `src/views/settings/business.ejs` loses the brand palette field (`validateBusiness` and `updateBusiness` save the business name only); `src/views/settings/appearance.ejs` labels a planner's palette "Company colours" with a hint that clients keep their own (couples see the same choice as before); `resolveTheme` in `src/themes.js` drops the brand step, so `owner_brand_palette` is no longer selected in `models/weddings.js` or `models/websites.js`, and `brandPalette` leaves the session user. Migration 054 copies a planner's brand palette into their own palette so what they saw in their weddings does not change (custom colours stay saved). `users.brand_palette` is left unread for one release (CLD-083 drops it). The two landing-page lines promising clients the planner's brand colours were reworded in all four languages. Unchanged: light/dark/automatic, custom colours, the Wedding colours page and its "use in the app" switch (open question 10 in notes.md).
+- **Verification evidence:** `tests/integration/themes.test.js` (planner's company colours apply to the planner only, clients keep their own, a posted `brand_palette` is ignored, couples see no "Company colours", wedding colours still win, migration 054 copies and is idempotent), `tests/unit/themes.test.js` and `tests/unit/custom-theme.test.js` (`resolveTheme` ignores a brand). `npm run check` and the browser checks: see the pull request.
+- **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
+
 ### Planning tools
 
 #### REQ-091: Delete a task from the wedding dashboard
@@ -881,3 +890,4 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-082** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
 - **REQ-083** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"
 - **REQ-084** (project chat, 2026-12-08): "all non critical changes in settings should auto save instead"
+- **REQ-092** (project chat, 2026-12-09): "Second priority is eliminating duplicate features like the color palette selection in settings (leaving the light and dark mode + company colors to overwrite a planner's personal color palette and not the whole wedding)"
