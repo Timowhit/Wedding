@@ -23,6 +23,8 @@ describe('side header: the menu on the left, shown or minimized as the person le
             // Each group shows its icon (the rail shows only these), named by the group beside it.
             assert.match(page, /<summary class="nav-group__label" title="Planning"><svg class="nav-icon"/, path);
             assert.match(page, /<span class="nav-group__name">Planning<\/span><\/summary>/, path);
+            // The rail hides the product name; the home link keeps it as its accessible name (QA-009).
+            assert.match(page, /<a class="brand" href="\/" aria-label="Forever Planner">/, path);
         }
         const page = (await couple.get('/')).body;
         assert.match(page, /name="open" value="1"/);
