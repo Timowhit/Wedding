@@ -22,7 +22,7 @@ import { celebrationFor, nextStreak } from '../utils/celebrate.js';
 import { findCustomFields, saveCustomValues } from '../models/custom-fields.js';
 import { readCustomForm } from './custom-fields.js';
 import { customFormValues } from '../validators/custom-fields.js';
-import { isUuid, readChoice } from '../validators/common.js';
+import { isUuid, readChoice, readText } from '../validators/common.js';
 import { validateTask, validateTaskDependencies } from '../validators/planning.js';
 
 const EMPTY_TASK = {
@@ -40,6 +40,7 @@ const ownerOptions = async (weddingId) =>
     (await findMembers(weddingId))
         .filter((member) => member.role !== 'vendor')
         .map((member) => ({ id: member.user_id, name: member.display_name || member.email }));
+const DASHBOARD_PATH = '/';
 const DUPLICATE_ERROR = { field: 'text', key: 'checklist.duplicate' };
 const CYCLE_ERROR = { field: 'depends_on', key: 'checklist.dependencyCycle' };
 
@@ -213,7 +214,9 @@ const processToggleTask = async (req, res, next) => {
 const processDeleteTask = async (req, res, next) => {
     if (!isUuid(req.params.id) || !(await deleteTask(req.params.id, req.wedding.id))) return next();
     setFlash(req, 'success', 'checklist.taskRemoved');
-    res.redirect(backTo(req, '/checklist'));
+    // The dashboard lists the next tasks with a delete button too; send that person back there.
+    const fromDashboard = readText(req.body?.return_to) === DASHBOARD_PATH;
+    res.redirect(fromDashboard ? DASHBOARD_PATH : backTo(req, '/checklist'));
 };
 
 /** Adds the example tasks (in the current language), skipping any the wedding already has. */

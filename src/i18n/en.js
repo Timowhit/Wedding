@@ -230,6 +230,7 @@ export default {
     'dashboard.committed': 'committed',
     'dashboard.committedOf': 'committed of {total}',
     'dashboard.guestsConfirmed': 'guests, {count} confirmed',
+    'dashboard.nextTasks': 'Next tasks',
     'dashboard.tasksDone': '{done} of {total} tasks done',
     'dashboard.vendorsBooked': 'vendors, {count} booked',
     'dashboard.songs': 'songs picked',
