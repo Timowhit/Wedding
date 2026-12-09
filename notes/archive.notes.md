@@ -64,6 +64,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/integration/dashboard-tasks.test.js` (Delete only opens the confirmation; no `data-confirm`), `tests/integration/payments.test.js` (the vendor message still names the payments); Chromium with iPhone 13 emulation on `/budget`, JavaScript on and off: the first tap opens the panel and deletes nothing, the second deletes, and no browser dialog appears.
 - **Not verified:** Safari; the 42 other forms that use `data-confirm` (for example removing a member, clearing a rating) still confirm only with JavaScript.
 
+#### CLD-103: Guest and budget lists start sooner on phones
+
+- **Source:** QA-015 (UX audit, 2026-12-08); the owner chose "Build all three" on 2026-12-09 for the remaining design-review suggestions. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone, less scrolling before the guest list and the expenses, without hiding anything.
+- **Implementation:** under 40rem the compact summary tiles (`.stats-grid--compact`: guests, planner, business) and the budget summary (`.budget-summary`) sit two to a row, an odd last tile spanning the row, with smaller figures (`public/css/main.css`). The "Guest RSVP links" panel on `/guests` no longer opens by itself when some guests have no link: it starts folded (still opened by an error) and its heading says how many guests have no link yet (`rsvpLinks.missing`/`missingOne`, four languages). Import stays folded, as before.
+- **Verification evidence:** `tests/unit/phone-summary-grid.test.js`; `tests/integration/rsvp.test.js` (folded, with "3 guests have no link yet", and no note once every guest has one). Chromium with iPhone 13 emulation on the trial wedding, English and French: the guest list heading moved from 1,180 px to 887 px down, and the budget summary from 651 px to 372 px tall (expenses from 2,148 px to 1,737 px); no sideways scroll.
+- **Not verified:** Safari; very long amounts in two columns were not tried beyond the trial wedding.
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -925,6 +933,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (risk of deleting by mistake). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-100).
 - **Verification evidence:** see the CLD-100 record above.
+
+#### QA-015: On phones the main list starts far down the page
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-103).
+- **Verification evidence:** see the CLD-103 record above.
 
 #### QA-018: Small touch targets
 

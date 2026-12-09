@@ -66,6 +66,8 @@ Cards sit on a 12-column grid. Each card's width (`data-width`, from `settingsCa
 
 Delete under a list row (`partials/row-actions.ejs`) is red at all times and, when the row passes a `confirm` message, opens a small panel with that message and the real Delete button (`<details class="row-actions__delete">`), so deleting takes two taps with or without JavaScript; that form carries no `data-confirm`, so there is only one confirmation (CLD-100). Other destructive forms still use `data-confirm`, which only works with JavaScript.
 
+On phones (under 40rem) summary tiles (`.stats-grid--compact`, `.budget-summary`) sit two to a row so the page's main list starts sooner, and setup panels above a list (RSVP links, import) start folded, with a short note in the heading when something waits there (CLD-103).
+
 Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
 
 | Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                   |

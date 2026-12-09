@@ -32,9 +32,10 @@
     <% } %>
 
     <% if (canEdit) { %>
-        <%# Open while some guest has no link yet (also those added after the first batch), or to show an error. %>
-        <details class="card disclosure rsvp-links" <%= (stats.total > 0 && guests.some((g) => !g.rsvp_token)) || rsvpSettingsForm.errors.length > 0 ? 'open' : '' %>>
-            <summary><%= t('rsvpLinks.heading') %></summary>
+        <%# Closed so the list starts near the top on phones (QA-015); the heading says how many guests still have no link, and an error opens it. %>
+        <% const withoutLink = guests.filter((g) => !g.rsvp_token).length; %>
+        <details class="card disclosure rsvp-links" <%= rsvpSettingsForm.errors.length > 0 ? 'open' : '' %>>
+            <summary><%= t('rsvpLinks.heading') %><% if (withoutLink > 0) { %> <span class="disclosure__note">· <%= t(withoutLink === 1 ? 'rsvpLinks.missingOne' : 'rsvpLinks.missing', { count: withoutLink }) %></span><% } %></summary>
             <p class="hint"><%= t('rsvpLinks.hint') %></p>
             <form method="post" action="/guests/rsvp-links" class="inline-form">
                 <%- include('partials/csrf-field') %>

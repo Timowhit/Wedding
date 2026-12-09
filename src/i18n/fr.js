@@ -435,6 +435,8 @@ export default {
     'rsvpPage.thanksComing': 'Merci ! Nous avons hâte de vous voir.',
     'rsvpPage.thanksNotComing': 'Merci de nous avoir prévenus.',
     'rsvpLinks.heading': 'Liens de réponse des invités',
+    'rsvpLinks.missingOne': '1 invité n’a pas encore de lien',
+    'rsvpLinks.missing': '{count} invités n’ont pas encore de lien',
     'rsvpLinks.hint':
         'Chaque invité reçoit un lien privé pour répondre lui-même : présence, menu, régime et besoins. Copiez le lien d’un invité depuis sa ligne et envoyez-le comme vous voulez.',
     'rsvpLinks.create': 'Créer les liens de tous les invités',
