@@ -1501,6 +1501,8 @@ export default {
         'Aucun modèle de liste pour l’instant. Dans la liste des tâches d’un mariage, ouvrez « Enregistrer comme modèle ».',
     'templates.empty.schedule':
         'Aucun modèle de déroulé pour l’instant. Dans le déroulé du jour J d’un mariage, ouvrez « Enregistrer comme modèle ».',
+    'templates.openSaveAs.checklist': 'Ouvrir « Enregistrer comme modèle » dans la liste des tâches de {name}',
+    'templates.openSaveAs.schedule': 'Ouvrir « Enregistrer comme modèle » dans le déroulé du jour J de {name}',
     'templates.count.checklist': '{count} tâches',
     'templates.count.schedule': '{count} éléments',
     'templates.savedOn': 'enregistré le {date}',

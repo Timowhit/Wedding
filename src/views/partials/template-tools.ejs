@@ -3,7 +3,7 @@
     Expects: kind ('checklist' | 'schedule'), action (the page path), templates, templateForm.
 %>
 <div class="template-tools">
-    <details class="disclosure" <%= templateForm.errors.length > 0 ? 'open' : '' %>>
+    <details class="disclosure" id="<%= kind %>-save-template" <%= templateForm.errors.length > 0 ? 'open' : '' %>>
         <summary><%= t('templates.saveAs') %></summary>
         <%- include('form-errors', { errors: templateForm.errors, id: `${kind}-template-errors` }) %>
         <form method="post" action="<%= action %>/template" class="inline-form inline-form--start">
