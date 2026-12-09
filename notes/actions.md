@@ -124,7 +124,7 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.8 UX/UI audit defects (2026-12-08)
 
-- [ ] **CLD-066** — Stop the task progress ring from covering page titles on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-012; `.task-badge-dock` in `main.css`
+None open. CLD-061 to CLD-066 are in the archive.
 
 ### 2.9 Roadmap Priority 1 (owner approved the order on 2026-12-08)
 

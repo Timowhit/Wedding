@@ -40,6 +40,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/calendar-contrast.test.js` (no opacity or filter on the rule); axe-core `color-contrast` on `/calendar` at 1280 px in dark mode, Chromium: one violation at 4.01:1 before, none after.
 - **Not verified:** custom colour palettes on screen (their tokens are AA-checked by `customTokens()`).
 
+#### CLD-066: The task progress ring no longer covers page titles on phones
+
+- **Source:** QA-012 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on narrow screens a page title never runs under the task progress badge at the top right.
+- **Implementation:** under 52rem, when the badge is on the page (`.page-top:has(.task-badge-dock)`), the page title (`.page-header h1`) gets 3rem of padding on both sides in `public/css/main.css`, so a centred title stays centred and a long one wraps instead. The badge, its position and the subtitle are unchanged.
+- **Verification evidence:** `tests/unit/task-badge-space.test.js`; Chromium at 390 px (iPhone 13 emulation), 14 signed-in pages: the dashboard title overlapped the badge before ("Our wedding dashboard" ran to 344 px under the badge at 330 px), none overlap after; "Our wedding dashboard" now takes two lines on a phone.
+- **Not verified:** Safari (`:has()` needs Safari 15.4 or later; older browsers keep the previous look).
+
 #### CLD-096: The calendar's month bar fits a phone screen
 
 - **Source:** QA-022 (found by Claude, 2026-12-09); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -862,6 +870,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-065).
 - **Verification evidence:** see the CLD-065 record above.
+
+#### QA-012: The task progress ring overlaps page titles on phones
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-066).
+- **Verification evidence:** see the CLD-066 record above.
 
 #### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
 
