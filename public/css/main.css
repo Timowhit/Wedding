@@ -2760,6 +2760,12 @@ input[type='color'] {
     color: var(--danger);
 }
 
+/* Edit and Delete under a task on the wedding dashboard take the row's last line. */
+.due > .row-actions {
+    grid-column: 1 / -1;
+    margin-top: 0;
+}
+
 /* A form button that reads as a link (POST actions such as "open this wedding"). */
 .link-button {
     padding: 0;

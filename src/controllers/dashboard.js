@@ -3,7 +3,7 @@ import { showVendorHome } from './vendor-home.js';
 import { findUpcomingAppointments } from '../models/appointments.js';
 import { countOpenDecisions } from '../models/decisions.js';
 import { findMoneySummary, findPaymentsDue } from '../models/payments.js';
-import { findTaskProgress } from '../models/checklist.js';
+import { findNextTasks, findTaskProgress } from '../models/checklist.js';
 import { findGuestStats } from '../models/guests.js';
 import { findPendingInvitesForEmail } from '../models/invites.js';
 import { countTracks } from '../models/music.js';
@@ -22,6 +22,8 @@ import { extractInviteToken, validateWedding, validateWeddingDate } from '../val
 const EMPTY_WEDDING = { name: '', wedding_date: '' };
 // The dashboard shows the next few; the appointments page has the rest.
 const DASHBOARD_APPOINTMENTS = 3;
+// Open tasks listed on the dashboard; the checklist has the rest.
+const DASHBOARD_TASKS = 5;
 
 /**
  * First steps for a new wedding, shown until they are all done. Only steps the member's role
@@ -57,7 +59,8 @@ const showDashboard = async (req, res, next) => {
         pendingInvites,
         memberCount,
         openDecisions,
-        appointments
+        appointments,
+        nextTasks
     ] = await Promise.all([
         findMoneySummary(weddingId),
         findPaymentsDue(weddingId),
@@ -69,7 +72,8 @@ const showDashboard = async (req, res, next) => {
         findPendingInvitesForEmail(req.session.user.email),
         countMembers(weddingId),
         countOpenDecisions(weddingId),
-        findUpcomingAppointments(weddingId, today, DASHBOARD_APPOINTMENTS)
+        findUpcomingAppointments(weddingId, today, DASHBOARD_APPOINTMENTS),
+        findNextTasks(weddingId, DASHBOARD_TASKS)
     ]);
     const stats = {
         budgetLimit: money.limit,
@@ -97,6 +101,8 @@ const showDashboard = async (req, res, next) => {
         stats,
         paymentsDue,
         appointments,
+        nextTasks,
+        today,
         steps: steps.every((step) => step.done) ? [] : steps,
         openDecisions,
         wrapUp,

@@ -228,6 +228,7 @@ export default {
     'dashboard.committed': 'comprometido',
     'dashboard.committedOf': 'comprometido de {total}',
     'dashboard.guestsConfirmed': 'invitados, {count} confirmados',
+    'dashboard.nextTasks': 'Próximas tareas',
     'dashboard.tasksDone': '{done} de {total} tareas hechas',
     'dashboard.vendorsBooked': 'proveedores, {count} reservados',
     'dashboard.songs': 'canciones elegidas',

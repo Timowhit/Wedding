@@ -71,6 +71,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### REQ-090: Delete a task from the wedding dashboard
+
+- **Source:** the owner in the project chat, 2026-12-08, in a list of improvements: "allow deleting a task from the dashboard" ("All is for wedding"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** a task can be deleted from the wedding dashboard, with the same permission checks and confirmation as the checklist, scoped to the wedding, working without JavaScript.
+- **Decision made by Claude, open to the owner:** the dashboard listed no tasks before (only the "N of M tasks done" figure), so it now has a "Next tasks" card: the five next open tasks (soonest due first, then high priority, the same order as the header badge), overdue dates in red, each with the checklist's Edit link and Delete button. Viewers see the list without the buttons; vendors keep their own home page; the card is hidden when nothing is open. Ticking a task off from the dashboard was not asked for and is not included.
+- **Implementation:** `findNextTasks` in `src/models/checklist.js` (the header badge now uses it too); `showDashboard` in `src/controllers/dashboard.js`; the card in `src/views/dashboard.ejs` reuses `partials/row-actions` (plain POST form, CSRF, `return_to`, `data-confirm` "Delete the task “…”?"); `processDeleteTask` returns to `/` only when `return_to` is exactly `/`, otherwise to the checklist through `backTo`; `.due > .row-actions` in `main.css`; `dashboard.nextTasks` in all four languages. No new route or migration.
+- **Verification evidence:** `tests/integration/dashboard-tasks.test.js` (order, done tasks hidden, five-task limit, empty state, form markup without script, owner and editor delete and return to the dashboard, checklist return kept, tampered `return_to`, viewer refused, vendor 404, another wedding's ids 404 both ways, malformed id, missing CSRF, signed out, double delete). `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL 16: see the pull request.
+- **Not verified:** Safari, Firefox, screen readers, native-speaker review of the new es, fr and pt text.
+
 #### REQ-008: Reusable questionnaires, proposals, email messages and follow-up templates
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-27 (PR #15).

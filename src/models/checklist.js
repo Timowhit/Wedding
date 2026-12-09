@@ -57,23 +57,33 @@ const findTaskProgress = async (weddingId) => {
 const BADGE_NEXT_TASKS = 3;
 
 /**
- * The header's progress badge: checklist totals and the next few open tasks (soonest due first,
- * then high priority).
+ * The wedding's next open tasks: soonest due first, then high priority, then list order.
+ * @param {string} weddingId
+ * @param {number} limit - How many to return.
+ * @returns {Promise<Array<{id: string, text: string, due_date: Date|null}>>}
+ */
+const findNextTasks = async (weddingId, limit) => {
+    const result = await db.query(
+        `SELECT t.id, t.text, t.due_date FROM checklist_tasks t
+         WHERE t.wedding_id = $1 AND NOT t.done
+         ORDER BY t.due_date ASC NULLS LAST, ${PRIORITY_ORDER}, t.sort_order, t.created_at
+         LIMIT $2;`,
+        [weddingId, limit]
+    );
+    return result.rows;
+};
+
+/**
+ * The header's progress badge: checklist totals and the next few open tasks.
  * @param {string} weddingId
  * @returns {Promise<{total: number, done: number, pct: number, next: Array<{id: string, text: string, due_date: Date|null}>}>}
  */
 const findTaskBadge = async (weddingId) => {
     const [progress, next] = await Promise.all([
         findTaskProgress(weddingId),
-        db.query(
-            `SELECT t.id, t.text, t.due_date FROM checklist_tasks t
-             WHERE t.wedding_id = $1 AND NOT t.done
-             ORDER BY t.due_date ASC NULLS LAST, ${PRIORITY_ORDER}, t.sort_order, t.created_at
-             LIMIT $2;`,
-            [weddingId, BADGE_NEXT_TASKS]
-        )
+        findNextTasks(weddingId, BADGE_NEXT_TASKS)
     ]);
-    return { ...progress, next: next.rows };
+    return { ...progress, next };
 };
 
 /**
@@ -323,5 +333,6 @@ export {
     deleteTask,
     createTasksIfMissing,
     addTasksIfMissing,
+    findNextTasks,
     findTaskBadge
 };
