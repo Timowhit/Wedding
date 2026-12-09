@@ -1796,4 +1796,14 @@
     };
     openTargetFold();
     window.addEventListener('hashchange', openTargetFold);
+
+    // Business view: a tap anywhere on a month row opens its drill-down, as its month link does.
+    document.querySelectorAll('.business__month-row').forEach(function (row) {
+        const link = row.querySelector('[data-row-link]');
+        if (!link) return;
+        row.addEventListener('click', function (event) {
+            if (event.target.closest('a, button') || (window.getSelection && String(window.getSelection()))) return;
+            link.click();
+        });
+    });
 })();

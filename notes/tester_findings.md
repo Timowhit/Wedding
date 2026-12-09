@@ -91,12 +91,6 @@ How these were found is under "UX/UI audit of 2026-12-08" in section 1. These ar
 - **Evidence:** `partials/row-actions.ejs` puts Edit and Delete side by side as plain text; `.link-action--danger` (`main.css` line 1353) turns red only on hover, which phones do not have. The confirmation is only in `app.js` (line 368), so without JavaScript a tap deletes at once, and deletes cannot be undone.
 - **Smallest change:** show Delete in `--danger` colour at all times and widen the gap between the two.
 
-#### QA-014: Settings > Menu is cut off on phones
-
-- **Classification:** Improvement (usability). **Suggested priority:** P2. **Status:** Not Started, needs owner review.
-- **Evidence:** at 390 px each group's table (page, name, group, position, show, pin, shortcut) is wider than its card; the Group and later columns are cut off with no sign that the table scrolls, and its checkboxes are 13 px.
-- **Smallest change:** under 40rem, show each page as a small stacked block (as the guest and vendor lists already do), with larger checkboxes.
-
 #### QA-015: On phones the main list starts far down the page
 
 - **Classification:** Improvement (subjective). **Suggested priority:** P2. **Status:** Not Started, needs owner review.
