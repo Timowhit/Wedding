@@ -29,6 +29,12 @@ QA-008 to QA-019 come from a UX/UI audit by Claude on 2026-12-08 (commit `f5927e
 
 What passed: no missing labels or names apart from QA-009; the one urgent defect, QA-007 (guest list hidden, two guest-page forms failing), is fixed and archived; every light-mode page meets AA contrast; no page scrolls sideways apart from `/files` (QA-008), in any language; colours come only from tokens; `prefers-reduced-motion` turns off all motion.
 
+### QA-023: On iPhone, the phone's own picker opens after the app's picker closes
+
+- **Source:** the owner, on his iPhone, project chat, 2026-12-09 ("I open the date/time picker of the app and right after I close it, the default for the device shows"). **Classification:** Defect, confirmed in Chromium with iPhone touch emulation (not on a real iPhone). **Status:** Fix pending verification (CLD-083).
+- **Cause:** on phones the picker is a sheet over a dimmed backdrop. A tap on the backdrop closed the picker at `pointerdown`, removing the backdrop and making the field editable again before the tap's `click`, which then landed on the field beneath (the script scrolls the field just above the sheet, so it is often under the finger). iPhone opens its own picker for a tapped date or time field. Present since the picker was added (CLD-067); it showed once the fields fitted on screen (CLD-080).
+- **Implementation task:** CLD-083.
+
 ### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
 
 - **Source:** Claude, 2026-12-09, while checking QA-021 at 390 px in Chromium. **Classification:** Defect, confirmed (minor). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
