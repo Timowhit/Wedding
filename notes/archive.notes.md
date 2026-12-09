@@ -55,6 +55,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Found while fixing:** besides Spanish and French at 390 px, every language overflowed at 360 and 320 px (English by 3 px, Portuguese by 23 px, Spanish by 31 px, French by 34 px).
 - **Implementation:** under 30rem `.calendar-nav` wraps in `public/css/main.css`: the month takes its own line (`order: -1`, visual only; reading order is unchanged) and Previous and Next sit under it at either side. Wider screens are unchanged.
 - **Verification evidence:** `tests/unit/calendar-nav-phone.test.js`; Chromium with touch at 390, 360 and 320 px in all four languages: 9 of 12 combinations scrolled sideways before, none after.
+
+#### CLD-097: The footer's legal links are big enough to tap
+
+- **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** every link and control on a phone is at least the 44 px `--target` tall, or sits inside a label that is.
+- **Found while fixing:** the checkboxes QA-018 listed (Settings notifications and reminders, Website) are drawn 13 to 18 px but sit in `.choice` labels 44 px tall, and tapping the label ticks them, so they already meet the target. Only the footer's "Terms of service" and "Privacy policy" links (22 px) did not.
+- **Implementation:** `.footer-links a` joins the touch-target list (`min-height: var(--target)`, centred with `inline-flex`) under `(pointer: coarse), (max-width: 52rem)` in `public/css/main.css`. Desktop with a mouse is unchanged.
+- **Verification evidence:** `tests/unit/touch-targets.test.js`; Chromium with iPhone 13 emulation on six signed-in pages with every folding section open: no checkbox, radio or footer link with a target under 44 px after (two footer links at 22 px before).
 - **Not verified:** Safari.
 
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
@@ -880,6 +888,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** Claude, 2026-12-09. **Classification:** Defect (minor). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-096).
 - **Verification evidence:** see the CLD-096 record above.
+
+#### QA-018: Small touch targets
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (accessibility). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-097).
+- **Verification evidence:** see the CLD-097 record above.
 
 #### QA-002: Budget terminology should be consistent
 

@@ -4573,7 +4573,8 @@ input[type='file'] {
     .category-total__name,
     .step a,
     .due__vendor,
-    .link-button {
+    .link-button,
+    .footer-links a {
         min-height: var(--target);
     }
 
@@ -4588,7 +4589,8 @@ input[type='file'] {
     .due__vendor,
     .link-button,
     .disclosure summary,
-    .track__preview summary {
+    .track__preview summary,
+    .footer-links a {
         display: inline-flex;
         align-items: center;
     }
