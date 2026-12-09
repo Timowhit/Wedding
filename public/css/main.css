@@ -4239,6 +4239,66 @@ input[type='file'] {
     font-weight: 500;
 }
 
+/* ---------- Couple's progress strip (CLD-074) ---------- */
+.milestones__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+}
+
+.milestone {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+}
+
+.milestone__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    color: var(--surface);
+    font-weight: 700;
+}
+
+.milestone--progress .milestone__mark {
+    border-color: var(--secondary);
+    background: linear-gradient(90deg, var(--secondary) 50%, transparent 50%);
+}
+
+.milestone--done .milestone__mark {
+    border-color: var(--success);
+    background: var(--success);
+}
+
+.milestone__text {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.milestone__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: 600;
+}
+
+.milestone__state {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.milestone__detail {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
 /* ---------- Budget breakdown ---------- */
 .category-totals {
     display: grid;

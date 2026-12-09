@@ -129,8 +129,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 Work in this order. Each line's prompt is in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) section 8. Already-recorded tasks in the same band: CLD-058 and CLD-060 (with item 1); CLD-068, CLD-069, CLD-007, CLD-010, CLD-070 and CLD-048 are done (archived).
 
-- [ ] **CLD-074** — Client progress timeline: a milestone strip on the couple's wedding home (vendors booked, decisions done, payments, final details) (owner decision D5, 2026-12-08). | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: roadmap audit 4.4, SHR-003 (archived)
-
 ## 3. Shared responsibilities
 
 - [ ] **SHR-001** — Move to your own domain before investing more in search. The owner picks and buys the domain; Claude then updates `APP_URL`, the sitemap and canonical settings. | Owner: Engineer and Claude | Status: Not Started | Priority: Unprioritized | Unblocks: CLD-042 | Refs: REQ-070 (archived)

@@ -141,7 +141,22 @@ const countOpenDecisions = async (weddingId) => {
     return result.rows[0].n;
 };
 
+/**
+ * How many decisions a wedding has, and how many are approved (the couple's progress strip).
+ * @param {string} weddingId
+ * @returns {Promise<{total: number, approved: number}>}
+ */
+const findDecisionCounts = async (weddingId) => {
+    const result = await db.query(
+        `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status = 'approved')::int AS approved
+         FROM decisions WHERE wedding_id = $1;`,
+        [weddingId]
+    );
+    return result.rows[0];
+};
+
 export {
+    findDecisionCounts,
     findDecisions,
     findDecision,
     createDecision,
