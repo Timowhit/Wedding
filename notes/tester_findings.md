@@ -29,13 +29,6 @@ QA-008 to QA-019 come from a UX/UI audit by Claude on 2026-12-08 (commit `f5927e
 
 What passed: no missing labels or names apart from QA-009; the one urgent defect, QA-007 (guest list hidden, two guest-page forms failing), is fixed and archived; every light-mode page meets AA contrast; no page scrolls sideways apart from `/files` (QA-008), in any language; colours come only from tokens; `prefers-reduced-motion` turns off all motion.
 
-### QA-021: Date fields run past the card's edge on iPhone
-
-- **Source:** the owner, project chat, 2026-12-09, with three iPhone screenshots (dark mode, English): Gifts and thank-yous "Arrived on", Decisions "Answer by", Settings > Wedding details "Wedding date". **Classification:** Defect, confirmed from the screenshots. **Suggested priority:** P2. **Status:** Needs Verification (fixed in CLD-080; not yet seen on an iPhone).
-- **Actual:** each date field, with its calendar button, is wider than its card and runs off the right of the screen; the date inside the field is centred. Text fields and selects on the same cards fit.
-- **Cause:** Safari on iPhone (every iPhone browser uses its engine) draws date and time fields with its own appearance, which ignores `width: 100%` and adds the field's padding on top (WebKit bug 301648); the app's picker leaves 3.5rem of right padding for its button, so the field grew by about that much. Chromium does not do this, so the audit of 2026-12-08 (Chromium only) did not see it. Forcing the same sizing in Chromium (`box-sizing: content-box` on the fields) reproduced the screenshots on all three pages.
-- **Implementation task:** CLD-080.
-
 ### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
 
 - **Source:** Claude, 2026-12-09, while checking QA-021 at 390 px in Chromium. **Classification:** Defect, confirmed (minor). **Suggested priority:** P3. **Status:** Not Started, needs owner review.

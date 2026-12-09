@@ -615,7 +615,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** `actions.md` (QA-005, the advisor's P0 for the event-day schedule). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-09 (ticked by the owner in `actions.md`; the owner confirmed "Yes, it's done" in the project chat on 2026-12-09; archived by Claude in the notes audit).
 - **Scope asked for:** the seating chart, venue editor, guest list, long forms, the date and time pickers (CLD-067) and, with special attention, the mobile event-day schedule, also with no signal.
 - **Verification evidence:** the owner's confirmation only; no notes on devices or results were left in `actions.md`. **Code references:** `/schedule/day`, `public/sw.js`.
-- **Outcome:** no new defect reported from it. The date-field fix of 2026-12-09 (CLD-080, QA-021) keeps its own iPhone check, because the confirmation does not say it was covered.
+- **Outcome:** no new defect reported from it. The date-field fix of 2026-12-09 (CLD-080, QA-021) got its own iPhone check (see the CLD-080 record).
 
 #### ENG-002: PDFs open in the owner's browsers
 
@@ -753,6 +753,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** 200% zoom and dark theme; wording by native speakers. **Not included:** W2 to W4 of the spec (editable booked-vendor tasks, time-based triggers, emails); the template delete confirmation does not name rules that use it.
 - **Follow-ups:** CLD-081 (business view upgrade message).
 
+#### CLD-080: Date and time fields stay inside their card on iPhone
+
+- **Source:** QA-021 (the owner's iPhone screenshots, project chat, 2026-12-09). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (branch `claude/project-thread-omhpom`, PR #103, with CLD-062); verified on a real iPhone by the owner the same day.
+- **Objective:** on iPhone, Gifts "Arrived on", Decisions "Answer by" and Settings > Wedding details "Wedding date" fit their card, the date sits on the left, and an empty field keeps its height.
+- **Implementation:** `public/css/main.css`: `input[type='date']` and `input[type='time']` drop Safari's own appearance, so they size like any other input (Safari ignored `width: 100%` and added the padding on top); the value is aligned to the start. `tests/unit/field-widths.test.js`.
+- **Verification evidence:** the owner, project chat, 2026-12-09, asked "Did the date fields fit on your iPhone after the fix?": "yes". The full check for PR #103 is in the CLD-062 record.
+- **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
+
 ## 2. Resolved tester findings
 
 #### QA-002: Budget terminology should be consistent
@@ -798,6 +806,12 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** the advisor's review in `tester_findings.txt` (large readable entries, current and upcoming activities, vendor contact shortcuts, setup and teardown checklists, emergency information, last-minute changes, clear offline indicators). **Classification:** Enhancement, P1. **Owner:** Claude (build), Engineer (real-phone check). **Final status:** Resolved. **Completed:** 2026-12-09.
 - **Verification evidence:** every requested part is built and archived (REQ-056, CLD-015, CLD-052 and the four REQ-005 records, PRs #65 and #71 to #73); the owner confirmed the real-phone check (ENG-006) on 2026-12-09.
 - **Follow-up still open:** CLD-053 (keep the tap time of an offline tick).
+
+#### QA-021: Date fields ran past the card's edge on iPhone
+
+- **Source:** the owner, project chat, 2026-12-09, with three iPhone screenshots (dark mode, English). **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-080).
+- **Cause:** Safari on iPhone draws date and time fields with its own appearance, which ignores `width: 100%` and adds the padding on top (WebKit bug 301648).
+- **Verification evidence:** see the CLD-080 record above; the owner confirmed the fix on a real iPhone.
 
 ## 3. Cancelled, superseded and retired
 
