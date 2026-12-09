@@ -51,7 +51,7 @@ describe('Claude Code hooks', () => {
 
     it('reports post-edit formatting issues as advisory context, not a blocking decision', () => {
         const file = path.join(root, 'tests', `claude-hook-format-${process.pid}.js`);
-        writeFileSync(file, 'const value={answer:42}\\n');
+        writeFileSync(file, 'const value={answer:42}\n');
         try {
             const result = JSON.parse(runHook('post-edit.js', file));
             assert.equal(result.decision, undefined, 'PostToolUse cannot block an edit that already happened');
