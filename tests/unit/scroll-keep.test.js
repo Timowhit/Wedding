@@ -86,3 +86,46 @@ describe('notices float over the page', () => {
         assert.ok(head.indexOf('/js/scroll-keep.js') < head.indexOf('/js/app.js'));
     });
 });
+
+describe('Settings > Menu redrawing itself after a saved change (public/js/scroll-keep.js)', () => {
+    const { noteFor, restoreTo, redrawnFrom, MAX_AGE_MS } = load();
+    const menu = (overrides = {}) => page({ path: '/settings/navigation', ...overrides });
+    // The script runs in its own context, so its objects are compared by their fields.
+    const redrawn = (note, at) => {
+        const result = redrawnFrom(note, at);
+        return result === null ? null : { ...result };
+    };
+
+    it('gives focus back to the field that had it, and keeps the scroll position', () => {
+        const note = noteFor('/settings/navigation', 900, NOW - SECOND, { focus: 'nav-group-budget', redrawn: true });
+        assert.deepEqual(redrawn(note, menu()), { focus: 'nav-group-budget' });
+        assert.equal(restoreTo(note, menu()), 900);
+    });
+
+    it('a redraw at the top of the page still counts, with or without a field to focus', () => {
+        assert.deepEqual(redrawn(noteFor('/settings/navigation', 0, NOW, { redrawn: true }), menu()), {
+            focus: null
+        });
+    });
+
+    it('an ordinary form post is not a redraw', () => {
+        assert.equal(redrawnFrom(noteFor('/settings/navigation', 500, NOW), menu()), null);
+    });
+
+    it('never for another page, an old note or a broken one', () => {
+        const note = noteFor('/settings/navigation', 10, NOW, { focus: 'nav-pin-guests', redrawn: true });
+        assert.equal(redrawnFrom(note, menu({ path: '/guests' })), null);
+        assert.equal(redrawnFrom(note, menu({ now: NOW + MAX_AGE_MS + 1 })), null);
+        assert.equal(redrawnFrom('{not json', menu()), null);
+        assert.equal(redrawnFrom(null, menu()), null);
+    });
+
+    it('stores only an element id as the focus, nothing a form held', () => {
+        for (const focus of ['', 'a b', '"><img>', 'x'.repeat(200), 42]) {
+            const stored = JSON.parse(noteFor('/settings/navigation', 0, NOW, { focus, redrawn: true }));
+            assert.equal('focus' in stored, false, `refused ${String(focus).slice(0, 10)}`);
+        }
+        const tampered = JSON.stringify({ path: '/settings/navigation', y: 0, at: NOW, redrawn: true, focus: '<b>' });
+        assert.deepEqual(redrawn(tampered, menu()), { focus: null });
+    });
+});

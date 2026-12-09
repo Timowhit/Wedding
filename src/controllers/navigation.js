@@ -1,13 +1,19 @@
 import { NAV_ICON_LIMIT, NAV_ICON_MAX_KB } from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { addNavIcon, deleteNavIcon, findNavIconImage, findNavIcons } from '../models/nav-icons.js';
-import { findUserById, updateNavPrefs, updateSidebar } from '../models/users.js';
+import { findUserById, updateMenuLive, updateNavPrefs, updateSidebar } from '../models/users.js';
 import { setFlash } from '../utils/flash.js';
 import { defaultShortcuts, navContext, navFormRows, navItemsFor } from '../utils/nav.js';
 import { NAV_ICONS, NAV_ICON_NAMES } from '../utils/nav-icons.js';
 import { isLocalPath } from '../utils/session.js';
 import { isUuid, readText } from '../validators/common.js';
-import { NAV_LIMITS, addNavGroup, validateNavIconUpload, validateNavPrefs } from '../validators/nav.js';
+import {
+    NAV_LIMITS,
+    addNavGroup,
+    validateMenuLive,
+    validateNavIconUpload,
+    validateNavPrefs
+} from '../validators/nav.js';
 
 // An uploaded icon never changes (a new upload gets a new id), so the browser may keep it a day.
 const ICON_CACHE_SECONDS = 24 * 60 * 60;
@@ -23,6 +29,11 @@ const GROUP_COLUMN_KEYS = {
     group_order: 'navSettings.groupPosition',
     remove_group: 'navSettings.removeGroup'
 };
+// What the page is told about the person's answer to "when should my menu changes show?".
+const MENU_LIVE_STATES = new Map([
+    [true, 'now'],
+    [false, 'reload']
+]);
 const GROUP_ICON_KEY = 'navSettings.groupIcon';
 const FIELD_PATTERN = /^(group_label|group_order|remove_group|icon|label|group|order|key)_(.+)$/;
 
@@ -67,6 +78,8 @@ const renderNavigation = async (
             errors: (newGroup?.errors ?? []).map((error) => ({ ...error, label: req.t('navSettings.groupName') }))
         },
         limits: NAV_LIMITS,
+        // When the person's changes show here: 'now', 'reload', or 'ask' on their first move.
+        menuLive: MENU_LIVE_STATES.get(req.session.user.menuLive) ?? 'ask',
         // The icon choices: the library (translated names) and the person's own uploads.
         iconLibrary: NAV_ICON_NAMES.map((name) => ({ name, label: req.t(`navIcons.${name}`), paths: NAV_ICONS[name] })),
         iconUploads: uploads,
@@ -124,6 +137,27 @@ const processAddNavGroup = async (req, res) => {
     if (errors.length > 0) return renderNavigation(req, res, { status: 400, newGroup: { values, errors } });
     const flashKey = req.body.restore === undefined ? 'navSettings.groupAdded' : 'navSettings.groupRestored';
     return saveAndReturn(req, res, data, flashKey, `/settings/navigation#nav-group-${id}`);
+};
+
+/**
+ * POST /settings/navigation/live: whether the person's menu changes show straight away or after a
+ * reload. The page asks it the first time a page moves to another group and sends the answer in
+ * the background (JSON); the same choice on the page posts as a form.
+ */
+const processMenuLive = async (req, res) => {
+    const { data, errors } = validateMenuLive(req.body);
+    const wantsJson = req.accepts(['html', 'json']) === 'json';
+    if (errors.length > 0) {
+        if (wantsJson) return res.status(400).json({ saved: false, errors: errors.map((error) => req.t(error.key)) });
+        setFlash(req, 'error', errors[0].key);
+        return res.redirect('/settings/navigation');
+    }
+    const updated = await updateMenuLive(req.session.user.id, data.live);
+    if (!updated) throw new Error('Current user disappeared during update');
+    req.session.user = toSessionUser(updated);
+    if (wantsJson) return res.json({ saved: true, live: data.live });
+    setFlash(req, 'success', 'navSettings.liveSaved');
+    res.redirect('/settings/navigation');
 };
 
 /** POST /settings/navigation/reset: the menu as it started. */
@@ -199,6 +233,7 @@ const processSidebar = async (req, res) => {
 };
 
 export {
+    processMenuLive,
     showNavigation,
     processNavigation,
     processResetNavigation,

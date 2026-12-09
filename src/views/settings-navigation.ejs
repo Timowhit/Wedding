@@ -19,7 +19,26 @@
         // A group of the person's own has only its own name; built-in groups show their usual one.
         const groupName = (group) => group.label ?? t(group.key);
     %>
-    <form method="post" action="/settings/navigation" class="nav-settings" data-autosave>
+    <%# When changes made here show: straight away (app.js redraws the page after each save) or
+        after a reload. Asked the first time a page moves to another group (the dialog below) and
+        changeable here. Only with JavaScript: without it every Save already redraws the page. %>
+    <form method="post" action="/settings/navigation/live" class="card nav-live" data-autosave data-nav-live-choice data-show-with-js hidden>
+        <%- include('partials/csrf-field') %>
+        <fieldset class="choice-group">
+            <legend><%= t('navSettings.liveLegend') %></legend>
+            <% [['now', 'navSettings.liveNow'], ['reload', 'navSettings.liveReload']].forEach(([value, key]) => { %>
+                <label class="choice">
+                    <input type="radio" name="live" value="<%= value %>" <%= menuLive === value ? 'checked' : '' %>>
+                    <%= t(key) %>
+                </label>
+            <% }); %>
+        </fieldset>
+        <div class="form-actions">
+            <%- include('partials/autosave-status', { savedKey: 'navSettings.liveSaved' }) %>
+        </div>
+    </form>
+
+    <form method="post" action="/settings/navigation" class="nav-settings" data-autosave data-nav-menu-form data-menu-live="<%= menuLive %>" data-redrawn-text="<%= t('navSettings.liveShown') %>">
         <%- include('partials/csrf-field') %>
         <p class="hint" data-autosave-hint hidden><%= t('navSettings.autosaveHint') %></p>
         <% groups.forEach((group) => { const g = values.groups[group.id]; %>
@@ -163,6 +182,20 @@
             </div>
         </form>
     </section>
+
+    <%# Asked once, by app.js, the first time a page moves to another group (never opened without
+        JavaScript). Closing it without an answer asks again on the next move. %>
+    <dialog class="nav-live-dialog" data-nav-live-dialog aria-labelledby="nav-live-title" aria-describedby="nav-live-text">
+        <form method="post" action="/settings/navigation/live">
+            <%- include('partials/csrf-field') %>
+            <h2 class="card-title" id="nav-live-title"><%= t('navSettings.liveAskTitle') %></h2>
+            <p id="nav-live-text"><%= t('navSettings.liveAskText') %></p>
+            <div class="form-actions">
+                <button type="submit" name="live" value="now" class="btn btn-primary"><%= t('navSettings.liveAskNow') %></button>
+                <button type="submit" name="live" value="reload" class="btn btn-secondary"><%= t('navSettings.liveAskReload') %></button>
+            </div>
+        </form>
+    </dialog>
 
     <form method="post" action="/settings/navigation/groups" class="card nav-settings__add" aria-labelledby="nav-add-heading">
         <%- include('partials/csrf-field') %>

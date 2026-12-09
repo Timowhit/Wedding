@@ -422,8 +422,26 @@ const validateNavIconUpload = (file) => {
     };
 };
 
+/** The answers to "when should my menu changes show?", as sent by Settings > Menu. */
+const MENU_LIVE_CHOICES = { now: true, reload: false };
+
+/**
+ * When the person's menu changes show on Settings > Menu: `now` (the page redraws after each
+ * save) or `reload` (only when a page next loads).
+ * @param {object} body - The posted form (`live`).
+ * @returns {{values: {live: string}, data: {live: boolean|null}, errors: Array}}
+ */
+const validateMenuLive = (body) => {
+    const { errors, fail } = collectErrors();
+    const live = readText(body?.live);
+    const known = Object.hasOwn(MENU_LIVE_CHOICES, live);
+    if (!known) fail('live', 'navSettings.liveChoose');
+    return { values: { live }, data: { live: known ? MENU_LIVE_CHOICES[live] : null }, errors };
+};
+
 export {
     NAV_LIMITS,
+    validateMenuLive,
     validateNavIconUpload,
     addNavGroup,
     defaultIconOf,

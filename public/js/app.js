@@ -79,6 +79,7 @@
     const TYPING_DELAY_MS = 800;
     const CHOICE_DELAY_MS = 300;
     const autosaveForms = [];
+    const saverOf = new Map(); // each [data-autosave] form's saver, for Settings > Menu below
     if (window.FPAutosave && window.fetch && window.URLSearchParams) {
         document.querySelectorAll('form[data-autosave]').forEach(function (form) {
             const status = form.querySelector('[data-save-status]');
@@ -145,6 +146,7 @@
                 saver.flush();
             });
             autosaveForms.push(saver);
+            saverOf.set(form, saver);
         });
         // Leaving with a change still waiting sends it now; leaving with one that did not save warns.
         window.addEventListener('beforeunload', function (event) {
@@ -434,6 +436,7 @@
     // the confirm handler, so a cancelled confirmation is not noted. Without JavaScript the page
     // opens at the top, as before.
     const scrollKeep = window.FPScrollKeep;
+    let redrawn = null; // set when this load is Settings > Menu redrawing itself (see below)
     let scrollStorage = null;
     try {
         scrollStorage = window.sessionStorage; // reading it throws where storage is blocked
@@ -449,6 +452,7 @@
         } catch {
             saved = null;
         }
+        redrawn = scrollKeep.redrawnFrom(saved, { path: location.pathname, now: Date.now() });
         const target = scrollKeep.restoreTo(saved, {
             path: location.pathname,
             now: Date.now(),
@@ -487,6 +491,100 @@
                 // Storage full or blocked: the page simply opens at the top.
             }
         });
+    }
+
+    // Settings > Menu saves itself (above), but the menu and the form were drawn before the change:
+    // a page moved to another group stays where it was until the page is drawn again. The person
+    // chooses, the first time they move a page, whether that happens straight away (the page
+    // reloads after each saved change, keeping its scroll position and focus) or only when they
+    // next reload or open a page. Their answer is kept on the account (users.menu_live); the choice
+    // at the top of the page changes it. Without JavaScript every Save already redraws the page.
+    const menuForm = document.querySelector('form[data-nav-menu-form]');
+    const menuSaver = menuForm ? saverOf.get(menuForm) : null;
+    const menuLive = window.FPMenuLive;
+    if (menuForm && menuSaver && menuLive) {
+        const liveDialog = document.querySelector('[data-nav-live-dialog]');
+        const liveChoice = document.querySelector('form[data-nav-live-choice]');
+        let mode = menuForm.getAttribute('data-menu-live'); // 'now', 'reload' or 'ask'
+        let changed = false; // a change made since the page was drawn
+        let asking = false;
+        const status = menuForm.querySelector('[data-save-status]');
+        if (redrawn) {
+            const field = redrawn.focus ? document.getElementById(redrawn.focus) : null;
+            if (field && menuForm.contains(field)) field.focus({ preventScroll: true });
+            if (status) status.textContent = menuForm.getAttribute('data-redrawn-text') || '';
+        }
+        const redraw = function () {
+            if (!menuLive.shouldRedraw({ mode, changed, asking, unsaved: menuSaver.hasUnsaved() })) return;
+            const active = document.activeElement;
+            try {
+                if (scrollStorage && scrollKeep) {
+                    scrollStorage.setItem(
+                        scrollKeep.STORAGE_KEY,
+                        scrollKeep.noteFor(location.pathname, window.scrollY, Date.now(), {
+                            focus: active && menuForm.contains(active) ? active.id : '',
+                            redrawn: true
+                        })
+                    );
+                }
+            } catch {
+                // Storage full or blocked: the page opens at the top, still showing the change.
+            }
+            // Without the #anchor, so the saved scroll position is used.
+            window.location.replace(location.pathname + location.search);
+        };
+        const setMode = function (value) {
+            mode = value;
+            menuForm.setAttribute('data-menu-live', value);
+            if (!liveChoice) return;
+            liveChoice.querySelectorAll('input[name="live"]').forEach(function (input) {
+                input.checked = input.value === value;
+            });
+        };
+        // `change` comes at once for a choice, and for a typed field when the person leaves it, so
+        // the page never redraws under someone still typing.
+        menuForm.addEventListener('change', function (event) {
+            changed = true;
+            if (!liveDialog || typeof liveDialog.showModal !== 'function') return;
+            const moved = event.target.matches('select[name^="group_"]');
+            if (!menuLive.shouldAsk({ mode, moved, open: liveDialog.open })) return;
+            asking = true;
+            liveDialog.showModal();
+        });
+        menuForm.addEventListener('autosave:saved', redraw);
+        if (liveDialog) {
+            const answer = liveDialog.querySelector('form');
+            answer.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const value = event.submitter && event.submitter.value;
+                if (value !== 'now' && value !== 'reload') return;
+                const body = new URLSearchParams(new FormData(answer));
+                body.set('live', value);
+                // Used for this visit even if saving it fails; the page then asks again next time.
+                setMode(value);
+                const finish = function () {
+                    asking = false;
+                    if (liveDialog.open) liveDialog.close();
+                    redraw();
+                };
+                fetch(answer.action, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body
+                }).then(finish, finish);
+            });
+            // Closed without an answer (Escape): nothing is remembered, so the next move asks again.
+            liveDialog.addEventListener('close', function () {
+                asking = false;
+            });
+        }
+        if (liveChoice) {
+            liveChoice.addEventListener('autosave:saved', function () {
+                const checked = liveChoice.querySelector('input[name="live"]:checked');
+                if (checked) setMode(checked.value);
+            });
+        }
     }
 
     document.querySelectorAll('button[data-copy]').forEach(function (button) {

@@ -5,7 +5,8 @@ const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_a
                         business_name, theme_palette, theme_mode, theme_colors, reminder_emails,
                         reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
-                        stripe_customer_id, subscription_id, nav_prefs, notify_kinds, sidebar_open`;
+                        stripe_customer_id, subscription_id, nav_prefs, notify_kinds, sidebar_open,
+                        menu_live`;
 
 // The planning company a person is in (at most one), with whether its administrator's
 // subscription covers them (planAccess). Read on every request, so leaving or a lapsed plan applies at once.
@@ -191,6 +192,21 @@ const updateSidebar = async (id, open) => {
 };
 
 /**
+ * Remembers when the person's menu changes show on Settings > Menu: straight away (true) or after
+ * a reload (false). Asked the first time they move a page to another group.
+ * @param {string} id
+ * @param {boolean} live
+ * @returns {Promise<Object|null>} The user (public columns), or null if missing.
+ */
+const updateMenuLive = async (id, live) => {
+    const result = await db.query(`UPDATE users SET menu_live = $2 WHERE id = $1 RETURNING ${PUBLIC_COLUMNS};`, [
+        id,
+        live
+    ]);
+    return result.rows[0] ?? null;
+};
+
+/**
  * Saves a person's menu choices (already cleaned by validateNavPrefs); `{}` puts the menu back.
  * @param {string} id
  * @param {object} prefs
@@ -283,6 +299,7 @@ export {
     updatePasswordHash,
     updateNavPrefs,
     updateSidebar,
+    updateMenuLive,
     findSettingsLayout,
     updateSettingsLayout
 };
