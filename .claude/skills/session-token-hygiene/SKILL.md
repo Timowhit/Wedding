@@ -12,6 +12,7 @@ Reduce repeated history and preserve task continuity. Do not follow fixed percen
 ## 1. Inspect before intervening
 
 When diagnosing usage, use the available context/usage view (for Claude Code, `/context` and `/cost` where supported). Distinguish:
+
 - uncached input,
 - cache writes,
 - cache reads,
