@@ -20,7 +20,7 @@ import { isEmailConfigured } from '../services/email.js';
 import { sendInvoice } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { invoiceNumberLabel, lineAmount, summarizeInvoice } from '../utils/invoices.js';
-import { dayIso, todayIso } from '../utils/today.js';
+import { dayIso, weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import {
     INVOICE_LIMITS,
@@ -65,7 +65,7 @@ const issuerOf = async (req) => (await findInvoiceIssuer(req.wedding.id)) ?? req
 // ---------- The list ----------
 
 const renderInvoices = async (req, res, { status = 200, form } = {}) => {
-    const today = todayIso();
+    const today = weddingToday(req.wedding);
     const manage = res.locals.canManageInvoices;
     const issuerId = manage ? await issuerOf(req) : null;
     const [invoices, packages] = await Promise.all([
@@ -105,7 +105,7 @@ const processNewInvoice = async (req, res) => {
 // ---------- One invoice ----------
 
 const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice', forms = {} } = {}) => {
-    const today = todayIso();
+    const today = weddingToday(req.wedding);
     const shown = present(invoice, today);
     // Who it was emailed to is the planner side's business, and only shown on the invoice page.
     const emails =
@@ -113,7 +113,7 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
     res.status(status).render(view, {
         title: `${shown.label} · ${invoice.title}`,
         invoice: shown,
-        emails: emails.map((email) => ({ ...email, day: dayIso(email.created_at) })),
+        emails: emails.map((email) => ({ ...email, day: dayIso(email.created_at, weddingTimeZone(req.wedding)) })),
         emailEnabled: isEmailConfigured(),
         methods: INVOICE_PAYMENT_METHODS,
         kinds: INVOICE_PAYMENT_KINDS,
@@ -142,7 +142,7 @@ const showReceipt = async (req, res, next) => {
     const invoice = await loadInvoice(req);
     const payment = invoice?.payments.find((p) => p.id === req.params.pid);
     if (!payment) return next();
-    const shown = present(invoice, todayIso());
+    const shown = present(invoice, weddingToday(req.wedding));
     const receipt = invoiceNumberLabel(invoice.number, payment.receipt_no);
     res.render('invoice-receipt', {
         title: receipt,
@@ -234,7 +234,10 @@ const processSendInvoice = async (req, res, next) => {
     if (invoice.voided) return refuse('invoices.isVoid');
     if (invoice.lines.length === 0) return refuse('invoices.sendEmpty');
     if (!isEmailConfigured()) return refuse('invoices.emailOff');
-    const { recipients, sent } = await sendInvoice({ id: req.wedding.id, name: req.wedding.name }, invoice);
+    const { recipients, sent } = await sendInvoice(
+        { id: req.wedding.id, name: req.wedding.name, time_zone: req.wedding.time_zone },
+        invoice
+    );
     if (recipients === 0) return refuse('invoices.noClients');
     if (sent === 0) return refuse('invoices.sendFailed');
     setFlash(req, 'success', sent === 1 ? 'invoices.emailedOne' : 'invoices.emailed', {

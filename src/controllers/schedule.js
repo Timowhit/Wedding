@@ -15,7 +15,7 @@ import {
 import { findTemplates } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
 import { groupByPhase } from '../utils/schedule-phases.js';
-import { todayIso } from '../utils/today.js';
+import { weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateScheduleItem } from '../validators/schedule.js';
 
@@ -134,7 +134,8 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
             : findRecentActivity(req.wedding.id, {
                   keys: DAY_OF_CHANGE_KEYS,
                   hours: DAY_OF_CHANGES_HOURS,
-                  limit: DAY_OF_CHANGES_LIMIT
+                  limit: DAY_OF_CHANGES_LIMIT,
+                  timeZone: weddingTimeZone(req.wedding)
               })
     ]);
     const next = items.find((item) => !item.done_at) ?? null;
@@ -146,7 +147,7 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
         items,
         phases: groupByPhase(items),
         changes,
-        today: todayIso(),
+        today: weddingToday(req.wedding),
         ...card,
         nextId: next?.id ?? null,
         doneCount: items.filter((item) => item.done_at).length

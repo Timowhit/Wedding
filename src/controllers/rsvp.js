@@ -10,13 +10,16 @@ import { notifyRsvp } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { renderGuests } from './guests.js';
 import { toIsoDate } from '../utils/format.js';
-import { dayIso, todayIso } from '../utils/today.js';
+import { dayIso, weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { isRsvpToken, validateRsvpAnswer, validateRsvpSettings } from '../validators/rsvp.js';
 
-/** Answers close after the closing day, and for weddings that are archived. */
+/**
+ * Answers close after the closing day where the wedding is (its own time zone, CLD-082), and for
+ * weddings that are archived. The guest row carries the wedding's `time_zone`.
+ */
 const isClosed = (guest) =>
-    Boolean(guest.archived_at) || (guest.rsvp_closes_on !== null && guest.rsvp_closes_on < todayIso());
+    Boolean(guest.archived_at) || (guest.rsvp_closes_on !== null && guest.rsvp_closes_on < weddingToday(guest));
 
 /** The guest's saved answer as form values. */
 const savedValues = (guest) => ({
@@ -39,7 +42,7 @@ const renderRsvp = (req, res, guest, { status = 200, values, errors = [] } = {})
         token: req.params.token,
         closed: isClosed(guest),
         weddingDate: guest.wedding_date ? toIsoDate(guest.wedding_date) : null,
-        answeredOn: guest.rsvp_answered_at ? dayIso(guest.rsvp_answered_at) : null,
+        answeredOn: guest.rsvp_answered_at ? dayIso(guest.rsvp_answered_at, weddingTimeZone(guest)) : null,
         values: values ?? savedValues(guest),
         errors
     });
@@ -62,7 +65,7 @@ const processRsvp = async (req, res, next) => {
     const { values, data, errors } = validateRsvpAnswer(req.body, { plusOneAllowed: guest.plus_one !== null });
     if (isClosed(guest)) errors.unshift({ field: 'attending', key: 'rsvpPage.closedError' });
     if (errors.length > 0) return renderRsvp(req, res, guest, { status: 400, values, errors });
-    if (!(await saveRsvpAnswer(req.params.token, guest.wedding_id, todayIso(), data))) {
+    if (!(await saveRsvpAnswer(req.params.token, guest.wedding_id, weddingToday(guest), data))) {
         // Answers closed (or the wedding was archived) between loading the guest and saving.
         const errors = [{ field: 'attending', key: 'rsvpPage.closedError' }];
         return renderRsvp(

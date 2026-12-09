@@ -1,7 +1,33 @@
 import db from './db.js';
-import { isValidTimeZone } from '../utils/today.js';
+import { appTimeZone, isValidTimeZone } from '../utils/today.js';
 
-const FALLBACK_TIME_ZONE = 'UTC';
+/**
+ * The day and time a moment falls on in `zone`, worked out here rather than with PostgreSQL's
+ * AT TIME ZONE: a wedding's zone (CLD-082) is checked against Node's zone list, which the
+ * database's own list may not match.
+ */
+const dayAndTime = (moment, zone) => {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-CA', {
+            timeZone: zone,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+        })
+            .formatToParts(moment)
+            .map((part) => [part.type, part.value])
+    );
+    return { day: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+};
+
+/** Adds `day` and `time` in the zone to each row, dropping the raw timestamp. */
+const withLocalTimes = (rows, timeZone) => {
+    const zone = isValidTimeZone(timeZone) ? timeZone : appTimeZone();
+    return rows.map(({ created_at: createdAt, ...row }) => ({ ...row, ...dayAndTime(createdAt, zone) }));
+};
 
 /**
  * Adds one change to a wedding's log.
@@ -17,27 +43,23 @@ const recordActivity = async (weddingId, { userId, actorName, key, vars = {} }) 
 };
 
 /**
- * A page of a wedding's log, newest first, with each day and time in the app's time zone.
+ * A page of a wedding's log, newest first, with each day and time in `timeZone` (the wedding's).
  * @param {string} weddingId
  * @param {{before?: string|null, limit: number, timeZone?: string}} options - before: an ISO
  *   timestamp; only older entries are returned.
  * @returns {Promise<{entries: Array<{actor_name: string, key: string, vars: object, day: string, time: string}>, nextBefore: string|null}>}
  *   nextBefore: the cursor for the next (older) page, or null when this is the last.
  */
-const findActivity = async (weddingId, { before = null, limit, timeZone = process.env.APP_TIME_ZONE }) => {
-    const zone = isValidTimeZone(timeZone) ? timeZone : FALLBACK_TIME_ZONE;
+const findActivity = async (weddingId, { before = null, limit, timeZone = appTimeZone() }) => {
     const result = await db.query(
-        `SELECT actor_name, key, vars,
-                to_char(created_at AT TIME ZONE $4, 'YYYY-MM-DD') AS day,
-                to_char(created_at AT TIME ZONE $4, 'HH24:MI') AS time,
-                to_json(created_at) #>> '{}' AS at
+        `SELECT actor_name, key, vars, created_at, to_json(created_at) #>> '{}' AS at
          FROM activity_log
          WHERE wedding_id = $1 AND ($2::timestamptz IS NULL OR created_at < $2)
          ORDER BY created_at DESC
          LIMIT $3;`,
-        [weddingId, before, limit + 1, zone]
+        [weddingId, before, limit + 1]
     );
-    const entries = result.rows.slice(0, limit);
+    const entries = withLocalTimes(result.rows.slice(0, limit), timeZone);
     return {
         entries,
         nextBefore: result.rows.length > limit ? entries[entries.length - 1].at : null
@@ -46,25 +68,22 @@ const findActivity = async (weddingId, { before = null, limit, timeZone = proces
 
 /**
  * A wedding's recent log entries of the given kinds, newest first, with each day and time in
- * the app's time zone (day-of mode's last-minute changes).
+ * `timeZone`, the wedding's (day-of mode's last-minute changes).
  * @param {string} weddingId
  * @param {{keys: string[], hours: number, limit: number, timeZone?: string}} options - keys: the
  *   messages to include; hours: how far back.
  * @returns {Promise<Array<{actor_name: string, key: string, vars: object, day: string, time: string}>>}
  */
-const findRecentActivity = async (weddingId, { keys, hours, limit, timeZone = process.env.APP_TIME_ZONE }) => {
-    const zone = isValidTimeZone(timeZone) ? timeZone : FALLBACK_TIME_ZONE;
+const findRecentActivity = async (weddingId, { keys, hours, limit, timeZone = appTimeZone() }) => {
     const result = await db.query(
-        `SELECT actor_name, key, vars,
-                to_char(created_at AT TIME ZONE $5, 'YYYY-MM-DD') AS day,
-                to_char(created_at AT TIME ZONE $5, 'HH24:MI') AS time
+        `SELECT actor_name, key, vars, created_at
          FROM activity_log
          WHERE wedding_id = $1 AND key = ANY($2::text[]) AND created_at > NOW() - make_interval(hours => $3)
          ORDER BY created_at DESC
          LIMIT $4;`,
-        [weddingId, keys, hours, limit, zone]
+        [weddingId, keys, hours, limit]
     );
-    return result.rows;
+    return withLocalTimes(result.rows, timeZone);
 };
 
 export { recordActivity, findActivity, findRecentActivity };

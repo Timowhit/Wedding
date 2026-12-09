@@ -42,7 +42,7 @@ const replaceRsvpToken = async (guestId, weddingId) => {
 
 /**
  * The guest a link belongs to, with what the RSVP page shows of their wedding (name, date,
- * closing date) and nothing about anyone else.
+ * closing date, and the time zone its closing day is counted in) and nothing about anyone else.
  * @param {string} token - From the URL; checked for shape by the caller.
  * @returns {Promise<Object|null>}
  */
@@ -50,7 +50,7 @@ const findRsvpGuest = async (token) => {
     const result = await db.query(
         `SELECT g.id, g.name, g.rsvp, g.meal, g.diet, g.accessibility, g.plus_one, g.rsvp_answered_at,
                 w.id AS wedding_id, w.name AS wedding_name, w.wedding_date,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.archived_at
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.archived_at, w.time_zone
          FROM guests g JOIN weddings w ON w.id = g.wedding_id
          WHERE g.rsvp_token = $1;`,
         [token]

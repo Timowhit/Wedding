@@ -3,6 +3,7 @@ import { DEFAULT_LANGUAGE, DICTIONARIES } from '../i18n/index.js';
 import { invoicePermissions } from '../middleware/wedding.js';
 import { findActivity } from '../models/activity.js';
 import { readActivityCursor } from '../validators/activity.js';
+import { weddingTimeZone } from '../utils/today.js';
 
 /** Entries outlive the code: a message or section removed since is shown as a plain change. */
 const FALLBACK_SECTION = 'activity.otherSection';
@@ -12,7 +13,11 @@ const isKnownMessage = (key) => key in DICTIONARIES[DEFAULT_LANGUAGE];
 /** GET /activity: the wedding's changes, newest first, a page at a time (?before=). */
 const showActivity = async (req, res) => {
     const before = readActivityCursor(req.query.before);
-    const { entries, nextBefore } = await findActivity(req.wedding.id, { before, limit: ACTIVITY_PAGE_SIZE });
+    const { entries, nextBefore } = await findActivity(req.wedding.id, {
+        before,
+        limit: ACTIVITY_PAGE_SIZE,
+        timeZone: weddingTimeZone(req.wedding)
+    });
     // Grouped by day for the page.
     const days = [];
     // Invoices are for the planner side and the couple: others see the rest of the log.

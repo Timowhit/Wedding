@@ -15,6 +15,20 @@
                 <input type="date" id="wedding-date" name="wedding_date" min="1900-01-01" max="2100-12-31" value="<%= weddingForm.values.wedding_date %>"
                        <%- fieldState(weddingForm.errors, 'wedding_date', 'wedding-errors') %>>
             </div>
+            <div class="field field--wide">
+                <label for="wedding-time-zone"><%= t('field.time_zone') %></label>
+                <% const zoneLabel = (zone) => zone.replace(/_/g, ' '); %>
+                <% const chosenZone = weddingForm.values.time_zone; %>
+                <select id="wedding-time-zone" name="time_zone"
+                        <%- fieldState(weddingForm.errors, 'time_zone', 'wedding-errors', 'wedding-time-zone-hint') %>>
+                    <option value=""><%= t('settings.timeZoneApp', { zone: zoneLabel(appTimeZone) }) %></option>
+                    <% if (chosenZone && !timeZones.includes(chosenZone)) { %><option value="<%= chosenZone %>" selected><%= zoneLabel(chosenZone) %></option><% } %>
+                    <% timeZones.forEach((zone) => { %>
+                        <option value="<%= zone %>"<%= zone === chosenZone ? ' selected' : '' %>><%= zoneLabel(zone) %></option>
+                    <% }) %>
+                </select>
+                <p class="hint" id="wedding-time-zone-hint"><%= t('settings.timeZoneHint') %></p>
+            </div>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
             </div>
@@ -23,6 +37,7 @@
         <dl class="details-list">
             <div><dt><%= t('field.name') %></dt><dd><%= wedding.name %></dd></div>
             <div><dt><%= t('field.wedding_date') %></dt><dd><%= formatDate(wedding.wedding_date) || t('settings.noDate') %></dd></div>
+            <div><dt><%= t('field.time_zone') %></dt><dd><%= wedding.time_zone ? wedding.time_zone.replace(/_/g, ' ') : t('settings.timeZoneApp', { zone: appTimeZone.replace(/_/g, ' ') }) %></dd></div>
             <div><dt><%= t('settings.yourRole') %></dt><dd><%= t(`role.${wedding.role}`) %></dd></div>
         </dl>
         <p class="notice"><%= t('settings.ownerEditsDetails') %></p>

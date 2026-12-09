@@ -117,9 +117,21 @@ describe('wedding validators', () => {
     it('validateWedding requires a name and allows an empty date', () => {
         assert.deepEqual(validateWedding({ name: 'Our Day', wedding_date: '' }).data, {
             name: 'Our Day',
-            weddingDate: null
+            weddingDate: null,
+            timeZone: null
         });
         assert.deepEqual(fields(validateWedding({ name: '', wedding_date: '2026-13-01' })), ['name', 'wedding_date']);
+    });
+
+    it('validateWedding takes an optional named time zone (CLD-082)', () => {
+        assert.equal(validateWedding({ name: 'A', time_zone: ' asia/tokyo ' }).data.timeZone, 'Asia/Tokyo');
+        assert.equal(validateWedding({ name: 'A', time_zone: '' }).data.timeZone, null);
+        for (const bad of ['Mars/Base', '-03:00', 'x'.repeat(300)]) {
+            const result = validateWedding({ name: 'A', time_zone: bad });
+            assert.deepEqual(fields(result), ['time_zone'], bad);
+            assert.equal(result.errors[0].key, 'validation.timeZone');
+            assert.equal(result.values.time_zone, bad.trim(), 'kept for the form');
+        }
     });
 
     it('validateInvite never allows the owner role', () => {

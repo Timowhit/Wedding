@@ -9,7 +9,7 @@ import {
     updateHotelBlock
 } from '../models/hotels.js';
 import { setFlash } from '../utils/flash.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { isUuid, readText } from '../validators/common.js';
 import { validateHotelBlock } from '../validators/hotels.js';
 
@@ -24,7 +24,7 @@ const renderHotels = async (req, res, { status = 200, form } = {}) => {
         title: req.t('hotels.title'),
         blocks,
         unplaced,
-        today: todayIso(),
+        today: weddingToday(req.wedding),
         form: form ?? { values: EMPTY_BLOCK, errors: [] }
     });
 };

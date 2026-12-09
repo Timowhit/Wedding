@@ -11,7 +11,7 @@ import {
 import { findVendor, setAvailability } from '../models/vendors.js';
 import { setFlash } from '../utils/flash.js';
 import { isUuid, readChoice } from '../validators/common.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { readProposalStatus, validateAvailability, validateProposal } from '../validators/proposals.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { addBookedVendorTasks } from './vendors.js';
@@ -28,7 +28,7 @@ const showComparison = async (req, res, next) => {
         title: req.t('compare.title', { category: req.t(`vendorCategory.${category}`) }),
         category,
         vendors,
-        today: todayIso()
+        today: weddingToday(req.wedding)
     });
 };
 

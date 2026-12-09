@@ -1,5 +1,5 @@
 import { appUrl } from '../utils/app-url.js';
-import { dayIso } from '../utils/today.js';
+import { dayIso, weddingTimeZone } from '../utils/today.js';
 import { GUEST_IMPORT_TEXT_MAX, validateGuestImport } from '../validators/guest-import.js';
 import { RSVP_STATUSES } from '../constants.js';
 import {
@@ -48,7 +48,9 @@ const renderGuests = async (req, res, { status = 200, guestForm, importForm, rsv
         // The day each guest answered online, in the wedding's time zone.
         guests: guests.map((guest) => ({
             ...guest,
-            rsvp_answered_on: guest.rsvp_answered_at ? dayIso(guest.rsvp_answered_at) : null
+            rsvp_answered_on: guest.rsvp_answered_at
+                ? dayIso(guest.rsvp_answered_at, weddingTimeZone(req.wedding))
+                : null
         })),
         stats,
         statuses: RSVP_STATUSES,

@@ -27,6 +27,7 @@ import {
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { isUuid, readChoice } from '../validators/common.js';
+import { weddingToday } from '../utils/today.js';
 import {
     validateBudgetCategory,
     validateBudgetLimit,
@@ -87,7 +88,7 @@ const renderBudget = async (req, res, { status = 200, limitForm, expenseForm, ca
     const weddingId = req.wedding.id;
     const [money, overview, categories, categoryTotals, contracts, duplicateHint] = await Promise.all([
         findMoneySummary(weddingId),
-        findBudgetOverview(weddingId),
+        findBudgetOverview(weddingId, { today: weddingToday(req.wedding) }),
         findBudgetCategories(weddingId),
         findBudgetCategoryTotals(weddingId),
         findContractRows(weddingId),

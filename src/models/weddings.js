@@ -20,12 +20,12 @@ const DEFAULT_WEDDING_NAME = 'Our Wedding';
 /**
  * Every wedding the user belongs to, owned weddings first, then by join date.
  * @param {string} userId
- * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null}>>}
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null, time_zone: string|null}>>}
  */
 const findWeddingsForUser = async (userId) => {
     const result = await db.query(
         `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.time_zone
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE wm.user_id = $1
@@ -40,12 +40,12 @@ const findWeddingsForUser = async (userId) => {
  * This is the access check every wedding page relies on.
  * @param {string} weddingId
  * @param {string} userId
- * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null}|null>}
+ * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null, time_zone: string|null}|null>}
  */
 const findWeddingForMember = async (weddingId, userId) => {
     const result = await db.query(
         `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.time_zone
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE w.id = $1 AND wm.user_id = $2;`,
@@ -80,14 +80,17 @@ const createWedding = async (userId, { name, weddingDate = null }, client) => {
 };
 
 /**
+ * Saves the wedding's details (Settings).
  * @param {string} id
- * @param {{name: string, weddingDate: string|null}} values - Already validated; null clears the date.
+ * @param {{name: string, weddingDate: string|null, timeZone: string|null}} values - Already validated;
+ *   null clears the date; a null time zone means the app's zone (APP_TIME_ZONE).
  * @returns {Promise<Object|null>} The updated wedding, or null if it no longer exists.
  */
-const updateWedding = async (id, { name, weddingDate }) => {
+const updateWedding = async (id, { name, weddingDate, timeZone = null }) => {
     const result = await db.query(
-        `UPDATE weddings SET name = $2, wedding_date = $3 WHERE id = $1 RETURNING id, name, wedding_date;`,
-        [id, name, weddingDate]
+        `UPDATE weddings SET name = $2, wedding_date = $3, time_zone = $4 WHERE id = $1
+         RETURNING id, name, wedding_date, time_zone;`,
+        [id, name, weddingDate, timeZone]
     );
     return result.rows[0] ?? null;
 };

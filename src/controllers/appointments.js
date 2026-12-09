@@ -9,7 +9,7 @@ import { findVendors } from '../models/vendors.js';
 import { cleanFileName, contentDisposition } from '../utils/file-types.js';
 import { buildIcs } from '../utils/ics.js';
 import { setFlash } from '../utils/flash.js';
-import { isValidTimeZone, todayIso } from '../utils/today.js';
+import { weddingTimeZone, weddingToday } from '../utils/today.js';
 import { validateAppointment } from '../validators/appointments.js';
 import { isUuid } from '../validators/common.js';
 
@@ -41,7 +41,7 @@ const validateForWedding = async (req) =>
 const renderAppointments = async (req, res, { status = 200, form } = {}) => {
     const vendorId = ownVendor(req);
     const [{ upcoming, past }, vendors] = await Promise.all([
-        findAppointments(req.wedding.id, todayIso(), vendorId),
+        findAppointments(req.wedding.id, weddingToday(req.wedding), vendorId),
         vendorId ? [] : findVendors(req.wedding.id)
     ]);
     res.status(status).render('appointments', {
@@ -106,7 +106,6 @@ const downloadAppointmentIcs = async (req, res, next) => {
     ]
         .filter(Boolean)
         .join('\n\n');
-    const zone = process.env.APP_TIME_ZONE;
     res.set({
         'Content-Type': 'text/calendar; charset=utf-8',
         // Inline, so a phone hands it straight to its calendar instead of saving a file.
@@ -120,7 +119,8 @@ const downloadAppointmentIcs = async (req, res, next) => {
     res.send(
         buildIcs(appointment, {
             description: description || null,
-            timeZone: isValidTimeZone(zone) ? zone : 'UTC'
+            // The wedding's own zone (CLD-082): a destination wedding's 3 PM is 3 PM where it happens.
+            timeZone: weddingTimeZone(req.wedding)
         })
     );
 };

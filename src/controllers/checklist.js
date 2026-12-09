@@ -17,7 +17,7 @@ import { findTemplates } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { toIsoDate } from '../utils/format.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { celebrationFor, nextStreak } from '../utils/celebrate.js';
 import { findCustomFields, saveCustomValues } from '../models/custom-fields.js';
 import { readCustomForm } from './custom-fields.js';
@@ -77,7 +77,7 @@ const renderChecklist = async (req, res, { status = 200, taskForm, templateForm 
         priorities: TASK_PRIORITIES,
         owners,
         customFields,
-        today: todayIso(),
+        today: weddingToday(req.wedding),
         taskForm: taskForm ?? { values: EMPTY_TASK, errors: [] },
         templates,
         templateForm: templateForm ?? { values: { name: '' }, errors: [] }

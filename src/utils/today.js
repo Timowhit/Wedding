@@ -45,4 +45,58 @@ const dayIso = (moment, timeZone = process.env.APP_TIME_ZONE) =>
         day: '2-digit'
     }).format(new Date(moment));
 
-export { isValidTimeZone, todayIso, dayIso };
+/**
+ * The app-wide zone: APP_TIME_ZONE when it is a valid IANA name, otherwise UTC. Views that span
+ * weddings (planner dashboard, calendar, reminder digests) and account pages use it.
+ * @returns {string}
+ */
+const appTimeZone = () => (isValidTimeZone(process.env.APP_TIME_ZONE) ? process.env.APP_TIME_ZONE : FALLBACK_TIME_ZONE);
+
+/**
+ * The zone a wedding's day-based rules and calendar times are in: its own `time_zone`
+ * (CLD-082) when set and valid, otherwise the app's zone, so weddings without one never shift.
+ * @param {{time_zone?: string|null}|null|undefined} wedding
+ * @returns {string}
+ */
+const weddingTimeZone = (wedding) => (isValidTimeZone(wedding?.time_zone) ? wedding.time_zone : appTimeZone());
+
+/**
+ * Today's date (YYYY-MM-DD) where the wedding is: a destination wedding's "today" can differ
+ * from the app's around midnight.
+ * @param {{time_zone?: string|null}|null|undefined} wedding
+ * @returns {string}
+ */
+const weddingToday = (wedding) => todayIso(weddingTimeZone(wedding));
+
+/**
+ * Every zone this runtime knows, for the wedding's time zone picker. Sorted; always includes UTC.
+ * @returns {string[]}
+ */
+const timeZoneNames = () => {
+    const names = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+    return [...new Set([...names, FALLBACK_TIME_ZONE])].sort();
+};
+
+/**
+ * The runtime's spelling of a named zone ("europe/lisbon" → "Europe/Lisbon"), or null when it is
+ * not one of `timeZoneNames()`. Bare offsets such as "+05:00" are refused: they ignore daylight
+ * saving, so a wedding's times would drift by an hour for half the year.
+ * @param {unknown} name
+ * @returns {string|null}
+ */
+const canonicalTimeZone = (name) => {
+    if (!isValidTimeZone(name)) return null;
+    const canonical = new Intl.DateTimeFormat('en-CA', { timeZone: name }).resolvedOptions().timeZone;
+    return timeZoneNames().includes(canonical) ? canonical : null;
+};
+
+export {
+    isValidTimeZone,
+    todayIso,
+    dayIso,
+    appTimeZone,
+    weddingTimeZone,
+    weddingToday,
+    canonicalTimeZone,
+    timeZoneNames
+};

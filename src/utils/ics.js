@@ -87,7 +87,7 @@ const wallClockToUtc = (date, time, timeZone, minutes = 0) => {
 const nextDay = (date) => digits(new Date(Date.parse(`${date}T00:00:00Z`) + MS_PER_DAY).toISOString().slice(0, 10));
 
 /**
- * The start and end lines. Times are the wedding's wall-clock times (APP_TIME_ZONE), sent as UTC
+ * The start and end lines. Times are the wedding's wall-clock times (its own zone, or APP_TIME_ZONE), sent as UTC
  * so a calendar in another zone shows the right moment; untimed appointments are all-day events.
  * An end earlier than the start is on the next day (a dinner until 12:30 AM).
  */
@@ -150,9 +150,11 @@ const REFRESH_INTERVAL = 'PT1H';
 
 /**
  * A calendar feed: many events in one named calendar, for calendar apps to subscribe to.
- * @param {Array<{uid: string, title: string, starts_on: string, starts_at?: string|null, ends_at?: string|null, location?: string|null, url?: string|null, created_at?: Date, updated_at?: Date}>} events
- *        `uid` is stable per event (e.g. "appointment-<id>"); dates "YYYY-MM-DD", times "HH:MM".
- * @param {{name: string, now?: Date, timeZone?: string}} options - `name` is shown by the calendar app.
+ * @param {Array<{uid: string, title: string, starts_on: string, starts_at?: string|null, ends_at?: string|null, location?: string|null, url?: string|null, timeZone?: string, created_at?: Date, updated_at?: Date}>} events
+ *        `uid` is stable per event (e.g. "appointment-<id>"); dates "YYYY-MM-DD", times "HH:MM";
+ *        `timeZone` (already validated): the zone of this event's times, when it is not the feed's.
+ * @param {{name: string, now?: Date, timeZone?: string}} options - `name` is shown by the calendar app;
+ *        `timeZone` is the zone of events that name none.
  * @returns {string} The feed, with CRLF line ends.
  */
 const buildCalendarFeed = (events, { name, now = new Date(), timeZone = 'UTC' }) =>
@@ -166,7 +168,10 @@ const buildCalendarFeed = (events, { name, now = new Date(), timeZone = 'UTC' })
         `REFRESH-INTERVAL;VALUE=DURATION:${REFRESH_INTERVAL}`,
         `X-PUBLISHED-TTL:${REFRESH_INTERVAL}`,
         ...events.flatMap((event) =>
-            eventLines({ starts_at: null, ends_at: null, ...event }, { now, description: null, timeZone })
+            eventLines(
+                { starts_at: null, ends_at: null, ...event },
+                { now, description: null, timeZone: event.timeZone ?? timeZone }
+            )
         ),
         'END:VCALENDAR'
     ]);

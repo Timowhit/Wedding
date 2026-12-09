@@ -1,7 +1,7 @@
 import { countThanksToSend, createGift, deleteGift, findGifts, setGiftThanked } from '../models/gifts.js';
 import { findGuests } from '../models/guests.js';
 import { setFlash } from '../utils/flash.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateGift } from '../validators/gifts.js';
 
@@ -39,7 +39,7 @@ const processNewGift = async (req, res) => {
 const processThanked = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const thanked = req.body?.thanked === '1';
-    const gift = await setGiftThanked(req.params.id, req.wedding.id, thanked ? todayIso() : null);
+    const gift = await setGiftThanked(req.params.id, req.wedding.id, thanked ? weddingToday(req.wedding) : null);
     if (!gift) return next();
     setFlash(req, 'success', thanked ? 'gifts.thanked' : 'gifts.notThanked', { name: gift.description });
     res.redirect('/gifts');
