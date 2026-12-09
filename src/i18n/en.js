@@ -1556,7 +1556,7 @@ export default {
     'templates.replaced': 'Replaced “{name}” with this list.',
     'templates.nothingToSave': 'There is nothing to save yet: add some items first.',
     'templates.tooManyItems': 'A template can hold at most {max} items.',
-    'templates.limit': 'You can keep up to {max} templates. Delete one on the Templates page first.',
+    'templates.limit': 'You can keep up to {max} templates. Delete one on the [Templates page](place:templates) first.',
     'templates.applied': 'Added {count} tasks from “{name}”.',
     'templates.appliedSkipped': 'Added {count} tasks from “{name}”. {skipped} were already on the list.',
     'templates.appliedNoDate':
@@ -1616,7 +1616,7 @@ export default {
     'unsubscribe.confirm': 'Stop the daily summary emails for this account?',
     'unsubscribe.submit': 'Unsubscribe',
     'unsubscribe.done': "Done. You won't get daily summaries any more.",
-    'unsubscribe.later': 'You can switch them back on in Settings at any time.',
+    'unsubscribe.later': 'You can switch them back on in [Settings](place:settings-notifications) at any time.',
     'action.dismiss': 'Dismiss',
     'validation.color': 'Choose a colour, or type a hex code such as #a85a73.',
     'palette.custom': 'Your own colours',
@@ -2301,7 +2301,7 @@ export default {
     'agency.joinHeading': 'Join a *planning company*',
     'agency.joinBody':
         '{name} invites you to join their planning company as a planner. Its Agency plan will cover you.',
-    'agency.joinWeddingsHint': 'You can leave at any time from the Company page.',
+    'agency.joinWeddingsHint': 'You can leave at any time from the [Company page](place:agency).',
     'agency.needsPlanner': 'Only planner accounts can join a planning company. Switch to a planner account first.',
     'agency.join': 'Join {name}',
     'agency.joined': 'Welcome to {name}. Its Agency plan now covers you.',
@@ -2387,7 +2387,7 @@ export default {
         'Not enough to go on yet. Log your time for a few weeks and this will give an answer.',
     'business.drill.inputs': 'How this was worked out',
     'business.drill.inputHours': 'Hours you can work a month',
-    'business.drill.inputHoursDefault': '{hours} (the default; set yours in Settings)',
+    'business.drill.inputHoursDefault': '{hours} (the default; set yours in [Settings](place:settings-business))',
     'business.drill.inputHoursOwn': '{hours} (from your Settings)',
     'business.drill.inputHistory': 'Time you logged, {from} to {to}',
     'business.drill.inputHistoryValue':
@@ -2794,7 +2794,7 @@ export default {
     'invoices.sendEmpty': 'Add a line to {number} before sending it.',
     'invoices.emailOff': 'Email is not set up on this site, so {number} was not sent.',
     'invoices.noClients':
-        'No client has joined this wedding yet, so {number} was not sent. Invite the couple from Settings first.',
+        'No client has joined this wedding yet, so {number} was not sent. Invite the couple from [Settings](place:settings-invite) first.',
     'invoices.sendFailed': '{number} could not be emailed. Please try again in a few minutes.',
     'invoices.emailedOne': 'Invoice {number} emailed to 1 client.',
     'invoices.emailed': 'Invoice {number} emailed to {count} clients.',

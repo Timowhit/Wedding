@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DICTIONARIES, languageFromHeader, translate } from '../../src/i18n/index.js';
+import { DICTIONARIES, PLACE_MARK, languageFromHeader, translate } from '../../src/i18n/index.js';
+import { PLACES } from '../../src/utils/places.js';
 import { COMING_NEXT, FEATURES, OUTCOMES } from '../../src/controllers/home.js';
 import { LEGAL_SECTIONS } from '../../src/utils/legal.js';
 import { MILESTONES } from '../../src/utils/celebrate.js';
@@ -234,6 +235,32 @@ describe('translations', () => {
         for (const [code, dictionary] of others) {
             for (const key of Object.keys(en)) assert.equal(stars(dictionary[key]), stars(en[key]), `${code} ${key}`);
         }
+    });
+
+    it('[words](place:id) marks name known places, and every language marks the same ones', () => {
+        const places = (text) => [...text.matchAll(PLACE_MARK)].map((m) => m[2]).sort();
+        for (const [code, dictionary] of Object.entries(DICTIONARIES)) {
+            for (const [key, text] of Object.entries(dictionary)) {
+                for (const id of places(text)) assert.ok(PLACES[id], `${code} ${key}: unknown place ${id}`);
+                if (code !== 'en') assert.deepEqual(places(text), places(en[key]), `${code} ${key}`);
+                assert.doesNotMatch(text.replace(PLACE_MARK, ''), /\]\(place:/, `${code} ${key}: broken mark`);
+            }
+        }
+    });
+
+    it('a message that sends people to a page marks it, so views can make it a link', () => {
+        // Emails (no signed-in page around them) and legal text are left as plain words.
+        const plainOnPurpose = new Set([
+            'legal.privacy.rights.body',
+            'reminders.settings',
+            'notify.footer',
+            'notify.paymentFailedBody'
+        ]);
+        const namesPlace = /\b(in|from|on the|under|at) (Settings|the [A-Z]\w* page|[A-Z]\w* page)\b/;
+        const unmarked = Object.entries(en)
+            .filter(([key, text]) => !plainOnPurpose.has(key) && namesPlace.test(text.replace(PLACE_MARK, '')))
+            .map(([key]) => key);
+        assert.deepEqual(unmarked, [], 'mark the place: [Settings](place:settings-…), see src/utils/places.js');
     });
 
     it('translations contain no HTML (views escape them, so markup would show as text)', () => {

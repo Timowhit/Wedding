@@ -51,7 +51,7 @@ The owner's 2026-12-08 question about expanding beyond weddings (one core platfo
 
 The owner's 2026-12-08 request for "an automation section to make your own workflows" is scoped in [future/2026-12-09-planner-automations.md](future/2026-12-09-planner-automations.md) (the owner approved its first version for Professional and Agency on 2026-12-09, decision W-A; built as REQ-090, archived; later versions W2 to W4 stay proposed): a smallest first version with two triggers and one action, and how it sits next to approval-triggered tasks (CLD-073) and the booked-vendor tasks (CLD-051).
 
-The owner's 2026-12-09 idea from the design review, that a message telling someone to go somewhere ("On a wedding's checklist, open “Save as template”") should link there, is written up in [future/2026-12-09-place-links.md](future/2026-12-09-place-links.md) (PROPOSED, not to be built yet; decisions P1 to P3 in its section 5). The Templates page example was fixed by hand as CLD-095.
+The owner's 2026-12-09 idea from the design review, that a message telling someone to go somewhere ("On a wedding's checklist, open “Save as template”") should link there, is written up in [future/2026-12-09-place-links.md](future/2026-12-09-place-links.md). The owner chose to build it on 2026-12-09; the first round is REQ-098 (archive), with P2 and P3 decided by Claude as recorded there. The Templates page example was fixed by hand as CLD-095.
 
 The owner asked on 2026-12-09 for a focus on more automation and workflow options for planners. The ideas already scattered through the records, with what each would take, are gathered in [future/2026-12-09-automation-workflow-options.md](future/2026-12-09-automation-workflow-options.md) (PROPOSED, nothing approved).
 

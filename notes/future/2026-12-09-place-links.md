@@ -1,6 +1,6 @@
 # Place links: when a message tells someone to go somewhere, make it a link
 
-- **Status:** PROPOSED, not approved. Nothing here is built. The owner asked for this to be written up, not built ("Don't build this now", design review, 2026-12-09).
+- **Status:** APPROVED and first round BUILT (REQ-098, see the archive). The owner first asked for a write-up only ("Don't build this now", design review, 2026-12-09), then chose "Build all three" for the remaining design-review items the same day (P1). Claude decided P2 (the standard page name) and P3 (app pages first; emails later), open to the owner.
 - **Date:** 2026-12-09, checked against `main` at commit `fa55265`.
 - **Source:** the owner in the project chat, 2026-12-09, during the design review: "when a message says the person needs to do something (for example, “On a wedding's checklist, open 'Save as template'”), turn the page name into a link to that area."
 - **Related:** CLD-095 (archive) fixed the one example by hand on the Templates page. This proposal is the general rule, so the next message does not need its own fix.

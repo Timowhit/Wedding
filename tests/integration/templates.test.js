@@ -362,7 +362,13 @@ describe('templates', { skip: skipWithoutDb }, () => {
             await open(ana);
             await planner.get('/checklist');
             await planner.post('/checklist/template', { name: 'One too many' });
-            assert.match((await planner.get('/checklist')).body, /100 templates/);
+            const page = (await planner.get('/checklist')).body;
+            assert.match(page, /100 templates/);
+            assert.match(
+                page,
+                /Delete one on the <a href="\/templates">Templates page<\/a> first\./,
+                'the page the message names is a link (REQ-098)'
+            );
             assert.equal(await templateId('One too many'), undefined);
         });
     });

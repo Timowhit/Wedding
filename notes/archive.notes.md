@@ -64,6 +64,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/integration/dashboard-tasks.test.js` (Delete only opens the confirmation; no `data-confirm`), `tests/integration/payments.test.js` (the vendor message still names the payments); Chromium with iPhone 13 emulation on `/budget`, JavaScript on and off: the first tap opens the panel and deletes nothing, the second deletes, and no browser dialog appears.
 - **Not verified:** Safari; the 42 other forms that use `data-confirm` (for example removing a member, clearing a rating) still confirm only with JavaScript.
 
+#### REQ-098: A message that names a page links to it
+
+- **Source:** the owner in the project chat, 2026-12-09, during the design review ("turn the page name into a link to that area"); proposal `notes/future/2026-12-09-place-links.md`; the owner chose "Build all three" on 2026-12-09. **Owner:** Claude. **Final status:** Completed (first round). **Completed:** 2026-12-09.
+- **Objective:** when a message tells someone to go to a page, the page's name is a link there, for people who can open it, in all four languages and without JavaScript.
+- **Decisions made by Claude, open to the owner:** P2, links use the standard page name, not a name the person gave the page in Settings > Menu; P3, app pages first, emails (billing, reminders, notification footers) stay plain words for now.
+- **Implementation:** translations mark the words, `[Templates page](place:templates)`; `translateParts()` in `src/i18n/index.js` reads the marks before filling `{placeholders}` (a value can never make a link) and `translate()` returns the plain words, so emails, the activity log and JSON are unchanged. `PLACES` in `src/utils/places.js` maps 5 ids to paths and who gets a link (signed in, or planner); `placeText()` in `src/utils/view-helpers.js` builds the escaped HTML and is on every page as `res.locals.placeText`. The flash notice uses it, and five messages are marked: `templates.limit`, `invoices.noClients` (notices), `unsubscribe.later`, `agency.joinWeddingsHint`, `business.drill.inputHoursDefault`. Links to a Settings card open its folded section (`app.js`, as for CLD-095).
+- **Verification evidence:** `tests/unit/places.test.js` (links for who can open the page, plain words for others and signed out, escaping, a value cannot make a link); `tests/unit/i18n.test.js` (place ids exist, all languages mark the same places, and an unmarked "in Settings" or "the … page" fails the build except 4 email and legal strings); `tests/integration/templates.test.js` (the template-limit notice links to the Templates page).
+- **Not verified:** Safari. Without JavaScript a link to a Settings card lands on the page with its section folded.
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.

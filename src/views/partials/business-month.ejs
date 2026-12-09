@@ -73,7 +73,7 @@
                 </strong></p>
                 <h5 class="business__inputs-title"><%= t('business.drill.inputs') %></h5>
                 <dl class="business__inputs">
-                    <div><dt><%= t('business.drill.inputHours') %></dt><dd><%= detail.defaultHours ? t('business.drill.inputHoursDefault', { hours: detail.monthlyHours }) : t('business.drill.inputHoursOwn', { hours: detail.monthlyHours }) %></dd></div>
+                    <div><dt><%= t('business.drill.inputHours') %></dt><dd><% if (detail.defaultHours) { %><%- placeText('business.drill.inputHoursDefault', { hours: detail.monthlyHours }) %><% } else { %><%= t('business.drill.inputHoursOwn', { hours: detail.monthlyHours }) %><% } %></dd></div>
                     <div>
                         <dt><%= t('business.drill.inputHistory', { from: formatMonth(detail.historyFrom), to: formatMonth(detail.historyTo) }) %></dt>
                         <dd><%= bw.weddingMonths === 0 ? t('business.drill.inputHistoryNone') : t('business.drill.inputHistoryValue', { hours: formatDuration(bw.historyMinutes), count: bw.weddingMonths, perWedding: formatDuration(bw.perWeddingMinutes) }) %></dd>
