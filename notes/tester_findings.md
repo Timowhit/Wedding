@@ -42,13 +42,6 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 - **Cause:** `.calendar-nav` is a one-line flex row and `.calendar-nav__month` keeps `min-width: 10rem`, so the two buttons and the month have no room to give.
 - **Smallest fix:** let the row wrap or drop the month's minimum width under 30rem.
 
-### QA-011: Days outside the month are too faint in dark mode
-
-- **Classification:** Defect, confirmed (axe `color-contrast`). **Suggested priority:** P3. **Status:** Not Started.
-- **Affected:** `/calendar` month grid on tablet and desktop in dark mode; `.month-grid__day--outside` (`opacity: 0.6`, line 2843) gives 4.0:1 where text needs 4.5:1.
-- **Smallest fix:** drop the opacity and use `--text-muted` alone, or mark those numbers decorative if they carry no information.
-- **Implementation task:** CLD-065.
-
 ## 2. Accepted improvements
 
 Accepted because the advisor's P0 or P1 priority list names them and the owner followed that list.
