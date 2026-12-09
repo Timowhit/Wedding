@@ -1,8 +1,11 @@
 import db from './db.js';
 
+// on_approve_*: the checklist template added when it is approved (CLD-073), and when it was.
 const DECISION_COLUMNS = `d.id, d.title, d.details, d.due_date, d.status, d.comment, d.answered_at, d.created_at,
-                          COALESCE(answerer.display_name, answerer.email) AS answered_by_name`;
-const FROM_DECISIONS = 'FROM decisions d LEFT JOIN users answerer ON answerer.id = d.answered_by';
+                          COALESCE(answerer.display_name, answerer.email) AS answered_by_name,
+                          d.on_approve_template_id, d.on_approve_applied_at, tpl.name AS on_approve_template_name`;
+const FROM_DECISIONS = `FROM decisions d LEFT JOIN users answerer ON answerer.id = d.answered_by
+                        LEFT JOIN templates tpl ON tpl.id = d.on_approve_template_id`;
 
 /**
  * Decisions of a wedding: those waiting for an answer first (open, then sent back), then answered
@@ -37,15 +40,15 @@ const findDecision = async (id, weddingId) => {
 /**
  * @param {string} weddingId
  * @param {string} userId - Who asks.
- * @param {{title: string, details: string|null, dueDate: string|null}} values - Already validated.
+ * @param {{title: string, details: string|null, dueDate: string|null, onApproveTemplateId?: string|null}} values - Already validated; the template is one the asker may choose.
  * @returns {Promise<{id: string, title: string}>}
  */
-const createDecision = async (weddingId, userId, { title, details, dueDate }) => {
+const createDecision = async (weddingId, userId, { title, details, dueDate, onApproveTemplateId = null }) => {
     const result = await db.query(
-        `INSERT INTO decisions (wedding_id, created_by, title, details, due_date)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO decisions (wedding_id, created_by, title, details, due_date, on_approve_template_id)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING id, title;`,
-        [weddingId, userId, title, details, dueDate]
+        [weddingId, userId, title, details, dueDate, onApproveTemplateId]
     );
     return result.rows[0];
 };
@@ -53,15 +56,15 @@ const createDecision = async (weddingId, userId, { title, details, dueDate }) =>
 /**
  * @param {string} id
  * @param {string} weddingId
- * @param {{title: string, details: string|null, dueDate: string|null}} values - Already validated.
+ * @param {{title: string, details: string|null, dueDate: string|null, onApproveTemplateId?: string|null}} values - Already validated.
  * @returns {Promise<{id: string, title: string}|null>}
  */
-const updateDecision = async (id, weddingId, { title, details, dueDate }) => {
+const updateDecision = async (id, weddingId, { title, details, dueDate, onApproveTemplateId = null }) => {
     const result = await db.query(
-        `UPDATE decisions SET title = $3, details = $4, due_date = $5
+        `UPDATE decisions SET title = $3, details = $4, due_date = $5, on_approve_template_id = $6
          WHERE id = $1 AND wedding_id = $2
          RETURNING id, title;`,
-        [id, weddingId, title, details, dueDate]
+        [id, weddingId, title, details, dueDate, onApproveTemplateId]
     );
     return result.rows[0] ?? null;
 };
@@ -73,16 +76,32 @@ const updateDecision = async (id, weddingId, { title, details, dueDate }) => {
  * @param {string} weddingId
  * @param {string} userId - Who answers.
  * @param {{status: 'approved'|'changes_requested', comment: string|null}} answer - Already validated.
- * @returns {Promise<{id: string, title: string, status: string}|null>} Null if missing or already approved.
+ * @param {import('pg').PoolClient} [client] - Join a transaction (an approval that adds tasks).
+ * @returns {Promise<{id: string, title: string, status: string, on_approve_template_id: string|null, on_approve_applied_at: Date|null}|null>}
+ *   Null if missing or already approved.
  */
-const answerDecision = async (id, weddingId, userId, { status, comment }) => {
-    const result = await db.query(
+const answerDecision = async (id, weddingId, userId, { status, comment }, client = db) => {
+    const result = await client.query(
         `UPDATE decisions SET status = $4, comment = $5, answered_by = $3, answered_at = NOW()
          WHERE id = $1 AND wedding_id = $2 AND status <> 'approved'
-         RETURNING id, title, status;`,
+         RETURNING id, title, status, on_approve_template_id, on_approve_applied_at;`,
         [id, weddingId, userId, status, comment]
     );
     return result.rows[0] ?? null;
+};
+
+/**
+ * Records that a decision's approval added its template's tasks, so approving it again adds nothing.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {import('pg').PoolClient} client - The approval's transaction.
+ * @returns {Promise<void>}
+ */
+const markApprovalTasksAdded = async (id, weddingId, client) => {
+    await client.query(`UPDATE decisions SET on_approve_applied_at = NOW() WHERE id = $1 AND wedding_id = $2;`, [
+        id,
+        weddingId
+    ]);
 };
 
 /**
@@ -128,6 +147,7 @@ export {
     createDecision,
     updateDecision,
     answerDecision,
+    markApprovalTasksAdded,
     reopenDecision,
     deleteDecision,
     countOpenDecisions

@@ -2,12 +2,12 @@ import { MAX_TEMPLATE_ITEMS, MAX_TEMPLATES_PER_USER } from '../constants.js';
 import { findBudgetCategories } from '../models/budget.js';
 import { findCustomFields } from '../models/custom-fields.js';
 import { findVendors } from '../models/vendors.js';
-import { addDependenciesByText, findTasks } from '../models/checklist.js';
-import { PG_ERRORS } from '../models/db.js';
+import { findTasks } from '../models/checklist.js';
+import { PG_ERRORS, withTransaction } from '../models/db.js';
 import { findScheduleItems } from '../models/schedule.js';
 import {
-    addChecklistItems,
     addScheduleItems,
+    applyChecklistTemplate,
     applyWeddingTemplate,
     countTemplates,
     deleteTemplate,
@@ -24,9 +24,6 @@ import { toIsoDate } from '../utils/format.js';
 import { isUuid } from '../validators/common.js';
 import {
     checklistItemsFrom,
-    dependencyPairsOf,
-    dueDateFrom,
-    normaliseChecklistItems,
     normaliseScheduleItems,
     scheduleItemsFrom,
     validateTemplateName,
@@ -81,14 +78,9 @@ const processApplyTemplate = (kind) => async (req, res, next) => {
     if (!template || template.kind !== kind) return next();
 
     if (kind === 'checklist') {
-        const weddingIso = toIsoDate(req.wedding.wedding_date) || null;
-        const items = normaliseChecklistItems(template.items);
-        const { added, skipped } = await addChecklistItems(
-            req.wedding.id,
-            items.map((item) => ({ ...item, dueDate: dueDateFrom(weddingIso, item.daysBefore) }))
+        const { added, skipped, needsDate } = await withTransaction((client) =>
+            applyChecklistTemplate(req.wedding, template.items, client)
         );
-        await addDependenciesByText(req.wedding.id, dependencyPairsOf(items));
-        const needsDate = !weddingIso && items.some((item) => item.daysBefore !== null);
         const key = needsDate
             ? 'templates.appliedNoDate'
             : skipped > 0

@@ -1042,6 +1042,11 @@ export default {
     'decisions.cannotAnswer': 'Only the couple can answer decisions in this wedding.',
     'decisions.waitingOne': '1 decision waiting for you',
     'decisions.waitingMany': '{count} decisions waiting for you',
+    'decisions.onApproveNone': 'Nothing',
+    'decisions.onApproveHint':
+        'One of your checklist templates. Its tasks are added, dated from the wedding day, the first time the couple approves.',
+    'decisions.onApproveShown': 'When approved, adds the tasks of “{name}”',
+    'decisions.onApproveDone': 'Tasks of “{name}” added on approval',
     'decisionStatus.open': 'Waiting for an answer',
     'decisionStatus.approved': 'Approved',
     'decisionStatus.changes_requested': 'Changes requested',
@@ -1049,6 +1054,7 @@ export default {
     'field.decisionTitle': 'Decision',
     'field.details': 'Details',
     'field.answer_by': 'Answer by',
+    'field.on_approve_template_id': 'When approved, add tasks from',
     'field.comment': 'Note',
     'field.title': 'Decision',
 
@@ -2567,6 +2573,8 @@ export default {
     'notify.decisionSentBack': '{name} sent back “{title}” ({wedding})',
     'notify.decisionComment': 'Their comment: {comment}',
     'notify.decisionButton': 'Open decisions',
+    'notify.decisionTasksAddedOne': '1 task from “{template}” was added to the checklist.',
+    'notify.decisionTasksAddedMany': '{count} tasks from “{template}” were added to the checklist.',
     'notify.invoiceSubject': 'Invoice {number} from {issuer}',
     'notify.invoiceIntro': '{issuer} sent you invoice {number}: {title}.',
     'notify.invoiceTotal': 'Total: {amount}',

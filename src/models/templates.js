@@ -1,6 +1,11 @@
 import { VENDOR_STATUSES } from '../constants.js';
 import { toIsoDate } from '../utils/format.js';
-import { dependencyPairsOf, dueDateFrom, normaliseWeddingTemplate } from '../validators/templates.js';
+import {
+    dependencyPairsOf,
+    dueDateFrom,
+    normaliseChecklistItems,
+    normaliseWeddingTemplate
+} from '../validators/templates.js';
 import { addDependenciesByText } from './checklist.js';
 import { addCategoriesWithPlans } from './budget.js';
 import { addCustomFieldsIfMissing } from './custom-fields.js';
@@ -130,10 +135,11 @@ const deleteTemplate = async (id, userId) => {
  * Adds checklist tasks to a wedding, skipping texts the checklist already has.
  * @param {string} weddingId
  * @param {Array<{text: string, category: string, dueDate: string|null}>} items - Already normalised.
+ * @param {import('pg').PoolClient} [client] - Join a transaction.
  * @returns {Promise<{added: number, skipped: number}>}
  */
-const addChecklistItems = async (weddingId, items) => {
-    const result = await db.query(
+const addChecklistItems = async (weddingId, items, client = db) => {
+    const result = await client.query(
         `INSERT INTO checklist_tasks (wedding_id, text, category, due_date, sort_order)
          SELECT $1, t.text, t.category, t.due::date, t.ord
          FROM unnest($2::text[], $3::text[], $4::text[]) WITH ORDINALITY AS t(text, category, due, ord)
@@ -141,6 +147,46 @@ const addChecklistItems = async (weddingId, items) => {
         [weddingId, items.map((i) => i.text), items.map((i) => i.category), items.map((i) => i.dueDate)]
     );
     return { added: result.rowCount, skipped: items.length - result.rowCount };
+};
+
+/**
+ * Adds a checklist template to a wedding: its tasks dated back from the wedding's day, texts the
+ * checklist already has skipped, and what each task waits for linked (skipping loops).
+ * @param {{id: string, wedding_date: Date|string|null}} wedding
+ * @param {unknown} storedItems - The template's items as stored; normalised here.
+ * @param {import('pg').PoolClient} [client] - Join a transaction (an approval that adds tasks).
+ * @returns {Promise<{added: number, skipped: number, needsDate: boolean}>} needsDate: some tasks
+ *   had a date relative to the wedding, which has none yet, so they were added undated.
+ */
+const applyChecklistTemplate = async (wedding, storedItems, client) => {
+    const weddingIso = toIsoDate(wedding.wedding_date) || null;
+    const items = normaliseChecklistItems(storedItems);
+    const { added, skipped } = await addChecklistItems(
+        wedding.id,
+        items.map((item) => ({ ...item, dueDate: dueDateFrom(weddingIso, item.daysBefore) })),
+        client
+    );
+    await addDependenciesByText(wedding.id, dependencyPairsOf(items), client);
+    return { added, skipped, needsDate: !weddingIso && items.some((item) => item.daysBefore !== null) };
+};
+
+/**
+ * A checklist template chosen for a decision, found only among the templates of the wedding's
+ * asking side (its owner and editors, never a client, viewer or vendor), so a template id from
+ * anyone else's library never reaches the wedding.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {import('pg').PoolClient} [client]
+ * @returns {Promise<{id: string, name: string, items: unknown}|null>}
+ */
+const findAskerTemplate = async (id, weddingId, client = db) => {
+    const result = await client.query(
+        `SELECT t.id, t.name, t.items FROM templates t
+         JOIN wedding_members wm ON wm.user_id = t.user_id AND wm.wedding_id = $2 AND wm.role IN ('owner', 'editor')
+         WHERE t.id = $1 AND t.kind = 'checklist';`,
+        [id, weddingId]
+    );
+    return result.rows[0] ?? null;
 };
 
 /**
@@ -193,6 +239,8 @@ const applyWeddingTemplate = async (wedding, storedItems) => {
 
 export {
     applyWeddingTemplate,
+    applyChecklistTemplate,
+    findAskerTemplate,
     findTemplates,
     findTemplate,
     findDefaultTemplate,
