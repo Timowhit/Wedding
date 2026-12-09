@@ -77,9 +77,14 @@ const processProposalStatus = async (req, res, next) => {
     if (status === 'accepted') {
         const accepted = await acceptProposal(proposal.id, req.wedding.id, { book: req.body?.use_amount === 'on' });
         if (accepted?.booked) {
-            const tasksAdded = accepted.vendor ? await addBookedVendorTasks(req, accepted.vendor) : 0;
+            const booked = accepted.vendor
+                ? await addBookedVendorTasks(req, accepted.vendor)
+                : { added: 0, automationFailed: false };
+            const tasksAdded = booked.added;
             const vars = { title: proposal.title, amount: res.locals.formatCurrency(proposal.amount) };
-            if (tasksAdded === 0) setFlash(req, 'success', 'proposals.acceptedAndBooked', vars);
+            if (booked.automationFailed)
+                setFlash(req, 'error', 'automations.failedAfterSave', { name: proposal.title });
+            else if (tasksAdded === 0) setFlash(req, 'success', 'proposals.acceptedAndBooked', vars);
             else
                 setFlash(
                     req,

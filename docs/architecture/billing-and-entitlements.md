@@ -33,7 +33,7 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
 
-Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads` for the lead pipeline and inquiry form, `business` for the business view, both Professional and Agency; `team` for a planning company, Agency only). `requireFeature` names the smallest plan that has the feature when it sends a planner to `/billing`. A lapsed planner may still read what they have.
+Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads` for the lead pipeline and inquiry form, `business` for the business view and `automations` for a planner's own rules, all Professional and Agency; `team` for a planning company, Agency only). `requireFeature` names the smallest plan that has the feature when it sends a planner to `/billing`, or says what the feature is when given a message key (`requireFeature('automations', 'billing.needsAutomations')`). Automations also check their owner's plan when they run, since the person who books a vendor or approves a decision is usually someone else. A lapsed planner may still read what they have.
 
 ### Planning companies (Agency)
 
@@ -70,7 +70,7 @@ Setup steps for the Stripe account are in README "Billing (Stripe)".
 
 ## 5. Dependencies
 
-Planning companies (`user.agency` from `findUserById`, see [authorization-and-tenancy.md](authorization-and-tenancy.md#planning-companies)), authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-and-tenancy.md)), calendar (`plannerSideFilter`), leads and inquiry form (`requireFeature('leads')`), business view (`requireFeature('business')`), plan banner partial (`partials/plan-banner.ejs`), landing and `/start` pages (founding count), i18n `billing.*` keys.
+Planning companies (`user.agency` from `findUserById`, see [authorization-and-tenancy.md](authorization-and-tenancy.md#planning-companies)), authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-and-tenancy.md)), calendar (`plannerSideFilter`), leads and inquiry form (`requireFeature('leads')`), business view (`requireFeature('business')`), automations (`requireFeature('automations', …)` and `runAutomations`), plan banner partial (`partials/plan-banner.ejs`), landing and `/start` pages (founding count), i18n `billing.*` keys.
 
 ## 6. Common mistakes
 
@@ -92,7 +92,7 @@ Planning companies (`user.agency` from `findUserById`, see [authorization-and-te
 
 ## 8. Tests and verification
 
-`tests/unit/billing.test.js` (`planAccess`, `hasFeature`, founding tiers), `tests/integration/billing.test.js` (checkout, portal, webhook signature, idempotency, ordering, lapsed read-only, couples unaffected), `tests/integration/planner.test.js` (founding claims under concurrency), `tests/integration/leads.test.js` (feature gate), `tests/integration/business.test.js` (business view figures and isolation; its plan gate is in `billing.test.js`). Never call live Stripe in tests.
+`tests/unit/billing.test.js` (`planAccess`, `hasFeature`, founding tiers), `tests/integration/billing.test.js` (checkout, portal, webhook signature, idempotency, ordering, lapsed read-only, couples unaffected), `tests/integration/planner.test.js` (founding claims under concurrency), `tests/integration/leads.test.js` (feature gate), `tests/integration/business.test.js` (business view figures and isolation; its plan gate is in `billing.test.js`), `tests/integration/automations.test.js` (gate, Solo owner's rules not run, lapsed read-only). Never call live Stripe in tests.
 
 ## 9. Related documentation
 

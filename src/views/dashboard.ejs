@@ -162,6 +162,23 @@
         </section>
     <% } %>
 
+    <% if (nextTasks.length > 0) { %>
+        <section class="card" aria-labelledby="next-tasks-heading">
+            <h2 class="card-title" id="next-tasks-heading"><%= t('dashboard.nextTasks') %></h2>
+            <ul class="due-list">
+                <% nextTasks.forEach((task) => { %>
+                    <li class="due<%= task.due_date && toIsoDate(task.due_date) < today ? ' due--overdue' : '' %>">
+                        <a class="due__vendor" href="/checklist"><%= task.text %></a>
+                        <% if (task.due_date) { %><span class="due__when"><%= formatDate(task.due_date) %></span><% } %>
+                        <% if (canEdit) { %>
+                            <%- include('partials/row-actions', { editHref: `/checklist/${task.id}/edit`, deleteAction: `/checklist/${task.id}/delete`, name: task.text, confirm: t('confirm.deleteTask', { name: task.text }) }) %>
+                        <% } %>
+                    </li>
+                <% }); %>
+            </ul>
+        </section>
+    <% } %>
+
     <% if (steps.length > 0) { %>
         <section class="card" aria-labelledby="steps-heading">
             <h2 class="card-title" id="steps-heading"><%= t('onboarding.heading') %></h2>

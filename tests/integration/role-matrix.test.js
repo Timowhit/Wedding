@@ -100,6 +100,7 @@ const PARAM_TABLES = [
     [/^\/agency\/members\/:userId/, 'userId', 'agency_planner'],
     [/^\/agency\/join\/:token/, 'token', 'agency_token'],
     [/^\/(calendar\/)?appointments\/:id/, 'id', 'appointments'],
+    [/^\/automations\/:id/, 'id', 'automations'],
     [/^\/calendar\/events\/:id/, 'id', 'calendar_events'],
     [/^\/checklist\/:id/, 'id', 'checklist_tasks'],
     [/^\/decisions\/:id/, 'id', 'decisions'],
@@ -496,6 +497,11 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             'templates',
             `INSERT INTO templates (user_id, kind, name, items) VALUES ($1, 'checklist', $2, '[]') RETURNING id;`,
             [alphaUserId, `${MARK} template`]
+        );
+        await insert(
+            'automations',
+            `INSERT INTO automations (user_id, name, trigger, template_id) VALUES ($1, $2, 'vendor_booked', $3) RETURNING id;`,
+            [alphaUserId, `${MARK} automation`, ids.templates]
         );
         await insert(
             'calendar_events',

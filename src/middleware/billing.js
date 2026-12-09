@@ -34,16 +34,18 @@ const requirePlannerWrite = (req, res, next) => {
  * Builds middleware for a feature that needs more than Solo (PLAN_FEATURES). Without it the
  * planner is sent to /billing to upgrade; a planner whose plan ended may still read what they have.
  * @param {string} feature
+ * @param {string} [messageKey] - What the planner is told; by default the smallest plan with it.
  * @returns {import('express').RequestHandler}
  */
-const requireFeature = (feature) => (req, res, next) => {
+const requireFeature = (feature, messageKey) => (req, res, next) => {
     const access = req.planAccess;
     if (access && (hasFeature(access, feature) || (!access.canWrite && READ_METHODS.has(req.method)))) return next();
     // Name the smallest plan that has it: Professional for most features, Agency for team ones.
     setFlash(
         req,
         'info',
-        PLAN_FEATURES[feature]?.includes('professional') ? 'billing.needsProfessional' : 'billing.needsAgency'
+        messageKey ??
+            (PLAN_FEATURES[feature]?.includes('professional') ? 'billing.needsProfessional' : 'billing.needsAgency')
     );
     res.redirect('/billing');
 };
