@@ -26,7 +26,7 @@ import { findTaskBadge } from './models/checklist.js';
 import { takeFlash } from './utils/flash.js';
 import { emphasize, fieldState } from './utils/view-helpers.js';
 import { appTimeZone } from './utils/today.js';
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, translate } from './i18n/index.js';
+import { SUPPORTED_LANGUAGES } from './i18n/index.js';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // a login lasts 8 hours of inactivity
 const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far below this
