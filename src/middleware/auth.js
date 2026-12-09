@@ -38,6 +38,8 @@ const toSessionUser = (row) => ({
     subscriptionId: row.subscription_id ?? null,
     navPrefs: row.nav_prefs ?? {},
     sidebarOpen: row.sidebar_open === true,
+    // When Settings > Menu changes show: true straight away, false after a reload, null not asked yet.
+    menuLive: typeof row.menu_live === 'boolean' ? row.menu_live : null,
     // The planning company they are in (findUserById), or null: {id, name, role, adminPlan, adminStatus}.
     agency: row.agency ?? null
 });

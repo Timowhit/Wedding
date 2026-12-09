@@ -95,6 +95,7 @@ import {
 import {
     processAddNavGroup,
     processDeleteNavIcon,
+    processMenuLive,
     processNavigation,
     processResetNavigation,
     processSidebar,
@@ -711,6 +712,7 @@ router.post('/settings/layout/reset', account, processResetSettingsLayout);
 router.get('/settings/navigation', account, showNavigation);
 router.post('/settings/navigation', account, processNavigation);
 router.post('/settings/navigation/reset', account, processResetNavigation);
+router.post('/settings/navigation/live', account, processMenuLive);
 router.post('/settings/navigation/groups', account, processAddNavGroup);
 // Menu group icons a person uploads: theirs alone (account-owned), pictures only (multipart, see
 // middleware/upload.js), and a trial must sign up first, as for any upload.

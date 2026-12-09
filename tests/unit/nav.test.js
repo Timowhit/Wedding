@@ -6,6 +6,7 @@ import {
     NAV_LIMITS,
     addNavGroup,
     normaliseNavPrefs,
+    validateMenuLive,
     validateNavIconUpload,
     validateNavPrefs,
     withoutIcon
@@ -705,5 +706,25 @@ describe('menu group icons', () => {
         );
         assert.equal(validateNavIconUpload(undefined).errors[0].key, 'files.choose');
         assert.equal(validateNavIconUpload({ buffer: png, originalname: '.png' }).data.name, 'icon');
+    });
+});
+
+describe('when menu changes show: straight away or after a reload', () => {
+    it('takes "now" or "reload" only', () => {
+        assert.deepEqual(validateMenuLive({ live: 'now' }), {
+            values: { live: 'now' },
+            data: { live: true },
+            errors: []
+        });
+        assert.deepEqual(validateMenuLive({ live: 'reload' }).data, { live: false });
+        for (const live of [undefined, '', 'NOW', 'true', 'toString', '__proto__', ['now']]) {
+            const { data, errors } = validateMenuLive({ live });
+            assert.equal(data.live, null);
+            assert.deepEqual(
+                errors.map((error) => error.key),
+                ['navSettings.liveChoose']
+            );
+        }
+        assert.equal(validateMenuLive(undefined).errors.length, 1);
     });
 });
