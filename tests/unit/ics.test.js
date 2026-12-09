@@ -143,6 +143,21 @@ describe('calendar feeds', () => {
         assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
     });
 
+    it('an event naming its own zone keeps it; the others use the feed’s zone (CLD-082)', async () => {
+        const { buildCalendarFeed } = await import('../../src/utils/ics.js');
+        const event = (uid, timeZone) => ({ uid, title: uid, starts_on: '2027-11-07', starts_at: '01:30', timeZone });
+        const all = lines(
+            buildCalendarFeed([event('ny'), event('tokyo', 'Asia/Tokyo')], {
+                name: 'Mine',
+                now: NOW,
+                timeZone: 'America/New_York'
+            })
+        );
+        // 1:30 AM on the night New York's clocks go back is the first (daylight) 1:30, at UTC-4.
+        assert.ok(all.includes('DTSTART:20271107T053000Z'));
+        assert.ok(all.includes('DTSTART:20271106T163000Z'), 'Tokyo is UTC+9 and the day before in UTC');
+    });
+
     it('is a valid empty calendar with no events', async () => {
         const { buildCalendarFeed } = await import('../../src/utils/ics.js');
         const all = lines(buildCalendarFeed([], { name: 'Mine', now: NOW }));

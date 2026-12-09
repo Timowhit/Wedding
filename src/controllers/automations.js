@@ -15,7 +15,7 @@ import { isStripeConfigured } from '../services/stripe.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { validateAutomation } from '../validators/automations.js';
 import { isUuid } from '../validators/common.js';
 
@@ -153,7 +153,7 @@ const runAutomations = async (req, client, trigger, subject) => {
     const wedding = req.wedding;
     if (!wedding?.planner_managed) return outcome;
     const weddingIso = toIsoDate(wedding.wedding_date);
-    if (weddingIso && weddingIso < todayIso()) return outcome;
+    if (weddingIso && weddingIso < weddingToday(req.wedding)) return outcome;
 
     const configured = isStripeConfigured();
     const rules = await findRulesToRun(client, trigger, wedding.id, subject.filterText);

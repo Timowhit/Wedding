@@ -11,7 +11,7 @@ import { countTracks } from '../models/music.js';
 import { countPhotos } from '../models/inspiration.js';
 import { findUnratedBookedVendors, findVendorStats } from '../models/vendors.js';
 import { COUNTED_STATUS } from '../constants.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { countMembers, createWedding, updateWeddingDate } from '../models/weddings.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import { daysUntil, formatCurrency, toIsoDate } from '../utils/format.js';
@@ -66,7 +66,7 @@ const progressMilestones = async (req, { money, guests, vendors }, weddingIso, t
 const showDashboard = async (req, res, next) => {
     if (req.wedding.role === 'vendor') return showVendorHome(req, res, next);
     const weddingId = req.wedding.id;
-    const today = todayIso();
+    const today = weddingToday(req.wedding);
     const [
         money,
         paymentsDue,
@@ -82,7 +82,7 @@ const showDashboard = async (req, res, next) => {
         nextTasks
     ] = await Promise.all([
         findMoneySummary(weddingId),
-        findPaymentsDue(weddingId),
+        findPaymentsDue(weddingId, { today }),
         findGuestStats(weddingId),
         findTaskProgress(weddingId),
         findVendorStats(weddingId),
@@ -128,7 +128,7 @@ const showDashboard = async (req, res, next) => {
         milestones,
         wrapUp,
         archived: Boolean(req.wedding.archived_at),
-        daysLeft: daysUntil(req.wedding.wedding_date),
+        daysLeft: daysUntil(req.wedding.wedding_date, today),
         pendingInvites,
         errors: []
     });

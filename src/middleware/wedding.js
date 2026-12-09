@@ -1,5 +1,6 @@
 import { findWeddingForMember, findWeddingsForUser } from '../models/weddings.js';
 import { setFlash } from '../utils/flash.js';
+import { weddingTimeZone } from '../utils/today.js';
 
 // Clients (couples in a planner wedding) can change plans like editors; only the owner manages
 // members and settings. Vendors rank below viewers: they only reach the few routes that let them
@@ -78,6 +79,8 @@ const exposeWedding = (req, res, foundWedding, weddings) => {
     req.wedding = wedding;
     res.locals.wedding = wedding;
     res.locals.weddings = weddings;
+    // A wedding's pages write their times in its own zone (CLD-082); account pages keep the app's.
+    if (wedding) res.locals.timeZone = weddingTimeZone(wedding);
     res.locals.canEdit = Boolean(wedding) && ROLE_RANK[wedding.role] >= ROLE_RANK.editor;
     res.locals.isOwner = wedding?.role === 'owner';
     res.locals.isVendor = wedding?.role === 'vendor';

@@ -65,16 +65,19 @@ const toIsoDate = (value) => {
 };
 
 /**
- * Whole days from today (server time) until a date. Negative once the date has passed.
+ * Whole days from today until a date. Negative once the date has passed.
  * @param {Date|string|null} value
- * @param {Date} [today]
+ * @param {Date|string} [today] - A Date (its local calendar day), or "YYYY-MM-DD" such as
+ *   weddingToday(), which is what pages pass so the count follows the wedding's zone.
  * @returns {number|null}
  */
 const daysUntil = (value, today = new Date()) => {
     const iso = toIsoDate(value);
     if (!iso) return null;
-    const target = Date.UTC(...iso.split('-').map((part, i) => Number(part) - (i === 1 ? 1 : 0)));
-    const now = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const utcDay = (dayIso) => Date.UTC(...dayIso.split('-').map((part, i) => Number(part) - (i === 1 ? 1 : 0)));
+    const target = utcDay(iso);
+    const now =
+        typeof today === 'string' ? utcDay(today) : Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
     return Math.round((target - now) / 86_400_000);
 };
 

@@ -43,6 +43,7 @@ import { toSessionUser } from '../middleware/auth.js';
 import { isEmailConfigured, sendInviteEmail } from '../services/email.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
+import { appTimeZone, timeZoneNames } from '../utils/today.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { validateAppearance, validateBusiness, validatePasswordChange, validateProfile } from '../validators/auth.js';
 import { isUuid, readText } from '../validators/common.js';
@@ -177,9 +178,15 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         hasPassword: Boolean(passwordHash),
         emailEnabled: isEmailConfigured(),
         weddingForm: forms.wedding ?? {
-            values: { name: wedding?.name ?? '', wedding_date: toIsoDate(wedding?.wedding_date) },
+            values: {
+                name: wedding?.name ?? '',
+                wedding_date: toIsoDate(wedding?.wedding_date),
+                time_zone: wedding?.time_zone ?? ''
+            },
             errors: []
         },
+        appTimeZone: appTimeZone(),
+        timeZones: timeZoneNames(),
         profileForm: forms.profile ?? {
             values: { display_name: req.session.user.name, language: req.session.user.language },
             errors: []

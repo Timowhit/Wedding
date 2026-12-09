@@ -21,7 +21,7 @@ import { createPackage, deletePackage, findPackage, findPackages, updatePackage 
 import { findMembers } from '../models/weddings.js';
 import { setFlash } from '../utils/flash.js';
 import { daysUntil, formatDate } from '../utils/format.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { isUuid, readText } from '../validators/common.js';
 import {
     MAX_BUILDER_ROWS,
@@ -192,8 +192,7 @@ const processDeleteMessage = async (req, res, next) => {
 const showUseMessage = async (req, res, next) => {
     const message = await loadMessage(req);
     if (!message) return next();
-    const [year, month, day] = todayIso().split('-').map(Number);
-    const daysLeft = daysUntil(req.wedding.wedding_date, new Date(year, month - 1, day));
+    const daysLeft = daysUntil(req.wedding.wedding_date, weddingToday(req.wedding));
     const fields = {
         couple: req.wedding.name,
         date: req.wedding.wedding_date ? formatDate(req.wedding.wedding_date, res.locals.lang) : '',

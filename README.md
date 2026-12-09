@@ -321,7 +321,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/vendors/compare?category=…`                                  | Member                             | One kind of vendor side by side: status, availability, quotes                                   |
 | POST   | `/vendors/:id/invite`                                          | Owner                              | Invite someone as this vendor (personal, email required)                                        |
 | GET    | `/appointments`                                                | Member, or a vendor (only theirs)  | Appointments, coming up and past                                                                |
-| GET    | `/appointments/:id/calendar.ics`                               | Member (vendors: their own)        | The appointment as an .ics file (times in `APP_TIME_ZONE`, sent as UTC)                         |
+| GET    | `/appointments/:id/calendar.ics`                               | Member (vendors: their own)        | The appointment as an .ics file (times in the wedding's zone, sent as UTC)                      |
 | POST   | `/appointments`, `/appointments/:id/edit`, `/delete`           | Editor                             | Add / save / delete an appointment                                                              |
 | GET    | `/appointments/:id/edit`                                       | Editor                             | Edit form                                                                                       |
 | POST   | `/wedding/archive`, `/wedding/unarchive`                       | Owner                              | Archive the wedding or bring it back                                                            |
@@ -519,7 +519,7 @@ All money figures come from `src/models/payments.js`, so the vendor page, budget
 - **Declined** vendors count only payments already paid (as both committed and paid).
 - Each vendor is worked out on its own, then summed: still owed = committed − paid, never below zero per vendor, so overpaying one vendor never hides money owed to another. Ordinary budget expenses count as committed and paid.
 - Contracts count in the budget category mapped from the vendor's category (`VENDOR_BUDGET_CATEGORY` in `constants.js`).
-- "Today" (overdue, due within 30 days, the date "Mark paid" records) is `todayIso()` in `APP_TIME_ZONE`.
+- "Today" (overdue, due within 30 days, the date "Mark paid" records) is `weddingToday()` in the wedding's own zone on its pages, and `todayIso()` in `APP_TIME_ZONE` across weddings.
 
 ## Planners and the founding offer
 

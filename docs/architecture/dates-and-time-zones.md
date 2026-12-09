@@ -1,0 +1,51 @@
+# Dates and time zones
+
+## Purpose and scope
+
+Which calendar day "today" is, and which moment a wedding's times mean, for every wedding page, calendar export, public link and job. Money rules that use "today" are in [financial-calculations.md](financial-calculations.md); calendar files and jobs in [integrations-and-notifications.md](integrations-and-notifications.md).
+
+## Components and files
+
+| Area             | Files                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Helpers          | `src/utils/today.js`: `todayIso`, `dayIso`, `appTimeZone`, `weddingTimeZone`, `weddingToday`, `canonicalTimeZone`, `timeZoneNames` |
+| A wedding's zone | `weddings.time_zone` (migration `058_wedding_time_zone.sql`), loaded by `findWeddingForMember`/`findWeddingsForUser`               |
+| Setting it       | Settings > Wedding details (owner only): `validateWedding`, `updateWedding`, `src/views/settings/details.ejs`                      |
+| Times on screen  | `formatTime`/`formatDate` in `src/utils/format.js` (wall-clock, never shifted); `<body data-time-zone>` for offline times          |
+
+## Current implementation
+
+- Two zones exist. The **app zone** is `APP_TIME_ZONE` (UTC when unset or unknown). A **wedding's zone** is its `time_zone` (an IANA name such as `Europe/Lisbon`), or the app zone when that is NULL (CLD-082, 2026-12-09). Every wedding that existed before migration 058 has NULL, so nothing moved.
+- On a wedding's own pages, day rules use `weddingToday(req.wedding)`: overdue payments and invoices, payments due, "Mark paid" and "thanked" dates, the checklist, schedule, appointments, hotels, decisions and proposals pages, the dashboard and vendor home countdown, the wrap-up page, automations' "wedding day has passed" check and message templates' days left. `daysUntil` takes that `YYYY-MM-DD`.
+- Public RSVP links close after `rsvp_closes_on` in the wedding's zone (`findRsvpGuest` returns `time_zone`); the answered day is shown in that zone too.
+- Calendar exports: an appointment's `.ics` and the wedding's appointments in the personal feed are sent as UTC from the wedding's wall-clock times in its zone (`buildCalendarFeed` takes a `timeZone` per event). A person's own calendar events stay in the app zone.
+- The activity log and day-of "last-minute changes" give each entry's day and time in the wedding's zone, worked out in Node (`withLocalTimes` in `models/activity.js`), not with PostgreSQL's `AT TIME ZONE`, because the zone list comes from Node and PostgreSQL's may differ.
+- `<body data-time-zone>` is the wedding's zone on its pages (`exposeWedding`), otherwise the app zone; offline status times use it (CLD-047).
+- Views across weddings and account pages use the app zone: planner dashboard, business view, calendar page, payments due across weddings, leads, time tracking, the inquiry form's daily limit and the reminder and trial jobs.
+
+## Rules and invariants
+
+- Never use `new Date()`'s local date or `CURRENT_DATE` for a day rule. Use `weddingToday(wedding)` where one wedding is in view, `todayIso()` (app zone) otherwise.
+- Schedule, appointment and event times are wall-clock `HH:MM` and are shown as typed. Only calendar exports convert them, using the wedding's zone.
+- Only named zones from `timeZoneNames()` (Node's list plus `UTC`) are saved, in the runtime's spelling (`canonicalTimeZone`). Bare offsets such as `+05:00` are refused: they ignore daylight saving.
+- A stored zone this runtime no longer knows falls back to the app zone (`weddingTimeZone`), never to an error.
+- Changing a wedding's zone changes only how its times are exported and which day is "today"; stored dates and times are never rewritten.
+
+## Common mistakes
+
+- Passing no `today` to a model whose default is `todayIso()` from a wedding page: pass `weddingToday(req.wedding)`.
+- Building a wedding-like object for a service (for example `sendInvoice`) without `time_zone`: the app zone is used silently.
+- Formatting a timestamp in SQL with a wedding's zone.
+
+## Failure scenarios
+
+- `APP_TIME_ZONE` unset: the app zone is UTC; weddings with their own zone are unaffected.
+- A time that does not exist locally (02:30 on the night clocks go forward) is exported at the offset found before the change; calendars show it an hour later. An ambiguous time (the repeated hour in autumn) is exported as the first one.
+
+## Tests and verification
+
+`tests/integration/wedding-time-zone.test.js` (setting, refusal, roles, DST in Lisbon, midnight and the date line in Auckland, the feed with two zones, the activity log, RSVP closing), `tests/unit/utils.test.js` ("wedding time zones"), `tests/unit/validators.test.js`, `tests/unit/ics.test.js`, `tests/integration/rsvp.test.js`, `tests/integration/planner.test.js` (app zone across weddings).
+
+## Related documentation
+
+[financial-calculations.md](financial-calculations.md), [integrations-and-notifications.md](integrations-and-notifications.md), [offline-and-caching.md](offline-and-caching.md); follow-up CLD-098 in [notes/actions.md](../../notes/actions.md).
