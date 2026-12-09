@@ -193,6 +193,10 @@ const MAX_MESSAGES_PER_USER = 100;
 const MAX_QUESTIONNAIRES_PER_USER = 50;
 /** A planner's service packages (their library). */
 const MAX_PACKAGES_PER_USER = 50;
+/** Cost codes (services with an hourly rate) each planner, and each company, can have. */
+const MAX_COST_CODES_PER_OWNER = 50;
+/** Longest cost code name (also a CHECK in migration 056). */
+const COST_CODE_NAME_MAX = 80;
 /** Lines, installments and recorded payments per invoice. */
 const MAX_INVOICE_LINES = 50;
 const MAX_INVOICE_INSTALLMENTS = 24;
@@ -297,6 +301,20 @@ const LEAD_OPEN_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', '
 const BUSINESS_MONTHS = 12;
 /** A wedding this close with open problems is flagged as at risk "soon" on the business view. */
 const BUSINESS_SOON_DAYS = 30;
+/*
+ * Planner bandwidth on the business view's month drill-down. These are assumptions to start
+ * from (owner decision pending, see notes/actions.md CLD-084), so each is shown next to the answer.
+ */
+/** Hours a month a planner can work when they have not set their own (about 28 a week). */
+const DEFAULT_MONTHLY_HOURS = 120;
+/** The most hours a month a planner can enter: every hour of a 31-day month. */
+const MONTHLY_HOURS_MAX = 744;
+/** Full months of logged time the "hours per wedding a month" average is taken from. */
+const BANDWIDTH_HISTORY_MONTHS = 3;
+/** Below this share of their hours, a planner has room for more weddings. */
+const BANDWIDTH_ROOM_PCT = 75;
+/** Up to this share, a small overload: automation or part-time help may cover it; above it, another planner. */
+const BANDWIDTH_AUTOMATE_PCT = 120;
 /** Form inquiries one planner takes in a rolling day: plenty for a business, a ceiling for a flood. */
 const INQUIRY_DAILY_LIMIT = 50;
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
@@ -647,6 +665,8 @@ export {
     MAX_MESSAGES_PER_USER,
     MAX_QUESTIONNAIRES_PER_USER,
     MAX_PACKAGES_PER_USER,
+    MAX_COST_CODES_PER_OWNER,
+    COST_CODE_NAME_MAX,
     MAX_INVOICE_LINES,
     MAX_INVOICE_INSTALLMENTS,
     MAX_INVOICE_PAYMENTS,
@@ -689,6 +709,11 @@ export {
     LEAD_OPEN_STAGES,
     BUSINESS_MONTHS,
     BUSINESS_SOON_DAYS,
+    DEFAULT_MONTHLY_HOURS,
+    MONTHLY_HOURS_MAX,
+    BANDWIDTH_HISTORY_MONTHS,
+    BANDWIDTH_ROOM_PCT,
+    BANDWIDTH_AUTOMATE_PCT,
     TRIAL_WEDDING_DAYS_AHEAD,
     CUSTOM_FIELD_ENTITIES,
     CUSTOM_FIELD_TYPES,

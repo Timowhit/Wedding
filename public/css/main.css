@@ -4401,6 +4401,53 @@ input[type='file'] {
     }
 }
 
+/* Cost codes on the time page: name, hourly rate, Save and Delete in one row. */
+.cost-codes {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cost-codes__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem auto auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.cost-codes__form {
+    display: contents;
+}
+
+.cost-codes__form input {
+    width: 100%;
+    min-width: 0;
+}
+
+.cost-codes__name {
+    font-weight: 500;
+}
+
+/* Read-only rows: the name, then the rate at the end. */
+.cost-codes__row:not(:has(form)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Phones: the name on its own line, then the rate, Save and Delete. */
+@media (max-width: 40rem) {
+    .cost-codes__row {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .cost-codes__form .cost-codes__name-input {
+        grid-column: 1 / -1;
+    }
+}
+
 .inline-form--start {
     justify-content: flex-start;
 }
@@ -4800,6 +4847,95 @@ input[type='file'] {
 .business__reasons {
     margin: var(--space-2) 0 0;
     padding-left: var(--space-5);
+}
+
+/* Month drill-down: a row that opens under the month it belongs to, and wraps on a phone. */
+.business__month-row {
+    cursor: pointer;
+}
+
+.business__month-row:hover th,
+.business__month-row:hover td,
+.business__month-row.is-open th,
+.business__month-row.is-open td {
+    background: var(--surface-2);
+}
+
+.business__month-link {
+    font-weight: 600;
+}
+
+.business__drill-row > td {
+    white-space: normal;
+    padding: var(--space-3);
+    background: var(--surface-2);
+}
+
+.business__drill {
+    max-width: 48rem;
+}
+
+.business__drill h4 {
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.business__drill-title {
+    margin: 0 0 var(--space-2);
+}
+
+.business__drill .progress {
+    width: 100%;
+}
+
+.business__drill-table th {
+    white-space: normal;
+}
+
+.business__drill-list {
+    margin: 0;
+    padding-left: var(--space-5);
+}
+
+.business__verdict {
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-left: 4px solid var(--border);
+    background: var(--surface);
+}
+
+.business__verdict--room {
+    border-left-color: var(--success);
+}
+
+.business__verdict--near,
+.business__verdict--automate {
+    border-left-color: var(--accent);
+}
+
+.business__verdict--hire {
+    border-left-color: var(--danger);
+}
+
+.business__inputs-title {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: inherit;
+}
+
+.business__inputs {
+    margin: 0;
+}
+
+.business__inputs > div {
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.business__inputs dt {
+    font-weight: 600;
+}
+
+.business__inputs dd {
+    margin: 0;
 }
 
 /* Budget "what if" ------------------------------------------------------------------------------- */
@@ -5556,6 +5692,84 @@ input[type='file'] {
 }
 .nav-settings__reset {
     margin-top: var(--space-4);
+}
+
+/* Column names inside each cell: only shown on phones, where the table becomes one block per page. */
+.nav-settings__cell-label {
+    display: none;
+}
+
+/* Phones: the seven columns do not fit, and a sideways-scrolling table hides that it scrolls (QA-014).
+   Each page becomes a small block: its name, then its fields two by two with their column names. */
+@media (max-width: 40rem) {
+    .nav-settings__scroll {
+        overflow-x: visible;
+    }
+
+    .nav-settings__table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .nav-settings__table,
+    .nav-settings__table tbody {
+        display: block;
+    }
+
+    .nav-settings__table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2) var(--space-3);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nav-settings__table tbody th,
+    .nav-settings__table td {
+        display: block;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .nav-settings__table tbody th {
+        grid-column: 1 / -1;
+        white-space: normal;
+    }
+
+    .nav-settings__cell-label {
+        display: block;
+        margin-bottom: var(--space-1);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .nav-settings__table input[type='text'],
+    .nav-settings__table select,
+    .nav-settings__number,
+    .nav-settings__table input.nav-settings__key {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .nav-settings__table td:has(> input[type='checkbox']) {
+        display: flex;
+        align-self: end;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--target);
+    }
+
+    .nav-settings__table td:has(> input[type='checkbox']) .nav-settings__cell-label {
+        margin: 0;
+    }
+
+    .nav-settings__table input[type='checkbox'] {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
 }
 
 /* Settings > Menu: remove an empty group; add a group of one's own. */

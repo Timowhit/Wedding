@@ -8,6 +8,9 @@ import { summarizeInvoice } from './invoices.js';
 
 const CENTS = 100;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const MINUTES_PER_HOUR = 60;
+const PERCENT = 100;
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const toCents = (amount) => Math.round(amount * CENTS);
 const toAmount = (cents) => cents / CENTS;
@@ -160,4 +163,115 @@ const weddingRisks = ({ weddings, overduePayments, overdueInstallments }, today,
         })
         .filter((wedding) => wedding.reasons.length > 0);
 
-export { shiftMonth, monthRange, summarizeRevenue, overdueByWedding, conversionPct, weddingRisks };
+/**
+ * The month a drill-down was asked for (?month=), if the business view shows it: one of the
+ * `months` months of the revenue table (this month and back) or of the weddings table (this
+ * month and ahead). Anything else, including a badly formed value, opens nothing.
+ * @param {unknown} value - From the query string.
+ * @param {string} thisMonth - YYYY-MM.
+ * @param {number} months
+ * @returns {string|null} YYYY-MM.
+ */
+const readDrillMonth = (value, thisMonth, months) => {
+    if (typeof value !== 'string' || !MONTH.test(value)) return null;
+    const first = shiftMonth(thisMonth, 1 - months);
+    const last = shiftMonth(thisMonth, months - 1);
+    return value >= first && value <= last ? value : null;
+};
+
+/**
+ * A month's logged hours against the hours the planner can work, and what the hours brought in.
+ * Money is added in whole cents: the value of the hours at the planner's rates (findTimeTotals
+ * rounds each wedding's amount to the cent) and what was collected per hour logged.
+ * @param {{minutes: number, monthlyHours: number, collected: number, totals: Array<{wedding_id: string, wedding_name: string, minutes: number, amount: number|null, unpriced_minutes: number}>}} facts
+ *   collected: the month's collected amount from summarizeRevenue (0 for months it does not cover).
+ * @returns {{minutes: number, budgetMinutes: number, usedPct: number, leftMinutes: number, overMinutes: number, value: number, unratedMinutes: number, perHour: number|null, weddings: Array<{id: string, name: string, minutes: number, amount: number|null}>}}
+ */
+const hoursAgainstBudget = ({ minutes, monthlyHours, collected, totals }) => {
+    const budgetMinutes = monthlyHours * MINUTES_PER_HOUR;
+    const valueCents = totals.reduce((sum, row) => sum + (row.amount === null ? 0 : toCents(row.amount)), 0);
+    // Minutes with neither a cost code rate nor a wedding rate (findTimeTotals prices each entry).
+    const unratedMinutes = totals.reduce((sum, row) => sum + row.unpriced_minutes, 0);
+    return {
+        minutes,
+        budgetMinutes,
+        usedPct: Math.round((minutes / budgetMinutes) * PERCENT),
+        leftMinutes: Math.max(budgetMinutes - minutes, 0),
+        overMinutes: Math.max(minutes - budgetMinutes, 0),
+        value: toAmount(valueCents),
+        unratedMinutes,
+        perHour: minutes > 0 ? toAmount(Math.round((toCents(collected) * MINUTES_PER_HOUR) / minutes)) : null,
+        weddings: totals.map((row) => ({
+            id: row.wedding_id,
+            name: row.wedding_name,
+            minutes: row.minutes,
+            amount: row.amount
+        }))
+    };
+};
+
+/**
+ * Whether the planner has room for more work in a month (this month or one ahead), from inputs
+ * they can check on screen:
+ *   per wedding:  the minutes they logged in the history months, divided by the number of
+ *                 wedding-months (each month counts each wedding they logged time on once)
+ *   active:       their current weddings still to come in that month (dated in it or later), and
+ *                 undated ones, which still need planning
+ *   expected:     active × per wedding; this month, never less than what is already logged
+ * The verdict compares expected with the hours they can work:
+ *   room      under roomPct; spareWeddings says how many more weddings fit before 100%
+ *   near      roomPct to 100%
+ *   automate  over 100% up to automatePct: automation or part-time help may cover the gap
+ *   hire      over automatePct: extraPlanners more planners working the same hours
+ *   unknown   no time logged in the history months, so nothing to average
+ * @param {{month: string, thisMonth: string, monthlyHours: number, loggedMinutes: number, history: Array<{minutes: number, weddings: number}>, weddings: Array<{wedding_date: string|null}>}} facts
+ * @param {{roomPct: number, automatePct: number}} thresholds
+ * @returns {{historyMinutes: number, weddingMonths: number, perWeddingMinutes: number|null, active: number, undated: number, expectedMinutes: number|null, budgetMinutes: number, pct: number|null, verdict: 'room'|'near'|'automate'|'hire'|'unknown', spareWeddings: number, overMinutes: number, extraPlanners: number}}
+ */
+const assessBandwidth = (
+    { month, thisMonth, monthlyHours, loggedMinutes, history, weddings },
+    { roomPct, automatePct }
+) => {
+    const budgetMinutes = monthlyHours * MINUTES_PER_HOUR;
+    const historyMinutes = history.reduce((sum, row) => sum + row.minutes, 0);
+    const weddingMonths = history.reduce((sum, row) => sum + row.weddings, 0);
+    const monthStart = `${month}-01`;
+    const stillToCome = weddings.filter((w) => w.wedding_date === null || w.wedding_date >= monthStart);
+    const undated = stillToCome.filter((w) => w.wedding_date === null).length;
+    const base = { historyMinutes, weddingMonths, active: stillToCome.length, undated, budgetMinutes };
+    const none = { spareWeddings: 0, overMinutes: 0, extraPlanners: 0 };
+    if (weddingMonths === 0)
+        return { ...base, ...none, perWeddingMinutes: null, expectedMinutes: null, pct: null, verdict: 'unknown' };
+
+    const perWeddingMinutes = Math.round(historyMinutes / weddingMonths);
+    const forecast = stillToCome.length * perWeddingMinutes;
+    const expectedMinutes = month === thisMonth ? Math.max(forecast, loggedMinutes) : forecast;
+    const pct = Math.round((expectedMinutes / budgetMinutes) * PERCENT);
+    const overMinutes = Math.max(expectedMinutes - budgetMinutes, 0);
+    let verdict = 'hire';
+    if (pct < roomPct) verdict = 'room';
+    else if (expectedMinutes <= budgetMinutes) verdict = 'near';
+    else if (pct <= automatePct) verdict = 'automate';
+    return {
+        ...base,
+        perWeddingMinutes,
+        expectedMinutes,
+        pct,
+        verdict,
+        spareWeddings: Math.max(Math.floor((budgetMinutes - expectedMinutes) / perWeddingMinutes), 0),
+        overMinutes,
+        extraPlanners: verdict === 'hire' ? Math.ceil(overMinutes / budgetMinutes) : 0
+    };
+};
+
+export {
+    shiftMonth,
+    monthRange,
+    summarizeRevenue,
+    overdueByWedding,
+    conversionPct,
+    weddingRisks,
+    readDrillMonth,
+    hoursAgainstBudget,
+    assessBandwidth
+};

@@ -1,0 +1,20 @@
+<%# An expense's fields, for adding one on the budget page and for editing one.
+    Expects: values, errors, errorsId, categories ({value, label}). %>
+<div class="field field--wide">
+    <label for="name"><%= t('field.description') %></label>
+    <input type="text" id="name" name="name" required maxlength="200" value="<%= values.name %>"
+           placeholder="<%= t('budget.descriptionPlaceholder') %>" <%- fieldState(errors, 'name', errorsId) %>>
+</div>
+<div class="field">
+    <label for="category"><%= t('field.category') %></label>
+    <select id="category" name="category" <%- fieldState(errors, 'category', errorsId) %>>
+        <% categories.forEach((category) => { %>
+            <option value="<%= category.value %>" <%= category.value === values.category ? 'selected' : '' %>><%= category.label %></option>
+        <% }); %>
+    </select>
+</div>
+<div class="field">
+    <label for="amount"><%= t('field.amount') %></label>
+    <input type="text" inputmode="decimal" id="amount" name="amount" required maxlength="16"
+           value="<%= values.amount %>" placeholder="0.00" <%- fieldState(errors, 'amount', errorsId) %>>
+</div>

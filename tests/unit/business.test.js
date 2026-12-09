@@ -1,13 +1,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    assessBandwidth,
     conversionPct,
+    hoursAgainstBudget,
     monthRange,
     overdueByWedding,
+    readDrillMonth,
     shiftMonth,
     summarizeRevenue,
     weddingRisks
 } from '../../src/utils/business.js';
+import { validateBusiness } from '../../src/validators/auth.js';
 import { summarizeInvoice } from '../../src/utils/invoices.js';
 
 const TODAY = '2027-03-10';
@@ -207,5 +211,156 @@ describe('weddings at risk', () => {
             undated.reasons.map((reason) => reason.key),
             ['business.risk.noDate']
         );
+    });
+});
+
+describe('readDrillMonth (business view month drill-down)', () => {
+    it('opens months of the two tables, crossing year ends', () => {
+        assert.equal(readDrillMonth('2027-03', '2027-03', 12), '2027-03');
+        assert.equal(readDrillMonth('2026-04', '2027-03', 12), '2026-04', 'eleven months back');
+        assert.equal(readDrillMonth('2028-02', '2027-03', 12), '2028-02', 'eleven months ahead');
+        assert.equal(readDrillMonth('2026-12', '2027-01', 12), '2026-12', 'December before January');
+        assert.equal(readDrillMonth('2027-01', '2026-12', 12), '2027-01', 'January after December');
+    });
+
+    it('opens nothing outside them or for anything that is not a month', () => {
+        assert.equal(readDrillMonth('2026-03', '2027-03', 12), null, 'twelve months back');
+        assert.equal(readDrillMonth('2028-03', '2027-03', 12), null, 'twelve months ahead');
+        for (const value of ['2027-13', '2027-00', '2027-3', '2027-03-01', '', 'all', undefined, ['2027-03'], 202703])
+            assert.equal(readDrillMonth(value, '2027-03', 12), null, String(value));
+    });
+});
+
+describe('hoursAgainstBudget', () => {
+    const totals = [
+        { wedding_id: 'a', wedding_name: 'Ada', minutes: 600, rate: 45.5, amount: 455, unpriced_minutes: 0 },
+        { wedding_id: 'b', wedding_name: 'Ben', minutes: 90, rate: null, amount: null, unpriced_minutes: 90 },
+        { wedding_id: 'c', wedding_name: 'Cy', minutes: 20, rate: null, amount: 0.03, unpriced_minutes: 0 }
+    ];
+
+    it('compares logged hours with the hours the planner can work, money in whole cents', () => {
+        const result = hoursAgainstBudget({ minutes: 710, monthlyHours: 10, collected: 1000.1, totals });
+        assert.equal(result.budgetMinutes, 600);
+        assert.equal(result.usedPct, 118);
+        assert.equal(result.leftMinutes, 0);
+        assert.equal(result.overMinutes, 110);
+        assert.equal(result.value, 455.03, 'no floating-point drift');
+        assert.equal(result.unratedMinutes, 90);
+        assert.equal(result.perHour, 84.52, '1000.10 over 11h 50m, to the cent');
+        assert.deepEqual(
+            result.weddings.map((w) => w.name),
+            ['Ada', 'Ben', 'Cy']
+        );
+    });
+
+    it('has no per-hour figure without logged time', () => {
+        const result = hoursAgainstBudget({ minutes: 0, monthlyHours: 120, collected: 500, totals: [] });
+        assert.equal(result.perHour, null);
+        assert.equal(result.usedPct, 0);
+        assert.equal(result.leftMinutes, 7200);
+        assert.equal(result.value, 0);
+    });
+});
+
+describe('assessBandwidth', () => {
+    const thresholds = { roomPct: 75, automatePct: 120 };
+    // Three months of history: 60h on 2 weddings, 60h on 2, 60h on 2 = 30h per wedding a month.
+    const history = [
+        { month: '2026-12', minutes: 3600, weddings: 2 },
+        { month: '2027-01', minutes: 3600, weddings: 2 },
+        { month: '2027-02', minutes: 3600, weddings: 2 }
+    ];
+    const dated = (...dates) => dates.map((wedding_date) => ({ wedding_date }));
+    const assess = (facts) =>
+        assessBandwidth(
+            { month: '2027-03', thisMonth: '2027-03', monthlyHours: 120, loggedMinutes: 0, history, ...facts },
+            thresholds
+        );
+
+    it('counts weddings dated in the month or later, and undated ones, at the month edges', () => {
+        const result = assess({ weddings: dated('2027-02-28', '2027-03-01', '2027-03-31', '2028-01-01', null) });
+        assert.equal(result.active, 4, 'the last day of February is over; 1 March counts');
+        assert.equal(result.undated, 1);
+        const april = assess({ month: '2027-04', weddings: dated('2027-03-31', '2027-04-01') });
+        assert.equal(april.active, 1, '31 March is over by April');
+        const january = assessBandwidth(
+            {
+                month: '2028-01',
+                thisMonth: '2027-03',
+                monthlyHours: 120,
+                loggedMinutes: 0,
+                history,
+                weddings: dated('2027-12-31', '2028-01-01')
+            },
+            thresholds
+        );
+        assert.equal(january.active, 1, 'New Year’s Eve is over by January');
+    });
+
+    it('says how many more weddings fit when there is room', () => {
+        const result = assess({ weddings: dated('2027-05-01') });
+        assert.equal(result.perWeddingMinutes, 1800);
+        assert.equal(result.expectedMinutes, 1800);
+        assert.equal(result.pct, 25);
+        assert.equal(result.verdict, 'room');
+        assert.equal(result.spareWeddings, 3);
+    });
+
+    it('is near full from the room threshold up to 100%', () => {
+        assert.equal(assess({ weddings: dated('2027-05-01', '2027-05-02', '2027-05-03') }).verdict, 'near', '75%');
+        const full = assess({ weddings: dated('2027-05-01', '2027-05-02', '2027-05-03', '2027-05-04') });
+        assert.equal(full.pct, 100);
+        assert.equal(full.verdict, 'near');
+        assert.equal(full.spareWeddings, 0);
+    });
+
+    it('suggests automation for a small overload and another planner beyond it', () => {
+        const five = assess({ weddings: dated(...Array(5).fill('2027-06-01')) });
+        assert.equal(five.pct, 125);
+        assert.equal(five.verdict, 'hire');
+        assert.equal(five.overMinutes, 1800);
+        assert.equal(five.extraPlanners, 1);
+        const automate = assessBandwidth(
+            {
+                month: '2027-03',
+                thisMonth: '2027-03',
+                monthlyHours: 140,
+                loggedMinutes: 0,
+                history,
+                weddings: dated(...Array(5).fill('2027-06-01'))
+            },
+            thresholds
+        );
+        assert.equal(automate.pct, 107);
+        assert.equal(automate.verdict, 'automate');
+        assert.equal(automate.extraPlanners, 0);
+        const many = assess({ weddings: dated(...Array(13).fill('2027-06-01')) });
+        assert.equal(many.extraPlanners, 3, '390h needed, 270h over, at 120h each');
+    });
+
+    it('never expects less this month than already logged, but does for months ahead', () => {
+        assert.equal(assess({ weddings: [], loggedMinutes: 6000 }).expectedMinutes, 6000);
+        assert.equal(assess({ month: '2027-04', weddings: [], loggedMinutes: 6000 }).expectedMinutes, 0);
+    });
+
+    it('has no answer without logged time to average', () => {
+        const result = assess({ history: [], weddings: dated('2027-05-01') });
+        assert.equal(result.verdict, 'unknown');
+        assert.equal(result.expectedMinutes, null);
+        assert.equal(result.active, 1);
+    });
+});
+
+describe('validateBusiness: hours a month', () => {
+    it('takes whole hours from 1 to 744, or blank', () => {
+        assert.equal(validateBusiness({ monthly_hours: '' }).data.monthlyHours, null);
+        assert.equal(validateBusiness({ monthly_hours: ' 120 ' }).data.monthlyHours, 120);
+        assert.equal(validateBusiness({ monthly_hours: '744' }).errors.length, 0);
+        for (const bad of ['0', '745', '12.5', '-3', 'ten', '1e2', '99999'])
+            assert.deepEqual(
+                validateBusiness({ monthly_hours: bad }).errors.map((e) => e.field),
+                ['monthly_hours'],
+                bad
+            );
     });
 });
