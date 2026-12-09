@@ -40,6 +40,8 @@ const toSessionUser = (row) => ({
     sidebarOpen: row.sidebar_open === true,
     // When Settings > Menu changes show: true straight away, false after a reload, null not asked yet.
     menuLive: typeof row.menu_live === 'boolean' ? row.menu_live : null,
+    // Hours a month the planner can work (business view bandwidth), or null when not set.
+    monthlyHours: row.monthly_hours ?? null,
     // The planning company they are in (findUserById), or null: {id, name, role, adminPlan, adminStatus}.
     agency: row.agency ?? null
 });

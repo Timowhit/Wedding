@@ -2,6 +2,8 @@
 <%- include('partials/header') %>
 
 <% const bar = (value, largest) => largest > 0 ? Math.round((value / largest) * 100) : 0; %>
+<%# The month link opens (or closes) that month's drill-down under its row; it works as a plain link without JavaScript. %>
+<% const monthLink = (month) => { const open = Boolean(detail && detail.month === month); %><a class="business__month-link" href="<%= open ? '/business' : `/business?month=${month}#month-detail` %>" aria-expanded="<%= open %>" aria-label="<%= t(open ? 'business.hideMonth' : 'business.showMonth', { month: formatMonth(month) }) %>" data-row-link><%= formatMonth(month) %></a><% }; %>
 <% const reasonText = (reason) => t(reason.key, reason.vars.amount === undefined ? reason.vars : { ...reason.vars, amount: formatCurrency(reason.vars.amount) }); %>
 
 <main id="main-content" class="business">
@@ -18,18 +20,19 @@
             <div class="stat-card"><dt class="stat-label"><%= t('business.outstanding') %></dt><dd class="stat-value"><%= formatCurrency(revenue.outstanding) %></dd></div>
             <div class="stat-card"><dt class="stat-label"><%= t('business.overdue') %></dt><dd class="stat-value <%= revenue.overdue > 0 ? 'text-danger' : '' %>"><%= formatCurrency(revenue.overdue) %></dd></div>
         </dl>
-        <p class="hint"><%= t('business.moneyHint') %></p>
+        <p class="hint"><%= t('business.moneyHint') %> <%= t('business.drillHint') %></p>
         <div class="table-scroll">
             <table class="time-totals business__table">
                 <caption class="visually-hidden"><%= t('business.byMonth', { months }) %></caption>
                 <thead><tr><th scope="col"><%= t('time.month') %></th><th scope="col"><%= t('business.invoiced') %></th><th scope="col"><%= t('business.collected') %></th></tr></thead>
                 <tbody>
                     <% revenue.months.slice().reverse().forEach((row) => { %>
-                        <tr>
-                            <th scope="row"><%= formatMonth(row.month) %></th>
+                        <tr class="business__month-row<%= detail && detail.month === row.month ? ' is-open' : '' %>">
+                            <th scope="row"><% monthLink(row.month) %></th>
                             <td><span class="business__amount"><%= formatCurrency(row.invoiced) %></span><progress class="progress progress--thin" max="100" value="<%= bar(row.invoiced, revenue.largest) %>" aria-hidden="true"></progress></td>
                             <td><span class="business__amount"><%= formatCurrency(row.collected) %></span><progress class="progress progress--thin" max="100" value="<%= bar(row.collected, revenue.largest) %>" aria-hidden="true"></progress></td>
                         </tr>
+                        <% if (detail && detail.month === row.month) { %><%- include('partials/business-month', { detail, colspan: 3 }) %><% } %>
                     <% }); %>
                 </tbody>
             </table>
@@ -62,16 +65,18 @@
     <section class="card" aria-labelledby="business-capacity-heading">
         <h2 class="card-title" id="business-capacity-heading"><%= t('business.capacity') %></h2>
         <p><%= t('business.hoursThisMonth', { hours: formatDuration(capacity.minutes), month: formatMonth(thisMonth) }) %> <a href="/time"><%= t('nav.time') %></a></p>
+        <p class="hint"><%= t('business.drillHint') %></p>
         <div class="table-scroll">
             <table class="time-totals business__table">
                 <caption class="visually-hidden"><%= t('business.weddingsAhead', { months }) %></caption>
                 <thead><tr><th scope="col"><%= t('time.month') %></th><th scope="col"><%= t('business.weddings') %></th></tr></thead>
                 <tbody>
                     <% capacity.months.forEach((row) => { %>
-                        <tr>
-                            <th scope="row"><%= formatMonth(row.month) %></th>
+                        <tr class="business__month-row<%= detail && detail.month === row.month && detail.isFuture ? ' is-open' : '' %>">
+                            <th scope="row"><% monthLink(row.month) %></th>
                             <td><span class="business__amount"><%= row.weddings %></span><progress class="progress progress--thin" max="100" value="<%= bar(row.weddings, capacity.largest) %>" aria-hidden="true"></progress></td>
                         </tr>
+                        <% if (detail && detail.isFuture && detail.month === row.month) { %><%- include('partials/business-month', { detail, colspan: 2 }) %><% } %>
                     <% }); %>
                 </tbody>
             </table>

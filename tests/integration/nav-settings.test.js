@@ -73,6 +73,17 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.doesNotMatch(page.body, /name="label_leads"/, 'a couple is not offered planner pages');
     });
 
+    it('each page row names its columns, for the stacked layout on phones (QA-014)', async () => {
+        const page = (await couple.get('/settings/navigation')).body;
+        const rows = page.match(/<th scope="row">/g).length;
+        const names = [...page.matchAll(/<span class="nav-settings__cell-label" aria-hidden="true">([^<]+)<\/span>/g)];
+        assert.equal(names.length, rows * 6, 'six column names per page row');
+        assert.deepEqual(
+            names.slice(0, 6).map((match) => match[1]),
+            ['Name', 'Group', 'Position', 'Show', 'Pin', 'Shortcut']
+        );
+    });
+
     it('marks the shortcut controls keyboard-only, so touch screens hide them but still post them', async () => {
         const page = (await couple.get('/settings/navigation')).body;
         assert.match(page, /<th scope="col" class="keyboard-only">Shortcut<\/th>/);
