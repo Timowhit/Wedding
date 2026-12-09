@@ -1,0 +1,98 @@
+<%# One month's drill-down on the business view, as a table row under the month it opens from. Needs: detail, colspan. %>
+<% const month = formatMonth(detail.month); %>
+<% const bw = detail.bandwidth; %>
+<tr class="business__drill-row" id="month-detail">
+    <td colspan="<%= colspan %>">
+        <section class="business__drill" aria-labelledby="month-detail-heading">
+            <h3 class="business__drill-title" id="month-detail-heading"><%= t('business.drill.heading', { month }) %></h3>
+
+            <h4><%= t('business.drill.hoursHeading') %></h4>
+            <p>
+                <%= t('business.drill.hoursUsed', { logged: formatDuration(detail.hours.minutes), available: formatDuration(detail.hours.budgetMinutes), pct: detail.hours.usedPct }) %>
+                <% if (detail.hours.overMinutes > 0) { %><strong class="text-danger"><%= t('business.drill.hoursOver', { hours: formatDuration(detail.hours.overMinutes) }) %></strong><% } else { %><%= t('business.drill.hoursLeft', { hours: formatDuration(detail.hours.leftMinutes) }) %><% } %>
+            </p>
+            <progress class="progress" max="100" value="<%= Math.min(detail.hours.usedPct, 100) %>" aria-hidden="true"></progress>
+            <% if (detail.defaultHours) { %>
+                <p class="hint"><%= t('business.drill.defaultHours', { hours: detail.monthlyHours }) %> <a href="/settings#business-heading"><%= t('nav.settings') %></a></p>
+            <% } %>
+
+            <dl class="stats-grid stats-grid--compact business__figures">
+                <% if (detail.money) { %>
+                    <div class="stat-card"><dt class="stat-label"><%= t('business.invoiced') %></dt><dd class="stat-value"><%= formatCurrency(detail.money.invoiced) %></dd></div>
+                    <div class="stat-card"><dt class="stat-label"><%= t('business.collected') %></dt><dd class="stat-value"><%= formatCurrency(detail.money.collected) %></dd></div>
+                <% } %>
+                <div class="stat-card"><dt class="stat-label"><%= t('business.drill.value') %></dt><dd class="stat-value"><%= formatCurrency(detail.hours.value) %></dd></div>
+                <% if (detail.money && detail.hours.perHour !== null) { %>
+                    <div class="stat-card"><dt class="stat-label"><%= t('business.drill.perHour') %></dt><dd class="stat-value"><%= formatCurrency(detail.hours.perHour) %></dd></div>
+                <% } %>
+            </dl>
+            <% if (detail.hours.unratedMinutes > 0) { %>
+                <p class="hint"><%= t('business.drill.unrated', { hours: formatDuration(detail.hours.unratedMinutes) }) %></p>
+            <% } %>
+
+            <% if (detail.hours.weddings.length === 0) { %>
+                <p class="empty-state"><%= t('business.drill.noTime', { month }) %></p>
+            <% } else { %>
+                <table class="time-totals business__drill-table">
+                    <caption class="visually-hidden"><%= t('business.drill.byWedding', { month }) %></caption>
+                    <thead><tr><th scope="col"><%= t('business.drill.wedding') %></th><th scope="col"><%= t('business.drill.hours') %></th><th scope="col"><%= t('business.drill.atRate') %></th></tr></thead>
+                    <tbody>
+                        <% detail.hours.weddings.forEach((w) => { %>
+                            <tr><th scope="row"><%= w.name %></th><td><%= formatDuration(w.minutes) %></td><td><%= w.amount === null ? t('business.drill.noRate') : formatCurrency(w.amount) %></td></tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } %>
+            <p><a href="/time?month=<%= detail.month %>"><%= t('business.drill.timeLink', { month }) %></a></p>
+
+            <h4><%= t('business.drill.weddingsInMonth', { month }) %></h4>
+            <% if (detail.weddingsInMonth.length === 0) { %>
+                <p class="empty-state"><%= t('business.drill.noWeddingsInMonth', { month }) %></p>
+            <% } else { %>
+                <ul class="business__drill-list">
+                    <% detail.weddingsInMonth.forEach((w) => { %><li><%= w.name %> <span class="item-meta"><%= formatDate(w.wedding_date) %></span></li><% }); %>
+                </ul>
+            <% } %>
+
+            <h4><%= t('business.drill.bandwidthHeading') %></h4>
+            <% if (!bw) { %>
+                <p class="hint"><%= t('business.drill.pastNote') %></p>
+            <% } else { %>
+                <p class="business__verdict business__verdict--<%= bw.verdict %>"><strong>
+                    <% if (bw.verdict === 'room') { %>
+                        <%= bw.spareWeddings === 0 ? t('business.drill.verdict.roomSmall', { hours: formatDuration(bw.budgetMinutes - bw.expectedMinutes) }) : t(bw.spareWeddings === 1 ? 'business.drill.verdict.roomOne' : 'business.drill.verdict.room', { count: bw.spareWeddings }) %>
+                    <% } else if (bw.verdict === 'near') { %>
+                        <%= t('business.drill.verdict.near', { pct: bw.pct }) %>
+                    <% } else if (bw.verdict === 'automate') { %>
+                        <%= t('business.drill.verdict.automate', { hours: formatDuration(bw.overMinutes) }) %>
+                    <% } else if (bw.verdict === 'hire') { %>
+                        <%= t(bw.extraPlanners === 1 ? 'business.drill.verdict.hireOne' : 'business.drill.verdict.hire', { hours: formatDuration(bw.overMinutes), count: bw.extraPlanners }) %>
+                    <% } else { %>
+                        <%= t('business.drill.verdict.unknown') %>
+                    <% } %>
+                </strong></p>
+                <h5 class="business__inputs-title"><%= t('business.drill.inputs') %></h5>
+                <dl class="business__inputs">
+                    <div><dt><%= t('business.drill.inputHours') %></dt><dd><%= detail.defaultHours ? t('business.drill.inputHoursDefault', { hours: detail.monthlyHours }) : t('business.drill.inputHoursOwn', { hours: detail.monthlyHours }) %></dd></div>
+                    <div>
+                        <dt><%= t('business.drill.inputHistory', { from: formatMonth(detail.historyFrom), to: formatMonth(detail.historyTo) }) %></dt>
+                        <dd><%= bw.weddingMonths === 0 ? t('business.drill.inputHistoryNone') : t('business.drill.inputHistoryValue', { hours: formatDuration(bw.historyMinutes), count: bw.weddingMonths, perWedding: formatDuration(bw.perWeddingMinutes) }) %></dd>
+                    </div>
+                    <div><dt><%= t('business.drill.inputActive', { month }) %></dt><dd><%= bw.undated > 0 ? t('business.drill.inputActiveUndated', { count: bw.active, undated: bw.undated }) : bw.active %></dd></div>
+                    <% if (bw.expectedMinutes !== null) { %>
+                        <div>
+                            <dt><%= t('business.drill.inputExpected') %></dt>
+                            <dd>
+                                <%= t('business.drill.inputExpectedValue', { count: bw.active, perWedding: formatDuration(bw.perWeddingMinutes), hours: formatDuration(bw.expectedMinutes), pct: bw.pct }) %>
+                                <% if (!detail.isFuture) { %><%= t('business.drill.inputExpectedThisMonth', { hours: formatDuration(detail.hours.minutes) }) %><% } %>
+                            </dd>
+                        </div>
+                    <% } %>
+                </dl>
+                <p class="hint"><%= t('business.drill.thresholds', { room: detail.roomPct, automate: detail.automatePct }) %></p>
+            <% } %>
+
+            <p><a href="/business" class="btn btn-secondary btn-small"><%= t('business.drill.close') %></a></p>
+        </section>
+    </td>
+</tr>

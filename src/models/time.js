@@ -80,6 +80,27 @@ const findTimeMonths = async (userId) => {
 };
 
 /**
+ * A person's logged time per month over a run of months, with how many weddings they logged time
+ * on in each, for the business view's bandwidth average. Months with no time are absent.
+ * worked_on is a calendar day, so a month's entries are exactly those dated in it.
+ * @param {string} userId
+ * @param {string} fromMonth - YYYY-MM, first month included.
+ * @param {string} toMonth - YYYY-MM, last month included.
+ * @returns {Promise<Array<{month: string, minutes: number, weddings: number}>>}
+ */
+const findMonthlyTime = async (userId, fromMonth, toMonth) => {
+    const result = await db.query(
+        `SELECT to_char(worked_on, 'YYYY-MM') AS month, SUM(minutes)::int AS minutes,
+                COUNT(DISTINCT wedding_id)::int AS weddings
+         FROM time_entries
+         WHERE user_id = $1 AND worked_on >= $2::date AND worked_on < $3::date + INTERVAL '1 month'
+         GROUP BY 1 ORDER BY 1;`,
+        [userId, `${fromMonth}-01`, `${toMonth}-01`]
+    );
+    return result.rows;
+};
+
+/**
  * Logs time on a wedding, only if the person is a (non-vendor) member of it.
  * @param {string} userId
  * @param {{weddingId: string, workedOn: string, minutes: number, note: string|null}} data
@@ -132,6 +153,7 @@ export {
     findTimeEntries,
     findTimeTotals,
     findTimeMonths,
+    findMonthlyTime,
     createTimeEntry,
     deleteTimeEntry,
     setHourlyRate

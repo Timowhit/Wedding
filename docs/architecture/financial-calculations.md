@@ -55,6 +55,7 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 - **Collected**: payments less refunds, in the month of `received_on` (each month is `summarizeInvoice(...).paid` over that month's payments, so the months add up to the invoice's paid figure). Payments on a voided invoice still count, since the money came in; a refund recorded on it takes them out.
 - **Still owed**: the sum of positive balances (an overpaid invoice does not reduce what others owe). **Overdue**: `summarizeInvoice(...).overdue` summed.
 - Months and years are those of the stored calendar dates, so no time zone moves them; the table shows `BUSINESS_MONTHS` months up to the current one (`todayIso()`).
+- **Month drill-down** (`?month=YYYY-MM`, CLD-084): the month's invoiced and collected come from the same `summarizeRevenue` row. "Your hours at your rates" adds `findTimeTotals` amounts (each already rounded to the cent in SQL) in whole cents; "collected per hour logged" is the month's collected cents × 60 ÷ logged minutes, rounded to the cent (`hoursAgainstBudget`). Hours are minutes, never money.
 - Vendor payments and client installments are different money and are never added together: on the at-risk list a wedding shows overdue vendor payments as a count (from `findPlannerPaymentsDue`) and overdue installments as an amount.
 
 ## 4. Rules and invariants
