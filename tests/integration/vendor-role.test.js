@@ -300,6 +300,14 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /agency/invites/:id/delete',
             'POST /agency/members/:userId/delete',
             'POST /agency/leave',
+            // The planner's own rules; runs are shown only for weddings they own or edit, never one
+            // where they are a vendor, and rules never run in such a wedding.
+            'GET /automations',
+            'POST /automations',
+            'GET /automations/:id',
+            'POST /automations/:id/edit',
+            'POST /automations/:id/toggle',
+            'POST /automations/:id/delete',
             'POST /billing/checkout',
             'POST /billing/portal',
             'GET /search',

@@ -1,5 +1,13 @@
 import { Router } from 'express';
 import {
+    processDeleteAutomation,
+    processEditAutomation,
+    processNewAutomation,
+    processToggleAutomation,
+    showAutomations,
+    showEditAutomation
+} from '../controllers/automations.js';
+import {
     finishGoogleLogin,
     processLanguage,
     processLogin,
@@ -344,6 +352,7 @@ const planner = [requireLogin, requirePlanner, requirePlannerWrite, loadOptional
 const leadsPlan = requireFeature('leads');
 const businessPlan = requireFeature('business');
 const teamPlan = requireFeature('team');
+const automationsPlan = requireFeature('automations', 'billing.needsAutomations');
 const billingPage = [requireLogin, requirePlanner, loadOptionalWedding];
 
 /* Public ------------------------------------------------------------------------------------- */
@@ -435,6 +444,14 @@ router.post('/leads/:id/edit', planner, leadsPlan, processEditLead);
 router.post('/leads/:id/stage', planner, leadsPlan, processLeadStage);
 router.post('/leads/:id/book', planner, leadsPlan, requireRealAccount, processBookLead);
 router.post('/leads/:id/delete', planner, leadsPlan, processDeleteLead);
+
+/* Automations (a planner's own rules; see models/automations.js) ------------------------------ */
+router.get('/automations', planner, automationsPlan, showAutomations);
+router.post('/automations', planner, automationsPlan, processNewAutomation);
+router.get('/automations/:id', planner, automationsPlan, showEditAutomation);
+router.post('/automations/:id/edit', planner, automationsPlan, processEditAutomation);
+router.post('/automations/:id/toggle', planner, automationsPlan, processToggleAutomation);
+router.post('/automations/:id/delete', planner, automationsPlan, processDeleteAutomation);
 
 /* Dashboard ----------------------------------------------------------------------------------- */
 // Visitors who are not signed in get the public landing page; members fall through to their dashboard.

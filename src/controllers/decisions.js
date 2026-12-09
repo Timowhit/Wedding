@@ -8,6 +8,7 @@ import {
     reopenDecision,
     updateDecision
 } from '../models/decisions.js';
+import { runAutomations } from './automations.js';
 import { withTransaction } from '../models/db.js';
 import { applyChecklistTemplate, findAskerTemplate, findTemplates } from '../models/templates.js';
 import { sendInBackground } from '../services/email.js';
@@ -123,7 +124,17 @@ const processAnswer = async (req, res, next) => {
     const outcome = await withTransaction(async (client) => {
         const answered = await answerDecision(decision.id, req.wedding.id, req.session.user.id, data, client);
         if (!answered) return null;
-        return { tasksAdded: await addApprovalTasks(req.wedding, answered, client) };
+        const tasksAdded = await addApprovalTasks(req.wedding, answered, client);
+        // The planners' own rules run after the decision's own template, each in a savepoint:
+        // a failing rule is recorded and skipped, never undoing the answer.
+        const automations =
+            answered.status === 'approved'
+                ? await runAutomations(req, client, 'decision_approved', {
+                      id: decision.id,
+                      filterText: decision.title
+                  })
+                : null;
+        return { tasksAdded, automationFailed: automations?.failedForMe === true };
     });
     if (!outcome) {
         setFlash(req, 'error', 'decisions.alreadyApproved', { title: decision.title });
@@ -133,9 +144,11 @@ const processAnswer = async (req, res, next) => {
     const wedding = { id: req.wedding.id, name: req.wedding.name };
     const answer = { ...data, tasksAdded: outcome.tasksAdded };
     sendInBackground(() => notifyDecisionAnswered(wedding, decision, answer, answerer));
-    setFlash(req, 'success', data.status === 'approved' ? 'decisions.approved' : 'decisions.sentBack', {
-        title: decision.title
-    });
+    if (outcome.automationFailed) setFlash(req, 'error', 'automations.failedAfterSave', { name: decision.title });
+    else
+        setFlash(req, 'success', data.status === 'approved' ? 'decisions.approved' : 'decisions.sentBack', {
+            title: decision.title
+        });
     res.redirect('/decisions');
 };
 

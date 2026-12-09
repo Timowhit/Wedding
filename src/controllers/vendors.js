@@ -21,31 +21,44 @@ import { isUuid, readChoice } from '../validators/common.js';
 import { validateVendor } from '../validators/planning.js';
 import { toIsoDate } from '../utils/format.js';
 import { bookedVendorTasks } from '../utils/vendor-tasks.js';
+import { withTransaction } from '../models/db.js';
+import { runAutomations } from './automations.js';
 
 /**
  * Adds a vendor's standard checklist tasks (deposit, final payment, arrival time) when this change
- * made it Booked. A vendor that already was Booked gets nothing, so saving it again adds nothing,
- * and tasks someone deleted stay deleted until the vendor is booked again.
+ * made it Booked, then runs the planners' "vendor booked" automations. A vendor that already was
+ * Booked gets nothing, so saving it again adds nothing, and tasks someone deleted stay deleted
+ * until the vendor is booked again (an automation runs once per vendor even then).
+ * The vendor change is already saved: the automations run in a transaction of their own, and a
+ * failing one is recorded on the Automations page without undoing anything.
  * @param {import('express').Request} req
- * @param {{name: string, category: string|null, status: string, previous_status?: string|null}} vendor
- * @returns {Promise<number>} How many tasks were added.
+ * @param {{id: string, name: string, category: string|null, status: string, previous_status?: string|null}} vendor
+ * @returns {Promise<{added: number, automationFailed: boolean}>} How many tasks were added, and
+ *   whether one of the current person's automations failed.
  */
 const addBookedVendorTasks = async (req, vendor) => {
-    if (vendor.status !== COUNTED_STATUS || vendor.previous_status === COUNTED_STATUS) return 0;
+    if (vendor.status !== COUNTED_STATUS || vendor.previous_status === COUNTED_STATUS) {
+        return { added: 0, automationFailed: false };
+    }
     const tasks = bookedVendorTasks(vendor, {
         weddingIso: toIsoDate(req.wedding.wedding_date) || null,
         today: todayIso(),
         t: req.t
     });
-    return addTasksIfMissing(req.wedding.id, tasks);
+    const standard = await addTasksIfMissing(req.wedding.id, tasks);
+    const automations = await withTransaction((client) =>
+        runAutomations(req, client, 'vendor_booked', { id: vendor.id, filterText: vendor.category ?? '' })
+    );
+    return { added: standard + automations.added, automationFailed: automations.failedForMe };
 };
 
 /** The success message for a vendor change, mentioning tasks it added to the checklist. */
-const bookedFlash = (req, key, name, tasksAdded) => {
-    if (tasksAdded === 0) return setFlash(req, 'success', key, { name });
-    setFlash(req, 'success', tasksAdded === 1 ? 'vendors.bookedTaskOne' : 'vendors.bookedTasks', {
+const bookedFlash = (req, key, name, { added, automationFailed }) => {
+    if (automationFailed) return setFlash(req, 'error', 'automations.failedAfterSave', { name });
+    if (added === 0) return setFlash(req, 'success', key, { name });
+    setFlash(req, 'success', added === 1 ? 'vendors.bookedTaskOne' : 'vendors.bookedTasks', {
         name,
-        count: tasksAdded
+        count: added
     });
 };
 

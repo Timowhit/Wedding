@@ -1,0 +1,177 @@
+import { AUTOMATION_LIMIT, AUTOMATION_TEXT_MAX, AUTOMATION_TRIGGERS, VENDOR_CATEGORIES } from '../constants.js';
+import {
+    createAutomation,
+    deleteAutomation,
+    findAutomation,
+    findAutomations,
+    findRecentRuns,
+    findRulesToRun,
+    runRule,
+    setAutomationEnabled,
+    updateAutomation
+} from '../models/automations.js';
+import { findTemplates } from '../models/templates.js';
+import { isStripeConfigured } from '../services/stripe.js';
+import { hasFeature, planAccess } from '../utils/billing.js';
+import { setFlash } from '../utils/flash.js';
+import { toIsoDate } from '../utils/format.js';
+import { todayIso } from '../utils/today.js';
+import { validateAutomation } from '../validators/automations.js';
+import { isUuid } from '../validators/common.js';
+
+const EMPTY_FORM = Object.freeze({
+    name: '',
+    trigger: AUTOMATION_TRIGGERS[0],
+    category: '',
+    title_contains: '',
+    template_id: ''
+});
+
+const formLocals = { triggers: AUTOMATION_TRIGGERS, categories: VENDOR_CATEGORIES, textMax: AUTOMATION_TEXT_MAX };
+
+/** A stored automation as the edit form's values. */
+const formValues = (automation) => ({
+    name: automation.name,
+    trigger: automation.trigger,
+    category: automation.trigger === 'vendor_booked' ? (automation.filter_value ?? '') : '',
+    title_contains: automation.trigger === 'decision_approved' ? (automation.filter_value ?? '') : '',
+    template_id: automation.template_id
+});
+
+const checklistTemplates = (req) => findTemplates(req.session.user.id, 'checklist');
+
+const renderAutomations = async (req, res, { status = 200, form } = {}) => {
+    const userId = req.session.user.id;
+    const [automations, templates, runs] = await Promise.all([
+        findAutomations(userId),
+        checklistTemplates(req),
+        findRecentRuns(userId)
+    ]);
+    res.status(status).render('automations', {
+        title: req.t('automations.title'),
+        ...formLocals,
+        automations,
+        templates,
+        runs,
+        limit: AUTOMATION_LIMIT,
+        atLimit: automations.length >= AUTOMATION_LIMIT,
+        form: form ?? { values: EMPTY_FORM, errors: [] }
+    });
+};
+
+const renderEdit = async (req, res, automation, { status = 200, form } = {}) => {
+    res.status(status).render('automation', {
+        title: automation.name,
+        ...formLocals,
+        automation,
+        templates: await checklistTemplates(req),
+        form: form ?? { values: formValues(automation), errors: [] }
+    });
+};
+
+/** The planner's own automation named in the URL, or null (then the route answers 404). */
+const ownAutomation = (req) =>
+    isUuid(req.params.id) ? findAutomation(req.params.id, req.session.user.id) : Promise.resolve(null);
+
+/** GET /automations */
+const showAutomations = (req, res) => renderAutomations(req, res);
+
+/** POST /automations */
+const processNewAutomation = async (req, res) => {
+    const templates = await checklistTemplates(req);
+    const { values, data, errors } = validateAutomation(
+        req.body,
+        templates.map((template) => template.id)
+    );
+    if (errors.length > 0) return renderAutomations(req, res, { status: 400, form: { values, errors } });
+    if (!(await createAutomation(req.session.user.id, data))) {
+        // The only way past a valid form: the limit was reached (perhaps by a second tab).
+        return renderAutomations(req, res, {
+            status: 400,
+            form: { values, errors: [{ field: 'name', key: 'automations.limit', vars: { count: AUTOMATION_LIMIT } }] }
+        });
+    }
+    setFlash(req, 'success', 'automations.added', { name: data.name });
+    res.redirect('/automations');
+};
+
+/** GET /automations/:id */
+const showEditAutomation = async (req, res, next) => {
+    const automation = await ownAutomation(req);
+    if (!automation) return next();
+    return renderEdit(req, res, automation);
+};
+
+/** POST /automations/:id/edit */
+const processEditAutomation = async (req, res, next) => {
+    const automation = await ownAutomation(req);
+    if (!automation) return next();
+    const templates = await checklistTemplates(req);
+    const { values, data, errors } = validateAutomation(
+        req.body,
+        templates.map((template) => template.id)
+    );
+    if (errors.length > 0) return renderEdit(req, res, automation, { status: 400, form: { values, errors } });
+    if (!(await updateAutomation(automation.id, req.session.user.id, data))) return next();
+    setFlash(req, 'success', 'automations.saved', { name: data.name });
+    res.redirect('/automations');
+};
+
+/** POST /automations/:id/toggle: turns it on or off (the form says which). */
+const processToggleAutomation = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const updated = await setAutomationEnabled(req.params.id, req.session.user.id, req.body?.enabled === 'on');
+    if (!updated) return next();
+    setFlash(req, 'success', updated.enabled ? 'automations.turnedOn' : 'automations.turnedOff', {
+        name: updated.name
+    });
+    res.redirect('/automations');
+};
+
+/** POST /automations/:id/delete */
+const processDeleteAutomation = async (req, res, next) => {
+    const name = isUuid(req.params.id) ? await deleteAutomation(req.params.id, req.session.user.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'automations.deleted', { name });
+    res.redirect('/automations');
+};
+
+/**
+ * Runs the planners' automations for something that just happened in the active wedding: a
+ * vendor booked or a decision approved. Only in a planner's client wedding before its day, only
+ * rules of the wedding's owners and editors whose plan includes automations, each at most once
+ * per vendor or decision. A rule that fails is recorded and skipped; it never undoes the change.
+ * @param {import('express').Request} req - With the active wedding.
+ * @param {import('pg').PoolClient} client - Inside the transaction of the change, or one of its own.
+ * @param {'vendor_booked'|'decision_approved'} trigger
+ * @param {{id: string, filterText: string}} subject - The vendor (filterText: its category) or the decision (its title).
+ * @returns {Promise<{added: number, failedForMe: boolean}>} Tasks added by all rules, and whether
+ *   a rule of the person making the change failed (they are told; nobody else is).
+ */
+const runAutomations = async (req, client, trigger, subject) => {
+    const outcome = { added: 0, failedForMe: false };
+    const wedding = req.wedding;
+    if (!wedding?.planner_managed) return outcome;
+    const weddingIso = toIsoDate(wedding.wedding_date);
+    if (weddingIso && weddingIso < todayIso()) return outcome;
+
+    const configured = isStripeConfigured();
+    const rules = await findRulesToRun(client, trigger, wedding.id, subject.filterText);
+    for (const rule of rules) {
+        if (!hasFeature(planAccess(rule.owner, { configured }), 'automations')) continue;
+        const result = await runRule(client, rule, wedding, subject.id);
+        outcome.added += result.added;
+        if (result.status === 'failed' && rule.user_id === req.session.user.id) outcome.failedForMe = true;
+    }
+    return outcome;
+};
+
+export {
+    showAutomations,
+    processNewAutomation,
+    showEditAutomation,
+    processEditAutomation,
+    processToggleAutomation,
+    processDeleteAutomation,
+    runAutomations
+};

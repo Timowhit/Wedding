@@ -1,0 +1,33 @@
+<%# The add and edit forms of an automation. Locals: values, errors, errorsId, triggers, categories, templates, textMax, idPrefix. %>
+<div class="field field--wide">
+    <label for="<%= idPrefix %>-name"><%= t('automations.name') %></label>
+    <input type="text" id="<%= idPrefix %>-name" name="name" required maxlength="<%= textMax %>" value="<%= values.name %>"
+           placeholder="<%= t('automations.namePlaceholder') %>" <%- fieldState(errors, 'name', errorsId) %>>
+</div>
+<div class="field field--wide">
+    <label for="<%= idPrefix %>-trigger"><%= t('automations.when') %></label>
+    <select id="<%= idPrefix %>-trigger" name="trigger" <%- fieldState(errors, 'trigger', errorsId) %>>
+        <%- include('options', { options: triggers, selected: values.trigger, prefix: 'automationTrigger' }) %>
+    </select>
+</div>
+<div class="field">
+    <label for="<%= idPrefix %>-category"><%= t('automations.onlyCategory') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <select id="<%= idPrefix %>-category" name="category" aria-describedby="<%= idPrefix %>-category-hint" <%- fieldState(errors, 'category', errorsId) %>>
+        <option value=""><%= t('automations.anyCategory') %></option>
+        <%- include('options', { options: categories, selected: values.category, prefix: 'vendorCategory' }) %>
+    </select>
+    <p class="hint" id="<%= idPrefix %>-category-hint"><%= t('automations.onlyCategoryHint') %></p>
+</div>
+<div class="field">
+    <label for="<%= idPrefix %>-title_contains"><%= t('automations.titleContains') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" id="<%= idPrefix %>-title_contains" name="title_contains" maxlength="<%= textMax %>" value="<%= values.title_contains %>"
+           aria-describedby="<%= idPrefix %>-title-hint" <%- fieldState(errors, 'title_contains', errorsId) %>>
+    <p class="hint" id="<%= idPrefix %>-title-hint"><%= t('automations.titleContainsHint') %></p>
+</div>
+<div class="field field--wide">
+    <label for="<%= idPrefix %>-template_id"><%= t('automations.then') %></label>
+    <select id="<%= idPrefix %>-template_id" name="template_id" required <%- fieldState(errors, 'template_id', errorsId) %>>
+        <option value=""><%= t('automations.pickTemplate') %></option>
+        <% templates.forEach((template) => { %><option value="<%= template.id %>" <%= template.id === values.template_id ? 'selected' : '' %>><%= template.name %></option><% }); %>
+    </select>
+</div>

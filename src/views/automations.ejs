@@ -1,0 +1,76 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'automations.heading', subtitle: 'automations.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (templates.length === 0) { %>
+        <section class="card" aria-labelledby="automations-start-heading">
+            <h2 class="card-title" id="automations-start-heading"><%= t('automations.needTemplateHeading') %></h2>
+            <p class="hint"><%= t('automations.needTemplate') %></p>
+            <p><a class="btn btn-secondary btn-small" href="/templates"><%= t('automations.toTemplates') %></a></p>
+        </section>
+    <% } else if (atLimit) { %>
+        <p class="notice" role="note"><%= t('automations.limit', { count: limit }) %></p>
+    <% } else { %>
+        <%- include('partials/add-panel-start', { id: 'add-automation', labelKey: 'automations.add', open: automations.length === 0 || form.errors.length > 0 }) %>
+            <p class="hint"><%= t('automations.howItWorks') %></p>
+            <%- include('partials/form-errors', { errors: form.errors, id: 'automation-errors' }) %>
+            <form method="post" action="/automations" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/automation-fields', { values: form.values, errors: form.errors, errorsId: 'automation-errors', idPrefix: 'new-automation' }) %>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('automations.addSubmit') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+    <% } %>
+
+    <section class="card" aria-labelledby="automations-heading">
+        <h2 class="card-title" id="automations-heading"><%= t('automations.yours') %></h2>
+        <% if (automations.length === 0) { %>
+            <p class="empty-state"><%= t('automations.empty') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% automations.forEach((automation) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= automation.name %><% if (!automation.enabled) { %> <span class="tag"><%= t('automations.off') %></span><% } %></p>
+                            <% const filterLabel = automation.filter_value && automation.trigger === 'vendor_booked' ? t(`vendorCategory.${automation.filter_value}`) : automation.filter_value; %>
+                            <p class="item-meta"><%= t(`automations.${automation.filter_value ? 'summaryFiltered' : 'summary'}.${automation.trigger}`, { filter: filterLabel, template: automation.template_name }) %></p>
+                            <p class="item-meta"><%= t(automation.runs === 1 ? 'automations.ranOne' : 'automations.ran', { count: automation.runs, tasks: automation.tasks_added }) %></p>
+                        </div>
+                        <form method="post" action="/automations/<%= automation.id %>/toggle">
+                            <%- include('partials/csrf-field') %>
+                            <input type="hidden" name="enabled" value="<%= automation.enabled ? 'off' : 'on' %>">
+                            <button type="submit" class="btn btn-secondary btn-small"
+                                    aria-label="<%= t(automation.enabled ? 'automations.turnOffNamed' : 'automations.turnOnNamed', { name: automation.name }) %>"><%= t(automation.enabled ? 'automations.turnOff' : 'automations.turnOn') %></button>
+                        </form>
+                        <%- include('partials/row-actions', { editHref: `/automations/${automation.id}`, deleteAction: `/automations/${automation.id}/delete`, name: automation.name, confirm: t('automations.confirmDelete', { name: automation.name }) }) %>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
+
+    <section class="card" aria-labelledby="automation-runs-heading">
+        <h2 class="card-title" id="automation-runs-heading"><%= t('automations.history') %></h2>
+        <% if (runs.length === 0) { %>
+            <p class="empty-state"><%= t('automations.historyEmpty') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% runs.forEach((run) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= run.automation_name %> · <%= run.wedding_name %></p>
+                            <p class="item-meta">
+                                <% if (run.status === 'failed') { %><span class="tag tag--failed"><%= t('automations.failed') %></span><% } else { %><%= t(run.tasks_added === 1 ? 'automations.addedOne' : 'automations.addedTasks', { count: run.tasks_added }) %><% } %><% if (run.subject) { %> · <%= run.subject %><% } %> · <%= formatDate(run.ran_at) %>
+                            </p>
+                        </div>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

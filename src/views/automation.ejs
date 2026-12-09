@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <p class="back-link"><a href="/automations"><%= t('automations.back') %></a></p>
+    <header class="page-header">
+        <h1><%= automation.name %></h1>
+        <p class="subtitle"><%= t(automation.enabled ? 'automations.on' : 'automations.off') %></p>
+    </header>
+    <%- include('partials/flash') %>
+
+    <section class="card" aria-labelledby="edit-automation-heading">
+        <h2 class="card-title" id="edit-automation-heading"><%= t('automations.edit') %></h2>
+        <p class="hint"><%= t('automations.editHint') %></p>
+        <%- include('partials/form-errors', { errors: form.errors, id: 'automation-errors' }) %>
+        <form method="post" action="/automations/<%= automation.id %>/edit" class="form-grid">
+            <%- include('partials/csrf-field') %>
+            <%- include('partials/automation-fields', { values: form.values, errors: form.errors, errorsId: 'automation-errors', idPrefix: 'automation' }) %>
+            <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('action.save') %></button></div>
+        </form>
+    </section>
+</main>
+
+<%- include('partials/footer') %>
