@@ -2,7 +2,7 @@ import { PG_ERRORS } from '../models/db.js';
 import { randomBytes } from 'node:crypto';
 import { findWeddingForMember } from '../models/weddings.js';
 import { findPublicSchedule, findWebsite, findWebsiteBySlug, saveWebsite } from '../models/websites.js';
-import { resolveTheme } from '../themes.js';
+import { siteTheme } from '../themes.js';
 import { appUrl } from '../utils/app-url.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
@@ -77,7 +77,7 @@ const showPublicSite = async (req, res, next) => {
     res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-cache' });
     res.locals.publicPage = true;
     // The page wears the wedding's colours, whoever is looking (the visitor's own theme doesn't apply).
-    res.locals.currentTheme = () => resolveTheme({ wedding: site });
+    res.locals.currentTheme = () => siteTheme(site);
     res.render('site', {
         title: site.headline || site.wedding_name,
         invitationPreview: true,

@@ -15,22 +15,17 @@ const PLANNER_ASSIGNABLE_ROLES = Object.freeze(['client', 'editor', 'viewer']);
  */
 const assignableRoles = (wedding) => (wedding?.planner_managed ? PLANNER_ASSIGNABLE_ROLES : ASSIGNABLE_ROLES);
 
-// The owner's brand palette, applied inside weddings a planner owns (see src/themes.js).
-const OWNER_BRAND_PALETTE = `(SELECT ou.brand_palette
-                              FROM wedding_members om
-                              JOIN users ou ON ou.id = om.user_id
-                              WHERE om.wedding_id = w.id AND om.role = 'owner' AND ou.account_type = 'planner')`;
 const DEFAULT_WEDDING_NAME = 'Our Wedding';
 
 /**
  * Every wedding the user belongs to, owned weddings first, then by join date.
  * @param {string} userId
- * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null, owner_brand_palette: string|null}>>}
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null}>>}
  */
 const findWeddingsForUser = async (userId) => {
     const result = await db.query(
         `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, ${OWNER_BRAND_PALETTE} AS owner_brand_palette
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE wm.user_id = $1
@@ -45,12 +40,12 @@ const findWeddingsForUser = async (userId) => {
  * This is the access check every wedding page relies on.
  * @param {string} weddingId
  * @param {string} userId
- * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null, owner_brand_palette: string|null}|null>}
+ * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null}|null>}
  */
 const findWeddingForMember = async (weddingId, userId) => {
     const result = await db.query(
         `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, ${OWNER_BRAND_PALETTE} AS owner_brand_palette
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE w.id = $1 AND wm.user_id = $2;`,

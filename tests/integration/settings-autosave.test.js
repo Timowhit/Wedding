@@ -107,7 +107,7 @@ describe('settings auto-save', { skip: skipWithoutDb }, () => {
             assert.doesNotMatch(page, /action="\/settings\/members\/[^"]+"[^>]*data-autosave/);
         });
 
-        it('a planner’s business name and brand keep an explicit Save; a role change asks first', async () => {
+        it('a planner’s business name keeps an explicit Save; a role change asks first', async () => {
             const planner = await registeredClient(app.baseUrl, 'Pia', 'pia@example.com');
             await planner.post('/settings/become-planner');
             const page = (await planner.get('/settings')).body;

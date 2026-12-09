@@ -32,13 +32,14 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
         assert.equal(invalid.status, 400);
     });
 
-    it("the planner's brand palette applies inside the planner's wedding only", async () => {
+    it("a planner's company colours change only what the planner sees, never their clients' pages", async () => {
         const planner = await registeredClient(app.baseUrl, 'Pia', 'pia@example.com');
         const client = await registeredClient(app.baseUrl, 'Cal', 'cal@example.com');
         const ids = await app.pool.query(
             `SELECT id, email FROM users WHERE email IN ('pia@example.com', 'cal@example.com');`
         );
         const id = Object.fromEntries(ids.rows.map((row) => [row.email, row.id]));
+        // An old brand palette (no longer offered) is ignored everywhere.
         await app.pool.query(`UPDATE users SET account_type = 'planner', brand_palette = 'navy' WHERE id = $1;`, [
             id['pia@example.com']
         ]);
@@ -52,30 +53,48 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
             wedding.rows[0].id,
             id['cal@example.com']
         ]);
-
         await client.get('/');
         await client.post('/wedding/switch', { wedding_id: wedding.rows[0].id, return_to: '/' });
-        assert.deepEqual(themeOf((await client.get('/')).body), ['navy', 'auto'], 'clients see the brand');
+        assert.deepEqual(themeOf((await client.get('/')).body), ['rose', 'auto'], 'clients keep their own colours');
 
-        await planner.get('/settings');
-        await planner.post('/settings/business', { business_name: 'Pia Events', brand_palette: 'sage' });
-        assert.deepEqual(themeOf((await client.get('/')).body), ['sage', 'auto']);
+        const settings = (await planner.get('/settings')).body;
+        assert.match(settings, /<legend>Company colours<\/legend>/, 'the planner picks company colours');
+        assert.doesNotMatch(settings, /name="brand_palette"/, 'the second colour choice is gone');
+        await planner.post('/settings/appearance', { palette: 'sage', mode: 'dark' });
+        assert.deepEqual(themeOf((await planner.get('/')).body), ['sage', 'dark'], 'in their own wedding');
+        assert.deepEqual(themeOf((await client.get('/')).body), ['rose', 'auto'], 'the client is unchanged');
 
-        const own = await app.pool.query(
-            `SELECT wedding_id FROM wedding_members WHERE user_id = $1 AND role = 'owner';`,
-            [id['cal@example.com']]
+        await client.post('/settings/appearance', { palette: 'navy', mode: 'light' });
+        assert.deepEqual(themeOf((await client.get('/')).body), ['navy', 'light'], "the client's own choice applies");
+        const clientSettings = (await client.get('/settings')).body;
+        assert.doesNotMatch(clientSettings, /Company colours/, 'couples see their usual colour choice');
+
+        // A posted brand palette (an old form) is ignored; the business name still saves.
+        await planner.post('/settings/business', { business_name: 'Pia Events', brand_palette: 'navy' });
+        const saved = await app.pool.query(`SELECT business_name, theme_palette FROM users WHERE id = $1;`, [
+            id['pia@example.com']
+        ]);
+        assert.deepEqual(saved.rows[0], { business_name: 'Pia Events', theme_palette: 'sage' });
+    });
+
+    it("a wedding's own colours style its website only; in the app everyone keeps their own", async () => {
+        const planner = await registeredClient(app.baseUrl, 'Paz', 'paz@example.com');
+        await planner.post('/settings/become-planner');
+        await planner.post('/settings/appearance', { palette: 'navy', mode: 'auto' });
+        await app.pool.query(
+            `UPDATE weddings SET theme_colors = 'a85a73-4f7a59-b8862b-p'
+             WHERE id = (SELECT wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+                         WHERE u.email = 'paz@example.com' AND wm.role = 'owner');`
         );
-        await client.post('/wedding/switch', { wedding_id: own.rows[0].wedding_id, return_to: '/' });
-        assert.deepEqual(themeOf((await client.get('/')).body), ['rose', 'auto'], 'their own wedding is unbranded');
+        const page = (await planner.get('/settings')).body;
+        assert.deepEqual(themeOf(page), ['navy', 'auto'], 'the planner keeps their company colours');
+        assert.doesNotMatch(page, /data-custom-theme/);
     });
 
     it('only planners can save business details', async () => {
         const couple = await registeredClient(app.baseUrl, 'Noa', 'noa@example.com');
         await couple.get('/settings');
-        assert.equal(
-            (await couple.post('/settings/business', { business_name: 'X', brand_palette: 'navy' })).status,
-            404
-        );
+        assert.equal((await couple.post('/settings/business', { business_name: 'X' })).status, 404);
     });
 
     it('offers three palettes plus your own colours, and refuses a retired palette', async () => {
@@ -125,6 +144,35 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
                 theme_colors: 'a85a73-4f7a59-b8862b-p'
             },
             { email: 'ugo@example.com', theme_palette: 'navy', brand_palette: 'rose', theme_colors: null }
+        ]);
+    });
+
+    it("migration 054 keeps a planner's brand palette as their own colours and leaves couples alone", async () => {
+        // Accounts registered by the tests above (registration is rate-limited).
+        await app.pool.query(
+            `UPDATE users SET account_type = 'planner', theme_palette = 'custom', brand_palette = 'sage',
+                              theme_colors = 'a85a73-4f7a59-b8862b-p'
+             WHERE email = 'tia@example.com';`
+        );
+        await app.pool.query(
+            `UPDATE users SET account_type = 'planner', theme_palette = 'navy', brand_palette = NULL
+             WHERE email = 'ugo@example.com';`
+        );
+        await app.pool.query(
+            `UPDATE users SET theme_palette = 'rose', brand_palette = 'navy' WHERE email = 'noa@example.com';`
+        );
+        const sql = await readFile(new URL('../../src/db/migrations/054_company_colours.sql', import.meta.url), 'utf8');
+        await app.pool.query(sql);
+        await app.pool.query(sql); // idempotent
+
+        const rows = await app.pool.query(
+            `SELECT email, theme_palette, theme_colors FROM users
+             WHERE email IN ('tia@example.com', 'ugo@example.com', 'noa@example.com') ORDER BY email;`
+        );
+        assert.deepEqual(rows.rows, [
+            { email: 'noa@example.com', theme_palette: 'rose', theme_colors: null },
+            { email: 'tia@example.com', theme_palette: 'sage', theme_colors: 'a85a73-4f7a59-b8862b-p' },
+            { email: 'ugo@example.com', theme_palette: 'navy', theme_colors: null }
         ]);
     });
 });

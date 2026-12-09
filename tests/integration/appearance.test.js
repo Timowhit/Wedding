@@ -120,8 +120,7 @@ describe('appearance', { skip: skipWithoutDb }, () => {
             assert.deepEqual(JSON.parse(json.body), {
                 palette: 'custom',
                 mode: 'dark',
-                colors: 'a85a73-4f7a59-b8862b-n',
-                applied: true
+                colors: 'a85a73-4f7a59-b8862b-n'
             });
             assert.deepEqual(themeOf((await couple.get('/settings')).body), ['custom', 'dark']);
 

@@ -70,6 +70,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not verified:** Safari and Firefox on real devices; browsers older than the `scripting` media feature (Chrome 120, Firefox 113, Safari 17) keep the notice in the page.
 - **Outcome:** The rest of the owner's list (confetti, music, settings, automations and more) is handled in other threads.
 
+#### REQ-092 (colours part): One colour choice per person; company colours and wedding colours never recolour anyone else's app
+
+- **Source:** the owner in the project chat, 2026-12-09, then two decision cards the same day ("Yes, as read"; "Website only"). **Owner:** Claude. **Final status:** Completed for colours; the rest of REQ-092 (other duplicate settings) stays open in actions.md. **Completed:** 2026-12-09 (PR #107, pending merge).
+- **Objective:** remove the duplicate colour palette choice in Settings, keeping light and dark mode and company colours; company colours set a planner's own palette and do not change the whole wedding; a wedding's own colours style only its public website.
+- **Before:** planners had two colour choices on Settings: their own palette (Appearance) and a brand palette (Your business) that recoloured their clients' pages inside the planner's weddings and the wedding website. The Wedding colours page could also switch a wedding's colours on for everyone in the app.
+- **Implementation:** the brand palette field leaves `src/views/settings/business.ejs` (`validateBusiness` and `updateBusiness` save the business name only); `src/views/settings/appearance.ejs` labels a planner's palette "Company colours" with a hint that clients keep their own (couples see the same choice as before) and loses the "this wedding uses its own colours" note. `resolveTheme({ user })` in `src/themes.js` uses only the person's own choice; new `siteTheme(wedding)` gives the public website the wedding's colours or the default (`controllers/websites.js`). The Wedding colours card now reads "Use these colours on the wedding website" (same routes and column) in all four languages. `owner_brand_palette` is no longer selected in `models/weddings.js` or `models/websites.js`; `brandPalette` leaves the session user; the Appearance JSON reply drops `applied`; `public/js/app.js` always previews live. Migration 054 copies a planner's brand palette into their own palette so what they saw in their weddings does not change (custom colours stay saved). `users.brand_palette` is left unread for one release (CLD-083 drops it). Two landing-page lines promising clients the planner's brand colours were reworded in all four languages.
+- **Verification evidence:** `tests/integration/themes.test.js` (company colours apply to the planner only, clients keep their own, a posted `brand_palette` is ignored, couples see no "Company colours", wedding colours leave the app alone, migration 054 copies and is idempotent), `tests/integration/colors.test.js` (the switch saves the website colours and leaves every member's app unchanged), `tests/integration/website.test.js` (the site wears the wedding's colours), `tests/unit/custom-theme.test.js` and `tests/unit/themes.test.js` (`resolveTheme`, `siteTheme`). `npm run check` and the browser checks: see the pull request.
+- **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
+
 ### Planning tools
 
 #### REQ-091: Delete a task from the wedding dashboard
@@ -914,6 +923,7 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-082** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
 - **REQ-083** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"
 - **REQ-084** (project chat, 2026-12-08): "all non critical changes in settings should auto save instead"
+- **REQ-092** (project chat, 2026-12-09): "Second priority is eliminating duplicate features like the color palette selection in settings (leaving the light and dark mode + company colors to overwrite a planner's personal color palette and not the whole wedding)"
 
 ## 5. Merge references (notes audit, 2026-12-09)
 
