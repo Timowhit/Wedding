@@ -6,16 +6,17 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 
 ## 2. Components and files
 
-| Concern                 | Where                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Pool and helpers        | `src/models/db.js`: default export `{ query }`, `pool`, `withTransaction`, `testConnection`, `PG_ERRORS`      |
-| Models (all SQL)        | `src/models/*.js`, one file per area                                                                          |
-| Migration runner        | `src/db/migrate.js` (`migrate(pool)`), `scripts/migrate.js` (`npm run migrate`)                               |
-| Migrations              | `src/db/migrations/NNN_name.sql`, applied in file-name order, recorded in `schema_migrations`                 |
-| Shipped-migration check | `scripts/check-migrations.js` (`npm run check:migrations`, CI), `tests/unit/migrations.test.js`               |
-| Sessions                | `session` table (migration 007), `connect-pg-simple` in `src/app.js`                                          |
-| Test harness            | `tests/helpers/app.js` (`startTestApp`, `TestClient`), `tests/helpers/test-db.js` (disposable-database guard) |
-| Restore check           | `src/db/restore-check.js`, `scripts/verify-restore.js` (`npm run verify-restore`), read-only                  |
+| Concern                 | Where                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Pool and helpers        | `src/models/db.js`: default export `{ query }`, `pool`, `withTransaction`, `testConnection`, `PG_ERRORS`             |
+| Models (all SQL)        | `src/models/*.js`, one file per area                                                                                 |
+| Migration runner        | `src/db/migrate.js` (`migrate(pool)`), `scripts/migrate.js` (`npm run migrate`)                                      |
+| Migrations              | `src/db/migrations/NNN_name.sql`, applied in file-name order, recorded in `schema_migrations`                        |
+| Shipped-migration check | `scripts/check-migrations.js` (`npm run check:migrations`, CI), `tests/unit/migrations.test.js`                      |
+| Migration number check  | `scripts/check-migration-numbers.js` (`npm run check:migration-numbers`, CI), `tests/unit/migration-numbers.test.js` |
+| Sessions                | `session` table (migration 007), `connect-pg-simple` in `src/app.js`                                                 |
+| Test harness            | `tests/helpers/app.js` (`startTestApp`, `TestClient`), `tests/helpers/test-db.js` (disposable-database guard)        |
+| Restore check           | `src/db/restore-check.js`, `scripts/verify-restore.js` (`npm run verify-restore`), read-only                         |
 
 ## 3. Current implementation and data flow
 
@@ -29,7 +30,7 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 
 ## 4. Rules and invariants
 
-1. Schema changes are a new numbered file (`NNN_snake_case.sql`, next free number, three digits) written to be safe to run more than once (`IF NOT EXISTS`, guarded `DO` blocks). **Never edit, rename or delete a shipped migration** (one on `main`); CI and the Claude Code hook refuse it.
+1. Schema changes are a new numbered file (`NNN_snake_case.sql`, next free number above `main`'s highest and unused by other open pull requests, three digits; `npm run check:migration-numbers` refuses anything else) written to be safe to run more than once (`IF NOT EXISTS`, guarded `DO` blocks). **Never edit, rename or delete a shipped migration** (one on `main`); CI and the Claude Code hook refuse it.
 2. Preserve data: add columns nullable or with defaults, backfill in the migration, and drop only in a later migration once nothing reads the column (for example CLD-039).
 3. Every wedding table has `wedding_id` with `ON DELETE CASCADE` to `weddings`, or `SET NULL` where the record must outlive the wedding (leads). Records kept for billing block deletion in `deleteWedding`.
 4. Prefer database guarantees (foreign keys, `UNIQUE`, `CHECK`, composite keys) over application checks for integrity; the app may check first for a friendly message, but the database is the final judge. A link from one wedding row to another (a vendor member, vendor invite or appointment to its vendor, a guest to its hotel block) has a composite foreign key `(link_id, wedding_id)` against a `UNIQUE (id, wedding_id)` key, next to the single-column key that keeps the delete behaviour (migration 048). Follow that pattern for any new same-wedding link. A link table whose rows exist only for the link (`checklist_task_dependencies`, migration 051) puts the composite keys themselves on `ON DELETE CASCADE`.

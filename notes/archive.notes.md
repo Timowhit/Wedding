@@ -818,6 +818,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** the owner, project chat, 2026-12-09, asked "Did the date fields fit on your iPhone after the fix?": "yes". The full check for PR #103 is in the CLD-062 record.
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
+#### CLD-076: Migration number clash check
+
+- **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 3 (owner approved the clash check first, 2026-12-08); widened by the audit action plan of 2026-12-09 (AP-06) with the rule that a new number must be above `main`'s highest. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** stop two parallel branches from shipping migrations with the same number (as PR #98 and PR #99 both shipped 052), and stop a lower number merged late from being applied out of order.
+- **Implementation:** `scripts/check-migration-numbers.js` (`npm run check:migration-numbers`, part of `npm run check`, a CI step with a read-only `pull-requests: read` token). It lists the migrations the branch adds and fails when a number is already on the base branch, is lower than the base branch's highest, or is added by another open pull request against the same base, naming both pull requests. Without a token or pull request number (locally), or when the GitHub API cannot be read, it prints a notice and checks only the base branch. Recorded in `docs/architecture/quality-gates.md` and `database-and-migrations.md`.
+- **Verification evidence:** `tests/unit/migration-numbers.test.js` (parsing, clash on the base branch, lower than the highest, clash with an open pull request naming both, several problems, empty base). Run by hand: two untracked files numbered 053 and 057 failed with the files on `main` named; the open pull request reader, run against the live API, found migration 058 in PR #123; a refused token printed the notice and passed. `npm run check` results are in the pull request.
+- **Not verified:** a real clash between two open pull requests in CI (it needs two such pull requests).
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones

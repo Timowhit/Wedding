@@ -29,7 +29,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:migrations": "node scripts/check-migrations.js",
-    "check": "npm run lint && npm run format:check && npm run check:migrations && npm test",
+    "check:migration-numbers": "node scripts/check-migration-numbers.js",
+    "check": "npm run lint && npm run format:check && npm run check:migrations && npm run check:migration-numbers && npm test",
     "build:themes": "node scripts/build-themes.js"
   },
   "dependencies": {
