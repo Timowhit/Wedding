@@ -24,6 +24,7 @@ import { appUrl as requestAppUrl } from './utils/app-url.js';
 import { findTaskBadge } from './models/checklist.js';
 import { takeFlash } from './utils/flash.js';
 import { emphasize, fieldState } from './utils/view-helpers.js';
+import { isValidTimeZone } from './utils/today.js';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, translate } from './i18n/index.js';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // a login lasts 8 hours of inactivity
@@ -160,6 +161,8 @@ const createApp = (env = process.env) => {
             });
         // Offline copies of pages show when they were saved (see public/sw.js).
         res.locals.renderedAt = new Date().toISOString();
+        // ...and say that time in the zone the server writes every other time in (CLD-047).
+        res.locals.timeZone = isValidTimeZone(process.env.APP_TIME_ZONE) ? process.env.APP_TIME_ZONE : 'UTC';
         // Link previews need absolute addresses (APP_URL in production); the path only, never a query or token.
         res.locals.siteUrl = requestAppUrl(req);
         res.locals.pageUrl = `${res.locals.siteUrl}${req.path}`;
