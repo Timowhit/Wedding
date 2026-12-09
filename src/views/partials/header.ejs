@@ -43,7 +43,8 @@
 %>
 <header class="<%= headerClass %>">
     <div class="site-header__bar">
-        <a class="brand" href="/"><%- include('logo') %><span class="brand__name">Forever <em>Planner</em></span></a>
+        <%# The name is hidden on phones and in the minimized side header, where only the logo shows. %>
+        <a class="brand" href="/" aria-label="Forever Planner"><%- include('logo') %><span class="brand__name">Forever <em>Planner</em></span></a>
         <% if (hasNav) { %>
             <%# A form, so it works with no script (saved, then back to this page); app.js toggles the
                 menu in place and saves the choice in the background. %>

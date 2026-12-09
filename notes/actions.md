@@ -124,6 +124,8 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.8 UX/UI audit defects (2026-12-08)
 
+- [ ] **CLD-064** — Show a visible focus outline on the wedding switcher's options. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-010; `.wedding-menu__option:focus-visible` in `main.css`
+
 - [ ] **CLD-063** — Give the home link an accessible name when only the logo shows. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-009; `.brand` in `partials/header.ejs`, `.brand__name` rules in `main.css`
 - [ ] **CLD-065** — Raise the contrast of days outside the month in the dark calendar. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-011; `.month-grid__day--outside` in `main.css`
 - [ ] **CLD-066** — Stop the task progress ring from covering page titles on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-012; `.task-badge-dock` in `main.css`
