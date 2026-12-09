@@ -98,6 +98,32 @@ describe('date picker helpers (public/js/date-picker.js, CLD-067)', () => {
         assert.equal(picker.toDayHour(11, true), 23);
     });
 
+    it('picks hours, minutes and AM/PM into one time, the same in every language (CLD-047)', () => {
+        const empty = { hour: null, minute: null };
+        // A minute picked first starts at midnight in both clocks: 12:30 AM in English, 00:30 otherwise.
+        assert.deepEqual(picker.pickTime(empty, { minute: 30 }, true), { hour: 0, minute: 30 });
+        assert.deepEqual(picker.pickTime(empty, { minute: 30 }, false), { hour: 0, minute: 30 });
+        // An hour picked first is in the morning, with :00.
+        assert.deepEqual(picker.pickTime(empty, { hour: 7 }, true), { hour: 7, minute: 0 });
+        assert.deepEqual(picker.pickTime(empty, { hour: 19 }, false), { hour: 19, minute: 0 });
+        // "12" is the first twelve-hour choice (value 0): 12 AM, then PM makes it noon.
+        assert.deepEqual(picker.pickTime(empty, { hour: 0 }, true), { hour: 0, minute: 0 });
+        assert.deepEqual(picker.pickTime({ hour: 0, minute: 0 }, { afternoon: true }, true), { hour: 12, minute: 0 });
+        // Changing the hour keeps the period; changing the period keeps the hour.
+        assert.deepEqual(picker.pickTime({ hour: 19, minute: 0 }, { hour: 9 }, true), { hour: 21, minute: 0 });
+        assert.deepEqual(picker.pickTime({ hour: 7, minute: 15 }, { afternoon: true }, true), { hour: 19, minute: 15 });
+        assert.deepEqual(picker.pickTime({ hour: 19, minute: 15 }, { afternoon: false }, true), {
+            hour: 7,
+            minute: 15
+        });
+        assert.deepEqual(picker.pickTime({ hour: 12, minute: 0 }, { afternoon: false }, true), { hour: 0, minute: 0 });
+        // AM or PM picked first: 12 AM (midnight) or 12 PM (noon).
+        assert.deepEqual(picker.pickTime(empty, { afternoon: false }, true), { hour: 0, minute: 0 });
+        assert.deepEqual(picker.pickTime(empty, { afternoon: true }, true), { hour: 12, minute: 0 });
+        // A minute keeps the hour already chosen.
+        assert.deepEqual(picker.pickTime({ hour: 21, minute: 0 }, { minute: 45 }, true), { hour: 21, minute: 45 });
+    });
+
     it('offers every fifth minute and keeps a saved minute between them', () => {
         const every5 = picker.minuteChoices(null, null);
         assert.equal(every5.length, 12);

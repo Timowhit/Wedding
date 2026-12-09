@@ -146,6 +146,101 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
         for (const { title } of entries) await couple.post(`/schedule/${await itemId(title)}/delete`);
     });
 
+    // CLD-047: the clock's edges. Midnight is 12 AM (00:00), noon is 12 PM (12:00), a minute
+    // before midnight stays on the same day, and an item ending at midnight ends the next day.
+    it('shows midnight, noon and the last minute of the day as entered, in every language and view', async () => {
+        const entries = [
+            {
+                starts_at: '00:00',
+                ends_at: '00:30',
+                title: 'Midnight snack',
+                en: /^12:00\s?AM–12:30\s?AM$/,
+                other: /^0?0:00–0?0:30$/
+            },
+            {
+                starts_at: '12:00',
+                ends_at: '12:45',
+                title: 'Noon toast',
+                en: /^12:00\s?PM–12:45\s?PM$/,
+                other: /^12:00–12:45$/
+            },
+            { starts_at: '23:59', ends_at: '', title: 'Last call', en: /^11:59\s?PM$/, other: /^23:59$/ },
+            {
+                starts_at: '21:00',
+                ends_at: '00:00',
+                title: 'Dance floor',
+                en: /^9:00\s?PM–12:00\s?AM \(next day\)$/,
+                other: /^21:00–0?0:00 \(/
+            }
+        ];
+        await couple.get('/schedule');
+        for (const { title, starts_at: startsAt, ends_at: endsAt } of entries) {
+            const added = await couple.post('/schedule', { starts_at: startsAt, ends_at: endsAt, title });
+            assert.equal(added.location, '/schedule', title);
+        }
+        const timeOf = (html, title) => {
+            const list = html.indexOf('data-dayof-list');
+            const page = list >= 0 ? html.slice(list) : html;
+            const end = page.indexOf(title);
+            const start = page.lastIndexOf('time">', end);
+            return page
+                .slice(start + 'time">'.length, end)
+                .replace(/<[^>]*>/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        };
+        try {
+            for (const language of ['en', 'es', 'fr', 'pt']) {
+                await couple.post('/language', { language, return_to: '/schedule' });
+                for (const path of ['/schedule', '/schedule?print=1', '/schedule/day']) {
+                    const page = (await couple.get(path)).body;
+                    for (const entry of entries) {
+                        const shown = timeOf(page, entry.title);
+                        assert.match(
+                            shown,
+                            language === 'en' ? entry.en : entry.other,
+                            `${entry.title} on ${path} in ${language}`
+                        );
+                    }
+                }
+            }
+        } finally {
+            await couple.post('/language', { language: 'en', return_to: '/schedule' });
+        }
+        // Midnight comes first in the day's order, the last minute last.
+        const page = (await couple.get('/schedule')).body;
+        assert.ok(page.indexOf('Midnight snack') < page.indexOf('Noon toast'));
+        assert.ok(page.indexOf('Noon toast') < page.indexOf('Dance floor'));
+        assert.ok(page.indexOf('Dance floor') < page.indexOf('Last call'));
+        for (const { title } of entries) await couple.post(`/schedule/${await itemId(title)}/delete`);
+    });
+
+    it('editing an overnight item shows and keeps its times, still ending the next day (CLD-047)', async () => {
+        await couple.get('/schedule');
+        await couple.post('/schedule', { starts_at: '22:30', ends_at: '01:15', title: 'After party' });
+        const id = await itemId('After party');
+        const form = (await couple.get(`/schedule/${id}/edit`)).body;
+        assert.match(form, /id="starts_at"[^>]*value="22:30"/);
+        assert.match(form, /id="ends_at"[^>]*value="01:15"/);
+        // Saving it unchanged, then moving only the title, keeps both times.
+        const saved = await couple.post(`/schedule/${id}/edit`, {
+            starts_at: '22:30',
+            ends_at: '01:15',
+            title: 'After party (barn)'
+        });
+        assert.equal(saved.location, '/schedule');
+        const row = (
+            await app.pool.query(
+                `SELECT to_char(starts_at, 'HH24:MI') AS s, to_char(ends_at, 'HH24:MI') AS e FROM schedule_items WHERE id = $1;`,
+                [id]
+            )
+        ).rows[0];
+        assert.deepEqual(row, { s: '22:30', e: '01:15' });
+        const day = (await couple.get('/schedule/day')).body;
+        assert.match(day, /10:30\s?PM–1:15\s?AM \(next day\)/);
+        await couple.post(`/schedule/${id}/delete`);
+    });
+
     it('rejects bad times and vendors from another wedding', async () => {
         await couple.get('/schedule');
         assert.equal((await couple.post('/schedule', { starts_at: '25:00', title: 'Late' })).status, 400);

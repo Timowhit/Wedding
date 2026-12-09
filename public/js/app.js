@@ -746,12 +746,14 @@
         body.hasAttribute('data-saved-copy') ||
         (!Number.isNaN(renderedAt.getTime()) && Date.now() - renderedAt.getTime() > SAVED_COPY_AGE_MS);
 
-    const formatSavedTime = (date) => {
-        const time = { hour: '2-digit', minute: '2-digit' };
-        return date.toDateString() === new Date().toDateString()
-            ? date.toLocaleTimeString([], time)
-            : date.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', ...time });
-    };
+    // In the page language and the wedding's time zone, so it reads like the schedule beside it.
+    const formatSavedTime = (date) =>
+        window.FPTickQueue && window.FPTickQueue.savedTimeText
+            ? window.FPTickQueue.savedTimeText(date, new Date(), {
+                  lang: document.documentElement.lang,
+                  timeZone: body.getAttribute('data-time-zone') || undefined
+              })
+            : date.toLocaleString();
 
     const banner = document.querySelector('[data-offline-banner]');
     const showBanner = () => {
