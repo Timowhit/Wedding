@@ -151,4 +151,17 @@ describe('date picker helpers (public/js/date-picker.js, CLD-067)', () => {
         assert.equal(picker.localToday(new Date(2026, 11, 31, 23, 30)), '2026-12-31');
         assert.equal(picker.localToday(new Date(2027, 0, 1, 0, 5)), '2027-01-01');
     });
+
+    it('a tap on the phone sheet’s backdrop closes the picker on its own click, not before it (CLD-083)', () => {
+        // Closed at pointerdown, the backdrop vanished before the tap's click, which then reached
+        // the field beneath: iPhone opened its own picker over the value just chosen.
+        assert.equal(picker.dismissOn({ inPanel: false, onToggle: false, onBackdrop: true }), 'click');
+        assert.equal(
+            picker.dismissOn({ inPanel: false, onToggle: false, onBackdrop: false }),
+            'pointerdown',
+            'without a backdrop, a press elsewhere closes it at once and goes on to what was pressed'
+        );
+        assert.equal(picker.dismissOn({ inPanel: true, onToggle: false, onBackdrop: false }), '');
+        assert.equal(picker.dismissOn({ inPanel: false, onToggle: true, onBackdrop: false }), '');
+    });
 });

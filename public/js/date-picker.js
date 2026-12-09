@@ -312,6 +312,21 @@
         return pad(date.getFullYear(), 4) + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
     };
 
+    /**
+     * When a press outside the open picker closes it. On a phone the sheet's dimmed backdrop
+     * covers the page. Closed at pointerdown, the backdrop was gone before the tap's click, which
+     * then landed on what lay beneath: often the field itself, now editable again, so iPhone
+     * opened its own picker over ours (CLD-083). The backdrop therefore closes on its own click.
+     * Without a backdrop (larger screens) a press elsewhere closes the picker at once and goes on
+     * to what was pressed.
+     * @param {{ inPanel: boolean, onToggle: boolean, onBackdrop: boolean }} where - what was pressed
+     * @returns {string} 'pointerdown', 'click' (the backdrop's own) or '' (the press stays inside)
+     */
+    const dismissOn = function (where) {
+        if (where.inPanel || where.onToggle) return '';
+        return where.onBackdrop ? 'click' : 'pointerdown';
+    };
+
     window.FPDatePicker = {
         parseDate: parseDate,
         addDays: addDays,
@@ -331,7 +346,8 @@
         weekdayNames: weekdayNames,
         dayLabel: dayLabel,
         periodNames: periodNames,
-        localToday: localToday
+        localToday: localToday,
+        dismissOn: dismissOn
     };
 
     if (typeof document === 'undefined' || !document.body) return;
@@ -463,8 +479,12 @@
     const onOutside = function (event) {
         if (!current) return;
         const target = event.target;
-        if (current.panel.contains(target) || current.toggle.contains(target)) return;
-        close(false);
+        const where = {
+            inPanel: current.panel.contains(target),
+            onToggle: current.toggle.contains(target),
+            onBackdrop: target === current.backdrop
+        };
+        if (dismissOn(where) === 'pointerdown') close(false);
     };
 
     const onPanelKey = function (event) {
@@ -780,6 +800,9 @@
         panel.setAttribute('aria-label', fill(kind === 'date' ? text.chooseDate : text.chooseTime, fieldName(input)));
         const backdrop = element('div', 'picker-backdrop');
         backdrop.setAttribute('aria-hidden', 'true');
+        backdrop.addEventListener('click', function () {
+            close(true);
+        });
         const start = kind === 'date' ? datePanel(input, panel) : timePanel(input, panel);
         current = { input: input, toggle: toggle, panel: panel, backdrop: backdrop, returnTo: returnTo };
         document.body.append(backdrop, panel);
