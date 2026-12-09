@@ -84,6 +84,17 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         );
     });
 
+    it('marks the shortcut controls keyboard-only, so touch screens hide them but still post them', async () => {
+        const page = (await couple.get('/settings/navigation')).body;
+        assert.match(page, /<th scope="col" class="keyboard-only">Shortcut<\/th>/);
+        assert.match(page, /<td class="keyboard-only">\s*<label class="visually-hidden" for="nav-key-checklist">/);
+        assert.match(
+            page,
+            /<div class="nav-settings__remove keyboard-only">\s*<input type="hidden" name="shortcuts_on_form"/
+        );
+        assert.match(page, /<p class="field-hint keyboard-only" id="nav-shortcut-hint">/);
+    });
+
     it('saved choices change the menu on every page', async () => {
         const saved = await couple.post('/settings/navigation', {
             ...defaultForm(),
