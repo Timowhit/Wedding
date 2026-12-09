@@ -153,7 +153,11 @@ const createApp = (env = process.env) => {
         res.locals.mainNav = () =>
             buildNav({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals), currentPath: req.path });
         res.locals.navShortcuts = () =>
-            navShortcuts({ prefs: res.locals.user?.navPrefs, context: navContext(res.locals) });
+            navShortcuts({
+                prefs: res.locals.user?.navPrefs,
+                context: navContext(res.locals),
+                groupName: (group) => group.label ?? res.locals.t(group.key)
+            });
         // Offline copies of pages show when they were saved (see public/sw.js).
         res.locals.renderedAt = new Date().toISOString();
         // Link previews need absolute addresses (APP_URL in production); the path only, never a query or token.

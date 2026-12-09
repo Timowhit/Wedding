@@ -3,7 +3,7 @@ import { toSessionUser } from '../middleware/auth.js';
 import { addNavIcon, deleteNavIcon, findNavIconImage, findNavIcons } from '../models/nav-icons.js';
 import { findUserById, updateNavPrefs, updateSidebar } from '../models/users.js';
 import { setFlash } from '../utils/flash.js';
-import { navContext, navFormRows, navItemsFor } from '../utils/nav.js';
+import { defaultShortcuts, navContext, navFormRows, navItemsFor } from '../utils/nav.js';
 import { NAV_ICONS, NAV_ICON_NAMES } from '../utils/nav-icons.js';
 import { isLocalPath } from '../utils/session.js';
 import { isUuid, readText } from '../validators/common.js';
@@ -50,9 +50,13 @@ const renderNavigation = async (
     res,
     { status = 200, values = null, errors = [], newGroup = null, iconErrors = [] } = {}
 ) => {
-    const form = navFormRows({ prefs: req.session.user.navPrefs, context: navContext(res.locals) });
+    const prefs = req.session.user.navPrefs;
+    const context = navContext(res.locals);
+    const form = navFormRows({ prefs, context });
     const uploads = await findNavIcons(req.session.user.id);
     res.status(status).render('settings-navigation', {
+        // Shown in each empty shortcut field, so people see the keys a page already answers to.
+        defaultKeys: defaultShortcuts({ prefs, context, groupName: (group) => group.label ?? req.t(group.key) }),
         title: req.t('navSettings.title'),
         groups: form.groups,
         values: values ?? form.values,

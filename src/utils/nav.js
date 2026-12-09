@@ -115,7 +115,7 @@ const navFormRows = ({ prefs, context }) => {
     const arranged = buildNav({ prefs: { ...p, hidden: [], pinned: [] }, context, currentPath: '' });
     const members = new Map(order.map((id) => [id, []]));
     for (const group of arranged) members.get(group.id)?.push(...group.items.map((item) => item.id));
-    const values = { items: {}, groups: {} };
+    const values = { shortcuts: !p.shortcutsOff, items: {}, groups: {} };
     order.forEach((groupId, groupIndex) => {
         values.groups[groupId] = {
             label: p.groupLabels[groupId] ?? '',
@@ -153,20 +153,61 @@ const navFormRows = ({ prefs, context }) => {
     };
 };
 
-/**
- * The person's menu shortcuts: the address of each page they gave a key, by that key. A page
- * hidden from the menu keeps its shortcut (Settings > Menu offers one for every page); pages the
- * person cannot open are left out, whatever the stored choices say.
- * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0]}} options
- * @returns {Object<string, string>}
- */
-const navShortcuts = ({ prefs, context }) => {
-    const { keys } = normaliseNavPrefs(prefs);
-    return Object.fromEntries(
-        navItemsFor(context)
-            .filter((item) => keys[item.id])
-            .map((item) => [keys[item.id], item.href])
-    );
+// A default shortcut is one letter then one digit, so a group's first nine pages get one.
+const MAX_DEFAULT_SHORTCUTS = 9;
+
+/** The first letter or digit of `name` (accents dropped) that no earlier group took, or null. */
+const groupLetter = (name, used) => {
+    const plain = String(name ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    return [...plain].find((character) => /^[a-z0-9]$/.test(character) && !used.has(character)) ?? null;
 };
 
-export { buildNav, navContext, navFormRows, navItemsFor, navShortcuts };
+/**
+ * Every page's default shortcut: the first letter of its group's name as the person sees it
+ * (their language, or the name they gave it), then its place in that group, such as "p1". A group
+ * whose first letter an earlier group took uses the next letter of its name ("Planner" after
+ * "Planning" is "l"). Places count the pages as arranged on Settings > Menu, hidden ones included,
+ * and pinning a page does not move it, so its shortcut stays put.
+ * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0], groupName: (group: {id: string, key: string|null, label: string|null}) => string}} options
+ * @returns {Object<string, string>} Shortcut by page id.
+ */
+const defaultShortcuts = ({ prefs, context, groupName }) => {
+    const p = normaliseNavPrefs(prefs);
+    const arranged = buildNav({ prefs: { ...p, hidden: [], pinned: [] }, context, currentPath: '' });
+    const used = new Set();
+    const defaults = {};
+    for (const group of arranged) {
+        const letter = groupLetter(groupName(group), used);
+        if (letter === null) continue;
+        used.add(letter);
+        group.items.slice(0, MAX_DEFAULT_SHORTCUTS).forEach((item, index) => {
+            defaults[item.id] = `${letter}${index + 1}`;
+        });
+    }
+    return defaults;
+};
+
+/**
+ * The person's menu shortcuts: the address of each page by its two keys. A page's own shortcut
+ * (Settings > Menu) wins over its default, and over another page's default that uses the same
+ * keys. A page hidden from the menu keeps its shortcut; pages the person cannot open are left out,
+ * whatever the stored choices say. None at all once the person turned shortcuts off.
+ * @param {{prefs: unknown, context: Parameters<typeof navItemsFor>[0], groupName: (group: {id: string, key: string|null, label: string|null}) => string}} options
+ * @returns {Object<string, string>}
+ */
+const navShortcuts = ({ prefs, context, groupName }) => {
+    const p = normaliseNavPrefs(prefs);
+    if (p.shortcutsOff) return {};
+    const items = navItemsFor(context);
+    const own = Object.fromEntries(items.filter((item) => p.keys[item.id]).map((item) => [p.keys[item.id], item.href]));
+    const defaults = defaultShortcuts({ prefs: p, context, groupName });
+    const fromDefaults = items
+        .filter((item) => !p.keys[item.id] && defaults[item.id] && !own[defaults[item.id]])
+        .map((item) => [defaults[item.id], item.href]);
+    return { ...Object.fromEntries(fromDefaults), ...own };
+};
+
+export { buildNav, defaultShortcuts, navContext, navFormRows, navItemsFor, navShortcuts };
