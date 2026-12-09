@@ -16,6 +16,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-066: The task progress ring no longer covers page titles on phones
+
+- **Source:** QA-012 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on narrow screens a page title never runs under the task progress badge at the top right.
+- **Implementation:** under 52rem, when the badge is on the page (`.page-top:has(.task-badge-dock)`), the page title (`.page-header h1`) gets 3rem of padding on both sides in `public/css/main.css`, so a centred title stays centred and a long one wraps instead. The badge, its position and the subtitle are unchanged.
+- **Verification evidence:** `tests/unit/task-badge-space.test.js`; Chromium at 390 px (iPhone 13 emulation), 14 signed-in pages: the dashboard title overlapped the badge before ("Our wedding dashboard" ran to 344 px under the badge at 330 px), none overlap after; "Our wedding dashboard" now takes two lines on a phone.
+- **Not verified:** Safari (`:has()` needs Safari 15.4 or later; older browsers keep the previous look).
+
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
@@ -771,6 +779,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-012: The task progress ring overlaps page titles on phones
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-066).
+- **Verification evidence:** see the CLD-066 record above.
 
 #### QA-002: Budget terminology should be consistent
 

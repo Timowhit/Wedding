@@ -3347,6 +3347,14 @@ input[type='color'] {
     z-index: 15;
 }
 
+/* On narrow screens a long page title reached under the badge (QA-012): keep both sides of the
+   title clear of it, so a centred title stays centred. */
+@media (max-width: 52rem) {
+    .page-top:has(.task-badge-dock) ~ main .page-header h1 {
+        padding-inline: 3rem;
+    }
+}
+
 .task-badge {
     position: relative;
 }

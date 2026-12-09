@@ -63,13 +63,6 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 - **Smallest fix:** drop the opacity and use `--text-muted` alone, or mark those numbers decorative if they carry no information.
 - **Implementation task:** CLD-065.
 
-### QA-012: The task progress ring overlaps page titles on phones
-
-- **Classification:** Defect, confirmed on screen. **Suggested priority:** P3. **Status:** Not Started.
-- **Affected:** `.task-badge-dock` (absolutely placed, `public/css/main.css` line 2973) sits over the right end of each page heading at 390 px, for example "dashboard" on the dashboard.
-- **Smallest fix:** reserve space for it on narrow screens (padding on the page header) or move it into the header bar.
-- **Implementation task:** CLD-066.
-
 ## 2. Accepted improvements
 
 Accepted because the advisor's P0 or P1 priority list names them and the owner followed that list.
