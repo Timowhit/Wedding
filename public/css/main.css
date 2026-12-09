@@ -1082,6 +1082,24 @@ textarea {
    The native fields stay the form fields; the script wraps each in .picker, adds a calendar or
    clock button and opens .picker-panel, drawn with the theme's tokens. Without the script the
    browser's own picker shows, in the colour scheme of the chosen light or dark mode. */
+/* Safari on iPhone (every browser there uses WebKit) draws date and time fields with its own
+   appearance, which ignores width: 100% and adds the padding on top: the field and its calendar
+   button ran past the card's edge (CLD-080). Without that appearance the field sizes like any
+   other input, and a tap still opens the phone's own picker. WebKit also centres the value. */
+input[type='date'],
+input[type='time'] {
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+input[type='date']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value {
+    min-height: 1.5em; /* keeps an empty field from collapsing in WebKit */
+    text-align: start;
+}
+
 html[data-mode='light'] input[type='date'],
 html[data-mode='light'] input[type='time'] {
     color-scheme: light;
@@ -3813,6 +3831,14 @@ input[type='color'] {
 
 .file-card {
     align-items: start;
+}
+
+/* A file field sizes to its button and file name, so on a phone it ran wider than the card
+   (QA-008, CLD-062). The rule is not scoped to .upload-form: the menu icon upload needs it too. */
+input[type='file'] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .upload-form input[type='file'] {

@@ -710,6 +710,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Browser check (Chromium):** planner picks the template on the ask form; the client (iPhone 13) approves; both tasks appear dated 2031-02-14 and 2031-05-15; the planner's card says the tasks were added; the client never sees the template; the field works without JavaScript; no overflow at phone width and no console errors. **Not verified:** 200% zoom and dark theme.
 - **Not included:** tasks already on the checklist (same text) are skipped, not duplicated, and are not counted in the email.
 
+#### CLD-062: The file upload field stays inside its card on phones
+
+- **Source:** `actions.md`, from the UX/UI audit of 2026-12-08 (QA-008); fixed with CLD-080 after the owner asked, on 2026-12-09, for more problems like the overflowing date fields to be found while fixing them. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (branch `claude/project-thread-omhpom`, pull request pending merge).
+- **Objective:** no file field makes a page scroll sideways at phone width.
+- **Implementation:** `public/css/main.css`: `input[type='file']` gets `width: 100%`, `max-width: 100%` and `min-width: 0` for every file field, not only `.upload-form`, because the menu icon upload on Settings > Menu overflowed the same way (24 px at 390 px), which the audit had not listed.
+- **Verification evidence:** new `tests/unit/field-widths.test.js` (fails on the old stylesheet); `npm run check` (see the PR). Chromium at 390 px with touch, all four languages: before, `/files` was 42 px and `/settings/navigation` 24 px wider than the screen; after, no signed-in page (couple and planner, 46 pages) has anything past the screen's edge apart from QA-022.
+- **Not verified:** Safari and real phones.
+
 ## 2. Resolved tester findings
 
 #### QA-002: Budget terminology should be consistent
@@ -739,6 +747,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** UX/UI audit by Claude, 2026-12-08 (commit `f5927e0`), reproduced in Chromium. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-08.
 - **What happened:** once every guest had an RSVP link, the RSVP links panel started folded and the guest list, left inside it by an unclosed `<details>`, was hidden; the import form sat inside the unclosed close-date form, so both posted to `/guests/rsvp-settings` with two CSRF fields and got 403 "Form expired". Route tests post directly, so none caught it.
 - **Verification evidence:** see the CLD-061 record above.
+
+#### QA-008: The file upload field made the page scroll sideways on phones
+
+- **Source:** UX/UI audit by Claude, 2026-12-08 (commit `f5927e0`), reproduced in Chromium. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-062).
+- **Verification evidence:** see the CLD-062 record above.
 
 ## 3. Cancelled, superseded and retired
 
