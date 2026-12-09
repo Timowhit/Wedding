@@ -129,12 +129,18 @@ Scale the assessment to the change: a small isolated fix needs a short note, not
 
 ## Reusable workflows
 
-Use the existing skills when they fit the task; do not load every skill by default:
+Use a skill only when its trigger matches; do not load skills speculatively or stack overlapping workflows:
 
-- `/feature-development`
-- `/security-audit`
-- `/qa-regression`
-- `/tester-triage`
+- `/context-efficiency` — multi-step work; avoid duplicate reads, noisy output and redundant calls.
+- `/delegate-reading` — genuinely broad, read-heavy repository investigations.
+- `/session-token-hygiene` — explicit session/context/usage questions and handoffs.
+- `/mcp-output-token-discipline` — MCP configuration or noisy tool-output questions.
+- `/feature-development` — end-to-end feature implementation.
+- `/security-audit` — security review.
+- `/qa-regression` — test/verification work.
+- `/tester-triage` — tester/customer feedback.
+
+Do not invoke multiple workflow skills for the same task unless their scopes are distinct. The task workflow owns execution; efficiency skills provide only the relevant operating tactics.
 
 ## Completion standard
 
