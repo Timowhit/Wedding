@@ -300,6 +300,10 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /agency/invites/:id/delete',
             'POST /agency/members/:userId/delete',
             'POST /agency/leave',
+            // Company cost codes: only its administrator writes them (tests/integration/time.test.js).
+            'POST /agency/codes',
+            'POST /agency/codes/:id/edit',
+            'POST /agency/codes/:id/delete',
             // The planner's own rules; runs are shown only for weddings they own or edit, never one
             // where they are a vendor, and rules never run in such a wedding.
             'GET /automations',
@@ -354,7 +358,10 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /templates/:id/rename',
             'POST /time',
             'POST /time/:id/delete',
-            'POST /time/rates'
+            'POST /time/rates',
+            'POST /time/codes',
+            'POST /time/codes/:id/edit',
+            'POST /time/codes/:id/delete'
         ];
         const optional = routes
             .filter((r) => r.layer.route.stack.some((s) => s.name === 'loadOptionalWedding'))

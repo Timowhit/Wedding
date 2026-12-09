@@ -16,7 +16,7 @@ Where every money figure in the app comes from: vendor contracts and payments, t
 | "What if" budget                  | `src/validators/what-if.js` (`validateWhatIf`), `whatIfTotals` in `src/models/payments.js`, `src/controllers/what-if.js`                                                                                                                        |
 | Display                           | `src/utils/format.js` (currency through `Intl.NumberFormat`, USD for every language)                                                                                                                                                            |
 | Today                             | `src/utils/today.js` `todayIso()` in `APP_TIME_ZONE`                                                                                                                                                                                            |
-| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                                                                 |
+| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql`, `032_time_entries.sql`, `056_cost_codes.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                   |
 
 ## 3. Current implementation and data flow
 
@@ -46,6 +46,14 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 - An invoice with payments is voided, never deleted; a void one only takes refunds. Payment and refund changes lock the invoice row (`FOR UPDATE`); line and installment limits do not yet (CLD-036).
 - Service packages are a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.
 - `/activity` hides `invoices.*` entries from people who cannot see invoices.
+
+### Time and cost codes
+
+`/time` is each planner's own hours (`models/time.js`). Amounts to bill come from `findTimeTotals`, in SQL `NUMERIC`, rounded to the cent per wedding:
+
+- An entry logged with a cost code (REQ-095) is priced at the rate **copied onto the entry** when it was logged (`time_entries.cost_code_name`, `time_entries.rate`; `createTimeEntry` reads the code in the same statement). Editing or deleting the code never changes past entries or totals.
+- An entry without a code is priced at the planner's hourly rate for that wedding (`time_rates`), as before; changing a code never touches it. Minutes with neither are left out of the amount and shown as "without a rate".
+- Cost codes (`models/cost-codes.js`) are personal (`user_id`) or a company's (`agency_id`, written only by its administrator); a person picks from their own and their current company's. Leaving the company removes its codes from the picker, not from past entries.
 
 ### Business view
 
