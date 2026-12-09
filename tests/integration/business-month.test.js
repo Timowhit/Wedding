@@ -211,6 +211,19 @@ describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, ()
         assert.match(drill, /Not enough to go on yet/, 'Quinn has no history of their own');
     });
 
+    it('time priced by a cost code counts in the value; time with no price is named', async () => {
+        const ada = (await one(`SELECT id FROM weddings WHERE name = 'Ada and Ben';`)).id;
+        await q(
+            `INSERT INTO time_entries (wedding_id, user_id, worked_on, minutes, cost_code_name, rate)
+             VALUES ($1, $2, $3, 60, 'Design', 50);`,
+            [ada, quinnId, `${thisMonth}-01`]
+        );
+        const drill = drillOf((await quinn.get(`/business?month=${thisMonth}`)).body);
+        assert.match(drill, /You logged 6h 00m of your/);
+        assert.match(drill, /Your hours at your rates \$50\.00/);
+        assert.match(drill, /5h 00m of this time has no hourly rate/);
+    });
+
     it('an agency administrator sees none of a member planner’s detail (decision D2)', async () => {
         const ann = await registerPlanner(app.baseUrl, 'Ann', 'ann@example.com');
         const annId = await idOf('ann@example.com');

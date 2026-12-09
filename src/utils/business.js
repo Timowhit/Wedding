@@ -183,14 +183,15 @@ const readDrillMonth = (value, thisMonth, months) => {
  * A month's logged hours against the hours the planner can work, and what the hours brought in.
  * Money is added in whole cents: the value of the hours at the planner's rates (findTimeTotals
  * rounds each wedding's amount to the cent) and what was collected per hour logged.
- * @param {{minutes: number, monthlyHours: number, collected: number, totals: Array<{wedding_id: string, wedding_name: string, minutes: number, rate: number|null, amount: number|null}>}} facts
+ * @param {{minutes: number, monthlyHours: number, collected: number, totals: Array<{wedding_id: string, wedding_name: string, minutes: number, amount: number|null, unpriced_minutes: number}>}} facts
  *   collected: the month's collected amount from summarizeRevenue (0 for months it does not cover).
  * @returns {{minutes: number, budgetMinutes: number, usedPct: number, leftMinutes: number, overMinutes: number, value: number, unratedMinutes: number, perHour: number|null, weddings: Array<{id: string, name: string, minutes: number, amount: number|null}>}}
  */
 const hoursAgainstBudget = ({ minutes, monthlyHours, collected, totals }) => {
     const budgetMinutes = monthlyHours * MINUTES_PER_HOUR;
     const valueCents = totals.reduce((sum, row) => sum + (row.amount === null ? 0 : toCents(row.amount)), 0);
-    const unratedMinutes = totals.reduce((sum, row) => sum + (row.rate === null ? row.minutes : 0), 0);
+    // Minutes with neither a cost code rate nor a wedding rate (findTimeTotals prices each entry).
+    const unratedMinutes = totals.reduce((sum, row) => sum + row.unpriced_minutes, 0);
     return {
         minutes,
         budgetMinutes,

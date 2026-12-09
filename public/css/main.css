@@ -4394,6 +4394,53 @@ input[type='file'] {
     }
 }
 
+/* Cost codes on the time page: name, hourly rate, Save and Delete in one row. */
+.cost-codes {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cost-codes__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 8rem auto auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.cost-codes__form {
+    display: contents;
+}
+
+.cost-codes__form input {
+    width: 100%;
+    min-width: 0;
+}
+
+.cost-codes__name {
+    font-weight: 500;
+}
+
+/* Read-only rows: the name, then the rate at the end. */
+.cost-codes__row:not(:has(form)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Phones: the name on its own line, then the rate, Save and Delete. */
+@media (max-width: 40rem) {
+    .cost-codes__row {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .cost-codes__form .cost-codes__name-input {
+        grid-column: 1 / -1;
+    }
+}
+
 .inline-form--start {
     justify-content: flex-start;
 }

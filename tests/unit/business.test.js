@@ -233,9 +233,9 @@ describe('readDrillMonth (business view month drill-down)', () => {
 
 describe('hoursAgainstBudget', () => {
     const totals = [
-        { wedding_id: 'a', wedding_name: 'Ada', minutes: 600, rate: 45.5, amount: 455 },
-        { wedding_id: 'b', wedding_name: 'Ben', minutes: 90, rate: null, amount: null },
-        { wedding_id: 'c', wedding_name: 'Cy', minutes: 20, rate: 0.1, amount: 0.03 }
+        { wedding_id: 'a', wedding_name: 'Ada', minutes: 600, rate: 45.5, amount: 455, unpriced_minutes: 0 },
+        { wedding_id: 'b', wedding_name: 'Ben', minutes: 90, rate: null, amount: null, unpriced_minutes: 90 },
+        { wedding_id: 'c', wedding_name: 'Cy', minutes: 20, rate: null, amount: 0.03, unpriced_minutes: 0 }
     ];
 
     it('compares logged hours with the hours the planner can work, money in whole cents', () => {
