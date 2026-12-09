@@ -735,6 +735,7 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Implementation:** `public/css/main.css`: `input[type='file']` gets `width: 100%`, `max-width: 100%` and `min-width: 0` for every file field, not only `.upload-form`, because the menu icon upload on Settings > Menu overflowed the same way (24 px at 390 px), which the audit had not listed.
 - **Verification evidence:** new `tests/unit/field-widths.test.js` (fails on the old stylesheet); `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16, after merging main (see below). Chromium at 390 px with touch, all four languages: before, `/files` was 42 px and `/settings/navigation` 24 px wider than the screen; after, no signed-in page (couple and planner, 46 pages) has anything past the screen's edge apart from QA-022.
 - **Not verified:** Safari and real phones.
+
 #### REQ-090: Automations: a planner's own "when this happens, add these tasks" rules
 
 - **Source:** the owner's improvement list in the project chat, 2026-12-08 ("create an automation section to make your own workflows"); spec [future/2026-12-09-planner-automations.md](future/2026-12-09-planner-automations.md); the owner chose decision W-A (a) on 2026-12-09: build the first version now, for Professional and Agency. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (PR #101, branch `claude/project-thread-8idxr2`, pull request pending merge).
