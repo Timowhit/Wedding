@@ -39,6 +39,12 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 - User-supplied text is escaped with `escapeHtml`; email HTML may use inline styles (email clients need them; the CSP rule is for app pages).
 - Tests replace the transport with `setEmailTransport` and wait with `settleEmails`. Email `kind` values have no dot, so the translation test does not take them for keys.
 
+### Automations (REQ-090)
+
+- A planner's rules (`/automations`) run from two existing moments: a vendor becoming Booked (`addBookedVendorTasks` in `controllers/vendors.js`, also used by accepting a proposal), after the vendor change and the standard booked-vendor tasks are saved, in a transaction of their own; and a decision approved (`processAnswer` in `controllers/decisions.js`), inside the answer's transaction, after the decision's own template (CLD-073).
+- `runAutomations` (`controllers/automations.js`) skips couples' own weddings and weddings whose day has passed (`todayIso()`). Each rule runs in a savepoint (`runRule` in `models/automations.js`): a `done` row in `automation_runs` is claimed first under a partial unique index, so a rule adds its template's tasks at most once per vendor or decision, also between two requests at once; a failing rule is rolled back alone, recorded as `failed` and logged with ids only, and the change that triggered it still saves. A failed run does not block a later one. Only the person whose own rule failed is told (an error flash); the history is on the Automations page.
+- Automations send no email in this version.
+
 ### Reminder emails (scheduled job)
 
 - `npm run reminders` runs once a day from a scheduler (Render Cron Job, ENG-001): today's digests, then the trial-ending notices (`runTrialNotices`, one per trial). It refuses to run without `SESSION_SECRET` (32+ characters, same as the web service) and an `http(s)` `APP_URL` (`reminderConfigProblems`).

@@ -2690,5 +2690,75 @@ export default {
     'invoices.sendFailed': '{number} n’a pas pu être envoyée. Réessayez dans quelques minutes.',
     'invoices.emailedOne': 'Facture {number} envoyée à 1 client.',
     'invoices.emailed': 'Facture {number} envoyée à {count} clients.',
-    'errors.tooManyInvoiceEmails': 'Trop d’envois de factures. Patientez une heure puis réessayez.'
+    'errors.tooManyInvoiceEmails': 'Trop d’envois de factures. Patientez une heure puis réessayez.',
+    'nav.automations': 'Automatisations',
+    'field.trigger': 'Quand',
+    'field.title_contains': 'Le titre contient',
+    'field.template_id': 'Modèle',
+    'billing.needsAutomations': 'Les automatisations font partie de Professional et Agency.',
+    'billing.compare.row.automations':
+        'Automatisations : vos propres règles qui ajoutent un modèle de tâches quand un prestataire est réservé ou une décision approuvée',
+    'automations.title': 'Automatisations',
+    'automations.heading': 'Vos *automatisations*',
+    'automations.subtitle':
+        'Des règles définies une fois, qui ajoutent des tâches dans chaque mariage client que vous organisez.',
+    'automations.needTemplateHeading': 'Commencez par un modèle de tâches',
+    'automations.needTemplate':
+        'Une automatisation ajoute les tâches d’un de vos modèles de tâches. Enregistrez d’abord une liste de tâches comme modèle, puis revenez ici.',
+    'automations.toTemplates': 'Aller aux modèles',
+    'automations.limit':
+        'Vous avez {count} automatisations, le maximum possible. Supprimez-en une pour en ajouter une autre.',
+    'automations.add': 'Ajouter une automatisation',
+    'automations.howItWorks':
+        'Quand cela se produit dans un de vos mariages clients, les tâches du modèle sont ajoutées à sa liste, datées à partir du jour du mariage. Chaque automatisation s’exécute une fois par prestataire ou décision, et les tâches déjà présentes ne sont pas ajoutées deux fois.',
+    'automations.addSubmit': 'Ajouter l’automatisation',
+    'automations.yours': 'Vos automatisations',
+    'automations.empty': 'Aucune automatisation pour l’instant.',
+    'automations.on': 'Activée',
+    'automations.off': 'Désactivée',
+    'automations.summary.vendor_booked': 'Quand un prestataire est réservé, ajouter « {template} »',
+    'automations.summary.decision_approved': 'Quand une décision est approuvée, ajouter « {template} »',
+    'automations.summaryFiltered.vendor_booked':
+        'Quand un prestataire de la catégorie {filter} est réservé, ajouter « {template} »',
+    'automations.summaryFiltered.decision_approved':
+        'Quand une décision dont le titre contient « {filter} » est approuvée, ajouter « {template} »',
+    'automations.ranOne': 'Exécutée une fois, {tasks} tâches ajoutées au total',
+    'automations.ran': 'Exécutée {count} fois, {tasks} tâches ajoutées au total',
+    'automations.turnOn': 'Activer',
+    'automations.turnOff': 'Désactiver',
+    'automations.turnOnNamed': 'Activer {name}',
+    'automations.turnOffNamed': 'Désactiver {name}',
+    'automations.confirmDelete':
+        'Supprimer l’automatisation « {name} » ? Les tâches déjà ajoutées restent dans les listes.',
+    'automations.history': 'Exécutions récentes',
+    'automations.historyEmpty':
+        'Rien ne s’est encore exécuté. Les exécutions apparaissent ici quand un prestataire est réservé ou une décision approuvée dans un de vos mariages clients.',
+    'automations.failed': 'Échec',
+    'automations.addedOne': '1 tâche ajoutée',
+    'automations.addedTasks': '{count} tâches ajoutées',
+    'automations.back': '← Toutes les automatisations',
+    'automations.edit': 'Modifier l’automatisation',
+    'automations.editHint':
+        'Les changements s’appliquent à partir de maintenant. Un prestataire ou une décision déjà traités ne le sont pas à nouveau.',
+    'automations.name': 'Nom',
+    'automations.namePlaceholder': 'p. ex. Suivi du photographe',
+    'automations.when': 'Quand',
+    'automationTrigger.vendor_booked': 'Un prestataire est réservé',
+    'automationTrigger.decision_approved': 'Une décision est approuvée',
+    'automations.onlyCategory': 'Seulement cette catégorie de prestataire',
+    'automations.anyCategory': 'Toutes les catégories',
+    'automations.onlyCategoryHint': 'Utilisé quand l’automatisation démarre avec un prestataire réservé.',
+    'automations.titleContains': 'Seulement les décisions dont le titre contient',
+    'automations.titleContainsHint':
+        'Utilisé quand l’automatisation démarre avec une décision approuvée. Majuscules et minuscules ne comptent pas.',
+    'automations.then': 'Puis ajouter les tâches de',
+    'automations.pickTemplate': 'Choisir un modèle de tâches',
+    'automations.templateRequired': 'Choisissez le modèle de tâches à ajouter.',
+    'automations.added': 'Automatisation « {name} » ajoutée.',
+    'automations.saved': 'Automatisation « {name} » enregistrée.',
+    'automations.turnedOn': '« {name} » est activée.',
+    'automations.turnedOff': '« {name} » est désactivée. Elle ne s’exécutera plus avant d’être réactivée.',
+    'automations.deleted': 'Automatisation « {name} » supprimée.',
+    'automations.failedAfterSave':
+        '« {name} » a été enregistré, mais une de vos automatisations n’a pas pu ajouter ses tâches. Voir Automatisations pour les détails.'
 };

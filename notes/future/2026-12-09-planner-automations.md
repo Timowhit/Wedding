@@ -1,6 +1,6 @@
 # Automations: a page where planners make their own "when this happens, do that" rules
 
-- **Status:** PROPOSED, first version approved. On 2026-12-09 the owner chose decision W-A (a): build W1 now for Professional and Agency. W1 (sections 2 to 6 and 8) is task REQ-090 in [actions.md](../actions.md); nothing is built yet. W2 to W4 (section 7) stay unapproved, and the rest of REQ-003 stays Deferred.
+- **Status:** W1 approved and built. On 2026-12-09 the owner chose decision W-A (a): build W1 now for Professional and Agency; it was built as REQ-090 (record in [archive.notes.md](../archive.notes.md)). W2 to W4 (section 7) stay PROPOSED and unapproved, and the rest of REQ-003 stays Deferred.
 - **Date:** 2026-12-09, checked against `main` at commit `0836d05` (CLD-073 merged).
 - **Source:** the owner's improvement list in the project chat on 2026-12-08, last item: "create an automation section to make your own workflows", followed by "All is for wedding" (the item is about the wedding app, not about automating this repository, which is [2026-12-08-automation-proposals.md](2026-12-08-automation-proposals.md)).
 - **Method:** read the roadmap audit ([2026-12-08-roadmap-feature-audit.md](2026-12-08-roadmap-feature-audit.md) 4.3, 8.6, D3), the CLD-073 and REQ-077 records in [archive.notes.md](../archive.notes.md), CLD-051 and REQ-003 in [actions.md](../actions.md), `PLAN_FEATURES` in `src/constants.js`, `src/services/notifications.js`, `scripts/send-reminders.js` and the decisions and vendors tables. No code was changed and no tests were run for this write-up.
@@ -40,7 +40,7 @@ Why these two triggers: both moments already exist, run inside a transaction and
 
 ## 3. How it fits with what exists
 
-- **Approval-triggered tasks (CLD-073) stay as they are.** The per-decision choice is the "just this once" option; an automation is the "every time" option. When both apply to one approval, both run in the same transaction; duplicates are avoided because `applyChecklistTemplate` skips texts already on the checklist. The decision page's note ("Tasks of … added on approval") gains a line naming any automation that ran.
+- **Approval-triggered tasks (CLD-073) stay as they are.** The per-decision choice is the "just this once" option; an automation is the "every time" option. When both apply to one approval, both run in the same transaction; duplicates are avoided because `applyChecklistTemplate` skips texts already on the checklist. Automation runs are listed on the Automations page, not on the decision (as built).
 - **Booked-vendor tasks (REQ-077) stay built in for W1.** In W2 the three standard tasks become a default rule each planner can edit or turn off, which closes most of CLD-051 (turn off, change wording and offsets). Doing that in W1 would change existing behaviour for every planner at once, so it waits for the owner's go-ahead on W2.
 - **Once only.** Each run is recorded in `automation_runs` with a unique key on (rule, wedding, subject: the vendor or decision id). Rebooking a vendor or reopening and approving a decision again adds nothing, matching CLD-073's `on_approve_applied_at`.
 - **REQ-003 stays Deferred** for everything else (tasks from selected services, AI timelines, vendor communication automation). W1 lifts only "workflow rules a planner can edit" from roadmap audit 4.3.
@@ -64,10 +64,10 @@ Why these two triggers: both moments already exist, run inside a transaction and
 ## 6. Failure behaviour
 
 - **A broken rule never blocks the planner's or couple's own change.** Unlike CLD-073 (where a failure rolls back the approval, because the planner chose that template for that decision), an automation is a background extra: each rule runs inside a savepoint. If it fails, its savepoint is rolled back, the run is recorded as failed with an error key, the vendor still becomes Booked or the decision approved, and the flash says "Saved. One automation could not run; see Automations." The failure is logged with ids only (no guest or payment data) and reaches CLD-058's alert channel once that exists.
-- **Template deleted:** the rule goes with it (cascade) and the templates page warns first; a template that empties is not an error, the run records 0 tasks.
+- **Template deleted:** the rule goes with it (cascade; as built, the template's delete confirmation does not yet name its rules); a template that empties is not an error, the run records 0 tasks.
 - **No wedding date:** tasks are added undated, as `applyChecklistTemplate` already does (tested in CLD-073).
 - **Wedding over:** no tasks are added after the wedding day, matching REQ-077.
-- **Many rules on one event:** capped (for example 20 enabled rules per planner, a named constant) so one booking cannot add hundreds of tasks; the cap is shown on the page.
+- **Many rules on one event:** capped (20 rules per planner, `AUTOMATION_LIMIT`) so one booking cannot add hundreds of tasks; the cap is shown on the page.
 - **Duplicate or stale submissions:** the unique run key makes a second run a no-op inside the database, not a pre-check.
 - **Offline:** the page is not cached by the service worker; tasks added by a rule appear in the cached day-of view only after its next refresh, as other checklist changes do today.
 
@@ -86,7 +86,7 @@ Not proposed at any stage: AI-generated rules, outside webhooks or Zapier-style 
 - **Effort:** W1 about 4 to 5 days including tests, four languages, docs and a browser check: migration and model (1 day), page and validator (1 to 1.5 days), hooking the two triggers with savepoints (1 day), tests and docs (1 to 1.5 days).
 - **Systems touched** ([feature impact matrix](../../docs/architecture/feature-impact-matrix.md)): authorization (account-owned rule acting on wedding data), schema (two tables), billing and entitlements (new feature flag), notifications and jobs (none in W1), navigation and preferences (new menu page, so a default shortcut per REQ-089), localization (four languages), reports (run history only).
 - **Must stay the same:** CLD-073's per-decision template and its once-only mark; the three booked-vendor tasks; reminder digests; checklist totals and overdue counts.
-- **Main risks:** a rule adding tasks to a wedding the planner no longer manages (covered by the role check at run time); task floods (cap, once-only key); a confusing overlap with CLD-073 (shown on the decision page).
+- **Main risks:** a rule adding tasks to a wedding the planner no longer manages (covered by the role check at run time); task floods (cap, once-only key); a confusing overlap with CLD-073 (both skip tasks already on the checklist).
 
 ## 9. Decision for the owner
 

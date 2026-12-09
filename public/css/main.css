@@ -3769,6 +3769,12 @@ input[type='color'] {
     color: var(--success);
 }
 
+/* An automation run that failed (Automations page). */
+.tag--failed {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
 /* ---------- Files ---------- */
 .photo-grid {
     display: grid;

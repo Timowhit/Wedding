@@ -267,6 +267,7 @@ const setReminderPreferences = async (id, { on, days, frequency, kinds }) => {
 };
 
 export {
+    AGENCY_OF_USER,
     setReminderEmails,
     setReminderPreferences,
     upgradeToPlanner,

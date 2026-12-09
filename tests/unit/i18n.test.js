@@ -43,7 +43,8 @@ import {
     VENDOR_STATUSES,
     PROPOSAL_STATUSES,
     VENDOR_AVAILABILITY,
-    BOOKED_VENDOR_TASKS
+    BOOKED_VENDOR_TASKS,
+    AUTOMATION_TRIGGERS
 } from '../../src/constants.js';
 
 /** A search description's length range: long enough to say something, short enough not to be cut. */
@@ -146,8 +147,16 @@ const dynamicKeys = () => [
         'remind_payments',
         'hold_until',
         'valid_until',
-        'file_id'
+        'file_id',
+        'trigger',
+        'title_contains',
+        'template_id'
     ].map((f) => `field.${f}`),
+    ...AUTOMATION_TRIGGERS.flatMap((k) => [
+        `automationTrigger.${k}`,
+        `automations.summary.${k}`,
+        `automations.summaryFiltered.${k}`
+    ]),
     ...FEATURES.flatMap(({ key }) => ['title', 'body', 'alt'].map((part) => `landing.feature.${key}.${part}`)),
     ...COMING_NEXT.map((item) => `landing.coming.${item}`),
     ...OUTCOMES.flatMap((key) => ['title', 'body'].map((part) => `landing.outcome.${key}.${part}`)),

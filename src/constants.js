@@ -30,7 +30,9 @@ const PLAN_FEATURES = Object.freeze({
     business: Object.freeze(['professional', 'agency']),
     // A planning company with several planner accounts (CLD-018); its planners are covered by
     // the administrator's Agency subscription (planAccess).
-    team: Object.freeze(['agency'])
+    team: Object.freeze(['agency']),
+    // A planner's own workflow rules (REQ-090, owner decision W-A of 2026-12-09).
+    automations: Object.freeze(['professional', 'agency'])
 });
 /** Planners one Agency subscription covers, the administrator included (owner decision 2026-12-08). */
 const AGENCY_SEATS = 5;
@@ -501,6 +503,7 @@ const NAV_GROUPS = [
             { id: 'time', href: '/time', needs: 'planner' },
             { id: 'leads', href: '/leads', needs: 'planner' },
             { id: 'templates', href: '/templates', needs: 'planner' },
+            { id: 'automations', href: '/automations', needs: 'planner' },
             { id: 'library', href: '/library', needs: 'planner' },
             { id: 'billing', href: '/billing', needs: 'planner' }
         ]
@@ -553,7 +556,8 @@ const PLAN_COMPARISON = Object.freeze([
             Object.freeze({ key: 'library' }),
             Object.freeze({ key: 'leads', feature: 'leads' }),
             Object.freeze({ key: 'inquiryForm', feature: 'leads' }),
-            Object.freeze({ key: 'businessView', feature: 'business' })
+            Object.freeze({ key: 'businessView', feature: 'business' }),
+            Object.freeze({ key: 'automations', feature: 'automations' })
         ])
     }),
     Object.freeze({
@@ -566,7 +570,19 @@ const PLAN_COMPARISON = Object.freeze([
     })
 ]);
 
+/**
+ * Automations (REQ-090): what can start a planner's rule (automations.trigger, also a CHECK in
+ * migration 053), and how many rules one planner may have, so one booking cannot add a flood of tasks.
+ */
+const AUTOMATION_TRIGGERS = Object.freeze(['vendor_booked', 'decision_approved']);
+const AUTOMATION_LIMIT = 20;
+/** Longest rule name and filter text (also CHECKs in migration 053). */
+const AUTOMATION_TEXT_MAX = 120;
+
 export {
+    AUTOMATION_TRIGGERS,
+    AUTOMATION_LIMIT,
+    AUTOMATION_TEXT_MAX,
     INQUIRY_DAILY_LIMIT,
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,
