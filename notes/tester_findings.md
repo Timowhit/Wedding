@@ -56,13 +56,6 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 - **Smallest fix:** keep the shared `3px solid var(--focus)` outline on `:focus-visible` (hover can keep the background).
 - **Implementation task:** CLD-064.
 
-### QA-011: Days outside the month are too faint in dark mode
-
-- **Classification:** Defect, confirmed (axe `color-contrast`). **Suggested priority:** P3. **Status:** Not Started.
-- **Affected:** `/calendar` month grid on tablet and desktop in dark mode; `.month-grid__day--outside` (`opacity: 0.6`, line 2843) gives 4.0:1 where text needs 4.5:1.
-- **Smallest fix:** drop the opacity and use `--text-muted` alone, or mark those numbers decorative if they carry no information.
-- **Implementation task:** CLD-065.
-
 ### QA-012: The task progress ring overlaps page titles on phones
 
 - **Classification:** Defect, confirmed on screen. **Suggested priority:** P3. **Status:** Not Started.

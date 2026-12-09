@@ -16,6 +16,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-065: Days outside the month are readable in the dark calendar
+
+- **Source:** QA-011 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** the day numbers of the previous and next month on `/calendar` meet AA text contrast (4.5:1) in light and dark mode.
+- **Implementation:** `.month-grid__day--outside` in `public/css/main.css` drops `opacity: 0.6`; those days are still told apart by having no card and the muted colour (`--text-muted` on `--bg` is AA in every theme, `tests/unit/themes.test.js`).
+- **Verification evidence:** `tests/unit/calendar-contrast.test.js` (no opacity or filter on the rule); axe-core `color-contrast` on `/calendar` at 1280 px in dark mode, Chromium: one violation at 4.01:1 before, none after.
+- **Not verified:** custom colour palettes on screen (their tokens are AA-checked by `customTokens()`).
+
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
@@ -771,6 +779,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-011: Days outside the month are too faint in dark mode
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-065).
+- **Verification evidence:** see the CLD-065 record above.
 
 #### QA-002: Budget terminology should be consistent
 
