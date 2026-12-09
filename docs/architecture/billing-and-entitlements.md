@@ -33,7 +33,11 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
 
-Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads`, used for the lead pipeline and inquiry form, and `business`, the business view at `/business`, owner decision D1 of 2026-12-08; Agency's team features are not built, CLD-018). A lapsed planner may still read what they have.
+Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads` for the lead pipeline and inquiry form, `business` for the business view, both Professional and Agency; `team` for a planning company, Agency only). `requireFeature` names the smallest plan that has the feature when it sends a planner to `/billing`. A lapsed planner may still read what they have.
+
+### Planning companies (Agency)
+
+A planner on the Agency plan can start one planning company (`agencies`, `agency_members`, migration 051) and becomes its administrator; up to `AGENCY_SEATS` (5) planners, the administrator included, can be in it. The administrator's own Agency subscription covers every planner in it: `findUserById` loads the person's company with the administrator's plan and subscription status on every request (`user.agency`), and `planAccess` grants `{status: 'active' | 'past_due', plan: 'agency', source: 'agency'}` while `agencyCovers` holds (the administrator's plan is `agency` and its status is in `WRITABLE_SUBSCRIPTION_STATUSES`). Agency is the top plan, so this wins over a planner's own Solo, Professional or trial; the administrator's own access stays `source: 'own'`. When the administrator's plan ends or a planner leaves or is removed, the next request falls back to the planner's own plan or trial, or to read-only. Nothing in Stripe changes: no per-seat price, and a covered planner who still pays for a plan of their own is told on `/billing` and `/agency` that they can cancel it in the portal; it is never cancelled for them, since subscription state is written only from Stripe. The trial stays Professional, so trying the company needs a paid Agency plan. Seats are checked when an invite is created and again, with the company row locked, when it is accepted.
 
 ### What the pricing pages promise
 
@@ -66,7 +70,7 @@ Setup steps for the Stripe account are in README "Billing (Stripe)".
 
 ## 5. Dependencies
 
-Authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-and-tenancy.md)), calendar (`plannerSideFilter`), leads and inquiry form (`requireFeature('leads')`), business view (`requireFeature('business')`), plan banner partial (`partials/plan-banner.ejs`), landing and `/start` pages (founding count), i18n `billing.*` keys.
+Planning companies (`user.agency` from `findUserById`, see [authorization-and-tenancy.md](authorization-and-tenancy.md#planning-companies)), authorization (`applyPlanAccess`, [authorization-and-tenancy.md](authorization-and-tenancy.md)), calendar (`plannerSideFilter`), leads and inquiry form (`requireFeature('leads')`), business view (`requireFeature('business')`), plan banner partial (`partials/plan-banner.ejs`), landing and `/start` pages (founding count), i18n `billing.*` keys.
 
 ## 6. Common mistakes
 

@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'agency.joinHeading' }) %>
+    <%- include('partials/flash') %>
+
+    <section class="card invite-card" aria-labelledby="agency-join-name">
+        <p class="invite-card__icon" aria-hidden="true">🤝</p>
+        <h2 class="card-title" id="agency-join-name"><%= invite.agency_name %></h2>
+        <p><%= t('agency.joinBody', { name: invite.invited_by_name }) %></p>
+        <p class="notice"><%= t('agency.privacyNotice') %></p>
+        <p class="hint"><%= t('agency.joinWeddingsHint') %></p>
+
+        <% if (!invite.is_usable) { %>
+            <p class="notice notice--error"><%= t('invite.unavailable') %></p>
+        <% } else if (wrongAccount) { %>
+            <p class="notice notice--error"><%= t('invite.wrongAccount', { email: invite.invited_email }) %></p>
+        <% } else if (!user.isPlanner) { %>
+            <p class="notice"><%= t('agency.needsPlanner') %></p>
+            <form method="post" action="/settings/become-planner" data-confirm="<%= t('confirm.becomePlanner') %>">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/return-to') %>
+                <button type="submit" class="btn btn-primary"><%= t('settings.becomePlanner') %></button>
+            </form>
+        <% } else if (inAgency) { %>
+            <p class="notice notice--error"><%= t('agency.alreadyIn') %></p>
+        <% } else { %>
+            <form method="post" action="/agency/join/<%= invite.token %>/accept">
+                <%- include('partials/csrf-field') %>
+                <button type="submit" class="btn btn-primary"><%= t('agency.join', { name: invite.agency_name }) %></button>
+            </form>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

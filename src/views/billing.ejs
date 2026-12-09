@@ -16,6 +16,12 @@
             <p><%= t('billing.notConfigured') %></p>
         <% } else if (access.status === 'trial') { %>
             <p><%= t(access.daysLeft === 1 ? 'billing.trialLastDay' : 'billing.trialLeft', { days: access.daysLeft }) %></p>
+        <% } else if (access.source === 'agency') { %>
+            <p><%= t('billing.coveredByAgency', { name: user.agency.name }) %></p>
+            <% if (access.status === 'past_due') { %><p class="notice"><%= t('billing.pastDueAgency') %></p><% } %>
+            <% if (subscribed) { %>
+                <p class="notice"><%= t('agency.paysOwnPlan') %></p>
+            <% } %>
         <% } else if (access.status === 'active' || access.status === 'past_due') { %>
             <p><%= t('billing.onPlan', { plan: planName(user.plan), interval: t(`billing.billed.${user.billingInterval || 'month'}`) }) %></p>
             <% if (access.status === 'past_due') { %><p class="notice"><%= t('billing.pastDue') %></p><% } %>
@@ -48,7 +54,7 @@
                     <p class="plan-card__price"><strong><%= t('billing.perMonth', { amount: prices.month }) %></strong></p>
                     <p class="hint"><%= t('billing.perYear', { amount: prices.year }) %></p>
                     <ul class="plan-card__features">
-                        <% [1, 2, 3].forEach((n) => { %><li><%= t(`billing.feature.${plan}.${n}`) %></li><% }); %>
+                        <% [1, 2, 3].forEach((n) => { %><li><%= t(`billing.feature.${plan}.${n}`, { seats: agencySeats }) %></li><% }); %>
                     </ul>
                     <% if (configured && !subscribed && !user.isTrial) { %>
                         <div class="plan-card__actions">

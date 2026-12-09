@@ -1,3 +1,4 @@
+import { PLAN_FEATURES } from '../constants.js';
 import { isStripeConfigured } from '../services/stripe.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
@@ -38,7 +39,12 @@ const requirePlannerWrite = (req, res, next) => {
 const requireFeature = (feature) => (req, res, next) => {
     const access = req.planAccess;
     if (access && (hasFeature(access, feature) || (!access.canWrite && READ_METHODS.has(req.method)))) return next();
-    setFlash(req, 'info', 'billing.needsProfessional');
+    // Name the smallest plan that has it: Professional for most features, Agency for team ones.
+    setFlash(
+        req,
+        'info',
+        PLAN_FEATURES[feature]?.includes('professional') ? 'billing.needsProfessional' : 'billing.needsAgency'
+    );
     res.redirect('/billing');
 };
 

@@ -82,6 +82,10 @@ const TOKEN_ROUTES = new Set([
     'GET /inquire/:key',
     'POST /inquire/:key',
     'GET /calendar/feed/:token.ics',
+    // A company invite shows the company's name to whoever holds the link; only the invited
+    // planner can accept it (tests/integration/agency.test.js).
+    'GET /agency/join/:token',
+    'POST /agency/join/:token/accept',
     'GET /w/:slug',
     'GET /css/custom/:key.css'
 ]);
@@ -92,6 +96,9 @@ const SWEEP_SKIP = new Set(['POST /logout', 'POST /settings/leave', 'POST /weddi
 
 /** Which of Alpha's records a route parameter names, by the route's path. */
 const PARAM_TABLES = [
+    [/^\/agency\/invites\/:id/, 'id', 'agency_invites'],
+    [/^\/agency\/members\/:userId/, 'userId', 'agency_planner'],
+    [/^\/agency\/join\/:token/, 'token', 'agency_token'],
     [/^\/(calendar\/)?appointments\/:id/, 'id', 'appointments'],
     [/^\/calendar\/events\/:id/, 'id', 'calendar_events'],
     [/^\/checklist\/:id/, 'id', 'checklist_tasks'],
@@ -134,6 +141,8 @@ const PARAM_TABLES = [
 ];
 
 // How the fingerprint below selects one tenant's rows, beyond `wedding_id` and `user_id`.
+// A planning company belongs to the tenant when one of the tenant's people is in it.
+const AGENCY_OF_TENANT = 'SELECT agency_id FROM agency_members WHERE user_id = ANY($2)';
 const INVOICE_CHILD_TABLES = ['invoice_lines', 'invoice_installments', 'invoice_payments'];
 const NOT_TENANT_DATA = new Set(['schema_migrations', 'session', 'stripe_events', 'founding_counter']);
 
@@ -240,6 +249,8 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             if (NOT_TENANT_DATA.has(table)) continue;
             let where;
             if (table === 'weddings') where = 'id = ANY($1)';
+            else if (table === 'agencies') where = `id IN (${AGENCY_OF_TENANT})`;
+            else if (table === 'agency_invites') where = `agency_id IN (${AGENCY_OF_TENANT})`;
             else if (table === 'users') where = 'id = ANY($2)';
             else if (INVOICE_CHILD_TABLES.includes(table))
                 where = 'invoice_id IN (SELECT id FROM invoices WHERE wedding_id = ANY($1))';
@@ -498,6 +509,20 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
         );
         await q(`INSERT INTO emergency_info (wedding_id, notes) VALUES ($1, $2);`, [w, `${MARK} emergency`]);
 
+        // Alpha's planning company, with a second planner and a pending invite.
+        await alpha.post('/agency', { name: `${MARK} Company` });
+        const pat = await registerPlanner('Pat', 'pat@example.com', 'Pat Plans');
+        await alpha.post('/agency/invites', { email: 'pat@example.com' });
+        const patToken = (await one(`SELECT token FROM agency_invites WHERE invited_email = 'pat@example.com';`)).token;
+        assert.equal((await pat.post(`/agency/join/${patToken}/accept`, {})).location, '/agency', 'Pat joined');
+        ids.agency_planner = (await one(`SELECT id FROM users WHERE email = 'pat@example.com';`)).id;
+        await alpha.post('/agency/invites', { email: 'alphasecret-planner@example.com' });
+        const pending = await one(
+            `SELECT id, token FROM agency_invites WHERE invited_email = 'alphasecret-planner@example.com';`
+        );
+        ids.agency_invites = pending.id;
+        ids.agency_token = pending.token;
+
         // Planner Beta: a separate planner with a client wedding of their own.
         beta = await registerPlanner('Beta', 'beta@example.com', 'Beta Plans');
         await beta.post('/planner/weddings', { name: 'Beta Wedding', wedding_date: '2027-08-01' });
@@ -507,9 +532,13 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
     after(() => app?.close());
 
     const alphaTenant = async () => {
-        const users = (await q(`SELECT user_id FROM wedding_members WHERE wedding_id = $1;`, [ids.weddings])).rows.map(
-            (r) => r.user_id
-        );
+        const users = (
+            await q(
+                `SELECT user_id FROM wedding_members WHERE wedding_id = $1
+                 UNION SELECT user_id FROM agency_members WHERE agency_id IN (SELECT agency_id FROM agency_members WHERE user_id = $2);`,
+                [ids.weddings, alphaUserId]
+            )
+        ).rows.map((r) => r.user_id);
         return fingerprint([ids.weddings], users);
     };
 

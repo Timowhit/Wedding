@@ -2161,6 +2161,70 @@ export default {
     'time.hoursFormat': 'Indiquez les heures comme 1,5 ou 1:30, de 1 minute à 24 heures.',
     'time.duration': '{hours} h {minutes}',
     'nav.business': 'Activité',
+    'nav.agency': 'Entreprise',
+    'agency.title': 'Entreprise',
+    'agency.heading': 'Votre *entreprise*',
+    'agency.subtitle': 'Des organisateurs qui travaillent ensemble avec un même plan Agency.',
+    'agency.startHeading': 'Créer une entreprise d’organisation',
+    'agency.startIntro':
+        'Avec le plan Agency, jusqu’à {seats} organisateurs, vous compris, travaillent dans une même entreprise avec un seul abonnement. Chaque organisateur garde ses mariages, ses prospects et ses heures.',
+    'agency.name': 'Nom de l’entreprise',
+    'agency.start': 'Créer l’entreprise',
+    'agency.joinHint': 'Vous rejoignez l’entreprise de quelqu’un d’autre ? Ouvrez le lien d’invitation reçu.',
+    'agency.youAdmin': 'Vous en êtes l’administrateur : votre plan Agency couvre tous les organisateurs ici.',
+    'agency.youPlanner': 'Vous êtes l’un de ses organisateurs.',
+    'agency.notCovered':
+        'Le plan Agency de l’entreprise n’est pas actif, il ne vous couvre donc pas pour le moment. Votre propre plan ou votre essai s’applique.',
+    'agency.notCoveredAdmin':
+        'Votre plan Agency n’est pas actif, il ne couvre donc pas vos organisateurs pour le moment.',
+    'agency.paysOwnPlan':
+        'Le plan Agency de votre entreprise vous couvre, et vous payez aussi votre propre plan. Vous pouvez l’annuler depuis Facturation.',
+    'agency.privacyNotice':
+        'L’administrateur de l’entreprise voit vos totaux : chiffre d’affaires, prospects en cours et heures. Jamais vos prospects ni vos saisies d’heures un par un. Vos mariages restent les vôtres : personne dans l’entreprise ne les voit, sauf si vous en partagez un.',
+    'agency.rename': 'Renommer',
+    'agency.members': 'Organisateurs',
+    'agency.seatsUsed': '{used} sur {seats}',
+    'agency.role.admin': 'Administrateur',
+    'agency.role.planner': 'Organisateur',
+    'agency.confirmRemove': 'Retirer {name} de l’entreprise ? Ses mariages, prospects et heures restent les siens.',
+    'agency.confirmLeave':
+        'Quitter {name} ? Vos mariages, prospects et heures restent les vôtres, et votre propre plan ou votre essai s’applique de nouveau.',
+    'agency.leave': 'Quitter l’entreprise',
+    'agency.leaveHint': 'Vos mariages, prospects et heures restent les vôtres si vous partez.',
+    'agency.inviteHeading': 'Inviter un organisateur',
+    'agency.full': 'Les {seats} places de l’entreprise sont prises.',
+    'agency.inviteIntro':
+        'Il reçoit un e-mail avec un lien valable 7 jours, uniquement pour cette adresse. Avant de rejoindre, il voit ce que vous verrez de son travail.',
+    'agency.invite': 'Envoyer l’invitation',
+    'agency.pendingInvites': 'En attente de réponse',
+    'agency.inviteLinkFor': 'Lien d’invitation pour {email}',
+    'agency.copyLinkFor': 'Copier le lien d’invitation pour {email}',
+    'agency.revokeFor': 'Retirer l’invitation pour {email}',
+    'agency.adminOnly': 'Seul l’administrateur de l’entreprise peut faire cela.',
+    'agency.alreadyIn':
+        'Vous faites déjà partie d’une entreprise d’organisation. Quittez-la d’abord pour en rejoindre une autre.',
+    'agency.alreadyMember': 'Cet organisateur fait déjà partie de votre entreprise.',
+    'agency.created': '{name} est prête. Invitez vos organisateurs ci-dessous.',
+    'agency.renamed': 'L’entreprise s’appelle désormais {name}.',
+    'agency.removed': 'L’organisateur a été retiré de l’entreprise.',
+    'agency.left': 'Vous avez quitté l’entreprise.',
+    'agency.cannotLeave': 'L’administrateur ne peut pas quitter l’entreprise.',
+    'agency.joinTitle': 'Rejoindre une entreprise d’organisation',
+    'agency.joinHeading': 'Rejoindre une *entreprise d’organisation*',
+    'agency.joinBody':
+        '{name} vous invite à rejoindre son entreprise d’organisation en tant qu’organisateur. Son plan Agency vous couvrira.',
+    'agency.joinWeddingsHint': 'Vous pouvez partir à tout moment depuis la page Entreprise.',
+    'agency.needsPlanner':
+        'Seuls les comptes organisateur peuvent rejoindre une entreprise. Passez d’abord à un compte organisateur.',
+    'agency.join': 'Rejoindre {name}',
+    'agency.joined': 'Bienvenue chez {name}. Son plan Agency vous couvre désormais.',
+    'email.agencyInviteSubject': '{inviter} vous invite à rejoindre {company} sur Forever Planner',
+    'email.agencyInviteIntro':
+        '{inviter} vous invite à rejoindre son entreprise d’organisation, {company}, en tant qu’organisateur. Son plan Agency couvrira votre compte.',
+    'billing.needsAgency': 'Les entreprises d’organisation font partie du plan Agency.',
+    'billing.coveredByAgency': 'Votre entreprise, {name}, vous couvre avec son plan Agency.',
+    'billing.pastDueAgency':
+        'Le dernier paiement de votre entreprise n’est pas passé. Son administrateur peut mettre à jour la carte dans Facturation.',
     'business.title': 'Activité',
     'business.heading': 'Votre *activité*',
     'business.subtitle':
@@ -2372,7 +2436,8 @@ export default {
     'billing.feature.professional.2': 'Suivi des prospects : chaque demande, du premier contact au mariage signé',
     'billing.feature.professional.3': 'Un formulaire de demande pour votre site, relié à votre suivi',
     'billing.feature.agency.1': 'Tout Professional',
-    'billing.feature.agency.2': 'Plusieurs comptes d’organisateur et mariages partagés (bientôt)',
+    'billing.feature.agency.2':
+        'Jusqu’à {seats} comptes d’organisateur dans une même entreprise ; mariages partagés bientôt',
     'billing.feature.agency.3': 'Charge de travail de l’équipe (bientôt)',
     'billing.compare.heading': 'Comparer les formules en détail',
     'billing.compare.hint':
@@ -2417,7 +2482,7 @@ export default {
         'Formulaire de demande pour votre propre site, relié à votre suivi des prospects',
     'billing.compare.row.businessView':
         'Vue d’activité : chiffre d’affaires, conversion des demandes et les mariages qui demandent votre attention, au même endroit',
-    'billing.compare.row.teamAccounts': 'Plusieurs comptes d’organisateur dans une même entreprise',
+    'billing.compare.row.teamAccounts': 'Jusqu’à {seats} comptes d’organisateur dans une même entreprise',
     'billing.compare.row.sharedWeddings': 'Mariages clients partagés entre vos organisateurs',
     'billing.compare.row.workload': 'Charge de travail de l’équipe entre vos organisateurs',
     'billing.currentPlan': 'Votre formule',

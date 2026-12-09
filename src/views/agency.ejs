@@ -1,0 +1,136 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'agency.heading', subtitle: 'agency.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (createdInviteUrl) { %>
+        <section class="card card--highlight" aria-labelledby="new-link-heading">
+            <h2 class="card-title" id="new-link-heading"><%= t('settings.newLink') %></h2>
+            <div class="copy-row">
+                <label class="visually-hidden" for="created-invite-url"><%= t('settings.inviteLink') %></label>
+                <input type="text" id="created-invite-url" value="<%= createdInviteUrl %>" readonly>
+                <button type="button" class="btn btn-secondary btn-small" data-copy="created-invite-url" data-copied-label="<%= t('action.copied') %>" hidden><%= t('action.copy') %></button>
+            </div>
+        </section>
+    <% } %>
+
+    <% if (!agency) { %>
+        <section class="card" aria-labelledby="agency-start-heading">
+            <h2 class="card-title" id="agency-start-heading"><%= t('agency.startHeading') %></h2>
+            <p><%= t('agency.startIntro', { seats }) %></p>
+            <% if (canStart) { %>
+                <%- include('partials/form-errors', { errors: nameForm.errors, id: 'agency-name-errors' }) %>
+                <form method="post" action="/agency" class="form-grid">
+                    <%- include('partials/csrf-field') %>
+                    <div class="field">
+                        <label for="agency-name"><%= t('agency.name') %></label>
+                        <input type="text" id="agency-name" name="name" required maxlength="<%= nameMax %>" value="<%= nameForm.values.name %>" autocomplete="organization"
+                               <%- fieldState(nameForm.errors, 'name', 'agency-name-errors') %>>
+                    </div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('agency.start') %></button></div>
+                </form>
+            <% } else { %>
+                <p class="notice"><%= t('billing.needsAgency') %> <a href="/billing"><%= t('nav.billing') %></a></p>
+            <% } %>
+            <p class="hint"><%= t('agency.joinHint') %></p>
+        </section>
+    <% } else { %>
+        <section class="card" aria-labelledby="agency-heading">
+            <h2 class="card-title" id="agency-heading"><%= agency.name %></h2>
+            <p class="item-meta"><%= t(isAdmin ? 'agency.youAdmin' : 'agency.youPlanner') %></p>
+            <% if (!covered) { %>
+                <p class="notice notice--error"><%= t(isAdmin ? 'agency.notCoveredAdmin' : 'agency.notCovered') %> <% if (isAdmin) { %><a href="/billing"><%= t('nav.billing') %></a><% } %></p>
+            <% } else if (paysOwnPlan) { %>
+                <p class="notice"><%= t('agency.paysOwnPlan') %> <a href="/billing"><%= t('nav.billing') %></a></p>
+            <% } %>
+            <p class="notice"><%= t('agency.privacyNotice') %></p>
+            <% if (isAdmin) { %>
+                <%- include('partials/form-errors', { errors: nameForm.errors, id: 'agency-name-errors' }) %>
+                <form method="post" action="/agency/name" class="inline-form">
+                    <%- include('partials/csrf-field') %>
+                    <label for="agency-name"><%= t('agency.name') %></label>
+                    <input type="text" id="agency-name" name="name" required maxlength="<%= nameMax %>" value="<%= nameForm.values.name %>" autocomplete="organization"
+                           <%- fieldState(nameForm.errors, 'name', 'agency-name-errors') %>>
+                    <button type="submit" class="btn btn-ghost btn-small"><%= t('agency.rename') %></button>
+                </form>
+            <% } %>
+        </section>
+
+        <section class="card" aria-labelledby="agency-members-heading">
+            <h2 class="card-title" id="agency-members-heading"><%= t('agency.members') %> <span class="count">(<%= t('agency.seatsUsed', { used: members.length, seats }) %>)</span></h2>
+            <ul class="item-list">
+                <% members.forEach((member) => { %>
+                    <% const isMe = member.user_id === user.id; const label = member.display_name || member.email; %>
+                    <li class="item-card">
+                        <span class="avatar" aria-hidden="true"><%= label.charAt(0).toUpperCase() %></span>
+                        <div class="item-info">
+                            <p class="item-name"><%= label %><% if (isMe) { %> <span class="tag"><%= t('settings.you') %></span><% } %></p>
+                            <p class="item-meta"><%= member.email %></p>
+                        </div>
+                        <span class="role role--<%= member.role %>"><%= t(`agency.role.${member.role}`) %></span>
+                        <% if (isAdmin && member.role !== 'admin') { %>
+                            <form method="post" action="/agency/members/<%= member.user_id %>/delete" data-confirm="<%= t('agency.confirmRemove', { name: label }) %>">
+                                <%- include('partials/csrf-field') %>
+                                <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.removeNamed', { name: label }) %>"><%= t('action.remove') %></button>
+                            </form>
+                        <% } %>
+                    </li>
+                <% }); %>
+            </ul>
+            <% if (!isAdmin) { %>
+                <form method="post" action="/agency/leave" data-confirm="<%= t('agency.confirmLeave', { name: agency.name }) %>">
+                    <%- include('partials/csrf-field') %>
+                    <button type="submit" class="btn btn-ghost btn-small"><%= t('agency.leave') %></button>
+                </form>
+                <p class="hint"><%= t('agency.leaveHint') %></p>
+            <% } %>
+        </section>
+
+        <% if (isAdmin) { %>
+            <section class="card" aria-labelledby="agency-invite-heading">
+                <h2 class="card-title" id="agency-invite-heading"><%= t('agency.inviteHeading') %></h2>
+                <% if (seatsFull) { %>
+                    <p class="notice"><%= t('agency.full', { seats }) %></p>
+                <% } else { %>
+                    <p><%= t('agency.inviteIntro') %></p>
+                    <%- include('partials/form-errors', { errors: inviteForm.errors, id: 'agency-invite-errors' }) %>
+                    <form method="post" action="/agency/invites" class="form-grid">
+                        <%- include('partials/csrf-field') %>
+                        <div class="field">
+                            <label for="agency-invite-email"><%= t('field.email') %></label>
+                            <input type="email" id="agency-invite-email" name="email" required autocomplete="off" value="<%= inviteForm.values.email %>"
+                                   <%- fieldState(inviteForm.errors, 'email', 'agency-invite-errors') %>>
+                        </div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('agency.invite') %></button></div>
+                    </form>
+                <% } %>
+                <% if (invites.length > 0) { %>
+                    <h3><%= t('agency.pendingInvites') %></h3>
+                    <ul class="item-list">
+                        <% invites.forEach((invite) => { %>
+                            <li class="item-card item-card--stacked">
+                                <div class="item-info">
+                                    <p class="item-name"><%= invite.invited_email %></p>
+                                    <p class="item-meta"><%= t('settings.expires', { date: formatDate(invite.expires_at) }) %></p>
+                                    <div class="copy-row">
+                                        <label class="visually-hidden" for="agency-invite-<%= invite.id %>"><%= t('agency.inviteLinkFor', { email: invite.invited_email }) %></label>
+                                        <input type="text" id="agency-invite-<%= invite.id %>" value="<%= invite.url %>" readonly>
+                                        <button type="button" class="btn btn-ghost btn-small" data-copy="agency-invite-<%= invite.id %>" data-copied-label="<%= t('action.copied') %>" aria-label="<%= t('agency.copyLinkFor', { email: invite.invited_email }) %>" hidden><%= t('action.copy') %></button>
+                                    </div>
+                                </div>
+                                <form method="post" action="/agency/invites/<%= invite.id %>/delete">
+                                    <%- include('partials/csrf-field') %>
+                                    <button type="submit" class="link-action link-action--danger" aria-label="<%= t('agency.revokeFor', { email: invite.invited_email }) %>"><%= t('settings.revoke') %></button>
+                                </form>
+                            </li>
+                        <% }); %>
+                    </ul>
+                <% } %>
+            </section>
+        <% } %>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

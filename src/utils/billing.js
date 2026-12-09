@@ -15,21 +15,12 @@ const foundingDiscountPct = (number) => {
     return FOUNDING_TIERS.find((tier) => number <= tier.upTo)?.pct ?? 0;
 };
 
-/**
- * What a person may do with planner features right now. Couples are never limited; a planner
- * writes while in the trial or with a live subscription, and reads only otherwise (nothing is
- * deleted). Without billing configured, nobody is limited.
- * @param {{isPlanner: boolean, trialEndsAt?: string|Date|null, plan?: string|null, subscriptionStatus?: string|null}} user
- * @param {{configured: boolean, now?: number}} options
- * @returns {{status: 'couple'|'free'|'trial'|'active'|'past_due'|'lapsed', plan: string|null, canWrite: boolean, daysLeft: number|null}}
- */
-const planAccess = (user, { configured, now = Date.now() }) => {
-    if (!user?.isPlanner) return { status: 'couple', plan: null, canWrite: true, daysLeft: null };
-    if (!configured) return { status: 'free', plan: null, canWrite: true, daysLeft: null };
+/** A planner's access from their own subscription or trial alone. */
+const ownPlanAccess = (user, now) => {
     if (WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus)) {
         const status = user.subscriptionStatus === 'past_due' ? 'past_due' : 'active';
         // A paying planner on a price the app has no setting for (an old or custom price) gets Solo.
-        return { status, plan: user.plan ?? FALLBACK_PLAN, canWrite: true, daysLeft: null };
+        return { status, plan: user.plan ?? FALLBACK_PLAN, canWrite: true, daysLeft: null, source: 'own' };
     }
     const trialEnd = user.trialEndsAt ? new Date(user.trialEndsAt).getTime() : 0;
     if (trialEnd > now) {
@@ -37,10 +28,42 @@ const planAccess = (user, { configured, now = Date.now() }) => {
             status: 'trial',
             plan: TRIAL_PLAN,
             canWrite: true,
-            daysLeft: Math.ceil((trialEnd - now) / MS_PER_DAY)
+            daysLeft: Math.ceil((trialEnd - now) / MS_PER_DAY),
+            source: 'own'
         };
     }
-    return { status: 'lapsed', plan: user.plan ?? null, canWrite: false, daysLeft: null };
+    return { status: 'lapsed', plan: user.plan ?? null, canWrite: false, daysLeft: null, source: 'own' };
+};
+
+/**
+ * Whether a planning company's Agency subscription covers its planners right now: the
+ * administrator pays for Agency and Stripe still counts the subscription as live.
+ * @param {{adminPlan?: string|null, adminStatus?: string|null}|null|undefined} agency - From the session user.
+ * @returns {boolean}
+ */
+const agencyCovers = (agency) =>
+    Boolean(agency) && agency.adminPlan === 'agency' && WRITABLE_SUBSCRIPTION_STATUSES.includes(agency.adminStatus);
+
+/**
+ * What a person may do with planner features right now. Couples are never limited; a planner
+ * writes while in the trial or with a live subscription, and reads only otherwise (nothing is
+ * deleted). A planner in a planning company whose administrator pays for Agency gets Agency
+ * through it (`source: 'agency'`), since Agency is the top plan. Without billing configured,
+ * nobody is limited.
+ * @param {{isPlanner: boolean, trialEndsAt?: string|Date|null, plan?: string|null, subscriptionStatus?: string|null, agency?: {adminPlan?: string|null, adminStatus?: string|null}|null}} user
+ * @param {{configured: boolean, now?: number}} options
+ * @returns {{status: 'couple'|'free'|'trial'|'active'|'past_due'|'lapsed', plan: string|null, canWrite: boolean, daysLeft: number|null, source: 'own'|'agency'|null}}
+ */
+const planAccess = (user, { configured, now = Date.now() }) => {
+    if (!user?.isPlanner) return { status: 'couple', plan: null, canWrite: true, daysLeft: null, source: null };
+    if (!configured) return { status: 'free', plan: null, canWrite: true, daysLeft: null, source: null };
+    const own = ownPlanAccess(user, now);
+    if (own.plan === 'agency' && own.canWrite) return own;
+    if (agencyCovers(user.agency)) {
+        const status = user.agency.adminStatus === 'past_due' ? 'past_due' : 'active';
+        return { status, plan: 'agency', canWrite: true, daysLeft: null, source: 'agency' };
+    }
+    return own;
 };
 
 /**
@@ -82,4 +105,4 @@ const planComparison = () =>
         }))
     }));
 
-export { foundingDiscountPct, planAccess, hasFeature, planIncludes, planComparison };
+export { foundingDiscountPct, agencyCovers, planAccess, hasFeature, planIncludes, planComparison };

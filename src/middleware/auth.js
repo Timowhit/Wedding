@@ -38,7 +38,9 @@ const toSessionUser = (row) => ({
     stripeCustomerId: row.stripe_customer_id ?? null,
     subscriptionId: row.subscription_id ?? null,
     navPrefs: row.nav_prefs ?? {},
-    sidebarOpen: row.sidebar_open === true
+    sidebarOpen: row.sidebar_open === true,
+    // The planning company they are in (findUserById), or null: {id, name, role, adminPlan, adminStatus}.
+    agency: row.agency ?? null
 });
 
 /**

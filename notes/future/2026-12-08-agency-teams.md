@@ -1,6 +1,6 @@
 # Agency plan: planning companies, shared client weddings and team workload (CLD-018)
 
-- **Status:** PROPOSED. Nothing here is built. The owner approved building the Agency features (2026-12-08) and decided what an administrator may see (D2); this plan, its seat number (section 9) and its release order still need the owner's approval before any code is written.
+- **Status:** APPROVED by the owner on 2026-12-08 (card in this plan's thread: "Approve, 5 planners included"), so `AGENCY_SEATS = 5`. Building in three releases under CLD-018 in [actions.md](../actions.md); release 1 is the first pull request after this plan.
 - **Date:** 2026-12-08, checked against `main` at commit `ecfd003`, with open pull requests #89 (plan comparison, `PLAN_COMPARISON`) and #93 (business view, CLD-071) read as well.
 - **Source:** the owner chose "Build Agency-only features now" on the Agency plan card (thread "Make plan features more specific", PR #89): several planner accounts under one company, shared client weddings, team workload. Decision D2 of the [roadmap audit](2026-12-08-roadmap-feature-audit.md): an agency administrator sees each planner's revenue, pipeline and hours as totals only; leads and time entries stay private; planners are told in the app.
 - **Method:** read `src/constants.js` (`PLANS`, `PLAN_FEATURES`, `PLAN_PRICES_USD`), `src/utils/billing.js`, `src/middleware/billing.js`, `src/middleware/auth.js`, `src/middleware/wedding.js`, `src/models/planner.js`, `src/models/invites.js`, migrations `000`, `008` and `037`, [authorization-and-tenancy.md](../../docs/architecture/authorization-and-tenancy.md) and [billing-and-entitlements.md](../../docs/architecture/billing-and-entitlements.md). No code was changed and no tests were run for this write-up.
@@ -132,3 +132,5 @@ Per-seat Stripe billing, a price or plan-name change, the administrator opening 
 ## 9. Owner decision
 
 **How many planners does the Agency price include?** Recommended: up to **5 planners, the administrator included**, enforced in the app with no Stripe change. A larger team is asked to contact you for now. Alternatives: unlimited planners (simplest, but one $79 subscription could cover a large company), or a different number.
+
+**Decided 2026-12-08:** approved as written, with 5 planners included (the administrator counts as one).
