@@ -90,6 +90,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### REQ-097: Edit a budget expense
+
+- **Source:** the owner on a decision card in the design review thread, 2026-12-09 ("Let budget expenses be edited"), after the review found that each expense had only Delete, so a typo meant deleting and re-adding it. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** an editor can correct an expense's description, category or amount, with the same validation, permissions and activity log as adding one, without JavaScript.
+- **Implementation:** `GET` and `POST /budget/expenses/:id/edit` (`editor`) in `src/routes/index.js`; `showEditExpense` and `processEditExpense` in `src/controllers/budget.js` reuse `validateExpense` with the wedding's own categories; `findExpense` and `updateExpense` in `src/models/budget.js` are scoped by `wedding_id`. The fields moved into `partials/expense-fields.ejs`, shared by the add form on `/budget` and the new `edit-expense.ejs`; each expense row gets the usual Edit link (`partials/row-actions`). The success notice `budget.expenseSaved` (all four languages) is recorded in the activity log like the other budget changes. After saving, the page returns to `/budget` (a category filter is not kept, as for hotels). No schema change; totals still come only from `models/payments.js`.
+- **Verification evidence:** `tests/integration/budget-expense-edit.test.js` (Edit link for editors only; the form shows the saved values; saving changes the row, the money figures and the activity log; negative, empty and unknown-category input returns 400 with what was typed and changes nothing; viewer, another wedding, unknown and malformed ids and a missing CSRF token change nothing); `tests/integration/role-matrix.test.js` covers the new routes. Chromium with iPhone 13 emulation in English and French: Edit opens the form, saving shows the notice and the new amount.
+- **Not verified:** Safari, native-speaker review of the new es, fr and pt text.
+
 #### REQ-091: Delete a task from the wedding dashboard
 
 - **Source:** the owner in the project chat, 2026-12-08, in a list of improvements: "allow deleting a task from the dashboard" ("All is for wedding"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -455,6 +463,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Menu, settings and account
 
+#### CLD-094: Settings > Menu fits a phone screen
+
+- **Source:** QA-014 (UX audit, 2026-12-08), then the owner's screenshot in the project chat, 2026-12-09 ("the Name, Group and Position table runs off the right edge of the card"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone every control of Settings > Menu is visible without sideways scrolling, in all four languages, with or without JavaScript.
+- **Implementation:** under 40rem each row of the page table in `src/views/settings-navigation.ejs` becomes a block (CSS grid in `public/css/main.css`): the page's name, then Name and Group, Position and Show, Pin and Shortcut, each under its column name (`.nav-settings__cell-label`, `aria-hidden`, since every control keeps its own "Name for Checklist" label); checkboxes are 24 px in a 44 px row. Wider screens keep the table. No change to fields, names or saving.
+- **Verification evidence:** `tests/integration/nav-settings.test.js` (six column names per page row); Chromium at 390 px (iPhone 13 emulation, French) and 1280 px: no sideways scroll on the page or inside any group. `npm run check`: see the pull request.
+- **Not verified:** a real phone, Safari.
+
 #### REQ-068: Side header with a hide and show button
 
 - **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed, then superseded in behaviour by REQ-071. **Completed:** 2026-12-04 (PR #52).
@@ -780,6 +796,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-014: Settings > Menu is cut off on phones
+
+- **Source:** UX audit by Claude, 2026-12-08, confirmed by the owner's screenshot, 2026-12-09. **Classification:** Improvement (usability). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-094).
+- **Verification evidence:** see the CLD-094 record above.
 
 #### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
 

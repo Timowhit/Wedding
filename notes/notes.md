@@ -51,6 +51,8 @@ The owner's 2026-12-08 question about expanding beyond weddings (one core platfo
 
 The owner's 2026-12-08 request for "an automation section to make your own workflows" is scoped in [future/2026-12-09-planner-automations.md](future/2026-12-09-planner-automations.md) (the owner approved its first version for Professional and Agency on 2026-12-09, decision W-A; built as REQ-090, archived; later versions W2 to W4 stay proposed): a smallest first version with two triggers and one action, and how it sits next to approval-triggered tasks (CLD-073) and the booked-vendor tasks (CLD-051).
 
+The owner's 2026-12-09 idea from the design review, that a message telling someone to go somewhere ("On a wedding's checklist, open “Save as template”") should link there, is written up in [future/2026-12-09-place-links.md](future/2026-12-09-place-links.md) (PROPOSED, not to be built yet; decisions P1 to P3 in its section 5). The Templates page example was fixed by hand as CLD-095.
+
 The owner asked on 2026-12-09 for a focus on more automation and workflow options for planners. The ideas already scattered through the records, with what each would take, are gathered in [future/2026-12-09-automation-workflow-options.md](future/2026-12-09-automation-workflow-options.md) (PROPOSED, nothing approved).
 
 The Agency plan's team features (CLD-018: a planning company with several planner accounts, client weddings shared between them, and team workload with the administrator's totals from decision D2) are planned in [future/2026-12-08-agency-teams.md](future/2026-12-08-agency-teams.md) (approved 2026-12-08 with 5 planners per company; built in three releases under CLD-018; release 1 merged 2026-12-09, PR #98).
@@ -168,6 +170,7 @@ The advisor's development priorities, with where each stands:
 8. **Accuracy of the advisor's feature-gap table:** its "Not confirmed" rows (leads, proposals, invoicing, email integrations, templates, files, mobile) predate the builds; see the retired snapshot in the archive. The rating "Reporting and analytics: Implemented" was the owner's report, and the planner and calendar pages are the only reporting found in this audit; whether more is expected is not stated.
 9. **Founding program, launch and legal:** who reviews the Terms and Privacy text, and when (ENG-007).
 10. **Wedding colours in the app (REQ-092):** answered 2026-12-09: website only; in the app everyone keeps their own colours.
+11. **Bandwidth thresholds on the business view (CLD-084):** answered 2026-12-09: the owner kept them as built (decision card). A planner can work 120 hours a month unless they set their own (`DEFAULT_MONTHLY_HOURS`, about 28 a week, leaving time for sales and admin). Hours per wedding a month are averaged over the last 3 full months of logged time (`BANDWIDTH_HISTORY_MONTHS`). Every current wedding still to come in a month (and every undated one) counts as active that month. Under 75% of the hours: room for more (`BANDWIDTH_ROOM_PCT`); 75% to 100%: near full; over 100% up to 120%: automation or part-time help may cover it (`BANDWIDTH_AUTOMATE_PCT`); above 120%: another planner. All in `src/constants.js`.
 
 ## 7. Source conflicts found during the audit
 

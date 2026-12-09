@@ -100,11 +100,13 @@
                                         <th scope="row"><%= name %></th>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('label') %>"><%= fieldLabel('label', name) %></label>
+                                            <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.label) %></span>
                                             <input type="text" id="<%= id('label') %>" name="label_<%= item.id %>" value="<%= v.label %>" maxlength="<%= limits.label %>" placeholder="<%= name %>"
                                                    <%- fieldState(errors, `label_${item.id}`, 'nav-errors') %>>
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('group') %>"><%= fieldLabel('group', name) %></label>
+                                            <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.group) %></span>
                                             <select id="<%= id('group') %>" name="group_<%= item.id %>" <%- fieldState(errors, `group_${item.id}`, 'nav-errors') %>>
                                                 <% groups.forEach((option) => { %>
                                                     <option value="<%= option.id %>" <%= option.id === v.group ? 'selected' : '' %>><%= groupName(option) %></option>
@@ -113,19 +115,23 @@
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('order') %>"><%= fieldLabel('order', name) %></label>
+                                            <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.order) %></span>
                                             <input type="number" id="<%= id('order') %>" name="order_<%= item.id %>" value="<%= v.order %>" min="0" max="<%= limits.order %>" step="1" inputmode="numeric" class="nav-settings__number"
                                                    <%- fieldState(errors, `order_${item.id}`, 'nav-errors') %>>
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('show') %>"><%= fieldLabel('show', name) %></label>
                                             <input type="checkbox" id="<%= id('show') %>" name="show_<%= item.id %>" <%= v.show ? 'checked' : '' %>>
+                                            <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.show) %></span>
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('pin') %>"><%= fieldLabel('pin', name) %></label>
                                             <input type="checkbox" id="<%= id('pin') %>" name="pin_<%= item.id %>" <%= v.pin ? 'checked' : '' %>>
+                                            <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.pin) %></span>
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('key') %>"><%= fieldLabel('key', name) %></label>
+                                            <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.key) %></span>
                                             <input type="text" id="<%= id('key') %>" name="key_<%= item.id %>" value="<%= v.key %>" maxlength="3" autocomplete="off" class="nav-settings__key" placeholder="<%= (defaultKeys[item.id] ?? '').toUpperCase() %>"
                                                    <%- fieldState(errors, `key_${item.id}`, 'nav-errors', 'nav-shortcut-hint') %>>
                                         </td>

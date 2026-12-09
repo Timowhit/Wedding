@@ -99,6 +99,7 @@ const PARAM_TABLES = [
     [/^\/agency\/invites\/:id/, 'id', 'agency_invites'],
     [/^\/agency\/members\/:userId/, 'userId', 'agency_planner'],
     [/^\/agency\/join\/:token/, 'token', 'agency_token'],
+    [/^\/agency\/codes\/:id/, 'id', 'agency_cost_codes'],
     [/^\/(calendar\/)?appointments\/:id/, 'id', 'appointments'],
     [/^\/automations\/:id/, 'id', 'automations'],
     [/^\/calendar\/events\/:id/, 'id', 'calendar_events'],
@@ -138,7 +139,8 @@ const PARAM_TABLES = [
     [/^\/settings\/navigation\/icons\/:id/, 'id', 'nav_icons'],
     [/^\/settings\/members\/:userId/, 'userId', 'member_user'],
     [/^\/templates\/:id/, 'id', 'templates'],
-    [/^\/time\/:id/, 'id', 'time_entries']
+    [/^\/time\/:id/, 'id', 'time_entries'],
+    [/^\/time\/codes\/:id/, 'id', 'cost_codes']
 ];
 
 // How the fingerprint below selects one tenant's rows, beyond `wedding_id` and `user_id`.
@@ -252,6 +254,7 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             if (table === 'weddings') where = 'id = ANY($1)';
             else if (table === 'agencies') where = `id IN (${AGENCY_OF_TENANT})`;
             else if (table === 'agency_invites') where = `agency_id IN (${AGENCY_OF_TENANT})`;
+            else if (table === 'cost_codes') where = `user_id = ANY($2) OR agency_id IN (${AGENCY_OF_TENANT})`;
             else if (table === 'users') where = 'id = ANY($2)';
             else if (INVOICE_CHILD_TABLES.includes(table))
                 where = 'invoice_id IN (SELECT id FROM invoices WHERE wedding_id = ANY($1))';
@@ -514,6 +517,10 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             [w, alphaUserId, `${MARK} hours`]
         );
         await q(`INSERT INTO emergency_info (wedding_id, notes) VALUES ($1, $2);`, [w, `${MARK} emergency`]);
+        await insert('cost_codes', `INSERT INTO cost_codes (user_id, name, rate) VALUES ($1, $2, 90) RETURNING id;`, [
+            alphaUserId,
+            `${MARK} service`
+        ]);
 
         // Alpha's planning company, with a second planner and a pending invite.
         await alpha.post('/agency', { name: `${MARK} Company` });
@@ -528,6 +535,13 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
         );
         ids.agency_invites = pending.id;
         ids.agency_token = pending.token;
+        ids.agency_cost_codes = (
+            await one(
+                `INSERT INTO cost_codes (agency_id, name, rate)
+                 SELECT agency_id, $2, 120 FROM agency_members WHERE user_id = $1 RETURNING id;`,
+                [alphaUserId, `${MARK} company service`]
+            )
+        ).id;
 
         // Planner Beta: a separate planner with a client wedding of their own.
         beta = await registerPlanner('Beta', 'beta@example.com', 'Beta Plans');

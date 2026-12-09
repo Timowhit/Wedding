@@ -50,6 +50,39 @@ const createExpense = async (weddingId, { name, category, amount }) => {
 };
 
 /**
+ * One expense of the wedding.
+ * @param {string} id
+ * @param {string} weddingId
+ * @returns {Promise<{id: string, name: string, category: string, amount: string}|null>} Null when no such expense exists in this wedding.
+ */
+const findExpense = async (id, weddingId) => {
+    const result = await db.query(
+        `SELECT id, name, category, amount
+         FROM budget_items
+         WHERE id = $1 AND wedding_id = $2;`,
+        [id, weddingId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Corrects an expense's description, category or amount.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {{name: string, category: string, amount: number}} values - Already validated.
+ * @returns {Promise<{id: string, name: string}|null>} Null when no such expense exists in this wedding.
+ */
+const updateExpense = async (id, weddingId, { name, category, amount }) => {
+    const result = await db.query(
+        `UPDATE budget_items SET name = $3, category = $4, amount = $5
+         WHERE id = $1 AND wedding_id = $2
+         RETURNING id, name;`,
+        [id, weddingId, name, category, amount]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
  * @param {string} id
  * @param {string} weddingId
  * @returns {Promise<boolean>} False when no such expense exists in this wedding.
@@ -229,6 +262,8 @@ export {
     findExpenses,
     createExpense,
     deleteExpense,
+    findExpense,
+    updateExpense,
     findBudgetCategories,
     addBudgetCategory,
     addSuggestedCategories,
