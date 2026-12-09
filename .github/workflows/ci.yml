@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # The migration number check reads other open pull requests' files.
+  pull-requests: read
 
 jobs:
   check:
@@ -40,5 +42,10 @@ jobs:
       - run: npm run format:check
       - name: Shipped migrations unchanged
         run: npm run check:migrations -- origin/${{ github.base_ref || 'main' }}
+      - name: Migration numbers free on the base branch and in open pull requests
+        run: npm run check:migration-numbers -- origin/${{ github.base_ref || 'main' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high

@@ -365,6 +365,7 @@ notes/                        # Task tracker, requests and decisions, tester fin
 server.js                     # Starts the server (refuses to start without the database)
 scripts/migrate.js            # npm run migrate
 scripts/check-migrations.js   # npm run check:migrations (shipped migrations never change)
+scripts/check-migration-numbers.js # npm run check:migration-numbers (new numbers free and in order)
 scripts/build-themes.js       # npm run build:themes (writes public/css/themes.css)
 scripts/screenshots.cjs       # Regenerates the landing-page screenshots (Playwright)
 src/
