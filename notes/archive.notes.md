@@ -1129,3 +1129,4 @@ Pull requests that merged records written as "pending merge", read from GitHub o
 | CLD-062                                                          | #103         |
 | CLD-076                                                          | #126         |
 | CLD-075                                                          | #127         |
+| CLD-101                                                          | #136         |
