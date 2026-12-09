@@ -723,7 +723,13 @@ button {
 .wedding-menu__option:hover,
 .wedding-menu__option:focus-visible {
     background: var(--surface-2);
-    outline: none;
+}
+
+/* The background change alone is about 1.1:1; keep the shared focus ring, inset so the menu's edge
+   does not clip it (QA-010). */
+.wedding-menu__option:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
 }
 
 .wedding-menu__option[aria-current='true'] {

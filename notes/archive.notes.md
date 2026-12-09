@@ -16,6 +16,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-064: The wedding switcher shows keyboard focus
+
+- **Source:** QA-010 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** a keyboard user can see which wedding in the switcher has focus.
+- **Implementation:** `.wedding-menu__option:focus-visible` in `public/css/main.css` keeps the shared `3px solid var(--focus)` ring (inset by 3 px so the menu's edge does not clip it) instead of `outline: none`; hover keeps its background only. Mouse and touch users see no change.
+- **Verification evidence:** `tests/unit/wedding-menu-focus.test.js` (fails on the old rule); Chromium at 390 px, a planner with two weddings, Tab into the open switcher: computed outline `3px solid` in the focus colour, none before.
+- **Not verified:** Safari, Firefox, custom colour palettes on screen (the focus token is shared).
+
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
@@ -771,6 +779,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-010: The wedding switcher shows almost no keyboard focus
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-064).
+- **Verification evidence:** see the CLD-064 record above.
 
 #### QA-002: Budget terminology should be consistent
 
