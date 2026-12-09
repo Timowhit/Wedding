@@ -24,6 +24,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/integration/side-header.test.js` (the label on four signed-in pages); Chromium at 390 px (iPhone 13 emulation) and 1280 px: the accessibility tree has one link named "Forever Planner", none before.
 - **Not verified:** a real screen reader (ENG-006).
 
+#### CLD-064: The wedding switcher shows keyboard focus
+
+- **Source:** QA-010 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** a keyboard user can see which wedding in the switcher has focus.
+- **Implementation:** `.wedding-menu__option:focus-visible` in `public/css/main.css` keeps the shared `3px solid var(--focus)` ring (inset by 3 px so the menu's edge does not clip it) instead of `outline: none`; hover keeps its background only. Mouse and touch users see no change.
+- **Verification evidence:** `tests/unit/wedding-menu-focus.test.js` (fails on the old rule); Chromium at 390 px, a planner with two weddings, Tab into the open switcher: computed outline `3px solid` in the focus colour, none before.
+- **Not verified:** Safari, Firefox, custom colour palettes on screen (the focus token is shared).
+
 #### CLD-096: The calendar's month bar fits a phone screen
 
 - **Source:** QA-022 (found by Claude, 2026-12-09); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -836,6 +844,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-063).
 - **Verification evidence:** see the CLD-063 record above.
+
+#### QA-010: The wedding switcher shows almost no keyboard focus
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-064).
+- **Verification evidence:** see the CLD-064 record above.
 
 #### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
 
