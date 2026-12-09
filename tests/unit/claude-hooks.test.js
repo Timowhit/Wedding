@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { editRefusal, editReminders, isPrettierFile, projectPath } from '../../.claude/hooks/rules.js';
@@ -47,6 +47,18 @@ describe('Claude Code hooks', () => {
         assert.match(editReminders('src/models/payments.js').join(), /Money/);
         assert.deepEqual(editReminders('src/controllers/guests.js'), []);
         assert.ok(isPrettierFile('docs/x.md') && !isPrettierFile('src/views/a.ejs'));
+    });
+
+    it('reports post-edit formatting issues as advisory context, not a blocking decision', () => {
+        const file = path.join(root, 'tests', `claude-hook-format-${process.pid}.js`);
+        writeFileSync(file, 'const value={answer:42}\n');
+        try {
+            const result = JSON.parse(runHook('post-edit.js', file));
+            assert.equal(result.decision, undefined, 'PostToolUse cannot block an edit that already happened');
+            assert.match(result.hookSpecificOutput.additionalContext, /not Prettier-formatted/);
+        } finally {
+            unlinkSync(file);
+        }
     });
 
     it('the scripts answer in the hook JSON format', () => {

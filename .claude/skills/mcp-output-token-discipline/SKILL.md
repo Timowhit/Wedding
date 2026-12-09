@@ -1,32 +1,42 @@
 ---
 name: mcp-output-token-discipline
-description: >
-  Cut invisible token load from MCP tool schemas and from huge shell outputs. Use when the user
-  mentions MCP servers, too many tools, disconnect MCP, CLI vs MCP, bash output bloat, git log
-  flooding context, or "tokens from tools". Claude Code and Cursor both benefit; numbers in body
-  are illustrative from the source talk, not guarantees.
+description: Use when diagnosing MCP/tool-definition overhead, configuring connected tool servers, or reducing noisy shell and tool output.
 license: Proprietary
-compatibility: 'Claude Code & Cursor: MCP toggles in settings. Terminal command output affects any agent that injects full stdout into context.'
+compatibility: Claude Code and other agent environments with MCP or terminal tools.
 ---
 
-# MCP & command-output discipline
+# MCP and tool-output discipline
 
-## Source
+Reduce avoidable tool overhead without removing capabilities needed for the task.
 
-Nate Herk transcript — MCP definitions re-injected each turn; large **command stdout** enters context.
+## 1. Distinguish the sources of context
 
-## MCP
+- **Tool definitions:** connected MCP servers may expose large schemas/descriptions to the agent. The amount and caching behavior depend on the host and integration; do not assume every definition is resent in full on every turn.
+- **Tool results:** large file contents, API responses, logs and command stdout are added to the conversation when returned.
+- **Reasoning and narration:** repeating tool results or describing every operation adds further context.
 
-1. **Disable servers** not needed for the current task (both IDEs).
-2. Prefer **narrow tool sets** or **CLI** for heavy integrations when the talk suggests it (e.g. calendar/workspace) — validate per project; do not remove MCP the user still needs.
-3. When the user asks _why_ context is huge, mention **tool definition overhead** as a common cause.
+Diagnose which source is actually responsible before recommending changes.
 
-## Shell / tool output
+## 2. MCP configuration
 
-1. Before running noisy commands (`git log` wide, massive tests), **narrow** flags (`--oneline`, `-n`, filters).
-2. If output is large, **summarise in the tool response** or write to a **file** and point to path instead of pasting megabytes into chat.
-3. Use project **permissions / deny lists** where the product supports blocking known-noisy commands.
+- Disable or disconnect a server only when the user does not need it for the current workflow. Prefer per-project or temporary disabling where supported.
+- If the host supports tool filtering, expose only the tools needed for a workflow. Do not claim a feature exists without checking the host's current documentation.
+- Consider a CLI or direct API for a high-volume operation only when it is secure, supported and genuinely returns a smaller, more useful result.
+- Do not remove GitHub, database, deployment or other integrations that the project relies on merely to reduce schema count.
+- Never estimate token savings per server without measuring the actual environment.
 
-## Honesty
+## 3. Bound command output
 
-- Do **not** cite fixed token counts per server unless measured in _this_ session; the talk gave **order-of-magnitude examples** only.
+- Use targeted commands: `git log -n 10 --oneline`, `git diff --stat`, `rg -n "pattern" src tests`, `npm ls --depth=0`.
+- For tests, preserve the exit code while returning a short summary and relevant failures. A temporary log can retain full diagnostics without printing all successful output.
+- For JSON/API results, select only required fields with `jq` or the tool's field/filter options when available.
+- Avoid unbounded `cat`, `find`, `tree`, broad `grep`, full API payloads and entire test logs.
+- Do not truncate output in a way that hides failures or changes command semantics.
+
+## 4. Summarize correctly
+
+A tool result is already in context. State the decision and the relevant path, line, count or failure; do not quote the result back verbatim. If a summary script or hook is used, retain the original exit status and make full logs accessible for diagnosis.
+
+## 5. Be honest
+
+Tool schema overhead, caching and pricing vary by host, model and version. Explain the likely mechanism, distinguish measured results from estimates, and avoid fixed token claims.

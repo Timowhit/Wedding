@@ -1,101 +1,61 @@
 ---
 name: session-token-hygiene
-description: >
-  Manage Claude Code and Cursor session costs through smart compaction timing and conversation
-  hygiene. Use this skill whenever the user mentions: token usage, hitting context limit, /compact,
-  /clear, auto-compact, "60% context", degraded memory, long session, unrelated task in same chat,
-  batching prompts, context window, cost per session, slash clear, plan mode, edit-and-regenerate,
-  context compounding, or session cost. Covers WHEN to compact (before 95%), HOW to compact
-  (preserve the right things), and structural habits that cut cost across the whole session.
-  Complements model-routing (model tier selection) — this skill handles session structure.
+description: Use when the user asks about token/context usage, long sessions, compaction, context limits, session resets or carrying work between sessions.
 license: Proprietary
-compatibility: 'Claude Code: /context, /compact, /clear, plan mode. Cursor: New Chat + pasted summary; Composer plan; edit prior message where UI allows.'
+compatibility: Claude Code session commands such as /context, /compact and /clear; adapt the concepts for other IDE agents.
 ---
 
-# Session token hygiene
+# Session and context hygiene
 
-## Source
+Reduce repeated history and preserve task continuity. Do not follow fixed percentage, timer or compact-count rules: context limits, cache behavior and product interfaces vary by model and version.
 
-Both sections derived from Nate Herk, _18 Claude Code Token Hacks_ (YouTube, Apr 2026),
-local transcript `nate-herk_49V-5Ock8LU_transcript_2026-04.txt`.
-The ~60% compaction threshold is a **heuristic** from that talk, not an Anthropic guarantee.
+## 1. Inspect before intervening
 
----
+When diagnosing usage, use the available context/usage view (for Claude Code, `/context` and `/cost` where supported). Distinguish:
+- uncached input,
+- cache writes,
+- cache reads,
+- generated output,
+- tool results and tool definitions.
 
-## Part 1 — Compaction timing (Claude Code)
+Cache reads are not automatically waste. They can be cheaper than resending or rediscovering useful context. Optimize unnecessary new context and repeated work, not the largest displayed number in isolation.
 
-### When to compact
+## 2. Choose the session action
 
-Do not wait for auto-compact (~95%). Compact proactively at **~55–65% utilisation**.
-Check with `/context` or the status line.
+- **Continue:** same task, relevant decisions and evidence remain available.
+- **Compact:** same task is continuing but the conversation contains substantial resolved exploration or repeated output. Preserve the task objective, acceptance criteria, decisions, constraints, changed files, current state, tests/results, blockers and next actions.
+- **Clear / new session:** unrelated task, stale assumptions, or a handoff is cleaner than carrying the old conversation. Save a concise handoff first if work is unfinished.
 
-### How to compact
+Do not compact simply because a percentage threshold or elapsed time was reached. Compacting has a cost and can discard details; inspect the actual context and task continuity first.
 
-Run `/compact` with **explicit preservation instructions**:
+## 3. Handoff format
 
-- Keep: current task goal, open files, decisions made, failing tests, next 3 steps
-- Drop: exploratory digressions, duplicate tool output, resolved sub-threads
+For unfinished work, write a compact handoff (usually under 200 words):
 
-Without explicit instructions, `/compact` silently loses decisions you care about.
+```text
+Goal and acceptance criteria:
+Decisions / constraints:
+Current state:
+Files changed:
+Verification and results:
+Open risks / blockers:
+Next 1–3 actions:
+```
 
-### Session reset rule
+Include exact paths, task IDs and commands only when they help resume. Do not paste full files, full logs or resolved investigation history. Keep durable project decisions in the repository's canonical documentation/task records; a chat handoff is not a replacement.
 
-After **3–4 compacts** in one session, compounding degrades quality. Stop — run `/clear`,
-paste a short session summary (goal + decisions + active blockers), continue fresh.
+## 4. Conversation habits
 
-### Break rule
+- Start unrelated work in a fresh session.
+- Batch independent reads or checks when doing so does not compromise quality.
+- Paste relevant excerpts, not whole files, unless full context is necessary.
+- Stop and correct a repeated or misdirected tool loop early.
+- Prefer targeted output and concise summaries; see `context-efficiency`, `delegate-reading` and `mcp-output-token-discipline`.
 
-If stepping away >5 minutes mid-task, consider `/compact` or `/clear` before returning.
-Prompt cache behaviour can change after a break.
+## 5. Model and cache changes
 
-### Cursor equivalent
+Choose model/effort based on task difficulty, not a blanket rule. Avoid switching models mid-task without a reason; cache reuse and product billing behavior are implementation-dependent and may change. Check current product documentation/pricing before making numeric cost claims.
 
-No `/compact` command. Create a **new chat**, inject a 1-page summary:
-goal, constraints, file paths, undone work. Keep pasted excerpts small (function/section, not whole repo).
+## Safety
 
-### Anti-patterns
-
-- Compacting without telling the model what to keep
-- Chaining many compacts without ever clearing
-
----
-
-## Part 2 — Conversation hygiene
-
-### 1. New conversation per topic
-
-Unrelated task → `/clear` (Claude Code) or new chat (Cursor). Carrying Topic A into Topic B
-multiplies cost — every turn pays for full history.
-
-### 2. Batch steps in one message
-
-Prefer one message: _summarise → extract issues → propose fix_ instead of three turns,
-**when quality allows**. For subtle, high-stakes tasks, smaller steps can be justified —
-state the trade-off explicitly.
-
-### 3. Plan before expensive execution
-
-Use plan mode (or an explicit plan in the message) so the model does not burn tokens on wrong paths.
-Optional project rule: do not implement until ~95% confidence; ask clarifying questions first.
-
-### 4. Edit instead of stacking corrections
-
-Where the product supports it, **edit the prior user message** and regenerate rather than
-appending a long corrective thread.
-
-### 5. Surgical pastes
-
-Paste **function / paragraph / section**, not whole files or repos, unless the task requires it.
-
-### 6. Supervise long runs
-
-Stop loops early when they take a wrong path or repeat file reads — same rationale as plan-first.
-
-### Visibility (Claude Code)
-
-Use `/context` and `/cost` when the user asks where tokens are going.
-MCP tool definitions add overhead on every turn — see `mcp-output-token-discipline` skill.
-
-### Cursor notes
-
-No `/cost`. Apply batching, new chat, small selections, plan-first — all still effective.
+Never discard required requirements, security constraints, test failures or unresolved decisions to make a handoff shorter. State uncertainty explicitly.
