@@ -1,7 +1,7 @@
 /**
- * PostToolUse hook (Edit|Write|MultiEdit): checks the edited file's formatting with Prettier and
- * adds short reminders for files whose changes ripple into other systems. It never changes files.
- * Reads the hook's JSON on stdin; answers with feedback for Claude, or nothing.
+ * PostToolUse hook (Edit|Write|MultiEdit): checks formatting with Prettier and adds concise
+ * cross-system reminders. PostToolUse runs after the edit, so it cannot block or undo it.
+ * Reads the hook's JSON on stdin and returns additional context only.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -9,14 +9,14 @@ import { editReminders, isPrettierFile, projectPath } from './rules.js';
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
-/** True when Prettier would reformat the file; false when it is fine, ignored or Prettier is missing. */
+/** True when Prettier would reformat the file; false when ignored or Prettier is unavailable. */
 const needsFormatting = async (file) => {
     if (!isPrettierFile(file)) return false;
     let prettier;
     try {
         prettier = await import('prettier');
     } catch {
-        return false; // dependencies not installed yet
+        return false;
     }
     const full = path.join(projectDir, file);
     const info = await prettier.getFileInfo(full, {
@@ -31,16 +31,21 @@ try {
     const input = JSON.parse(readFileSync(0, 'utf8'));
     const file = projectPath(projectDir, input.tool_input?.file_path);
     if (file) {
-        const output = {};
+        const context = [];
         if (await needsFormatting(file)) {
-            output.decision = 'block';
-            output.reason = `${file} is not Prettier-formatted (npm run check will fail). Run: npx prettier --write ${file}`;
+            context.push(`${file} is not Prettier-formatted; run: npx prettier --write ${file}`);
         }
-        const reminders = editReminders(file);
-        if (reminders.length > 0) {
-            output.hookSpecificOutput = { hookEventName: 'PostToolUse', additionalContext: reminders.join('\n') };
+        context.push(...editReminders(file));
+        if (context.length > 0) {
+            process.stdout.write(
+                JSON.stringify({
+                    hookSpecificOutput: {
+                        hookEventName: 'PostToolUse',
+                        additionalContext: context.join('\\n')
+                    }
+                })
+            );
         }
-        if (Object.keys(output).length > 0) process.stdout.write(JSON.stringify(output));
     }
 } catch {
     // Feedback only: a failure here never affects the edit.
