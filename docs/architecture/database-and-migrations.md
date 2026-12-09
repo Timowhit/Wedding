@@ -43,7 +43,7 @@ Every model; sessions (`session` table); the reminder and trial-cleanup jobs (`s
 
 ## 6. Known issues
 
-From README "Known Issues": legacy `user_id` columns on feature tables are unread; `000_Merged_1-6.sql` duplicates `001`–`006` (both idempotent); migration 007's foreign keys are `NOT VALID` until validated by hand. `TRIAL_DAYS` is repeated in migration 037's trigger ([billing-and-entitlements.md](billing-and-entitlements.md)).
+From README "Known Issues": legacy `user_id` columns on feature tables are unread; `000_Merged_1-6.sql` duplicates `001`–`006` (both idempotent); migration 007's foreign keys are `NOT VALID` until validated by hand. Two shipped migrations share the number 052 (`052_agencies.sql`, PR #98, and `052_decision_task_templates.sql`, PR #99); they touch different tables and apply in file-name order, and `SHIPPED_SHARED_NUMBERS` in `tests/unit/migrations.test.js` allows only that repeat (CLD-076 is the check that would have caught it). `TRIAL_DAYS` is repeated in migration 037's trigger ([billing-and-entitlements.md](billing-and-entitlements.md)).
 
 ## 7. Failure scenarios and recovery
 

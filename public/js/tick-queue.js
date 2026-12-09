@@ -3,6 +3,7 @@
  * Pure helpers, kept apart so tests can run them without a browser. A queue is one wedding's
  * pending ticks on this device: { [itemId]: { done: boolean, at: number } }, stored in
  * localStorage under queueKey(weddingId). Only ids and true/false are kept: no names or notes.
+ * Also how offline notices write the time a page was saved (savedTimeText).
  */
 (function (root) {
     'use strict';
@@ -119,6 +120,47 @@
         return `/schedule/day?updated=1${anchor ? `#item-${anchor}` : ''}`;
     };
 
+    // The languages' regions, as src/utils/format.js formats the server's times.
+    const LOCALES = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+
+    /** Intl options with the time zone, or without it when this browser does not know the zone. */
+    const zoned = (options, timeZone) => {
+        if (!timeZone) return options;
+        try {
+            new Intl.DateTimeFormat('en-US', { timeZone });
+            return { ...options, timeZone };
+        } catch {
+            return options;
+        }
+    };
+
+    /** A formatter in the page language, or in the device's own when that tag is not valid. */
+    const formatter = (lang, options) => {
+        try {
+            return new Intl.DateTimeFormat(LOCALES[lang] || lang || undefined, options);
+        } catch {
+            return new Intl.DateTimeFormat(undefined, options);
+        }
+    };
+
+    /**
+     * When a saved page was made, as offline notices say it: the time alone on the same day, else
+     * with the weekday and date. Written in the page language and the wedding's time zone, like
+     * every server-rendered time beside it (src/utils/format.js), not the device's own settings.
+     * @param {Date|number} moment - When the page was saved.
+     * @param {Date|number} now
+     * @param {{lang?: string, timeZone?: string}} [options] - The page's lang and data-time-zone.
+     * @returns {string}
+     */
+    const savedTimeText = (moment, now, { lang, timeZone } = {}) => {
+        const day = formatter('en-CA', zoned({ year: 'numeric', month: '2-digit', day: '2-digit' }, timeZone));
+        const time = zoned({ hour: 'numeric', minute: '2-digit' }, timeZone);
+        const sameDay = day.format(moment) === day.format(now);
+        return formatter(lang, sameDay ? time : { weekday: 'short', day: 'numeric', month: 'short', ...time }).format(
+            moment
+        );
+    };
+
     root.FPTickQueue = {
         KEY_PREFIX,
         queueKey,
@@ -128,6 +170,7 @@
         outcomeOf,
         csrfFrom,
         applyQueue,
-        pageAfterTick
+        pageAfterTick,
+        savedTimeText
     };
 })(typeof window === 'undefined' ? globalThis : window);

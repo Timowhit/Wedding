@@ -2,45 +2,48 @@
 
 Context and planning for Forever Planner, a wedding-planning app for planners and couples. This file owns **why** and **what next**; it does not track status. Task status lives only in [actions.md](actions.md) (reference a task by ID), QA findings in [tester_findings.md](tester_findings.md), and finished work in [archive.notes.md](archive.notes.md).
 
-Most of the planning below comes from an AI advisor's review of the product (the owner pasted it into the original `notes.txt` and `tester_findings.txt`). It is advice, not a commitment: only items with a task ID are accepted work. Statuses were checked against the code on 2026-12-05.
+Most of the planning below comes from an AI advisor's review of the product (the owner pasted it into the original `notes.txt` and `tester_findings.txt`). It is advice, not a commitment: only items with a task ID are accepted work. Statuses were checked against the code on 2026-12-05 and again on 2026-12-09 (notes audit, commit `ec5e19a`).
 
 ## 1. Active project requests
 
 Requests the owner has made or accepted that are not finished. Each one is tracked as a task.
 
-| Request                                                                   | Task                                   |
-| ------------------------------------------------------------------------- | -------------------------------------- |
-| Floor plan export or print; check the layout on larger venues             | REQ-001 (P2)                           |
-| Email integration (Gmail, Outlook) tied to the right wedding              | REQ-002 (P2)                           |
-| Signup page copy: button text, what the 40% discount applies to, no card  | REQ-006                                |
-| Two-way Google and Outlook calendar sync                                  | CLD-022, CLD-023 (P1)                  |
-| Day-of ticks: keep the tap time                                           | CLD-053 (P2)                           |
-| Delete your own account and change your account email                     | CLD-029, CLD-030                       |
-| Before launch: data export, error monitoring, email-delivery monitoring   | CLD-060, CLD-058, CLD-059              |
-| Invoices: planner-controlled void and delete, paid-plan feature           | CLD-056                                |
-| Signup button: founding wording until spots are full                      | REQ-006                                |
-| Email log kept 12 months                                                  | CLD-057                                |
-| Agency plan features: several planner accounts, team workload             | CLD-018                                |
-| Invoice extras: online card payment, email, taxes, discounts, currencies  | CLD-033, CLD-034, CLD-035              |
-| Homepage: walkthrough video, spreadsheet comparison                       | SHR-004, CLD-032                       |
-| Move to the owner's own domain                                            | SHR-001                                |
-| Review follow-ups from every merged pull request (small fixes and polish) | CLD-001 to CLD-017, CLD-021 to CLD-045 |
+| Request                                                                                                   | Task                                           |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Floor plan export or print; check the layout on larger venues                                             | REQ-001 (P2)                                   |
+| Email integration (Gmail, Outlook) tied to the right wedding                                              | REQ-002 (P2)                                   |
+| Signup page copy: founding button wording until spots are full, what the 40% discount applies to, no card | REQ-006                                        |
+| Two-way Google and Outlook calendar sync                                                                  | CLD-022, CLD-023 (P1)                          |
+| Day-of ticks: keep the tap time                                                                           | CLD-053 (P2)                                   |
+| Delete your own account and change your account email                                                     | CLD-029, CLD-030                               |
+| Before launch: data export, error monitoring, email-delivery monitoring                                   | CLD-060, CLD-058, CLD-059                      |
+| Invoices: planner-controlled void and delete, paid-plan feature                                           | CLD-056                                        |
+| Email log kept 12 months                                                                                  | CLD-057                                        |
+| Agency plan features: shared client weddings, team workload (release 1, companies and seats, is built)    | CLD-018                                        |
+| Invoice extras: online card payment, taxes, discounts, currencies                                         | CLD-033, CLD-035                               |
+| Homepage: walkthrough video, spreadsheet comparison                                                       | SHR-004, CLD-032                               |
+| Move to the owner's own domain                                                                            | SHR-001                                        |
+| Music page: search while typing, own sections, player-only rows, copy songs for Spotify                   | REQ-085 to REQ-088                             |
+| Project automation: Dependabot, migration clash check, records check, deploy check                        | CLD-075 to CLD-078, ENG-010, ENG-011           |
+| Remove duplicate settings (colour palettes first)                                                         | REQ-092                                        |
+| Default menu groups: which pages go in which group                                                        | REQ-093                                        |
+| Review follow-ups from merged pull requests (small fixes and polish)                                      | actions.md sections 2.2, 2.3, 2.4, 2.6 and 2.8 |
 
 ## 2. Upcoming projects
 
 Not started and not approved for building unless a task says otherwise. The advisor's roadmap, in its order, with what is already built.
 
-The owner's six-phase development action plan (2026-12-08) and the proposed business level are audited against the code in [future/2026-12-08-roadmap-feature-audit.md](future/2026-12-08-roadmap-feature-audit.md) (PROPOSED, nothing approved). Its open owner decisions are D1 to D5 in that file's section 9.
+The owner's six-phase development action plan (2026-12-08) and the proposed business level are audited against the code in [future/2026-12-08-roadmap-feature-audit.md](future/2026-12-08-roadmap-feature-audit.md). The owner answered all five decisions (D1 to D5, its section 9) on 2026-12-08, and its Priority 1 band is built (CLD-068 to CLD-074, archived); the rest of the audit stays proposed.
 
 1. **Phase 1, monetization (Critical).** Stripe subscriptions, pricing tiers and entitlements, billing dashboard, subscription lifecycle: built (REQ-064). Organization-level security audit: done 2026-12-07 (CLD-046, archived; no leak found).
 2. **Phase 2, business operations (High).** Lead management, inquiry forms, proposals and quotes, invoicing and payment tracking, calendar integration: built, except two-way calendar sync (CLD-022, CLD-023) and the invoice extras (CLD-033 to CLD-035).
-3. **Phase 3, planner productivity (High).** Reusable wedding templates and the mobile event-day experience are built (REQ-029, REQ-034, REQ-056). Open: automated task generation (REQ-003; the booked-vendor tasks and default template part is built, REQ-077), email integration (REQ-002), advanced vendor coordination (no task: the vendor comparison, proposals and availability that exist may already cover it; the owner decides).
-4. **Phase 4, competitive advantages.** AI-assisted timelines and tasks, vendor communication automation, advanced reporting, agency tools: REQ-003, REQ-004, CLD-018. The advisor said not to prioritize AI features yet: "You have enough functionality to start validating whether customers will pay."
+3. **Phase 3, planner productivity (High).** Reusable wedding templates, the mobile event-day experience, task dependencies, approval-triggered tasks and planners' own automation rules are built (REQ-029, REQ-034, REQ-056, CLD-072, CLD-073, REQ-090). Open: automated task generation from the services a couple picks (REQ-003; the booked-vendor tasks and default template part is built, REQ-077), email integration (REQ-002), advanced vendor coordination (no task: the vendor comparison, proposals and availability that exist may already cover it; the owner decides).
+4. **Phase 4, competitive advantages.** AI-assisted timelines and tasks, vendor communication automation, advanced reporting, agency tools: REQ-003, REQ-004, CLD-018. Built since: the business view (CLD-071, first release of advanced reporting) and planning companies with seats (CLD-018 release 1). The advisor said not to prioritize AI features yet: "You have enough functionality to start validating whether customers will pay."
 5. **Phase 5, growth.** Referral program, planner directory, onboarding automation, testimonials, SEO and content marketing: REQ-004.
 
 The advisor's differentiator list, for reference (no task unless named): AI-assisted wedding timelines (REQ-003); automatic task generation from the wedding date and services (REQ-003); a vendor coordination dashboard; automated deadline reminders (built, REQ-039); reusable wedding templates (built); centralized communication (REQ-002); a multiple-wedding dashboard (built, REQ-013); planner-branded client portals (a brand palette was built in REQ-025 and retired by the owner on 2026-12-09, REQ-092; SHR-003 closed, nothing more needed); a mobile wedding-day mode (built, REQ-056); automated budget tracking (built, REQ-022).
 
-The owner's 2026-12-08 question about automating more of the project (pull request hand-off checks, ticked tasks in actions.md, deploy checks, dependency update pull requests) is answered in [future/2026-12-08-automation-proposals.md](future/2026-12-08-automation-proposals.md) (PROPOSED, nothing approved). Error and email monitoring stay CLD-058 and CLD-059.
+The owner's 2026-12-08 question about automating more of the project (pull request hand-off checks, ticked tasks in actions.md, deploy checks, dependency update pull requests) is answered in [future/2026-12-08-automation-proposals.md](future/2026-12-08-automation-proposals.md) (partly approved on 2026-12-08: CLD-075 to CLD-078 and ENG-010; the hand-off hints stay proposed). Error and email monitoring stay CLD-058 and CLD-059.
 
 The owner's 2026-12-08 music requests (search while typing, configurable sections, a player-only song list, signing in to play, a link that creates the playlist in order) are scoped in [future/2026-12-08-music-playlists.md](future/2026-12-08-music-playlists.md) (PROPOSED, partly approved). The owner chose Spotify with no in-app sign-in on 2026-12-08; tasks REQ-085 to REQ-088.
 
@@ -48,16 +51,19 @@ The owner's 2026-12-08 question about expanding beyond weddings (one core platfo
 
 The owner's 2026-12-08 request for "an automation section to make your own workflows" is scoped in [future/2026-12-09-planner-automations.md](future/2026-12-09-planner-automations.md) (the owner approved its first version for Professional and Agency on 2026-12-09, decision W-A; built as REQ-090, archived; later versions W2 to W4 stay proposed): a smallest first version with two triggers and one action, and how it sits next to approval-triggered tasks (CLD-073) and the booked-vendor tasks (CLD-051).
 
-The Agency plan's team features (CLD-018: a planning company with several planner accounts, client weddings shared between them, and team workload with the administrator's totals from decision D2) are planned in [future/2026-12-08-agency-teams.md](future/2026-12-08-agency-teams.md) (approved 2026-12-08 with 5 planners per company; built in three releases under CLD-018).
+The owner asked on 2026-12-09 for a focus on more automation and workflow options for planners. The ideas already scattered through the records, with what each would take, are gathered in [future/2026-12-09-automation-workflow-options.md](future/2026-12-09-automation-workflow-options.md) (PROPOSED, nothing approved).
+
+The Agency plan's team features (CLD-018: a planning company with several planner accounts, client weddings shared between them, and team workload with the administrator's totals from decision D2) are planned in [future/2026-12-08-agency-teams.md](future/2026-12-08-agency-teams.md) (approved 2026-12-08 with 5 planners per company; built in three releases under CLD-018; release 1 merged 2026-12-09, PR #98).
 
 ## 3. Program-level status
 
-As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
+As of 2026-12-09 (commit `ec5e19a`, pull requests up to #104). Full records are in the archive.
 
+- **Built and merged since (PRs #61 to #104):** event emails with a sent-email log, booked-vendor tasks and a default wedding template, the business view, planning companies with seats (Agency release 1), planners' own automation rules, approval-triggered tasks, task dependencies, the couple's progress strip, the budget money overview, the recovery runbook and restore check, the role-matrix audit, day-of mode's offline ticks, emergency card, setup and teardown lists, changes feed and offline status, menu icons and two-key shortcuts, auto-saving settings, resizable settings cards, three colour palettes, app-styled date and time fields, link previews, plan comparison on the pricing pages, and deleting a task from the dashboard.
 - **Built and merged (PRs #9 to #60):** couple planning tools (checklist, guests, RSVP links, seating, venue layout, budget and what-if, schedule, day-of mode, gifts, hotels, website, DJ page); planner tools (several weddings, calendar and feed, leads, inquiry form, time tracking, templates, library, invoices, vendor proposals and comparison); collaboration (owner, editor, client, viewer, vendor roles; activity log); money (Stripe plans with a 14-day trial and founding discounts); search engine readiness; customizable side menu and foldable settings; four languages (English, Spanish, French, Portuguese).
-- **Not verifiable from the repository (owner side):** whether the SMTP settings and reminder cron job are live (ENG-001), whether Stripe is configured in production, whether backups are on (ENG-008), the legal text review (ENG-007), and the real-phone check (ENG-006). The PDF and calendar-file checks passed (ENG-002, ENG-005, archived).
-- **Test status:** the automated suites (`npm run check`) were not run by the audit that rewrote these files, because dependencies were not installed. Do not read any "verified" in these documents as "tests passed".
-- **Open QA:** one defect not reproduced (QA-001); the P0 role audit (QA-003) was resolved on 2026-12-07; see [tester_findings.md](tester_findings.md).
+- **Not verifiable from the repository (owner side):** whether the SMTP settings and reminder cron job are live (ENG-001), whether Stripe is configured in production, whether backups are on (ENG-008), and the legal text review (ENG-007). The PDF, calendar-file and real-phone checks passed (ENG-002, ENG-005, ENG-006, archived).
+- **Test status:** the audits that rewrote these files (2026-12-05 and 2026-12-09) did not run the automated suites. Feature pull requests since PR #65 record their own full `npm run check` runs in the archive; the latest recorded is 1,024 tests, all passing (REQ-090, PR #101). Do not read any "verified" in these documents as "tests passed".
+- **Open QA:** one P0 defect not reproduced (QA-001); four confirmed accessibility and layout defects (QA-009 to QA-012) and one minor one (QA-022); the audit's suggestions QA-013 to QA-019 await the owner's review; see [tester_findings.md](tester_findings.md).
 
 ### SaaS readiness (the advisor's checklist, status from the code)
 
@@ -74,7 +80,7 @@ As of 2026-12-05 (commit `7a7ae6f`). Full records are in the archive.
 | Error monitoring and logging             | High       | No monitoring service in `package.json`; only `console` logging. Monitoring: CLD-058                                                                                            |
 | Privacy policy and terms of service      | High       | Built as drafts; launch details: ENG-007, CLD-031                                                                                                                               |
 | Rate limiting and abuse prevention       | High       | Built (`express-rate-limit`, inquiry trap field and limits); follow-ups in CLD-027                                                                                              |
-| Mobile responsiveness                    | High       | Built; real-phone testing: ENG-006                                                                                                                                              |
+| Mobile responsiveness                    | High       | Built; real-phone testing done (ENG-006, archived 2026-12-09)                                                                                                                   |
 
 ## 4. Important decisions
 
@@ -131,24 +137,24 @@ Still shape future work. Most recent first within each group.
 - **Own domain (SHR-001)** gates per-language addresses and `hreflang` (CLD-042); search work beyond what is built is deferred until then.
 - **Google Cloud project and consent screen (SHR-006)** gates two-way Google sync (CLD-022), which gates Outlook sync (CLD-023, same design).
 - **Owner decisions** gate SHR-005 (founding program terms).
-- **Owner manual checks** (ENG-006) can send new defects back as QA findings. ENG-002 and ENG-005 passed on 2026-12-07.
+- **Owner manual checks** can send new defects back as QA findings. ENG-002 and ENG-005 passed on 2026-12-07, ENG-006 on 2026-12-09.
 - **Agency plan features (CLD-018)** should be designed with the planner-account and shared-client-wedding model before more Agency pricing claims are made on the landing page.
-- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks, archived 2026-12-05), then REQ-005.
+- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks, archived 2026-12-05), then REQ-005 (archived 2026-12-08). Only CLD-047, waiting on the tester, remains; the real-phone check (ENG-006) is done.
 
 The advisor's development priorities, with where each stands:
 
-| Priority | Item                                   | Status and task                                |
-| -------- | -------------------------------------- | ---------------------------------------------- |
-| P0       | Verify timeline time calculations      | In progress: CLD-047, QA-001                   |
-| P0       | Test organization and role permissions | Done: CLD-046, QA-003 (archived 2026-12-07)    |
-| P0       | Subscription and billing               | Built: REQ-064                                 |
-| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063                        |
-| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067                        |
-| P1       | Google Calendar integration            | One-way built (REQ-065); two-way open: CLD-022 |
-| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005      |
-| P2       | Email integration                      | Not started: REQ-002                           |
-| P2       | Floor plan exports                     | Not started: REQ-001                           |
-| P2       | Advanced automation                    | Deferred: REQ-003                              |
+| Priority | Item                                   | Status and task                                                                         |
+| -------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
+| P0       | Verify timeline time calculations      | Needs Verification (not reproduced; waits on the tester's answer): CLD-047, QA-001      |
+| P0       | Test organization and role permissions | Done: CLD-046, QA-003 (archived 2026-12-07)                                             |
+| P0       | Subscription and billing               | Built: REQ-064 (archived); leftovers CLD-021                                            |
+| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063 (archived); leftovers CLD-026 to CLD-028                        |
+| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067 (archived); open CLD-056 (plan gate), CLD-033, CLD-035, CLD-036 |
+| P1       | Google Calendar integration            | One-way built (REQ-065); two-way Blocked on SHR-006: CLD-022                            |
+| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005 (archived); open CLD-053                      |
+| P2       | Email integration                      | Not Started: REQ-002 (still right: email is send-only)                                  |
+| P2       | Floor plan exports                     | Not Started: REQ-001 (still right: no print or export)                                  |
+| P2       | Advanced automation                    | Partly built (REQ-077, CLD-073, REQ-090); the rest Deferred: REQ-003                    |
 
 ## 6. Outstanding questions and follow-ups
 
@@ -165,6 +171,7 @@ The advisor's development priorities, with where each stands:
 
 ## 7. Source conflicts found during the audit
 
-- The side-header note says the hide choice "is kept on the account"; the later minimized-menu note says nothing is saved and `users.sidebar_collapsed` is unread. The later note is correct (the route is gone). See CLD-039.
+- The side-header note says the hide choice "is kept on the account"; the later minimized-menu note says nothing is saved and `users.sidebar_collapsed` is unread. The later note is correct (the route is gone). The column was dropped in CLD-039 (archived).
+- REQ-081 (2026-12-08) later saved the side menu's open or minimized state again, at the owner's request, in a new column `users.sidebar_open`.
 - The old `notes.txt` headings "Partly done" and "Not started" held mostly finished items; every item was re-checked, and only the client portal remained partial (SHR-003).
 - `notes.txt` and `ACTIONS.md` both listed the manual PDF check; they are merged as ENG-002.

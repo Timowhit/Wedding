@@ -6,7 +6,7 @@ QA records for Forever Planner: the single place where findings are described an
 
 - The findings come from an AI reviewer's walkthrough of a screen recording of the app, pasted into the original `tester_findings.txt`. No tester name or build version was recorded.
 - The reviewer wrote "this might be a recording-specific input or timezone issue". Treat each finding as a lead to check, not a confirmed bug, until its status says otherwise.
-- Statuses were checked against the code on 2026-12-05 (commit `7a7ae6f`). Tests were read but not run.
+- Statuses were checked against the code on 2026-12-05 (commit `7a7ae6f`) and again on 2026-12-09 (commit `ec5e19a`, notes audit). Tests were read but not run.
 - Classification: **Defect** (behaves wrongly), **Improvement** (existing behaviour worth making better or checking), **Enhancement** (optional new capability).
 
 ## 1. Unresolved defects
@@ -18,7 +18,7 @@ QA records for Forever Planner: the single place where findings are described an
 - **Steps (as reported):** enter an event beginning at 7:00 and ending at 9:00.
 - **Expected:** 7:00 AM to 9:00 AM on screen, in print and offline.
 - **Actual (as reported):** the timeline and printed schedule appeared to show 12:00 AM and 9:00 PM.
-- **Findings so far:** not reproduced. In Chrome a time typed without AM or PM stays empty and the form will not send, which may explain the recording. The related overnight problem is fixed (QA-001a in the archive). On 2026-12-05 it was tried again in Chromium (typed with and without AM or PM) and through the server, and not reproduced. `tests/integration/schedule.test.js` now checks 7:00 to 9:00 AM and 7:00 to 9:00 PM on the schedule, print view and day-of mode, in all four languages and with the server in three time zones. Offline copies are saved server pages, so they cannot differ.
+- **Findings so far:** not reproduced. In Chrome a time typed without AM or PM stays empty and the form will not send, which may explain the recording. The related overnight problem is fixed (QA-001a in the archive). On 2026-12-05 it was tried again in Chromium (typed with and without AM or PM) and through the server, and not reproduced. `tests/integration/schedule.test.js` now checks 7:00 to 9:00 AM and 7:00 to 9:00 PM on the schedule, print view and day-of mode, in all four languages and with the server in three time zones. Offline copies are saved server pages, so they cannot differ. On 2026-12-09 (CLD-047) it was checked again in Chromium with the browser in Auckland and the server's zone New York, through the picker and typed values: still not reproduced. Two smaller browser-side defects were found and fixed: the English time picker turned a minute picked first into 12:30 PM (other languages 00:30), and the offline status wrote its time in the device's language and zone. Midnight, noon, 23:59 and editing an overnight item are now tested.
 - **Test cases requested:** 7:00 AM to 9:00 AM and 7:00 PM to 9:00 PM (covered); events crossing midnight (covered); different time zones (covered for the server's zone; the browser's zone does not change server-rendered times); offline versus online (offline shows the saved server page); printed versus on-screen (covered). All in `tests/integration/schedule.test.js`.
 - **Question for the tester:** which browser or phone, and was the time typed or picked? (see [notes.md](notes.md) "Outstanding questions")
 - **Implementation task:** CLD-047.
@@ -28,13 +28,6 @@ QA records for Forever Planner: the single place where findings are described an
 QA-008 to QA-019 come from a UX/UI audit by Claude on 2026-12-08 (commit `f5927e0`). The app ran locally with a seeded couple's wedding and was driven in Chromium (Playwright) at phone (390 px, touch), tablet (820 px), desktop (1280 px) and 200 % zoom (640 px), in light and dark mode, in all four languages, with axe-core checks on 25 signed-in and 8 public pages. Not checked: real phones and screen readers (ENG-006), JavaScript turned off, custom colour palettes on screen (only their contrast tests), the `edit-*` pages, the published website and RSVP pages, and print. The suggested priorities are Claude's; the owner sets the real ones. Screenshots were taken but are not kept in the repository.
 
 What passed: no missing labels or names apart from QA-009; the one urgent defect, QA-007 (guest list hidden, two guest-page forms failing), is fixed and archived; every light-mode page meets AA contrast; no page scrolls sideways apart from `/files` (QA-008), in any language; colours come only from tokens; `prefers-reduced-motion` turns off all motion.
-
-### QA-021: Date fields run past the card's edge on iPhone
-
-- **Source:** the owner, project chat, 2026-12-09, with three iPhone screenshots (dark mode, English): Gifts and thank-yous "Arrived on", Decisions "Answer by", Settings > Wedding details "Wedding date". **Classification:** Defect, confirmed from the screenshots. **Suggested priority:** P2. **Status:** Needs Verification (fixed in CLD-080; not yet seen on an iPhone).
-- **Actual:** each date field, with its calendar button, is wider than its card and runs off the right of the screen; the date inside the field is centred. Text fields and selects on the same cards fit.
-- **Cause:** Safari on iPhone (every iPhone browser uses its engine) draws date and time fields with its own appearance, which ignores `width: 100%` and adds the field's padding on top (WebKit bug 301648); the app's picker leaves 3.5rem of right padding for its button, so the field grew by about that much. Chromium does not do this, so the audit of 2026-12-08 (Chromium only) did not see it. Forcing the same sizing in Chromium (`box-sizing: content-box` on the fields) reproduced the screenshots on all three pages.
-- **Implementation task:** CLD-080.
 
 ### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
 
@@ -75,12 +68,7 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 
 Accepted because the advisor's P0 or P1 priority list names them and the owner followed that list.
 
-### QA-005: Mobile usability on real phones
-
-- **Classification:** Improvement (manual test). **Status:** Not Started.
-- **Affected:** the seating chart, venue editor, guest list, long forms, and above all the mobile event-day schedule.
-- **Concern (as reported):** the layout is responsive, but these screens should be tried on actual phones.
-- **Implementation task:** ENG-006 (a manual check; new defects found become new QA IDs).
+None open. QA-005 and QA-006 were resolved on 2026-12-09 (archive).
 
 ## 3. Optional enhancements
 
@@ -91,18 +79,8 @@ These are suggestions. They are not defects and are only built if the owner asks
 - **Classification:** Enhancement. **Status:** Not Started.
 - **Affected:** `/layout`, `src/controllers/layout.js`, `src/validators/layout.js`.
 - **Concern (as reported):** test whether the room grid and movable seating elements work for larger venues and whether the layout can be exported or printed as a useful floor plan. The advisor listed "floor plan exports" as P2.
-- **Findings so far:** several rooms or floors and an inventory exist; no print or export route exists (verified).
+- **Findings so far:** several rooms or floors and an inventory exist; no print or export route exists (verified, again on 2026-12-09: a browser print of `/layout` only hides the tool panel). Larger venues were not tested.
 - **Implementation task:** REQ-001.
-
-### QA-006: Event-day mode could add more
-
-- **Classification:** Enhancement, priority P1 for offline improvements, with the warning "prioritize reliability over adding more features". **Status:** Needs Verification (partly built).
-- **Affected:** `/schedule/day`, `src/views/day-of.ejs`, `public/sw.js`.
-- **Requested (as reported):** large readable timeline entries; current and upcoming activities; vendor contact shortcuts; setup and teardown checklists; emergency information; last-minute changes; clear offline availability indicators.
-- **Findings so far:** the day-of page has progress, the next item, done and undo, and a needs-connection state; the schedule has vendor contacts and contingency notes. No emergency information or setup and teardown checklists were found. Ticks need a connection (CLD-015).
-- **Update 2026-12-05:** emergency information (venue contact, nearest hospital, notes, booked vendors' phones) and offline ticks are built (archived: CLD-015 and the REQ-005 emergency record). Still missing: setup and teardown checklists and a last-minute-changes view (REQ-005).
-- **Update 2026-12-08:** everything requested is built: setup and teardown checklists (PR #71), last-minute changes (PR #72) and a clear offline status on day-of mode (PR #73), on top of the emergency information and offline ticks. Stays Needs Verification until checked on a real phone (ENG-006); REQ-005 is archived.
-- **Implementation tasks:** REQ-005, CLD-015.
 
 ### UX/UI suggestions from the audit of 2026-12-08
 

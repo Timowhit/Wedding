@@ -226,6 +226,26 @@
     };
 
     /**
+     * The time after one choice in the picker's columns. A minute or period chosen before any
+     * hour starts from midnight (12 AM in twelve-hour languages, 00 otherwise), so the same
+     * clicks give the same time in every language; an hour keeps the period already chosen.
+     * @param {{hour: number|null, minute: number|null}} current - hour 0 to 23.
+     * @param {{hour?: number, minute?: number, afternoon?: boolean}} pick - hour as the column's
+     *        value: 0 (for 12) to 11 in twelve-hour mode, 0 to 23 otherwise.
+     * @param {boolean} twelveHours
+     * @returns {{hour: number, minute: number}}
+     */
+    const pickTime = function (current, pick, twelveHours) {
+        let hour = current.hour;
+        let minute = current.minute;
+        if (typeof pick.hour === 'number')
+            hour = twelveHours ? toDayHour(pick.hour, hour !== null && hour >= HOURS_PER_HALF_DAY) : pick.hour;
+        if (typeof pick.minute === 'number') minute = pick.minute;
+        if (typeof pick.afternoon === 'boolean') hour = toDayHour(hour === null ? 0 : hour, pick.afternoon);
+        return { hour: hour === null ? 0 : hour, minute: minute === null ? 0 : minute };
+    };
+
+    /**
      * @param {string} lang
      * @param {number} year
      * @param {number} month - 1 to 12.
@@ -306,6 +326,7 @@
         minuteChoices: minuteChoices,
         hourChoices: hourChoices,
         toDayHour: toDayHour,
+        pickTime: pickTime,
         monthTitle: monthTitle,
         weekdayNames: weekdayNames,
         dayLabel: dayLabel,
@@ -677,17 +698,16 @@
         let hour = start ? start.hour : null;
         let minute = start ? start.minute : null;
 
-        const update = function () {
-            if (hour === null) return;
-            if (minute === null) minute = 0;
-            minutes.show(minute);
+        const update = function (pick) {
+            const time = pickTime({ hour: hour, minute: minute }, pick, twelve);
+            hour = time.hour;
+            minute = time.minute;
             setValue(input, formatTime(hour, minute));
+            hours.show(twelve ? hour % HOURS_PER_HALF_DAY : hour);
+            minutes.show(minute);
+            if (periods) periods.show(hour >= HOURS_PER_HALF_DAY ? 1 : 0);
         };
         let periods = null;
-        // Picking an hour or minute first, in twelve-hour mode, marks the period that applies (AM).
-        const syncPeriod = function () {
-            if (periods && hour !== null) periods.show(hour >= HOURS_PER_HALF_DAY ? 1 : 0);
-        };
         const columns = element('div', 'picker-time');
         const hours = column(
             text.hour,
@@ -695,9 +715,7 @@
             hourChoices(twelve),
             hour === null ? null : twelve ? hour % HOURS_PER_HALF_DAY : hour,
             function (value) {
-                hour = twelve ? toDayHour(value, hour !== null && hour >= HOURS_PER_HALF_DAY) : value;
-                update();
-                syncPeriod();
+                update({ hour: value });
             }
         );
         const minutes = column(
@@ -708,11 +726,7 @@
             }),
             minute,
             function (value) {
-                minute = value;
-                if (hour === null) hour = twelve ? HOURS_PER_HALF_DAY : 0;
-                update();
-                hours.show(twelve ? hour % HOURS_PER_HALF_DAY : hour);
-                syncPeriod();
+                update({ minute: value });
             }
         );
         columns.append(hours.node, minutes.node);
@@ -727,9 +741,7 @@
                 ],
                 hour === null ? null : hour >= HOURS_PER_HALF_DAY ? 1 : 0,
                 function (value) {
-                    hour = toDayHour(hour === null ? 0 : hour, value === 1);
-                    update();
-                    hours.show(hour % HOURS_PER_HALF_DAY);
+                    update({ afternoon: value === 1 });
                 }
             );
             columns.appendChild(periods.node);

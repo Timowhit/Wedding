@@ -32,6 +32,8 @@ describe('offline event day', { skip: skipWithoutDb }, () => {
         const member = (await couple.get('/schedule')).body;
         assert.match(member, /<body[^>]* data-offline/);
         assert.match(member, /<body[^>]* data-rendered-at="\d{4}-\d{2}-\d{2}T[^"]+"/);
+        // The saved time is written in the zone of the server's own times (CLD-047).
+        assert.match(member, /<body[^>]* data-time-zone="[A-Za-z_]+(?:\/[A-Za-z_+-]+)*"/);
         assert.match(member, /data-offline-banner[^>]*hidden/);
         const visitor = (await new TestClient(app.baseUrl).get('/login')).body;
         assert.doesNotMatch(visitor, /<body[^>]* data-offline[ >]/);
