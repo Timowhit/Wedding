@@ -13,9 +13,11 @@ import {
     deleteBudgetCategory,
     deleteExpense,
     findBudgetCategories,
+    findExpense,
     findExpenses,
     saveBudgetLimit,
-    setCategoryPlanned
+    setCategoryPlanned,
+    updateExpense
 } from '../models/budget.js';
 import {
     findBudgetCategoryTotals,
@@ -153,6 +155,44 @@ const processNewExpense = async (req, res) => {
     res.redirect(backTo(req, '/budget'));
 };
 
+/** The edit page for one expense, with the wedding's categories to choose from. */
+const renderEditExpense = async (req, res, { status = 200, id, values, errors = [] }) => {
+    const label = labelFor(req);
+    const categories = await findBudgetCategories(req.wedding.id);
+    res.status(status).render('edit-expense', {
+        title: req.t('budget.editExpense'),
+        formAction: `/budget/expenses/${id}/edit`,
+        values,
+        errors,
+        categories: categories.map((row) => ({ value: row.value, label: label(row.value) }))
+    });
+};
+
+/** GET /budget/expenses/:id/edit (editor) */
+const showEditExpense = async (req, res, next) => {
+    const expense = isUuid(req.params.id) ? await findExpense(req.params.id, req.wedding.id) : null;
+    if (!expense) return next();
+    await renderEditExpense(req, res, {
+        id: expense.id,
+        values: { name: expense.name, category: expense.category, amount: String(expense.amount) }
+    });
+};
+
+/** POST /budget/expenses/:id/edit (editor): a corrected description, category or amount. */
+const processEditExpense = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const categories = await findBudgetCategories(req.wedding.id);
+    const { values, data, errors } = validateExpense(
+        req.body,
+        categories.map((category) => category.value)
+    );
+    if (errors.length > 0) return renderEditExpense(req, res, { status: 400, id: req.params.id, values, errors });
+    const expense = await updateExpense(req.params.id, req.wedding.id, data);
+    if (!expense) return next();
+    setFlash(req, 'success', 'budget.expenseSaved', { name: expense.name });
+    res.redirect('/budget');
+};
+
 const processDeleteExpense = async (req, res, next) => {
     if (!isUuid(req.params.id) || !(await deleteExpense(req.params.id, req.wedding.id))) return next();
     setFlash(req, 'success', 'budget.expenseRemoved');
@@ -222,6 +262,8 @@ export {
     showBudget,
     processBudgetLimit,
     processNewExpense,
+    showEditExpense,
+    processEditExpense,
     processDeleteExpense,
     processNewCategory,
     processSuggestedCategories,

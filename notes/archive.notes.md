@@ -81,6 +81,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### REQ-097: Edit a budget expense
+
+- **Source:** the owner on a decision card in the design review thread, 2026-12-09 ("Let budget expenses be edited"), after the review found that each expense had only Delete, so a typo meant deleting and re-adding it. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** an editor can correct an expense's description, category or amount, with the same validation, permissions and activity log as adding one, without JavaScript.
+- **Implementation:** `GET` and `POST /budget/expenses/:id/edit` (`editor`) in `src/routes/index.js`; `showEditExpense` and `processEditExpense` in `src/controllers/budget.js` reuse `validateExpense` with the wedding's own categories; `findExpense` and `updateExpense` in `src/models/budget.js` are scoped by `wedding_id`. The fields moved into `partials/expense-fields.ejs`, shared by the add form on `/budget` and the new `edit-expense.ejs`; each expense row gets the usual Edit link (`partials/row-actions`). The success notice `budget.expenseSaved` (all four languages) is recorded in the activity log like the other budget changes. After saving, the page returns to `/budget` (a category filter is not kept, as for hotels). No schema change; totals still come only from `models/payments.js`.
+- **Verification evidence:** `tests/integration/budget-expense-edit.test.js` (Edit link for editors only; the form shows the saved values; saving changes the row, the money figures and the activity log; negative, empty and unknown-category input returns 400 with what was typed and changes nothing; viewer, another wedding, unknown and malformed ids and a missing CSRF token change nothing); `tests/integration/role-matrix.test.js` covers the new routes. Chromium with iPhone 13 emulation in English and French: Edit opens the form, saving shows the notice and the new amount.
+- **Not verified:** Safari, native-speaker review of the new es, fr and pt text.
+
 #### REQ-091: Delete a task from the wedding dashboard
 
 - **Source:** the owner in the project chat, 2026-12-08, in a list of improvements: "allow deleting a task from the dashboard" ("All is for wedding"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.

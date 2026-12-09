@@ -22,6 +22,8 @@ import {
     processBudgetLimit,
     processCategoryPlan,
     processDeleteCategory,
+    showEditExpense,
+    processEditExpense,
     processDeleteExpense,
     processNewCategory,
     processNewExpense,
@@ -563,6 +565,8 @@ router.get('/budget/what-if', member, showWhatIf);
 router.post('/budget/what-if', editor, processWhatIf);
 router.post('/budget/limit', editor, processBudgetLimit);
 router.post('/budget/expenses', editor, processNewExpense);
+router.get('/budget/expenses/:id/edit', editor, showEditExpense);
+router.post('/budget/expenses/:id/edit', editor, processEditExpense);
 router.post('/budget/expenses/:id/delete', editor, processDeleteExpense);
 router.post('/budget/categories', editor, processNewCategory);
 router.post('/budget/categories/suggested', editor, processSuggestedCategories);
