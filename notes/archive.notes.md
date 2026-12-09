@@ -16,6 +16,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-063: The home link keeps its name when only the logo shows
+
+- **Source:** QA-009 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** screen readers announce the home link as "Forever Planner" on phones and in the minimized side header, where the name is hidden and only the logo shows.
+- **Implementation:** `aria-label="Forever Planner"` on `.brand` in `src/views/partials/header.ejs` (the same words as the visible name, so voice control still matches it). No style change.
+- **Verification evidence:** `tests/integration/side-header.test.js` (the label on four signed-in pages); Chromium at 390 px (iPhone 13 emulation) and 1280 px: the accessibility tree has one link named "Forever Planner", none before.
+- **Not verified:** a real screen reader (ENG-006).
+
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
@@ -771,6 +779,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-009: The home link has no accessible name when only the rings show
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-063).
+- **Verification evidence:** see the CLD-063 record above.
 
 #### QA-002: Budget terminology should be consistent
 
