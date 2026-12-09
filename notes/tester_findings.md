@@ -42,13 +42,6 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 - **Cause:** `.calendar-nav` is a one-line flex row and `.calendar-nav__month` keeps `min-width: 10rem`, so the two buttons and the month have no room to give.
 - **Smallest fix:** let the row wrap or drop the month's minimum width under 30rem.
 
-### QA-009: The home link has no accessible name when only the rings show
-
-- **Classification:** Defect, confirmed (axe `link-name`, serious, on every page at phone width). **Suggested priority:** P2. **Status:** Not Started.
-- **Affected:** `.brand` in `partials/header.ejs` line 40. The logo SVG is `aria-hidden` and `.brand__name` is `display: none` under 30rem, between 66rem and 84rem, and in the collapsed side rail (every signed-in desktop page), so screen readers announce an unnamed link.
-- **Smallest fix:** hide the name with the `visually-hidden` class instead of `display: none`, or give the link an `aria-label`.
-- **Implementation task:** CLD-063.
-
 ### QA-010: The wedding switcher shows almost no keyboard focus
 
 - **Classification:** Defect, confirmed by reading. **Suggested priority:** P2. **Status:** Not Started.
