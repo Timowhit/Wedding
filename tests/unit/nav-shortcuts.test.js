@@ -13,7 +13,7 @@ const load = () => {
 };
 
 const { WINDOW_MS, keyOf, createReader } = load();
-const SHORTCUTS = { l: '/guests', b: '/budget', 2: '/checklist' };
+const SHORTCUTS = { gl: '/guests', gb: '/budget', g2: '/checklist', p1: '/', m2: '/vendors', ab: '/hotels' };
 
 /** A keydown as the browser reports it: `key` is the character, `code` the key's place. */
 const press = (key, extra = {}) => ({
@@ -35,9 +35,12 @@ const type = (presses, { gap = 1, shortcuts = SHORTCUTS } = {}) => {
 };
 
 describe('menu shortcuts (public/js/nav-shortcuts.js)', () => {
-    it('"g" then a page\'s key opens that page', () => {
+    it("a page's two keys, one after the other, open that page", () => {
         assert.equal(type([press('g'), press('l')]), '/guests');
         assert.equal(type([press('g'), press('b')]), '/budget');
+        assert.equal(type([press('a'), press('b')]), '/hotels', 'any first key, not only "g"');
+        assert.equal(type([press('m'), { key: '2', code: 'Digit2' }]), '/vendors', 'a group letter and a number');
+        assert.equal(type([press('b'), press('a')]), null, 'the order matters');
     });
 
     it('works with capitals: Shift held for either key, or Caps Lock', () => {
@@ -55,19 +58,25 @@ describe('menu shortcuts (public/js/nav-shortcuts.js)', () => {
         assert.equal(keyOf({ key: 'ArrowDown', code: 'ArrowDown' }), 'arrowdown');
     });
 
-    it('needs "g" first, and the page key soon after', () => {
+    it('needs the first key, and the second soon after', () => {
         assert.equal(type([press('l')]), null);
         assert.equal(type([press('g'), press('l')], { gap: WINDOW_MS }), null, 'too slow');
         assert.equal(type([press('g'), press('l')], { gap: WINDOW_MS - 1 }), '/guests', 'just in time');
         assert.equal(type([press('g'), press('x'), press('l')]), null, 'another key in between cancels it');
         assert.equal(type([press('g'), press('g'), press('l')]), '/guests', 'a second "g" starts again');
+        assert.equal(
+            type([press('a'), press('g'), press('l')]),
+            '/guests',
+            'a first key right after another starts again'
+        );
     });
 
-    it('uses each "g" once', () => {
+    it('uses each first key once, and a held key counts as one press', () => {
         const read = createReader(SHORTCUTS);
         assert.equal(read(press('g'), 1), null);
         assert.equal(read(press('l'), 2), '/guests');
         assert.equal(read(press('b'), 3), null, 'a second key without a new "g" does nothing');
+        assert.equal(type([press('g'), press('g', { repeat: true }), press('l')]), '/guests');
     });
 
     it('leaves Ctrl, Alt and Cmd combinations to the browser and screen readers', () => {

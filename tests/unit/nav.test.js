@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNav, navContext, navFormRows, navItemsFor, navShortcuts } from '../../src/utils/nav.js';
+import { translate } from '../../src/i18n/index.js';
+import { buildNav, defaultShortcuts, navContext, navFormRows, navItemsFor, navShortcuts } from '../../src/utils/nav.js';
 import {
     NAV_LIMITS,
     addNavGroup,
@@ -22,10 +23,71 @@ const couple = {
 const planner = { hasWedding: true, isPlanner: true, isPlannerWedding: true, canViewInvoices: true, inspiration: true };
 const ids = (group) => group.items.map((item) => item.id);
 
-describe('menu shortcuts: every page the person gave a key and can open', () => {
+/** A group's name as a person reading `language` sees it: their own name, or the translated one. */
+const namesIn = (language) => (group) => group.label ?? translate(language, group.key);
+const english = namesIn('en');
+
+describe("menu shortcuts: a default for every page, the person's own keys first", () => {
+    it("gives each page its group's first letter and its place in the group", () => {
+        const defaults = defaultShortcuts({ prefs: {}, context: couple, groupName: english });
+        assert.equal(defaults.dashboard, 'p1', 'Planning');
+        assert.equal(defaults.calendar, 'p2');
+        assert.equal(defaults.fields, 'p7');
+        assert.equal(defaults.budget, 'm1', 'Money');
+        assert.equal(defaults.vendors, 'm2');
+        assert.equal(defaults.guests, 'g1', 'Guests & venue');
+        assert.equal(defaults.schedule, 'e1', 'Event day');
+        assert.equal(defaults.music, 'e5');
+    });
+
+    it('a group whose first letter is taken uses the next letter of its name', () => {
+        const defaults = defaultShortcuts({ prefs: {}, context: planner, groupName: english });
+        assert.equal(defaults.dashboard, 'p1', 'Planning comes first and keeps P');
+        assert.equal(defaults.allWeddings, 'l1', 'Planner: P is taken, so L');
+        assert.equal(defaults.business, 'l2');
+    });
+
+    it('follows the language and the names and order the person chose; pinning moves nothing', () => {
+        const spanish = defaultShortcuts({ prefs: {}, context: couple, groupName: namesIn('es') });
+        assert.equal(spanish.budget, `${translate('es', 'nav.group.money').charAt(0).toLowerCase()}1`);
+        const prefs = {
+            groupLabels: { money: 'Éxpenses' },
+            layout: { money: ['vendors', 'budget'] },
+            pinned: ['vendors'],
+            hidden: ['budget']
+        };
+        const defaults = defaultShortcuts({ prefs, context: couple, groupName: english });
+        assert.equal(defaults.vendors, 'e1', 'accents dropped; pinned, it keeps its place');
+        assert.equal(defaults.budget, 'e2', 'hidden pages keep a place');
+        assert.equal(defaults.schedule, 'v1', 'Event day: E is taken, so the next letter');
+    });
+
+    it('only the first nine pages of a group get a default', () => {
+        const prefs = {
+            layout: { planning: ['budget', 'vendors', 'guests', 'seating', 'gifts', 'layout', 'hotels'] }
+        };
+        const defaults = defaultShortcuts({ prefs, context: couple, groupName: english });
+        assert.equal(defaults.hotels, 'p7');
+        assert.equal(defaults.dashboard, 'p8');
+        assert.equal(defaults.calendar, 'p9');
+        assert.equal(defaults.checklist, undefined);
+    });
+
+    it("the person's own keys win, also over another page's default", () => {
+        const prefs = { keys: { guests: 'l', budget: 'p1' } };
+        const shortcuts = navShortcuts({ prefs, context: couple, groupName: english });
+        assert.equal(shortcuts.gl, '/guests', 'a key saved before is "g" then that key');
+        assert.equal(shortcuts.p1, '/budget');
+        assert.ok(!Object.values(shortcuts).includes('/'), 'the dashboard loses P1');
+        assert.equal(Object.values(shortcuts).filter((href) => href === '/budget').length, 1, 'M1 goes');
+        assert.equal(shortcuts.g1, undefined, 'the guests page answers to its own keys only');
+        assert.equal(shortcuts.m2, '/vendors');
+    });
+
     it('keeps the shortcut of a page hidden from the menu', () => {
-        const prefs = { keys: { guests: 'l', vendors: 'v' }, hidden: ['vendors'] };
-        assert.deepEqual(navShortcuts({ prefs, context: couple }), { l: '/guests', v: '/vendors' });
+        const prefs = { keys: { vendors: 'v' }, hidden: ['vendors'] };
+        const shortcuts = navShortcuts({ prefs, context: couple, groupName: english });
+        assert.equal(shortcuts.gv, '/vendors');
         assert.equal(
             buildNav({ prefs, context: couple, currentPath: '/' }).some((group) => ids(group).includes('vendors')),
             false,
@@ -34,10 +96,17 @@ describe('menu shortcuts: every page the person gave a key and can open', () => 
     });
 
     it('leaves out pages the person cannot open, and stored keys that are not usable', () => {
-        const prefs = { keys: { leads: 'l', budget: 'b', guests: 'g', checklist: '!!' } };
-        assert.deepEqual(navShortcuts({ prefs, context: couple }), { b: '/budget' });
-        assert.deepEqual(navShortcuts({ prefs, context: planner }), { l: '/leads', b: '/budget' });
-        assert.deepEqual(navShortcuts({ prefs: null, context: couple }), {});
+        const prefs = { keys: { leads: 'xl', budget: 'xb', checklist: '!!' } };
+        const forCouple = navShortcuts({ prefs, context: couple, groupName: english });
+        assert.equal(forCouple.xl, undefined);
+        assert.equal(forCouple.xb, '/budget');
+        assert.equal(forCouple.p3, '/checklist', 'an unusable key leaves the default');
+        assert.equal(navShortcuts({ prefs, context: planner, groupName: english }).xl, '/leads');
+    });
+
+    it('none at all once the person turned shortcuts off', () => {
+        const prefs = { keys: { budget: 'xb' }, shortcutsOff: true };
+        assert.deepEqual(navShortcuts({ prefs, context: couple, groupName: english }), {});
     });
 });
 
@@ -85,7 +154,7 @@ describe("the menu: built from the defaults and the person's choices", () => {
         assert.deepEqual(ids(nav[0]), ['vendors', 'checklist', 'budget']);
         assert.equal(nav[0].label, 'Spending');
         assert.equal(nav[0].items[1].label, 'To do');
-        assert.equal(nav[0].items[2].shortcut, 'b');
+        assert.equal(nav[0].items[2].shortcut, 'gb', 'a key saved as one letter is "g" then it');
         assert.ok(!ids(nav[1]).includes('checklist'));
     });
 
@@ -122,7 +191,7 @@ describe('stored menu choices are cleaned before use', () => {
             pinned: ['vendors', 'vendors'],
             labels: { budget: 'x'.repeat(NAV_LIMITS.label + 5), ghost: 'Ghost', vendors: '' },
             groupLabels: { money: 'Spending', nope: 'No' },
-            keys: { budget: 'b', vendors: 'B', checklist: '!!', guests: 'b' }
+            keys: { budget: 'b', vendors: 'B', checklist: '!!', guests: 'b', seating: 'AB', gifts: 'abc' }
         });
         assert.deepEqual(clean.groups, ['money']);
         assert.deepEqual(clean.layout, { money: ['budget'] });
@@ -130,7 +199,7 @@ describe('stored menu choices are cleaned before use', () => {
         assert.deepEqual(clean.pinned, ['vendors']);
         assert.deepEqual(clean.labels, {});
         assert.deepEqual(clean.groupLabels, { money: 'Spending' });
-        assert.deepEqual(clean.keys, { budget: 'b' });
+        assert.deepEqual(clean.keys, { budget: 'gb', seating: 'ab' }, 'one key saved before is "g" then that key');
     });
 
     it('anything that is not an object becomes no choices', () => {
@@ -145,7 +214,8 @@ describe('stored menu choices are cleaned before use', () => {
                 labels: {},
                 groupLabels: {},
                 keys: {},
-                icons: {}
+                icons: {},
+                shortcutsOff: false
             });
         }
     });
@@ -168,6 +238,7 @@ describe('the menu settings form', () => {
         group_checklist: 'planning',
         order_checklist: '1',
         show_checklist: 'on',
+        shortcuts_on_form: '1',
         ...fields
     });
 
@@ -197,7 +268,8 @@ describe('the menu settings form', () => {
         assert.deepEqual(data.pinned, ['budget']);
         assert.deepEqual(data.labels, { checklist: 'To do' });
         assert.deepEqual(data.groupLabels, { money: 'Spending' });
-        assert.deepEqual(data.keys, { checklist: 't' });
+        assert.deepEqual(data.keys, { checklist: 'gt' });
+        assert.equal(data.shortcutsOff, true, 'the shortcuts box was not ticked');
     });
 
     it('keeps the choices for pages that were not on the form', () => {
@@ -212,7 +284,7 @@ describe('the menu settings form', () => {
         assert.deepEqual(data.hidden, ['guests']);
         assert.deepEqual(data.labels, { guests: 'People' });
         assert.equal(data.layout.day[0], 'guests');
-        assert.equal(data.keys.guests, undefined, 'g starts a shortcut, so it is never kept as one');
+        assert.equal(data.keys.guests, 'gg', 'a "g" saved before is "g" then "g"');
     });
 
     it('refuses a shared or unusable shortcut, a long name, an unknown group and a bad position', () => {
@@ -220,7 +292,7 @@ describe('the menu settings form', () => {
             form({
                 key_budget: 'x',
                 key_vendors: 'X',
-                key_checklist: 'g',
+                key_checklist: 'g!',
                 label_budget: 'x'.repeat(NAV_LIMITS.label + 1),
                 group_vendors: 'nowhere',
                 order_checklist: 'first',
@@ -232,13 +304,40 @@ describe('the menu settings form', () => {
         assert.deepEqual(fields, [
             'group_label_money:validation.tooLong',
             'group_vendors:validation.choice',
-            'key_checklist:navSettings.keyReserved',
+            'key_checklist:navSettings.badKey',
             'key_vendors:navSettings.keyTaken',
             'label_budget:validation.tooLong',
             'order_checklist:navSettings.badOrder'
         ]);
         assert.equal(values.items.budget.key, 'x');
         assert.equal(values.groups.money.label, 'y'.repeat(NAV_LIMITS.label + 1));
+    });
+
+    it('takes two keys however they are typed, or one key as "g" then it', () => {
+        for (const [typed, stored] of [
+            ['GB', 'gb'],
+            ['g b', 'gb'],
+            ['g+b', 'gb'],
+            ['p1', 'p1'],
+            ['B', 'gb'],
+            ['7', 'g7']
+        ]) {
+            const { data, errors } = validateNavPrefs(form({ key_budget: typed, shortcuts: 'on' }), {
+                items,
+                current: {}
+            });
+            assert.deepEqual(errors, [], typed);
+            assert.equal(data.keys.budget, stored, typed);
+            assert.equal(data.shortcutsOff, false);
+        }
+        for (const typed of ['abc', 'g-', 'é1', '++']) {
+            const { errors } = validateNavPrefs(form({ key_budget: typed }), { items, current: {} });
+            assert.deepEqual(
+                errors.map((error) => error.key),
+                ['navSettings.badKey'],
+                typed
+            );
+        }
     });
 });
 

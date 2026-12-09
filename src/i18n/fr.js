@@ -1968,8 +1968,9 @@ export default {
     'navSettings.colPin': 'Épingler',
     'navSettings.colShortcut': 'Raccourci',
     'navSettings.fieldOf': '{field} : {page}',
+    'navSettings.useShortcuts': 'Utiliser les raccourcis clavier',
     'navSettings.shortcutHint':
-        'Un raccourci est une lettre ou un chiffre : appuyez sur G puis sur cette touche, sur n’importe quelle page (pas pendant la saisie dans un champ).',
+        'Chaque page a d’abord un raccourci : la première lettre de son groupe, puis sa place dans le groupe, par exemple P1 puis P2 (indiqué dans les champs vides). Pour le changer, saisissez ici deux lettres ou chiffres, par exemple GB, tapés l’un après l’autre (une seule touche signifie G puis cette touche). Les raccourcis fonctionnent sur toutes les pages, mais pas pendant la saisie dans un champ.',
     'navSettings.settingsStays':
         'Les pages épinglées apparaissent en premier, dans leur propre groupe. Les paramètres restent toujours dans le menu, et une page masquée reste visible tant que vous êtes dessus.',
     'navSettings.confirmReset':
@@ -1978,8 +1979,7 @@ export default {
     'navSettings.saved': 'Menu enregistré.',
     'navSettings.resetDone': 'Le menu est revenu comme au début.',
     'navSettings.badOrder': 'Utilisez un nombre entier de 0 à {max}.',
-    'navSettings.keyReserved': 'G commence chaque raccourci : choisissez une autre touche.',
-    'navSettings.badKey': 'Utilisez une lettre ou un chiffre.',
+    'navSettings.badKey': 'Utilisez deux lettres ou chiffres, par exemple GB.',
     'navSettings.keyTaken': 'Une autre page utilise déjà ce raccourci.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText': 'Choisissez les pages du menu, leur nom, leur place et leurs raccourcis clavier.',
