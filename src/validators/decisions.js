@@ -8,17 +8,33 @@ const ANSWERS = Object.freeze(['approved', 'changes_requested']);
 /**
  * A decision put to the couple.
  * @param {object} [body] - req.body
- * @returns {{values: {title: string, details: string, due_date: string}, data: {title: string, details: string|null, dueDate: string|null}, errors: Array}}
+ * @param {string[]} [templateIds] - Checklist templates the asker may choose to add on approval
+ *   (their own, plus the one already chosen); none outside a planner wedding.
+ * @returns {{values: {title: string, details: string, due_date: string, on_approve_template_id: string}, data: {title: string, details: string|null, dueDate: string|null, onApproveTemplateId: string|null}, errors: Array}}
  */
-const validateDecision = (body = {}) => {
-    const values = { title: readText(body.title), details: readText(body.details), due_date: readText(body.due_date) };
+const validateDecision = (body = {}, templateIds = []) => {
+    const values = {
+        title: readText(body.title),
+        details: readText(body.details),
+        due_date: readText(body.due_date),
+        on_approve_template_id: readText(body.on_approve_template_id)
+    };
     const { errors, fail } = collectErrors();
     checkText(fail, 'title', values.title, { required: true, max: TITLE_MAX });
     checkText(fail, 'details', values.details, { max: DETAILS_MAX });
     if (values.due_date.length > 0 && !isValidDate(values.due_date)) fail('due_date', 'validation.date');
+    const onApproveTemplateId = values.on_approve_template_id
+        ? readChoice(values.on_approve_template_id, templateIds)
+        : null;
+    if (values.on_approve_template_id && !onApproveTemplateId) fail('on_approve_template_id', 'validation.choice');
     return {
         values,
-        data: { title: values.title, details: values.details || null, dueDate: values.due_date || null },
+        data: {
+            title: values.title,
+            details: values.details || null,
+            dueDate: values.due_date || null,
+            onApproveTemplateId
+        },
         errors
     };
 };

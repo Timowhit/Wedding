@@ -13,3 +13,15 @@
     <input type="date" id="due_date" name="due_date" min="1900-01-01" max="2100-12-31" value="<%= values.due_date %>"
            <%- fieldState(errors, 'due_date', errorsId) %>>
 </div>
+<% if (locals.taskTemplates && taskTemplates.length > 0) { %>
+    <div class="field field--wide">
+        <label for="on_approve_template_id"><%= t('field.on_approve_template_id') %> <span class="optional"><%= t('form.optional') %></span></label>
+        <select id="on_approve_template_id" name="on_approve_template_id" <%- fieldState(errors, 'on_approve_template_id', errorsId, 'on-approve-hint') %>>
+            <option value=""><%= t('decisions.onApproveNone') %></option>
+            <% taskTemplates.forEach((template) => { %>
+                <option value="<%= template.id %>" <%= template.id === values.on_approve_template_id ? 'selected' : '' %>><%= template.name %></option>
+            <% }); %>
+        </select>
+        <p class="hint" id="on-approve-hint"><%= t('decisions.onApproveHint') %></p>
+    </div>
+<% } %>

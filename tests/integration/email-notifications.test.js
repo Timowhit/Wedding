@@ -250,6 +250,38 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
             assert.match(message.text, /Their comment: Less sugar/);
         });
 
+        it("an approval that adds checklist tasks says how many, in the planner's language (CLD-073)", async () => {
+            const template = await one(
+                `INSERT INTO templates (user_id, kind, name, items)
+                 VALUES ($1, 'checklist', 'Cake tasks', $2::jsonb) RETURNING id;`,
+                [patId, JSON.stringify([{ text: 'Book the tasting' }, { text: 'Order the cake stand' }])]
+            );
+            const ask = async (title) => {
+                await pat.get('/decisions');
+                await pat.post('/decisions', { title, details: '', due_date: '', on_approve_template_id: template.id });
+                return (await one('SELECT id FROM decisions WHERE title = $1;', [title])).id;
+            };
+            const approve = async (id) => {
+                await cora.get('/decisions');
+                await cora.post(`/decisions/${id}/answer`, { status: 'approved', comment: '' });
+                return (await sent()).at(-1);
+            };
+
+            const english = await approve(await ask('Pick the cake flavour'));
+            assert.equal(english.subject, 'Cora approved “Pick the cake flavour” (Cora & Ben)');
+            assert.match(english.text, /2 tasks from “Cake tasks” were added to the checklist\./);
+
+            // Tasks already on the checklist are skipped, so clear them to add both again.
+            await q('DELETE FROM checklist_tasks WHERE wedding_id = $1;', [weddingId]);
+            await q(`UPDATE users SET language = 'es' WHERE id = $1;`, [patId]);
+            try {
+                const spanish = await approve(await ask('Pick the cake topper'));
+                assert.match(spanish.text, /Se añadieron 2 tareas de «Cake tasks» a la lista de tareas\./);
+            } finally {
+                await q(`UPDATE users SET language = 'en' WHERE id = $1;`, [patId]);
+            }
+        });
+
         it('someone answering their own question is not emailed about it', async () => {
             const ana = await registeredClient(app.baseUrl, 'Ana', 'ana@example.com');
             await ana.get('/decisions');

@@ -109,7 +109,8 @@ const notifyRsvp = async (guest, answer) => {
  * Tells whoever asked a decision that it was approved or sent back, with the comment.
  * @param {{id: string, name: string}} wedding
  * @param {{id: string, title: string}} decision
- * @param {{status: 'approved'|'changes_requested', comment: string|null}} answer
+ * @param {{status: 'approved'|'changes_requested', comment: string|null, tasksAdded?: {count: number, template: string}|null}} answer
+ *   tasksAdded: the checklist tasks the approval added (CLD-073).
  * @param {{id: string, name: string}} answerer - The person who answered (never told about their own answer).
  * @returns {Promise<string>} sendLoggedEmail's status, or `skipped`.
  */
@@ -121,6 +122,11 @@ const notifyDecisionAnswered = async (wedding, decision, answer, answerer) => {
     const sentence = t(answer.status === 'approved' ? 'notify.decisionApproved' : 'notify.decisionSentBack', vars);
     const lines = [sentence];
     if (answer.comment) lines.push(t('notify.decisionComment', { comment: answer.comment }));
+    const tasks = answer.tasksAdded;
+    if (tasks?.count > 0) {
+        const key = tasks.count === 1 ? 'notify.decisionTasksAddedOne' : 'notify.decisionTasksAddedMany';
+        lines.push(t(key, { count: tasks.count, template: tasks.template }));
+    }
     return sendTo(asker, {
         kind: 'decision',
         subject: sentence,

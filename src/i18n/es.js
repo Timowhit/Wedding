@@ -1050,6 +1050,11 @@ export default {
     'decisions.cannotAnswer': 'Solo la pareja puede responder decisiones en esta boda.',
     'decisions.waitingOne': '1 decisión esperándote',
     'decisions.waitingMany': '{count} decisiones esperándote',
+    'decisions.onApproveNone': 'Nada',
+    'decisions.onApproveHint':
+        'Una de tus plantillas de lista de tareas. Sus tareas se añaden, con fechas según el día de la boda, la primera vez que la pareja aprueba.',
+    'decisions.onApproveShown': 'Al aprobarse, añade las tareas de «{name}»',
+    'decisions.onApproveDone': 'Tareas de «{name}» añadidas al aprobarse',
     'decisionStatus.open': 'Esperando respuesta',
     'decisionStatus.approved': 'Aprobada',
     'decisionStatus.changes_requested': 'Cambios pedidos',
@@ -1057,6 +1062,7 @@ export default {
     'field.decisionTitle': 'Decisión',
     'field.details': 'Detalles',
     'field.answer_by': 'Responder antes del',
+    'field.on_approve_template_id': 'Al aprobarse, añadir tareas de',
     'field.comment': 'Nota',
     'field.title': 'Decisión',
 
@@ -2663,6 +2669,8 @@ export default {
     'notify.decisionSentBack': '{name} devolvió «{title}» ({wedding})',
     'notify.decisionComment': 'Su comentario: {comment}',
     'notify.decisionButton': 'Abrir decisiones',
+    'notify.decisionTasksAddedOne': 'Se añadió 1 tarea de «{template}» a la lista de tareas.',
+    'notify.decisionTasksAddedMany': 'Se añadieron {count} tareas de «{template}» a la lista de tareas.',
     'notify.invoiceSubject': 'Factura {number} de {issuer}',
     'notify.invoiceIntro': '{issuer} te envió la factura {number}: {title}.',
     'notify.invoiceTotal': 'Total: {amount}',

@@ -195,11 +195,13 @@ const setTaskDependencies = async (client, taskId, weddingId, dependsOnIds) => {
  * [task, task it waits for]. Pairs naming a missing task, or that would make a loop, are skipped.
  * @param {string} weddingId
  * @param {Array<[string, string]>} pairs
+ * @param {import('pg').PoolClient} [transaction] - Join this transaction instead of starting one.
  * @returns {Promise<number>} How many links were added.
  */
-const addDependenciesByText = async (weddingId, pairs) => {
+const addDependenciesByText = async (weddingId, pairs, transaction = null) => {
     if (pairs.length === 0) return 0;
-    return withTransaction(async (client) => {
+    const run = transaction ? (work) => work(transaction) : withTransaction;
+    return run(async (client) => {
         await lockTasks(client, weddingId);
         const ids = new Map(
             (

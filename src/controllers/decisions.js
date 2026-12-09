@@ -1,5 +1,6 @@
 import {
     answerDecision,
+    markApprovalTasksAdded,
     createDecision,
     deleteDecision,
     findDecision,
@@ -7,6 +8,8 @@ import {
     reopenDecision,
     updateDecision
 } from '../models/decisions.js';
+import { withTransaction } from '../models/db.js';
+import { applyChecklistTemplate, findAskerTemplate, findTemplates } from '../models/templates.js';
 import { sendInBackground } from '../services/email.js';
 import { notifyDecisionAnswered } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
@@ -14,13 +17,29 @@ import { toIsoDate } from '../utils/format.js';
 import { isUuid } from '../validators/common.js';
 import { validateAnswer, validateDecision } from '../validators/decisions.js';
 
-const EMPTY_DECISION = { title: '', details: '', due_date: '' };
+const EMPTY_DECISION = { title: '', details: '', due_date: '', on_approve_template_id: '' };
+
+/**
+ * The checklist templates the asker can have added when a decision is approved (CLD-073): their
+ * own, plus the one a decision already has (another asker may have chosen it). Only planner
+ * weddings have the trigger.
+ */
+const templateOptions = async (req, decision = null) => {
+    if (!req.wedding.planner_managed) return [];
+    const own = (await findTemplates(req.session.user.id, 'checklist')).map(({ id, name }) => ({ id, name }));
+    const current = decision?.on_approve_template_id;
+    if (current && !own.some((template) => template.id === current)) {
+        own.push({ id: current, name: decision.on_approve_template_name });
+    }
+    return own;
+};
 
 const renderDecisions = async (req, res, { status = 200, decisionForm, answerForm } = {}) => {
     const decisions = await findDecisions(req.wedding.id);
     res.status(status).render('decisions', {
         title: req.t('decisions.title'),
         decisions,
+        taskTemplates: res.locals.canAskDecisions ? await templateOptions(req) : [],
         today: toIsoDate(new Date()),
         decisionForm: decisionForm ?? { values: EMPTY_DECISION, errors: [] },
         // The answer form with errors belongs to one decision; the others render clean.
@@ -28,10 +47,11 @@ const renderDecisions = async (req, res, { status = 200, decisionForm, answerFor
     });
 };
 
-const renderEditDecision = (req, res, { status = 200, id, values, errors = [] }) =>
+const renderEditDecision = async (req, res, { status = 200, decision, values, errors = [] }) =>
     res.status(status).render('edit-decision', {
         title: req.t('decisions.editTitle'),
-        formAction: `/decisions/${id}/edit`,
+        formAction: `/decisions/${decision.id}/edit`,
+        taskTemplates: await templateOptions(req, decision),
         values,
         errors
     });
@@ -39,7 +59,8 @@ const renderEditDecision = (req, res, { status = 200, id, values, errors = [] })
 const showDecisions = (req, res) => renderDecisions(req, res);
 
 const processNewDecision = async (req, res) => {
-    const { values, data, errors } = validateDecision(req.body);
+    const templateIds = (await templateOptions(req)).map((template) => template.id);
+    const { values, data, errors } = validateDecision(req.body, templateIds);
     if (errors.length > 0) return renderDecisions(req, res, { status: 400, decisionForm: { values, errors } });
 
     const decision = await createDecision(req.wedding.id, req.session.user.id, data);
@@ -51,20 +72,43 @@ const showEditDecision = async (req, res, next) => {
     const decision = isUuid(req.params.id) ? await findDecision(req.params.id, req.wedding.id) : null;
     if (!decision) return next();
     renderEditDecision(req, res, {
-        id: decision.id,
-        values: { title: decision.title, details: decision.details ?? '', due_date: toIsoDate(decision.due_date) }
+        decision,
+        values: {
+            title: decision.title,
+            details: decision.details ?? '',
+            due_date: toIsoDate(decision.due_date),
+            on_approve_template_id: decision.on_approve_template_id ?? ''
+        }
     });
 };
 
 const processEditDecision = async (req, res, next) => {
-    if (!isUuid(req.params.id)) return next();
-    const { values, data, errors } = validateDecision(req.body);
-    if (errors.length > 0) return renderEditDecision(req, res, { status: 400, id: req.params.id, values, errors });
+    const decision = isUuid(req.params.id) ? await findDecision(req.params.id, req.wedding.id) : null;
+    if (!decision) return next();
+    const templateIds = (await templateOptions(req, decision)).map((template) => template.id);
+    const { values, data, errors } = validateDecision(req.body, templateIds);
+    if (errors.length > 0) return renderEditDecision(req, res, { status: 400, decision, values, errors });
 
     const updated = await updateDecision(req.params.id, req.wedding.id, data);
     if (!updated) return next();
     setFlash(req, 'success', 'decisions.saved', { title: updated.title });
     res.redirect('/decisions');
+};
+
+/**
+ * When a planner wedding's decision is approved for the first time, adds the checklist template
+ * chosen for it (CLD-073), dated from the wedding's day. A template deleted since, or no longer in
+ * the asking side's library, adds nothing and never blocks the approval.
+ * @returns {Promise<{count: number, template: string}|null>} The tasks added, or null when none were due.
+ */
+const addApprovalTasks = async (wedding, answered, client) => {
+    if (answered.status !== 'approved' || !wedding.planner_managed) return null;
+    if (!answered.on_approve_template_id || answered.on_approve_applied_at) return null;
+    const template = await findAskerTemplate(answered.on_approve_template_id, wedding.id, client);
+    if (!template) return null;
+    const { added } = await applyChecklistTemplate(wedding, template.items, client);
+    await markApprovalTasksAdded(answered.id, wedding.id, client);
+    return { count: added, template: template.name };
 };
 
 const processAnswer = async (req, res, next) => {
@@ -75,13 +119,20 @@ const processAnswer = async (req, res, next) => {
     if (errors.length > 0) {
         return renderDecisions(req, res, { status: 400, answerForm: { id: decision.id, values, errors } });
     }
-    if (!(await answerDecision(decision.id, req.wedding.id, req.session.user.id, data))) {
+    // The answer and the tasks it adds are saved together: if adding them fails, so does the answer.
+    const outcome = await withTransaction(async (client) => {
+        const answered = await answerDecision(decision.id, req.wedding.id, req.session.user.id, data, client);
+        if (!answered) return null;
+        return { tasksAdded: await addApprovalTasks(req.wedding, answered, client) };
+    });
+    if (!outcome) {
         setFlash(req, 'error', 'decisions.alreadyApproved', { title: decision.title });
         return res.redirect('/decisions');
     }
     const answerer = { id: req.session.user.id, name: req.session.user.name };
     const wedding = { id: req.wedding.id, name: req.wedding.name };
-    sendInBackground(() => notifyDecisionAnswered(wedding, decision, data, answerer));
+    const answer = { ...data, tasksAdded: outcome.tasksAdded };
+    sendInBackground(() => notifyDecisionAnswered(wedding, decision, answer, answerer));
     setFlash(req, 'success', data.status === 'approved' ? 'decisions.approved' : 'decisions.sentBack', {
         title: decision.title
     });

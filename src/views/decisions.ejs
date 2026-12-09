@@ -36,6 +36,9 @@
                                 <% if (due) { %><span class="<%= late ? 'text-danger' : '' %>"><%= t('decisions.answerBy', { date: formatDate(d.due_date) }) %></span><% } %>
                             </p>
                             <% if (d.details) { %><p class="item-notes"><%= d.details %></p><% } %>
+                            <% if (canAskDecisions && d.on_approve_template_name) { %>
+                                <p class="hint"><%= t(d.on_approve_applied_at ? 'decisions.onApproveDone' : 'decisions.onApproveShown', { name: d.on_approve_template_name }) %></p>
+                            <% } %>
                             <% if (d.status !== 'open' && d.answered_by_name) { %>
                                 <p class="decision__answer"><%= t(d.status === 'approved' ? 'decisions.approvedBy' : 'decisions.sentBackBy', { name: d.answered_by_name }) %><% if (d.comment) { %>: “<%= d.comment %>”<% } %></p>
                             <% } %>
