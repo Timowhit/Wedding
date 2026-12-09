@@ -1,6 +1,6 @@
 # Automations: a page where planners make their own "when this happens, do that" rules
 
-- **Status:** PROPOSED, not approved. Nothing here is built and nothing has a start date. Workflow rules a planner can edit are Deferred (roadmap audit 4.3, P3; REQ-003); the owner decides in section 9 whether to lift that for the first version. Task: REQ-090 in [actions.md](../actions.md).
+- **Status:** PROPOSED, first version approved. On 2026-12-09 the owner chose decision W-A (a): build W1 now for Professional and Agency. W1 (sections 2 to 6 and 8) is task REQ-090 in [actions.md](../actions.md); nothing is built yet. W2 to W4 (section 7) stay unapproved, and the rest of REQ-003 stays Deferred.
 - **Date:** 2026-12-09, checked against `main` at commit `0836d05` (CLD-073 merged).
 - **Source:** the owner's improvement list in the project chat on 2026-12-08, last item: "create an automation section to make your own workflows", followed by "All is for wedding" (the item is about the wedding app, not about automating this repository, which is [2026-12-08-automation-proposals.md](2026-12-08-automation-proposals.md)).
 - **Method:** read the roadmap audit ([2026-12-08-roadmap-feature-audit.md](2026-12-08-roadmap-feature-audit.md) 4.3, 8.6, D3), the CLD-073 and REQ-077 records in [archive.notes.md](../archive.notes.md), CLD-051 and REQ-003 in [actions.md](../actions.md), `PLAN_FEATURES` in `src/constants.js`, `src/services/notifications.js`, `scripts/send-reminders.js` and the decisions and vendors tables. No code was changed and no tests were run for this write-up.
@@ -57,7 +57,7 @@ Why these two triggers: both moments already exist, run inside a transaction and
 - **Rules are account-owned** (`user_id` of the planner), like templates. Every read and write is scoped by the signed-in planner; a rule id from a URL is looked up through its owner.
 - **A rule acts only where its owner may edit.** At the moment the trigger fires, the rule's owner must be an owner or editor of that wedding (`ROLE_RANK`), checked in the same query that finds the rules. A planner removed from a wedding stops affecting it at once. Viewers, clients, couples and vendors never see the page, and their actions trigger the planner's rules only as they already trigger CLD-073 (the couple approving a decision).
 - **Templates:** a rule can only name one of its owner's own checklist templates; the validator refuses any other id and the model looks it up through `user_id` again when the rule runs.
-- **Plan:** the owner decides (section 9). The recorded plan description puts "advanced automation" in Professional, so the recommendation is a `PLAN_FEATURES.automations = ['professional', 'agency']` flag gated like leads. On a lapsed or read-only plan rules stop running (and the page is read-only), the same as other gated features; they resume when the plan does, without backfilling missed events.
+- **Plan:** Professional and Agency (owner decision W-A, 2026-12-09), matching the recorded plan description that puts "advanced automation" in Professional: a `PLAN_FEATURES.automations = ['professional', 'agency']` flag gated like leads. On a lapsed or read-only plan rules stop running (and the page is read-only), the same as other gated features; they resume when the plan does, without backfilling missed events.
 - **Agency (CLD-018):** each planner's rules stay their own in W1; a company-wide rule set is a later idea.
 - **Tests** go in `tests/integration/role-matrix.test.js` (`PARAM_TABLES` for `:id` routes) plus cross-planner ids, a vendor, a lapsed plan and a removed editor.
 
@@ -94,4 +94,4 @@ Not proposed at any stage: AI-generated rules, outside webhooks or Zapier-style 
   - (a) Build W1 now for Professional and Agency, like leads (recommended: matches the recorded plan description and gives Professional a clear extra).
   - (b) Build W1 now for every planner plan.
   - (c) Keep it deferred until there are paying customers, as the advisor suggested for automation; revisit with REQ-003.
-  - Not decided yet.
+  - **Decided 2026-12-09 by the owner: (a), build W1 now for Professional and Agency** (`PLAN_FEATURES.automations = ['professional', 'agency']`).

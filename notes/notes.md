@@ -46,7 +46,7 @@ The owner's 2026-12-08 music requests (search while typing, configurable section
 
 The owner's 2026-12-08 question about expanding beyond weddings (one core platform with industry editions such as corporate events, trade shows, interior design and construction coordination) is written up in [future/2026-12-08-multi-industry-platform.md](future/2026-12-08-multi-industry-platform.md) (PROPOSED, no start date; its suggested trigger and owner decisions M1 to M5 are in section 8).
 
-The owner's 2026-12-08 request for "an automation section to make your own workflows" is scoped in [future/2026-12-09-planner-automations.md](future/2026-12-09-planner-automations.md) (PROPOSED, task REQ-090, Deferred until the owner answers decision W-A): a smallest first version with two triggers and one action, and how it sits next to approval-triggered tasks (CLD-073) and the booked-vendor tasks (CLD-051).
+The owner's 2026-12-08 request for "an automation section to make your own workflows" is scoped in [future/2026-12-09-planner-automations.md](future/2026-12-09-planner-automations.md) (the owner approved its first version for Professional and Agency on 2026-12-09, decision W-A; task REQ-090): a smallest first version with two triggers and one action, and how it sits next to approval-triggered tasks (CLD-073) and the booked-vendor tasks (CLD-051).
 
 The Agency plan's team features (CLD-018: a planning company with several planner accounts, client weddings shared between them, and team workload with the administrator's totals from decision D2) are planned in [future/2026-12-08-agency-teams.md](future/2026-12-08-agency-teams.md) (approved 2026-12-08 with 5 planners per company; built in three releases under CLD-018).
 
