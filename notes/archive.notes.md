@@ -71,7 +71,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
-#### REQ-090: Delete a task from the wedding dashboard
+#### REQ-091: Delete a task from the wedding dashboard
 
 - **Source:** the owner in the project chat, 2026-12-08, in a list of improvements: "allow deleting a task from the dashboard" ("All is for wedding"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
 - **Objective:** a task can be deleted from the wedding dashboard, with the same permission checks and confirmation as the checklist, scoped to the wedding, working without JavaScript.
