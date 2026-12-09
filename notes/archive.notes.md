@@ -446,6 +446,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Menu, settings and account
 
+#### CLD-094: Settings > Menu fits a phone screen
+
+- **Source:** QA-014 (UX audit, 2026-12-08), then the owner's screenshot in the project chat, 2026-12-09 ("the Name, Group and Position table runs off the right edge of the card"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone every control of Settings > Menu is visible without sideways scrolling, in all four languages, with or without JavaScript.
+- **Implementation:** under 40rem each row of the page table in `src/views/settings-navigation.ejs` becomes a block (CSS grid in `public/css/main.css`): the page's name, then Name and Group, Position and Show, Pin and Shortcut, each under its column name (`.nav-settings__cell-label`, `aria-hidden`, since every control keeps its own "Name for Checklist" label); checkboxes are 24 px in a 44 px row. Wider screens keep the table. No change to fields, names or saving.
+- **Verification evidence:** `tests/integration/nav-settings.test.js` (six column names per page row); Chromium at 390 px (iPhone 13 emulation, French) and 1280 px: no sideways scroll on the page or inside any group. `npm run check`: see the pull request.
+- **Not verified:** a real phone, Safari.
+
 #### REQ-068: Side header with a hide and show button
 
 - **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed, then superseded in behaviour by REQ-071. **Completed:** 2026-12-04 (PR #52).
@@ -771,6 +779,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-014: Settings > Menu is cut off on phones
+
+- **Source:** UX audit by Claude, 2026-12-08, confirmed by the owner's screenshot, 2026-12-09. **Classification:** Improvement (usability). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-094).
+- **Verification evidence:** see the CLD-094 record above.
 
 #### QA-002: Budget terminology should be consistent
 

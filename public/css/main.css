@@ -5551,6 +5551,84 @@ input[type='file'] {
     margin-top: var(--space-4);
 }
 
+/* Column names inside each cell: only shown on phones, where the table becomes one block per page. */
+.nav-settings__cell-label {
+    display: none;
+}
+
+/* Phones: the seven columns do not fit, and a sideways-scrolling table hides that it scrolls (QA-014).
+   Each page becomes a small block: its name, then its fields two by two with their column names. */
+@media (max-width: 40rem) {
+    .nav-settings__scroll {
+        overflow-x: visible;
+    }
+
+    .nav-settings__table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .nav-settings__table,
+    .nav-settings__table tbody {
+        display: block;
+    }
+
+    .nav-settings__table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2) var(--space-3);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nav-settings__table tbody th,
+    .nav-settings__table td {
+        display: block;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .nav-settings__table tbody th {
+        grid-column: 1 / -1;
+        white-space: normal;
+    }
+
+    .nav-settings__cell-label {
+        display: block;
+        margin-bottom: var(--space-1);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .nav-settings__table input[type='text'],
+    .nav-settings__table select,
+    .nav-settings__number,
+    .nav-settings__table input.nav-settings__key {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .nav-settings__table td:has(> input[type='checkbox']) {
+        display: flex;
+        align-self: end;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--target);
+    }
+
+    .nav-settings__table td:has(> input[type='checkbox']) .nav-settings__cell-label {
+        margin: 0;
+    }
+
+    .nav-settings__table input[type='checkbox'] {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+
 /* Settings > Menu: remove an empty group; add a group of one's own. */
 .nav-settings__remove {
     display: flex;
