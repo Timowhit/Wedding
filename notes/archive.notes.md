@@ -10,6 +10,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - Where the claim is visual or needs a person (translation quality, how a page looks, a deployed service), the record says so and the item is archived on the strength of the code and the original note only.
 - The original `notes.txt`, `tester_findings.txt` and `ACTIONS.md` are recoverable from Git at commit `7a7ae6f`.
 - New records are added at the end of their section. Never rewrite an existing record; add a note under it.
+- Records written before their pull request merged say "pending merge". All of them have merged; section 5 gives each record's pull request (notes audit, 2026-12-09).
 
 ## 1. Completed requests and features
 
@@ -609,6 +610,13 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Fix:** `.github/workflows/label.yml` runs on `pull_request` and skips pull requests from forks (read-only token). No repository setting was changed; the alternative was an Actions policy allowing `pull_request_target` for that file (Settings → Actions → Policies).
 - **Verification evidence:** the Labeler run on PR #68 succeeded and added the `documentation` and `ci` labels (GitHub Actions run 47881172362).
 
+#### ENG-006: Test on real phones
+
+- **Source:** `actions.md` (QA-005, the advisor's P0 for the event-day schedule). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-09 (ticked by the owner in `actions.md`; the owner confirmed "Yes, it's done" in the project chat on 2026-12-09; archived by Claude in the notes audit).
+- **Scope asked for:** the seating chart, venue editor, guest list, long forms, the date and time pickers (CLD-067) and, with special attention, the mobile event-day schedule, also with no signal.
+- **Verification evidence:** the owner's confirmation only; no notes on devices or results were left in `actions.md`. **Code references:** `/schedule/day`, `public/sw.js`.
+- **Outcome:** no new defect reported from it. The date-field fix of 2026-12-09 (CLD-080, QA-021) got its own iPhone check (see the CLD-080 record).
+
 #### ENG-002: PDFs open in the owner's browsers
 
 - **Source:** `actions.md` (former `ACTIONS.md` task 4 and `notes.txt` PR #20 follow-ups). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-07 (ticked by the owner in `actions.md`; archived by Claude).
@@ -745,6 +753,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** 200% zoom and dark theme; wording by native speakers. **Not included:** W2 to W4 of the spec (editable booked-vendor tasks, time-based triggers, emails); the template delete confirmation does not name rules that use it.
 - **Follow-ups:** CLD-081 (business view upgrade message).
 
+#### CLD-080: Date and time fields stay inside their card on iPhone
+
+- **Source:** QA-021 (the owner's iPhone screenshots, project chat, 2026-12-09). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (branch `claude/project-thread-omhpom`, PR #103, with CLD-062); verified on a real iPhone by the owner the same day.
+- **Objective:** on iPhone, Gifts "Arrived on", Decisions "Answer by" and Settings > Wedding details "Wedding date" fit their card, the date sits on the left, and an empty field keeps its height.
+- **Implementation:** `public/css/main.css`: `input[type='date']` and `input[type='time']` drop Safari's own appearance, so they size like any other input (Safari ignored `width: 100%` and added the padding on top); the value is aligned to the start. `tests/unit/field-widths.test.js`.
+- **Verification evidence:** the owner, project chat, 2026-12-09, asked "Did the date fields fit on your iPhone after the fix?": "yes". The full check for PR #103 is in the CLD-062 record.
+- **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
+
 ## 2. Resolved tester findings
 
 #### QA-002: Budget terminology should be consistent
@@ -779,6 +795,23 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX/UI audit by Claude, 2026-12-08 (commit `f5927e0`), reproduced in Chromium. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-062).
 - **Verification evidence:** see the CLD-062 record above.
+
+#### QA-005: Mobile usability on real phones
+
+- **Source:** the advisor's review in `tester_findings.txt`. **Classification:** Improvement (manual test). **Owner:** Engineer. **Final status:** Resolved. **Completed:** 2026-12-09 (ENG-006).
+- **Verification evidence:** see the ENG-006 record above.
+
+#### QA-006: Event-day mode could add more
+
+- **Source:** the advisor's review in `tester_findings.txt` (large readable entries, current and upcoming activities, vendor contact shortcuts, setup and teardown checklists, emergency information, last-minute changes, clear offline indicators). **Classification:** Enhancement, P1. **Owner:** Claude (build), Engineer (real-phone check). **Final status:** Resolved. **Completed:** 2026-12-09.
+- **Verification evidence:** every requested part is built and archived (REQ-056, CLD-015, CLD-052 and the four REQ-005 records, PRs #65 and #71 to #73); the owner confirmed the real-phone check (ENG-006) on 2026-12-09.
+- **Follow-up still open:** CLD-053 (keep the tap time of an offline tick).
+
+#### QA-021: Date fields ran past the card's edge on iPhone
+
+- **Source:** the owner, project chat, 2026-12-09, with three iPhone screenshots (dark mode, English). **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-080).
+- **Cause:** Safari on iPhone draws date and time fields with its own appearance, which ignores `width: 100%` and adds the padding on top (WebKit bug 301648).
+- **Verification evidence:** see the CLD-080 record above; the owner confirmed the fix on a real iPhone.
 
 ## 3. Cancelled, superseded and retired
 
@@ -881,3 +914,39 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-082** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
 - **REQ-083** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"
 - **REQ-084** (project chat, 2026-12-08): "all non critical changes in settings should auto save instead"
+
+## 5. Merge references (notes audit, 2026-12-09)
+
+Pull requests that merged records written as "pending merge", read from GitHub on 2026-12-09. All merged into `main`.
+
+| Record                                                           | Pull request |
+| ---------------------------------------------------------------- | ------------ |
+| REQ-082                                                          | #86          |
+| CLD-002                                                          | #74          |
+| REQ-078 (confetti)                                               | #88          |
+| CLD-046                                                          | #67          |
+| REQ-083                                                          | #89          |
+| CLD-015                                                          | #65          |
+| REQ-005 (part): emergency information                            | #65          |
+| REQ-005 (part): setup and teardown checklists                    | #71          |
+| REQ-005 (part): last-minute changes                              | #72          |
+| REQ-005 (part): clear offline status, and REQ-005 closed         | #73          |
+| CLD-052                                                          | #69          |
+| REQ-079 (colour palettes; the pull request's title says REQ-078) | #87          |
+| REQ-084                                                          | #90          |
+| REQ-080                                                          | #91          |
+| REQ-081                                                          | #92          |
+| CLD-054                                                          | #66          |
+| CLD-049, CLD-039, CLD-001, CLD-041                               | #75          |
+| CLD-061 and QA-007                                               | #76          |
+| CLD-067                                                          | #77          |
+| CLD-068                                                          | #81          |
+| CLD-069, CLD-007, CLD-010                                        | #82          |
+| CLD-070, CLD-048 and QA-002                                      | #83          |
+| CLD-071                                                          | #93          |
+| CLD-072                                                          | #96          |
+| CLD-073                                                          | #99          |
+| CLD-074 (and the shared migration number 052)                    | #100         |
+| REQ-090                                                          | #101         |
+| REQ-091                                                          | #102         |
+| CLD-062                                                          | #103         |
