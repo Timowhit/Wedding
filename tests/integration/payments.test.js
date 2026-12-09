@@ -470,7 +470,7 @@ describe('payments', { skip: skipWithoutDb }, () => {
 
         it('deleting a vendor removes its payments, and the confirmation says so', async () => {
             const list = (await planner.get('/vendors')).body;
-            assert.match(list, /data-confirm="[^"]*2 payments/);
+            assert.match(list, /class="row-actions__confirm">[\s\S]*?<p>[^<]*2 payments/);
             await planner.post(`/vendors/${vendorId}/delete`);
             assert.deepEqual(await paymentsOf(vendorId), []);
         });

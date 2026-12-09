@@ -56,6 +56,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** under 30rem `.calendar-nav` wraps in `public/css/main.css`: the month takes its own line (`order: -1`, visual only; reading order is unchanged) and Previous and Next sit under it at either side. Wider screens are unchanged.
 - **Verification evidence:** `tests/unit/calendar-nav-phone.test.js`; Chromium with touch at 390, 360 and 320 px in all four languages: 9 of 12 combinations scrolled sideways before, none after.
 
+#### CLD-100: Delete is red and asks once more, even without JavaScript
+
+- **Source:** QA-013 (UX audit, 2026-12-08); the owner chose "Build all three" on 2026-12-09 for the remaining design-review suggestions. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone, Delete under a row does not look like Edit, and a single tap never deletes, with or without JavaScript (deletes cannot be undone).
+- **Implementation:** `partials/row-actions.ejs`, used by 14 list pages: with a `confirm` message, Delete is now the `<summary>` of a `<details class="row-actions__delete">`, and opening it shows the message and the real Delete button (`btn-danger`) in a small panel; the browser dialog (`data-confirm`) is no longer added there, so there is one confirmation, not two. Rows without a message (time entries) keep a direct Delete button. `.link-action--danger` is red at all times and the gap between Edit and Delete is wider (`public/css/main.css`). Delete routes and forms are unchanged.
+- **Verification evidence:** `tests/integration/dashboard-tasks.test.js` (Delete only opens the confirmation; no `data-confirm`), `tests/integration/payments.test.js` (the vendor message still names the payments); Chromium with iPhone 13 emulation on `/budget`, JavaScript on and off: the first tap opens the panel and deletes nothing, the second deletes, and no browser dialog appears.
+- **Not verified:** Safari; the 42 other forms that use `data-confirm` (for example removing a member, clearing a rating) still confirm only with JavaScript.
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -904,6 +912,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** Claude, 2026-12-09. **Classification:** Defect (minor). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-096).
 - **Verification evidence:** see the CLD-096 record above.
+
+#### QA-013: Delete looks the same as Edit on touch screens
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (risk of deleting by mistake). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-100).
+- **Verification evidence:** see the CLD-100 record above.
 
 #### QA-018: Small touch targets
 
