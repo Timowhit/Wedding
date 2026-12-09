@@ -16,7 +16,7 @@ Where every money figure in the app comes from: vendor contracts and payments, t
 | "What if" budget                  | `src/validators/what-if.js` (`validateWhatIf`), `whatIfTotals` in `src/models/payments.js`, `src/controllers/what-if.js`                                                                                                                        |
 | Display                           | `src/utils/format.js` (currency through `Intl.NumberFormat`, USD for every language)                                                                                                                                                            |
 | Today                             | `src/utils/today.js` `todayIso()` in `APP_TIME_ZONE`                                                                                                                                                                                            |
-| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                                                                 |
+| Schema                            | `009_payments_contracts.sql`, `018_budget_categories.sql`, `038_invoices.sql`, `032_time_entries.sql`, `056_cost_codes.sql` (amounts are `NUMERIC(12,2)` with `CHECK` limits)                                                                   |
 
 ## 3. Current implementation and data flow
 
@@ -27,7 +27,7 @@ All vendor and budget figures come from `models/payments.js`, so the vendor page
 - **Booked** vendors count in full: committed = the larger of the contract total and the sum of its payments.
 - **Researching / Contacted** count nothing; a contract total is shown as a quote.
 - **Declined** count only payments already paid (as both committed and paid).
-- Each vendor is worked out on its own, then summed: still owed = committed − paid, never below zero per vendor, so overpaying one vendor never hides money owed to another. Ordinary budget expenses count as committed and paid.
+- Each vendor is worked out on its own, then summed: still owed = committed − paid, never below zero per vendor, so overpaying one vendor never hides money owed to another. Ordinary budget expenses count as committed and paid; an editor can add, edit (REQ-097) or delete one, and the figures follow at once.
 - Remaining = budget limit − vendor commitments − expenses; it is not "owed". The page calls it "Left in budget" ("Disponible" / "Disponível" in the other languages, never a word like the "still owed" label), and every summary figure carries a one-line definition under it (QA-002, CLD-048).
 - **Overdue and due soon** on the budget page (`findBudgetOverview`) add up exactly the payments `findPaymentsDue` lists for the same window: unpaid, dated payments of Booked vendors, overdue before today and due from today to today + `PAYMENT_DUE_WINDOW_DAYS`. Declined and unbooked vendors' payments are never due. **Planned in categories** is the sum of `budget_categories.planned`; with a budget limit, the page also shows how much is not planned yet, or how much more is planned than the budget.
 - Contracts count in the budget category mapped from the vendor's category (`VENDOR_BUDGET_CATEGORY`).
@@ -47,6 +47,14 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 - Service packages are a planner's own; an invoice copies a package into a line, so editing a package changes no invoice.
 - `/activity` hides `invoices.*` entries from people who cannot see invoices.
 
+### Time and cost codes
+
+`/time` is each planner's own hours (`models/time.js`). Amounts to bill come from `findTimeTotals`, in SQL `NUMERIC`, rounded to the cent per wedding:
+
+- An entry logged with a cost code (REQ-095) is priced at the rate **copied onto the entry** when it was logged (`time_entries.cost_code_name`, `time_entries.rate`; `createTimeEntry` reads the code in the same statement). Editing or deleting the code never changes past entries or totals.
+- An entry without a code is priced at the planner's hourly rate for that wedding (`time_rates`), as before; changing a code never touches it. Minutes with neither are left out of the amount and shown as "without a rate".
+- Cost codes (`models/cost-codes.js`) are personal (`user_id`) or a company's (`agency_id`, written only by its administrator); a person picks from their own and their current company's. Leaving the company removes its codes from the picker, not from past entries.
+
 ### Business view
 
 `/business` adds up a planner's invoices with `utils/business.js`, which only aggregates `summarizeInvoice` results in whole cents (`summarizeRevenue`, `overdueByWedding`):
@@ -55,6 +63,7 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 - **Collected**: payments less refunds, in the month of `received_on` (each month is `summarizeInvoice(...).paid` over that month's payments, so the months add up to the invoice's paid figure). Payments on a voided invoice still count, since the money came in; a refund recorded on it takes them out.
 - **Still owed**: the sum of positive balances (an overpaid invoice does not reduce what others owe). **Overdue**: `summarizeInvoice(...).overdue` summed.
 - Months and years are those of the stored calendar dates, so no time zone moves them; the table shows `BUSINESS_MONTHS` months up to the current one (`todayIso()`).
+- **Month drill-down** (`?month=YYYY-MM`, CLD-084): the month's invoiced and collected come from the same `summarizeRevenue` row. "Your hours at your rates" adds `findTimeTotals` amounts (each already rounded to the cent in SQL) in whole cents; "collected per hour logged" is the month's collected cents × 60 ÷ logged minutes, rounded to the cent (`hoursAgainstBudget`). Hours are minutes, never money.
 - Vendor payments and client installments are different money and are never added together: on the at-risk list a wedding shows overdue vendor payments as a count (from `findPlannerPaymentsDue`) and overdue installments as an amount.
 
 ## 4. Rules and invariants

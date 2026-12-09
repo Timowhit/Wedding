@@ -22,6 +22,8 @@ import {
     processBudgetLimit,
     processCategoryPlan,
     processDeleteCategory,
+    showEditExpense,
+    processEditExpense,
     processDeleteExpense,
     processNewCategory,
     processNewExpense,
@@ -134,7 +136,15 @@ import {
     showAgencyJoin
 } from '../controllers/agency.js';
 import { requireAgencyAdmin } from '../middleware/agency.js';
-import { processDeleteTimeEntry, processHourlyRate, processNewTimeEntry, showTime } from '../controllers/time.js';
+import {
+    processDeleteCostCode,
+    processDeleteTimeEntry,
+    processEditCostCode,
+    processHourlyRate,
+    processNewCostCode,
+    processNewTimeEntry,
+    showTime
+} from '../controllers/time.js';
 import {
     processBookLead,
     processDeleteLead,
@@ -436,6 +446,14 @@ router.get('/time', planner, showTime);
 router.post('/time', planner, processNewTimeEntry);
 router.post('/time/rates', planner, processHourlyRate);
 router.post('/time/:id/delete', planner, processDeleteTimeEntry);
+// Cost codes: services with their own hourly rate, picked when time is logged. A planner's own,
+// and their company's, which only its administrator writes (the model scopes both by user_id).
+router.post('/time/codes', planner, processNewCostCode('me'));
+router.post('/time/codes/:id/edit', planner, processEditCostCode('me'));
+router.post('/time/codes/:id/delete', planner, processDeleteCostCode('me'));
+router.post('/agency/codes', planner, teamPlan, requireAgencyAdmin, processNewCostCode('company'));
+router.post('/agency/codes/:id/edit', planner, teamPlan, requireAgencyAdmin, processEditCostCode('company'));
+router.post('/agency/codes/:id/delete', planner, requireAgencyAdmin, processDeleteCostCode('company'));
 // Leads: each planner's own sales pipeline. Booking one creates a client wedding (real accounts only).
 router.get('/leads', planner, leadsPlan, showLeads);
 router.post('/leads', planner, leadsPlan, processNewLead);
@@ -563,6 +581,8 @@ router.get('/budget/what-if', member, showWhatIf);
 router.post('/budget/what-if', editor, processWhatIf);
 router.post('/budget/limit', editor, processBudgetLimit);
 router.post('/budget/expenses', editor, processNewExpense);
+router.get('/budget/expenses/:id/edit', editor, showEditExpense);
+router.post('/budget/expenses/:id/edit', editor, processEditExpense);
 router.post('/budget/expenses/:id/delete', editor, processDeleteExpense);
 router.post('/budget/categories', editor, processNewCategory);
 router.post('/budget/categories/suggested', editor, processSuggestedCategories);

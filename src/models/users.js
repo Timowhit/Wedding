@@ -6,7 +6,7 @@ const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_a
                         reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
                         stripe_customer_id, subscription_id, nav_prefs, notify_kinds, sidebar_open,
-                        menu_live`;
+                        menu_live, monthly_hours`;
 
 // The planning company a person is in (at most one), with whether its administrator's
 // subscription covers them (planAccess). Read on every request, so leaving or a lapsed plan applies at once.
@@ -227,12 +227,12 @@ const updateNavPrefs = async (id, prefs) => {
  * @param {{businessName: string|null}} values - Already validated.
  * @returns {Promise<Object|null>} The updated user, or null when the account is not a planner.
  */
-const updateBusiness = async (id, { businessName }) => {
+const updateBusiness = async (id, { businessName, monthlyHours = null }) => {
     const result = await db.query(
-        `UPDATE users SET business_name = $2
+        `UPDATE users SET business_name = $2, monthly_hours = $3
          WHERE id = $1 AND account_type = 'planner'
          RETURNING ${PUBLIC_COLUMNS};`,
-        [id, businessName]
+        [id, businessName, monthlyHours]
     );
     return result.rows[0] ?? null;
 };
