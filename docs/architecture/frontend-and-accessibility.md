@@ -64,6 +64,8 @@ Cards sit on a 12-column grid. Each card's width (`data-width`, from `settingsCa
 
 ### Auto-saving settings
 
+On phones (under 40rem) summary tiles (`.stats-grid--compact`, `.budget-summary`) sit two to a row so the page's main list starts sooner, and setup panels above a list (RSVP links, import) start folded, with a short note in the heading when something waits there (CLD-101).
+
 Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
 
 | Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                   |

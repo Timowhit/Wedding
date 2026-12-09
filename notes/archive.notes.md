@@ -56,6 +56,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** under 30rem `.calendar-nav` wraps in `public/css/main.css`: the month takes its own line (`order: -1`, visual only; reading order is unchanged) and Previous and Next sit under it at either side. Wider screens are unchanged.
 - **Verification evidence:** `tests/unit/calendar-nav-phone.test.js`; Chromium with touch at 390, 360 and 320 px in all four languages: 9 of 12 combinations scrolled sideways before, none after.
 
+#### CLD-101: Guest and budget lists start sooner on phones
+
+- **Source:** QA-015 (UX audit, 2026-12-08); the owner chose "Build all three" on 2026-12-09 for the remaining design-review suggestions. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone, less scrolling before the guest list and the expenses, without hiding anything.
+- **Implementation:** under 40rem the compact summary tiles (`.stats-grid--compact`: guests, planner, business) and the budget summary (`.budget-summary`) sit two to a row, an odd last tile spanning the row, with smaller figures (`public/css/main.css`). The "Guest RSVP links" panel on `/guests` no longer opens by itself when some guests have no link: it starts folded (still opened by an error) and its heading says how many guests have no link yet (`rsvpLinks.missing`/`missingOne`, four languages). Import stays folded, as before.
+- **Verification evidence:** `tests/unit/phone-summary-grid.test.js`; `tests/integration/rsvp.test.js` (folded, with "3 guests have no link yet", and no note once every guest has one). Chromium with iPhone 13 emulation on the trial wedding, English and French: the guest list heading moved from 1,180 px to 887 px down, and the budget summary from 651 px to 372 px tall (expenses from 2,148 px to 1,737 px); no sideways scroll.
+- **Not verified:** Safari; very long amounts in two columns were not tried beyond the trial wedding.
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -904,6 +912,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** Claude, 2026-12-09. **Classification:** Defect (minor). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-096).
 - **Verification evidence:** see the CLD-096 record above.
+
+#### QA-015: On phones the main list starts far down the page
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-101).
+- **Verification evidence:** see the CLD-101 record above.
 
 #### QA-018: Small touch targets
 
