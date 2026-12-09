@@ -1,11 +1,25 @@
-<%# Quiet Edit / Delete links under a row's details. Expects: editHref (optional), deleteAction, name, confirm. %>
+<%# Quiet Edit / Delete links under a row's details. Expects: editHref (optional), deleteAction, name, confirm (optional), deleteKey (optional).
+    With a confirm message, Delete opens a small panel with the message and the real button, so a
+    second tap is needed with or without JavaScript (deletes cannot be undone). %>
 <div class="row-actions">
     <% if (locals.editHref) { %>
         <a class="link-action" href="<%= editHref %>" aria-label="<%= t('action.editNamed', { name }) %>"><%= t('action.edit') %></a>
     <% } %>
-    <form method="post" action="<%= deleteAction %>" <% if (locals.confirm) { %>data-confirm="<%= confirm %>"<% } %>>
-        <%- include('csrf-field') %>
-        <%- include('return-to') %>
-        <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name }) %>"><%= t(locals.deleteKey || 'action.delete') %></button>
-    </form>
+    <% if (locals.confirm) { %>
+        <details class="row-actions__delete">
+            <summary class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name }) %>"><%= t(locals.deleteKey || 'action.delete') %></summary>
+            <form method="post" action="<%= deleteAction %>" class="row-actions__confirm">
+                <%- include('csrf-field') %>
+                <%- include('return-to') %>
+                <p><%= confirm %></p>
+                <button type="submit" class="btn btn-danger btn-small" aria-label="<%= t('action.deleteNamed', { name }) %>"><%= t(locals.deleteKey || 'action.delete') %></button>
+            </form>
+        </details>
+    <% } else { %>
+        <form method="post" action="<%= deleteAction %>">
+            <%- include('csrf-field') %>
+            <%- include('return-to') %>
+            <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name }) %>"><%= t(locals.deleteKey || 'action.delete') %></button>
+        </form>
+    <% } %>
 </div>

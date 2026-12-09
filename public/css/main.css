@@ -1678,7 +1678,7 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
 .row-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-1) var(--space-5);
     margin-top: var(--space-2);
 }
 
@@ -1710,8 +1710,41 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     text-decoration-color: currentColor;
 }
 
+.link-action--danger,
 .link-action--danger:hover {
     color: var(--danger);
+}
+
+/* Delete opens a small confirm panel (no undo), so it needs a second tap with or without JS. */
+.row-actions__delete > summary {
+    list-style: none;
+}
+
+.row-actions__delete > summary::-webkit-details-marker {
+    display: none;
+}
+
+.row-actions__delete[open] {
+    flex-basis: 100%;
+}
+
+.row-actions__delete[open] > summary {
+    text-decoration-color: currentColor;
+}
+
+.row-actions__confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--danger);
+    background: var(--danger-soft);
+}
+
+.row-actions__confirm p {
+    margin: 0;
 }
 
 .item-card--done .item-name {

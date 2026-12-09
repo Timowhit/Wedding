@@ -36,7 +36,7 @@ const activityLogger =
                 actorName: req.session.user.name,
                 ...change
             })
-                .catch((error) => console.error('Activity log write failed:', error))
+                .catch((error) => console.error('Activity log write failed:', error.code ?? error.message))
                 .then(() => redirect(...args))
                 // A redirect that fails now is an ordinary request error, not an unhandled rejection.
                 .catch((error) => req.next(error));

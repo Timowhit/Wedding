@@ -56,7 +56,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** under 30rem `.calendar-nav` wraps in `public/css/main.css`: the month takes its own line (`order: -1`, visual only; reading order is unchanged) and Previous and Next sit under it at either side. Wider screens are unchanged.
 - **Verification evidence:** `tests/unit/calendar-nav-phone.test.js`; Chromium with touch at 390, 360 and 320 px in all four languages: 9 of 12 combinations scrolled sideways before, none after.
 
-#### CLD-101: Guest and budget lists start sooner on phones
+#### CLD-100: Delete is red and asks once more, even without JavaScript
+
+- **Source:** QA-013 (UX audit, 2026-12-08); the owner chose "Build all three" on 2026-12-09 for the remaining design-review suggestions. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone, Delete under a row does not look like Edit, and a single tap never deletes, with or without JavaScript (deletes cannot be undone).
+- **Implementation:** `partials/row-actions.ejs`, used by 14 list pages: with a `confirm` message, Delete is now the `<summary>` of a `<details class="row-actions__delete">`, and opening it shows the message and the real Delete button (`btn-danger`) in a small panel; the browser dialog (`data-confirm`) is no longer added there, so there is one confirmation, not two. Rows without a message (time entries) keep a direct Delete button. `.link-action--danger` is red at all times and the gap between Edit and Delete is wider (`public/css/main.css`). Delete routes and forms are unchanged.
+- **Verification evidence:** `tests/integration/dashboard-tasks.test.js` (Delete only opens the confirmation; no `data-confirm`), `tests/integration/payments.test.js` (the vendor message still names the payments); Chromium with iPhone 13 emulation on `/budget`, JavaScript on and off: the first tap opens the panel and deletes nothing, the second deletes, and no browser dialog appears.
+- **Not verified:** Safari; the 42 other forms that use `data-confirm` (for example removing a member, clearing a rating) still confirm only with JavaScript.
+
+#### CLD-103: Guest and budget lists start sooner on phones
 
 - **Source:** QA-015 (UX audit, 2026-12-08); the owner chose "Build all three" on 2026-12-09 for the remaining design-review suggestions. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
 - **Objective:** on a phone, less scrolling before the guest list and the expenses, without hiding anything.
@@ -875,6 +883,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/unit/migration-numbers.test.js` (parsing, clash on the base branch, lower than the highest, clash with an open pull request naming both, several problems, empty base). Run by hand: two untracked files numbered 053 and 057 failed with the files on `main` named; the open pull request reader, run against the live API, found migration 058 in PR #123; a refused token printed the notice and passed. `npm run check` results are in the pull request.
 - **Not verified:** a real clash between two open pull requests in CI (it needs two such pull requests).
 
+#### CLD-075: Dependabot version updates
+
+- **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 7 (owner approved it first, 2026-12-08); audit action plan of 2026-12-09, AP-07 (include GitHub Actions so pinned actions stay current). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** dependency and GitHub Actions updates arrive as tested pull requests instead of waiting for someone to remember or for `npm audit` to turn an unrelated pull request red.
+- **Implementation:** `.github/dependabot.yml`: npm weekly, minor and patch grouped, majors one at a time, a 3-day cooldown, at most 5 open; GitHub Actions monthly, grouped, at most 2 open. No new package. Recorded in `docs/architecture/quality-gates.md`.
+- **Verification evidence:** the file passes the Prettier check; `npm run check` results are in the pull request. GitHub validates the file once it is on `main`.
+- **Not verified:** the first Dependabot pull request arriving and passing CI (needs the merge; the audit plan's "done when"). Security updates depend on ENG-010.
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones
@@ -913,10 +929,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** Claude, 2026-12-09. **Classification:** Defect (minor). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-096).
 - **Verification evidence:** see the CLD-096 record above.
 
+#### QA-013: Delete looks the same as Edit on touch screens
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (risk of deleting by mistake). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-100).
+- **Verification evidence:** see the CLD-100 record above.
+
 #### QA-015: On phones the main list starts far down the page
 
-- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-101).
-- **Verification evidence:** see the CLD-101 record above.
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-103).
+- **Verification evidence:** see the CLD-103 record above.
 
 #### QA-018: Small touch targets
 
@@ -1112,3 +1133,4 @@ Pull requests that merged records written as "pending merge", read from GitHub o
 | REQ-091                                                          | #102         |
 | CLD-062                                                          | #103         |
 | CLD-076                                                          | #126         |
+| CLD-075                                                          | #127         |

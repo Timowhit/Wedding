@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import router from './routes/index.js';
 import { logActivity } from './middleware/activity.js';
+import { handleError } from './middleware/errors.js';
 import { pool } from './models/db.js';
 import { refreshSessionUser, setCurrentUser } from './middleware/auth.js';
 import { exposePlanAccess } from './middleware/billing.js';
@@ -25,7 +26,7 @@ import { findTaskBadge } from './models/checklist.js';
 import { takeFlash } from './utils/flash.js';
 import { emphasize, fieldState } from './utils/view-helpers.js';
 import { appTimeZone } from './utils/today.js';
-import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, translate } from './i18n/index.js';
+import { SUPPORTED_LANGUAGES } from './i18n/index.js';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // a login lasts 8 hours of inactivity
 const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far below this
@@ -204,25 +205,7 @@ const createApp = (env = process.env) => {
     });
 
     // Error handler: must be last, with four parameters. Details go to the log, never to the page.
-    app.use((err, req, res, next) => {
-        console.error(err);
-        if (res.headersSent) return next(err);
-        const status = err.type === 'entity.too.large' ? 413 : 500;
-        // The failure may have happened before the language middleware ran (e.g. the session store).
-        if (!res.locals.t) {
-            res.locals.t = (key, vars) => translate(DEFAULT_LANGUAGE, key, vars);
-            res.locals.lang = DEFAULT_LANGUAGE;
-            res.locals.languages = SUPPORTED_LANGUAGES;
-            res.locals.currentUrl = '/';
-            res.locals.currentPath = req.path;
-            res.locals.csrfToken = () => '';
-            res.locals.emphasize = emphasize;
-            res.locals.features = { inspiration: false };
-            res.locals.currentTheme = () => resolveTheme({});
-            res.locals.asset = assetUrl;
-        }
-        res.status(status).render('errors/500', { title: res.locals.t('errors.serverErrorTitle'), status });
-    });
+    app.use(handleError);
 
     return app;
 };

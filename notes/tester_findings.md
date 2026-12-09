@@ -57,12 +57,6 @@ These are suggestions. They are not defects and are only built if the owner asks
 
 How these were found is under "UX/UI audit of 2026-12-08" in section 1. These are suggestions, not approved work: none has a task until the owner asks for it.
 
-#### QA-013: Delete looks the same as Edit on touch screens
-
-- **Classification:** Improvement (risk of deleting by mistake). **Suggested priority:** P2. **Status:** Not Started, needs owner review.
-- **Evidence:** `partials/row-actions.ejs` puts Edit and Delete side by side as plain text; `.link-action--danger` (`main.css` line 1353) turns red only on hover, which phones do not have. The confirmation is only in `app.js` (line 368), so without JavaScript a tap deletes at once, and deletes cannot be undone.
-- **Smallest change:** show Delete in `--danger` colour at all times and widen the gap between the two.
-
 #### QA-016: Buttons and folding sections are styled in several ways
 
 - **Classification:** Improvement (consistency). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
