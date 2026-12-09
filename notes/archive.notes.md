@@ -16,6 +16,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-097: The footer's legal links are big enough to tap
+
+- **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** every link and control on a phone is at least the 44 px `--target` tall, or sits inside a label that is.
+- **Found while fixing:** the checkboxes QA-018 listed (Settings notifications and reminders, Website) are drawn 13 to 18 px but sit in `.choice` labels 44 px tall, and tapping the label ticks them, so they already meet the target. Only the footer's "Terms of service" and "Privacy policy" links (22 px) did not.
+- **Implementation:** `.footer-links a` joins the touch-target list (`min-height: var(--target)`, centred with `inline-flex`) under `(pointer: coarse), (max-width: 52rem)` in `public/css/main.css`. Desktop with a mouse is unchanged.
+- **Verification evidence:** `tests/unit/touch-targets.test.js`; Chromium with iPhone 13 emulation on six signed-in pages with every folding section open: no checkbox, radio or footer link with a target under 44 px after (two footer links at 22 px before).
+- **Not verified:** Safari.
+
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
@@ -771,6 +780,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-018: Small touch targets
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (accessibility). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-097).
+- **Verification evidence:** see the CLD-097 record above.
 
 #### QA-002: Budget terminology should be consistent
 
