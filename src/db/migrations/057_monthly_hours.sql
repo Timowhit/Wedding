@@ -1,5 +1,5 @@
 -- ============================================================
---  056: the hours a planner can work a month (2026-12-09)
+--  057: the hours a planner can work a month (2026-12-09)
 --  The business view's month drill-down compares logged and expected hours with this figure to
 --  say whether the planner has room for more weddings. NULL = not set; the app then assumes
 --  DEFAULT_MONTHLY_HOURS (src/constants.js) and says so on screen. 744 = every hour of a
