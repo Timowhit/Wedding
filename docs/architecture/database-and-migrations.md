@@ -47,14 +47,14 @@ From README "Known Issues": legacy `user_id` columns on feature tables are unrea
 
 ## 7. Failure scenarios and recovery
 
-| Failure                         | Behaviour                                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Database unreachable at start   | `server.js` refuses to start (`testConnection`)                                                   |
-| Database error during a request | Express 5 forwards the rejection to the error handler: generic translated 500, details in the log |
-| Constraint violation            | models or controllers map `PG_ERRORS` codes to a form error (duplicate name, missing parent)      |
-| Error inside `withTransaction`  | rolled back, rethrown                                                                             |
-| Migration fails                 | that file is rolled back; earlier files stay applied; the run stops                               |
-| Idle client error               | logged by the pool's `error` listener; the process keeps running                                  |
+| Failure                         | Behaviour                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Database unreachable at start   | `server.js` refuses to start (`testConnection`)                                                                                                                                                                                                                                                                                                  |
+| Database error during a request | Express 5 forwards the rejection to `handleError` (`src/middleware/errors.js`): generic translated 500; the log gets a request ID, method, matched route pattern, error code, message and stack only, never the whole error (a PostgreSQL `detail` quotes row values such as an email) or the request path (it can hold an RSVP or invite token) |
+| Constraint violation            | models or controllers map `PG_ERRORS` codes to a form error (duplicate name, missing parent)                                                                                                                                                                                                                                                     |
+| Error inside `withTransaction`  | rolled back, rethrown                                                                                                                                                                                                                                                                                                                            |
+| Migration fails                 | that file is rolled back; earlier files stay applied; the run stops                                                                                                                                                                                                                                                                              |
+| Idle client error               | logged by the pool's `error` listener; the process keeps running                                                                                                                                                                                                                                                                                 |
 
 ### Backups and recovery
 

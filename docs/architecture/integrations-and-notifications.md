@@ -70,7 +70,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 3. Jobs are idempotent per day, isolate per-person failures, and use `todayIso()`.
 4. Every outgoing message is in the recipient's language, escapes user text, and respects the person's opt-out.
 5. Tests inject `send` or `setEmailTransport` and fake `fetch`; they never reach SMTP, Stripe, Google, Spotify or Unsplash.
-6. Never log tokens, email bodies, guest data or payment data.
+6. Never log tokens, email bodies, guest data or payment data. Log an error's `message` or `code`, never the whole error object: a PostgreSQL error's `detail` quotes row values. Request errors go through `logRequestError` in `src/middleware/errors.js`.
 7. A new email goes through `sendLoggedEmail` (with a `dedupeKey` when it must go out once), respects `notify_kinds`, and is sent with `sendInBackground` when a public form or webhook triggers it.
 
 ## 5. Dependencies
