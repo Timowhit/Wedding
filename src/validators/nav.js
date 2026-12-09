@@ -9,9 +9,15 @@ const NAV_LIMITS = { label: 30, order: 99, customGroups: 10 };
 /** A group of the person's own: "c" and a number (ids are stored in their choices). */
 const CUSTOM_GROUP_PATTERN = /^c[1-9]\d?$/;
 
-/** A shortcut is "g" then one letter or digit; "g" itself starts every shortcut, so it is never one. */
-const SHORTCUT_PATTERN = /^[a-z0-9]$/;
-const SHORTCUT_PREFIX = 'g';
+/**
+ * A shortcut is two keys pressed one after the other, each a letter or digit, stored as both
+ * characters ("gb"). Shortcuts used to be "g" then one key, so one key on its own (stored before,
+ * or typed on the form) still means "g" then that key.
+ */
+const SHORTCUT_PATTERN = /^[a-z0-9]{2}$/;
+const SHORTCUT_LEGACY_PREFIX = 'g';
+// Typed between the two keys ("g b", "g+b"), which people may write as they would say them.
+const SHORTCUT_SEPARATORS = /[\s+]/g;
 
 const GROUP_IDS = NAV_GROUPS.map((group) => group.id);
 const ITEM_IDS = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id));
@@ -39,7 +45,17 @@ const isIconChoice = (value) => typeof value === 'string' && (Object.hasOwn(NAV_
 /** The library icon a group shows until the person picks one. */
 const defaultIconOf = (groupId) => DEFAULT_NAV_ICONS[groupId] ?? DEFAULT_NAV_ICONS.custom;
 
-const isUsableShortcut = (key) => typeof key === 'string' && SHORTCUT_PATTERN.test(key) && key !== SHORTCUT_PREFIX;
+/**
+ * The stored form of a shortcut: two lower-case characters, or null when it is not usable.
+ * @param {unknown} key - What was stored or typed: "gb", "G B", "g+b", or one key ("b" means "gb").
+ * @returns {string|null}
+ */
+const toShortcut = (key) => {
+    if (typeof key !== 'string') return null;
+    const keys = key.toLowerCase().replace(SHORTCUT_SEPARATORS, '');
+    const pair = keys.length === 1 ? `${SHORTCUT_LEGACY_PREFIX}${keys}` : keys;
+    return SHORTCUT_PATTERN.test(pair) ? pair : null;
+};
 
 /**
  * Cleans stored menu choices (users.nav_prefs) before they are used or shown: unknown pages and
@@ -48,7 +64,7 @@ const isUsableShortcut = (key) => typeof key === 'string' && SHORTCUT_PATTERN.te
  * @param {unknown} raw - The stored JSON.
  * Icons keep only known groups and a library name or an uploaded icon's id (lower case); whether
  * that upload still exists is checked when the form is saved and when an icon is deleted.
- * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>, icons: Object<string, string>}}
+ * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>, icons: Object<string, string>, shortcutsOff: boolean}}
  */
 const normaliseNavPrefs = (raw) => {
     const prefs = isObject(raw) ? raw : {};
@@ -70,8 +86,9 @@ const normaliseNavPrefs = (raw) => {
     }
     const taken = new Set();
     const keys = {};
-    for (const [id, key] of Object.entries(isObject(prefs.keys) ? prefs.keys : {})) {
-        if (!ITEM_IDS.includes(id) || !isUsableShortcut(key) || taken.has(key)) continue;
+    for (const [id, stored] of Object.entries(isObject(prefs.keys) ? prefs.keys : {})) {
+        const key = toShortcut(stored);
+        if (!ITEM_IDS.includes(id) || key === null || taken.has(key)) continue;
         taken.add(key);
         keys[id] = key;
     }
@@ -93,7 +110,9 @@ const normaliseNavPrefs = (raw) => {
         labels: knownLabels(prefs.labels, ITEM_IDS),
         groupLabels: knownLabels(storedLabels, allGroups),
         keys,
-        icons
+        icons,
+        // Shortcuts are on unless the person turned them off (screen-reader and voice users may).
+        shortcutsOff: prefs.shortcutsOff === true
     };
 };
 
@@ -180,7 +199,7 @@ const byPosition = (entries) =>
 /**
  * The menu settings form. Each page the person can open has `label_<id>`, `group_<id>`,
  * `order_<id>`, `show_<id>`, `pin_<id>` and `key_<id>`; each group has `group_order_<id>` and
- * `group_label_<id>` and `icon_<id>` (a library icon's name or one of `uploads`). Choices for pages
+ * `group_label_<id>` and `icon_<id>`; `shortcuts` turns menu shortcuts on (`shortcuts_on_form` says the form had that box) (a library icon's name or one of `uploads`). Choices for pages
  * and groups not on the form (ones the person cannot open right now, e.g. planner pages without a
  * wedding) are kept as they were.
  * @param {object} body - req.body
@@ -243,13 +262,14 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
         if (!groupIds.includes(entry.group)) fail(field('group'), 'validation.choice');
         entry.position = readOrder(field('order'));
         if (entry.key === '') continue;
-        if (entry.key === SHORTCUT_PREFIX) fail(field('key'), 'navSettings.keyReserved');
-        else if (!SHORTCUT_PATTERN.test(entry.key)) fail(field('key'), 'navSettings.badKey');
-        else if (taken.has(entry.key)) fail(field('key'), 'navSettings.keyTaken');
-        else taken.set(entry.key, id);
+        const key = toShortcut(entry.key);
+        if (key === null) fail(field('key'), 'navSettings.badKey');
+        else if (taken.has(key)) fail(field('key'), 'navSettings.keyTaken');
+        else taken.set(key, id);
     }
 
     const shownValues = {
+        shortcuts: body.shortcuts === 'on',
         items: Object.fromEntries(Object.entries(values).map(([id, { position: _position, ...rest }]) => [id, rest])),
         groups: Object.fromEntries(Object.entries(groups).map(([id, { position: _position, ...rest }]) => [id, rest]))
     };
@@ -314,7 +334,9 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
                     .filter((id) => !removing.includes(id) && groups[id].icon !== defaultIconOf(id))
                     .map((id) => [id, groups[id].icon])
             )
-        }
+        },
+        // A form without the shortcuts box (an older page still open) leaves them as they were.
+        shortcutsOff: 'shortcuts_on_form' in body ? body.shortcuts !== 'on' : before.shortcutsOff
     });
     return { values: shownValues, data, errors };
 };
@@ -408,7 +430,6 @@ export {
     withoutIcon,
     isRemovable,
     fullLayoutOf,
-    SHORTCUT_PREFIX,
     formGroupIds,
     groupOrderOf,
     normaliseNavPrefs,

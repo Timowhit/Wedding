@@ -298,6 +298,12 @@ export default {
     'checklist.overdue': 'Atrasada: {date}',
     'checklist.markDone': 'Marcar “{name}” como feita',
     'checklist.markActive': 'Marcar “{name}” como não feita',
+    'field.depends_on': 'Aguarda',
+    'checklist.dependsOnHint':
+        'Esta tarefa poderá ser marcada quando estas estiverem concluídas. Segure Ctrl (ou Cmd no Mac) para escolher mais de uma.',
+    'checklist.waitingOn': 'Aguardando: {tasks}',
+    'checklist.stillWaiting': 'Esta tarefa está aguardando: {tasks}. Marque-as primeiro.',
+    'checklist.dependencyCycle': 'Essas tarefas já aguardam esta, então ela não pode aguardá-las também.',
     'checklist.duplicate': 'Você já tem uma tarefa com esse texto.',
     'checklist.taskAdded': 'Tarefa adicionada.',
     'checklist.taskSaved': 'Tarefa salva.',
@@ -1933,8 +1939,9 @@ export default {
     'navSettings.colPin': 'Fixar',
     'navSettings.colShortcut': 'Atalho',
     'navSettings.fieldOf': '{field} de {page}',
+    'navSettings.useShortcuts': 'Usar atalhos de teclado',
     'navSettings.shortcutHint':
-        'Um atalho é uma letra ou um número: pressione G e depois essa tecla em qualquer página (não enquanto digita em um campo).',
+        'Cada página começa com um atalho: a primeira letra do seu grupo e depois a sua posição no grupo, como P1 e P2 (mostrado nos campos vazios). Para mudar, digite aqui duas letras ou números, como GB, pressionados um após o outro (uma tecla sozinha significa G e depois essa tecla). Os atalhos funcionam em qualquer página, mas não enquanto você digita em um campo.',
     'navSettings.settingsStays':
         'As páginas fixadas aparecem primeiro, em um grupo próprio. Configurações sempre fica no menu, e uma página oculta continua aparecendo enquanto você está nela.',
     'navSettings.confirmReset':
@@ -1943,8 +1950,7 @@ export default {
     'navSettings.saved': 'Menu salvo.',
     'navSettings.resetDone': 'O menu voltou ao que era no início.',
     'navSettings.badOrder': 'Use um número inteiro de 0 a {max}.',
-    'navSettings.keyReserved': 'O G inicia todos os atalhos; escolha outra tecla.',
-    'navSettings.badKey': 'Use uma letra ou um número.',
+    'navSettings.badKey': 'Use duas letras ou números, como GB.',
     'navSettings.keyTaken': 'Outra página já usa este atalho.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText':

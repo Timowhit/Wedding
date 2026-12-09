@@ -1,6 +1,6 @@
 # Music page: live search, custom sections, a player-only list, signing in and playlist export
 
-- **Status:** PROPOSED. Nothing here is approved or built. An item becomes work only when the owner approves it and it gets a task ID in [actions.md](../actions.md). The open owner decision is in section 8.
+- **Status:** PROPOSED, partly approved. On 2026-12-08 the owner chose Spotify with no in-app sign-in (section 8). M1, M2, M3 (with M4's hint) and M5's copy-and-paste export are tasks REQ-085 to REQ-088 in [actions.md](../actions.md); nothing is built yet. The shared-account playlist (M5, option b) and everything else here stay unapproved.
 - **Date:** 2026-12-08, checked against `main` at commit `291df50`.
 - **Source:** the owner's improvement list in the project chat on 2026-12-08 ("all is for wedding"). The music items, in the owner's words: "allow searching song by name and show search results as they type, allow configuration of music sections (add, edit, reorder, delete), allow sign in to play from the app itself, allow a link to create the playlist in the order set in app, the music list should just use the iframe, remove the outside portion and just keep the reordering and deletion next to each iframe".
 - **Method:** read the music page (`src/views/music.ejs`, `src/controllers/music.js`, `src/models/music.js`, `src/services/spotify.js`, the DJ player in `public/js/app.js`, `MUSIC_SECTIONS` in `src/constants.js`), the CSP in `src/app.js`, [integrations-and-notifications.md](../../docs/architecture/integrations-and-notifications.md) and REQ-028 in [archive.notes.md](../archive.notes.md); checked the music services' current developer rules on the web (sources in section 9). No code was changed and no tests were run for this write-up.
@@ -69,6 +69,7 @@ The blocker for M4 and M5 is not code: it is who is allowed to use each service'
 ### M5. Create the playlist in the app's order
 
 - Recommended (Spotify, no sign-in): a **"Copy songs for Spotify"** button per section (and one for the whole list) copies the songs' `https://open.spotify.com/track/…` links, one per line, in the app's order. Pasted into an empty playlist in the Spotify desktop app, they are added in that order. Without JavaScript, a plain-text page `/music/export.txt?section=…` shows the same list to copy. This must be checked by hand in the Spotify desktop app before it is promised (it does not work in the phone app).
+- Option b, not approved (the owner asked on 2026-12-08 whether a link could create the playlist in Spotify itself). Spotify has no URL that builds a playlist from a list of songs, and no link that plays songs in a set order without a playlist. The closest is **one Forever Planner Spotify account**: the app signs in to its own account only (inside the development-mode limit), creates the playlist there in the app's order and shows "Open in Spotify"; the couple or DJ plays it in order and can save it. Costs and risks: the playlists live publicly under the app's account, so names must be neutral (never the couple's names or date); Spotify says development mode should not be relied on for a business; unpublished rate limits (429); the account's refresh token expires after six months, so the owner re-links it; one stored token becomes a secret. Revisit after REQ-088 if customers find copy-and-paste too fiddly.
 - With Apple Music: "Create in Apple Music" creates a library playlist named after the wedding and section, with the songs in order; songs only on Spotify are listed as not found.
 - With YouTube: an unofficial `youtube.com/watch_videos?video_ids=…` link plays the songs in order as an unsaved list without any sign-in, but it is undocumented and may stop working.
 
@@ -105,6 +106,8 @@ The blocker for M4 and M5 is not code: it is who is allowed to use each service'
 4. **YouTube.** Free, but 100 searches a day for the whole app and verification by Google.
 
 Whatever the answer, M1 to M3 can become tasks; M4 and M5 follow the chosen service.
+
+**Answer (owner, 2026-12-08, in the project thread):** option 1, keep Spotify with no in-app sign-in. Tasks REQ-085 to REQ-088 follow.
 
 ## 9. Sources (checked 2026-12-08)
 

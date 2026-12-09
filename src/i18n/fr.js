@@ -299,6 +299,12 @@ export default {
     'checklist.overdue': 'En retard : {date}',
     'checklist.markDone': 'Marquer « {name} » comme faite',
     'checklist.markActive': 'Marquer « {name} » comme non faite',
+    'field.depends_on': 'Attend',
+    'checklist.dependsOnHint':
+        'Cette tâche pourra être cochée une fois celles-ci terminées. Maintenez Ctrl (ou Cmd sur un Mac) pour en choisir plusieurs.',
+    'checklist.waitingOn': 'En attente de : {tasks}',
+    'checklist.stillWaiting': 'Cette tâche attend : {tasks}. Cochez-les d’abord.',
+    'checklist.dependencyCycle': 'Ces tâches attendent déjà celle-ci, elle ne peut donc pas les attendre aussi.',
     'checklist.duplicate': 'Vous avez déjà une tâche avec ce texte.',
     'checklist.taskAdded': 'Tâche ajoutée.',
     'checklist.taskSaved': 'Tâche enregistrée.',
@@ -1956,8 +1962,9 @@ export default {
     'navSettings.colPin': 'Épingler',
     'navSettings.colShortcut': 'Raccourci',
     'navSettings.fieldOf': '{field} : {page}',
+    'navSettings.useShortcuts': 'Utiliser les raccourcis clavier',
     'navSettings.shortcutHint':
-        'Un raccourci est une lettre ou un chiffre : appuyez sur G puis sur cette touche, sur n’importe quelle page (pas pendant la saisie dans un champ).',
+        'Chaque page a d’abord un raccourci : la première lettre de son groupe, puis sa place dans le groupe, par exemple P1 puis P2 (indiqué dans les champs vides). Pour le changer, saisissez ici deux lettres ou chiffres, par exemple GB, tapés l’un après l’autre (une seule touche signifie G puis cette touche). Les raccourcis fonctionnent sur toutes les pages, mais pas pendant la saisie dans un champ.',
     'navSettings.settingsStays':
         'Les pages épinglées apparaissent en premier, dans leur propre groupe. Les paramètres restent toujours dans le menu, et une page masquée reste visible tant que vous êtes dessus.',
     'navSettings.confirmReset':
@@ -1966,8 +1973,7 @@ export default {
     'navSettings.saved': 'Menu enregistré.',
     'navSettings.resetDone': 'Le menu est revenu comme au début.',
     'navSettings.badOrder': 'Utilisez un nombre entier de 0 à {max}.',
-    'navSettings.keyReserved': 'G commence chaque raccourci : choisissez une autre touche.',
-    'navSettings.badKey': 'Utilisez une lettre ou un chiffre.',
+    'navSettings.badKey': 'Utilisez deux lettres ou chiffres, par exemple GB.',
     'navSettings.keyTaken': 'Une autre page utilise déjà ce raccourci.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText': 'Choisissez les pages du menu, leur nom, leur place et leurs raccourcis clavier.',

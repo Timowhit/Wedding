@@ -28,7 +28,15 @@ const defaultForm = () => {
         fields[`group_order_${group}`] = String(index + 1);
         fields[`group_label_${group}`] = '';
     });
+    fields.shortcuts = 'on';
+    fields.shortcuts_on_form = '1';
     return fields;
+};
+
+/** The header's shortcuts (two keys → address), or null when it lists none. */
+const shortcutsOf = (html) => {
+    const found = /data-nav-shortcuts="([^"]*)"/.exec(html);
+    return found ? JSON.parse(found[1].replaceAll('&#34;', '"').replaceAll('&amp;', '&')) : null;
 };
 
 /** The links of one menu group, in order, from a page's header. */
@@ -80,7 +88,7 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.equal(saved.location, '/settings/navigation');
         const prefs = await prefsOf('ana@example.com');
         assert.deepEqual(prefs.hidden, ['gifts']);
-        assert.deepEqual(prefs.keys, { checklist: 'c' });
+        assert.deepEqual(prefs.keys, { checklist: 'gc' }, 'one key is "g" then that key');
 
         const html = (await couple.get('/guests')).body;
         assert.ok(
@@ -91,7 +99,7 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.deepEqual(groupLinks(html, 'Plan').slice(0, 2), ['/vendors', '/']);
         assert.deepEqual(groupLinks(html, 'Money'), null, 'money is empty once budget is pinned and vendors moved');
         assert.match(html, /<a href="\/checklist">To do<\/a>/);
-        assert.match(html, /data-nav-shortcuts="\{&#34;c&#34;:&#34;\/checklist&#34;\}"/);
+        assert.equal(shortcutsOf(html).gc, '/checklist');
         assert.doesNotMatch(html, /href="\/gifts"/);
         assert.match((await couple.get('/gifts')).body, /href="\/gifts" aria-current="page"/, 'shown while on it');
 
@@ -110,10 +118,37 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.equal(saved.status, 302);
         const html = (await couple.get('/budget')).body;
         assert.doesNotMatch(html, /href="\/gifts"/, 'not in the menu');
-        const shortcuts = /data-nav-shortcuts="([^"]*)"/.exec(html);
-        assert.ok(shortcuts, 'the header lists the shortcuts');
-        assert.deepEqual(JSON.parse(shortcuts[1].replaceAll('&#34;', '"')), { l: '/guests', f: '/gifts' });
+        const shortcuts = shortcutsOf(html);
+        assert.equal(shortcuts.gl, '/guests');
+        assert.equal(shortcuts.gf, '/gifts');
         assert.match(html, /<script src="\/js\/nav-shortcuts\.js\?v=[0-9a-f]+" defer><\/script>/);
+    });
+
+    it('every page has a default shortcut, shown on the form; own keys win; all can be turned off', async () => {
+        const reset = await couple.post('/settings/navigation/reset', {});
+        assert.equal(reset.status, 302);
+        const defaults = shortcutsOf((await couple.get('/budget')).body);
+        assert.equal(defaults.p1, '/', 'Planning, first page');
+        assert.equal(defaults.m1, '/budget', 'Money, first page');
+        assert.equal(defaults.g1, '/guests', 'Guests & venue');
+        assert.equal(defaults.e1, '/schedule', 'Event day');
+        const form = (await couple.get('/settings/navigation')).body;
+        assert.match(form, /name="key_budget" value=""[^>]*placeholder="M1"/);
+        assert.match(form, /id="nav-shortcuts" name="shortcuts"[^>]*checked/);
+
+        await couple.post('/settings/navigation', { ...defaultForm(), key_budget: 'a b' });
+        const own = shortcutsOf((await couple.get('/')).body);
+        assert.equal(own.ab, '/budget');
+        assert.equal(own.m1, undefined, 'the page answers to its own keys only');
+        assert.equal(own.m2, '/vendors');
+
+        await couple.post('/settings/navigation', { ...defaultForm(), shortcuts: null });
+        assert.equal(shortcutsOf((await couple.get('/')).body), null, 'off: no shortcuts at all');
+        assert.doesNotMatch(
+            (await couple.get('/settings/navigation')).body,
+            /id="nav-shortcuts" name="shortcuts"[^>]*checked/
+        );
+        await couple.post('/settings/navigation/reset', {});
     });
 
     it('a mistake shows the form again with what was typed, and saves nothing', async () => {

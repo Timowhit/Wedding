@@ -107,7 +107,7 @@
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('key') %>"><%= fieldLabel('key', name) %></label>
-                                            <input type="text" id="<%= id('key') %>" name="key_<%= item.id %>" value="<%= v.key %>" maxlength="1" autocomplete="off" class="nav-settings__key"
+                                            <input type="text" id="<%= id('key') %>" name="key_<%= item.id %>" value="<%= v.key %>" maxlength="3" autocomplete="off" class="nav-settings__key" placeholder="<%= (defaultKeys[item.id] ?? '').toUpperCase() %>"
                                                    <%- fieldState(errors, `key_${item.id}`, 'nav-errors', 'nav-shortcut-hint') %>>
                                         </td>
                                     </tr>
@@ -118,6 +118,11 @@
                 <% } %>
             </fieldset>
         <% }); %>
+        <div class="nav-settings__remove">
+            <input type="hidden" name="shortcuts_on_form" value="1">
+            <input type="checkbox" id="nav-shortcuts" name="shortcuts" aria-describedby="nav-shortcut-hint" <%= values.shortcuts ? 'checked' : '' %>>
+            <label for="nav-shortcuts"><%= t('navSettings.useShortcuts') %></label>
+        </div>
         <p class="field-hint" id="nav-shortcut-hint"><%= t('navSettings.shortcutHint') %></p>
         <p class="field-hint"><%= t('navSettings.settingsStays') %></p>
         <div class="form-actions">

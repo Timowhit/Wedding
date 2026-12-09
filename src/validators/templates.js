@@ -48,17 +48,37 @@ const dueDateFrom = (weddingIso, days) => {
 const text = (value, max) => (typeof value === 'string' && value.trim() !== '' ? value.trim().slice(0, max) : null);
 
 /**
- * Template items from a wedding's checklist tasks.
- * @param {Array<{text: string, category: string, due_date: Date|string|null}>} tasks
+ * Template items from a wedding's checklist tasks. What a task waits for is kept by text, which is
+ * unique in a wedding, so the links survive into the weddings the template is applied to.
+ * @param {Array<{id?: string, text: string, category: string, due_date: Date|string|null, depends_on?: string[]}>} tasks
  * @param {string|null} weddingIso
- * @returns {Array<{text: string, category: string, daysBefore: number|null}>}
+ * @returns {Array<{text: string, category: string, daysBefore: number|null, waitsFor?: string[]}>}
  */
-const checklistItemsFrom = (tasks, weddingIso) =>
-    tasks.map((task) => ({
-        text: task.text,
-        category: task.category,
-        daysBefore: daysBefore(weddingIso, toIsoDate(task.due_date) || null)
-    }));
+const checklistItemsFrom = (tasks, weddingIso) => {
+    const textOf = new Map(tasks.map((task) => [task.id, task.text]));
+    return tasks.map((task) => {
+        const waitsFor = (task.depends_on ?? []).map((id) => textOf.get(id)).filter(Boolean);
+        return {
+            text: task.text,
+            category: task.category,
+            daysBefore: daysBefore(weddingIso, toIsoDate(task.due_date) || null),
+            ...(waitsFor.length > 0 ? { waitsFor } : {})
+        };
+    });
+};
+
+/**
+ * The links of a checklist template as [task, task it waits for] pairs of texts, both in the
+ * template and never a task with itself (the model also skips loops).
+ * @param {Array<{text: string, waitsFor: string[]}>} items - Normalised (normaliseChecklistItems).
+ * @returns {Array<[string, string]>}
+ */
+const dependencyPairsOf = (items) => {
+    const texts = new Set(items.map((item) => item.text));
+    return items.flatMap((item) =>
+        item.waitsFor.filter((other) => other !== item.text && texts.has(other)).map((other) => [item.text, other])
+    );
+};
 
 /**
  * Template items from a wedding's schedule. The vendor and contact belong to that wedding and
@@ -81,7 +101,7 @@ const scheduleItemsFrom = (items) =>
  * Checks stored checklist items before they are applied: unknown categories become "Other",
  * broken items are skipped, and at most MAX_TEMPLATE_ITEMS are kept.
  * @param {unknown} raw - The template's items as stored.
- * @returns {Array<{text: string, category: string, daysBefore: number|null}>}
+ * @returns {Array<{text: string, category: string, daysBefore: number|null, waitsFor: string[]}>}
  */
 const normaliseChecklistItems = (raw) =>
     (Array.isArray(raw) ? raw : [])
@@ -89,7 +109,11 @@ const normaliseChecklistItems = (raw) =>
         .map((item) => ({
             text: text(item.text, LIMITS.taskText),
             category: TASK_CATEGORIES.includes(item.category) ? item.category : 'Other',
-            daysBefore: Number.isInteger(item.daysBefore) ? item.daysBefore : null
+            daysBefore: Number.isInteger(item.daysBefore) ? item.daysBefore : null,
+            waitsFor: (Array.isArray(item.waitsFor) ? item.waitsFor : [])
+                .map((other) => text(other, LIMITS.taskText))
+                .filter(Boolean)
+                .slice(0, MAX_TEMPLATE_ITEMS)
         }))
         .filter((item) => item.text)
         .slice(0, MAX_TEMPLATE_ITEMS);
@@ -207,6 +231,7 @@ export {
     daysBefore,
     dueDateFrom,
     checklistItemsFrom,
+    dependencyPairsOf,
     scheduleItemsFrom,
     normaliseChecklistItems,
     normaliseScheduleItems,

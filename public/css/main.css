@@ -5444,7 +5444,7 @@ input[type='color'] {
     width: 4.5rem;
 }
 .nav-settings__table input.nav-settings__key {
-    width: 3rem;
+    width: 4.5rem;
     min-width: 0;
     text-align: center;
     text-transform: uppercase;

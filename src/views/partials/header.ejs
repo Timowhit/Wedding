@@ -25,11 +25,11 @@
     ];
     const hasNav = Boolean(locals.user && (hasWedding || isPlanner));
     // Everyone else's menu is the default one arranged by their own choices (utils/nav.js,
-    // Settings > Menu): hidden, renamed, moved and pinned pages, and shortcuts ("g" then a key).
+    // Settings > Menu): hidden, renamed, moved and pinned pages, and shortcuts (two keys, one after the other).
     const groups = !hasNav ? [] : locals.isVendor
         ? vendorGroups.map((group) => ({ ...group, label: null, items: group.items.map((item) => ({ ...item, label: null, shortcut: null })) }))
         : mainNav();
-    // Every page given a key, hidden ones included (app.js and nav-shortcuts.js follow them).
+    // Every page given a shortcut, hidden ones included (app.js and nav-shortcuts.js follow them).
     const shortcuts = hasNav && !locals.isVendor ? navShortcuts() : {};
     const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });

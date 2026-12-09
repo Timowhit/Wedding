@@ -544,7 +544,7 @@
         });
     }
 
-    // Menu shortcuts: "g", then within a moment the page's key (public/js/nav-shortcuts.js). The
+    // Menu shortcuts: the page's two keys, one after the other (public/js/nav-shortcuts.js). The
     // header lists every page the person gave a key, hidden ones included. Never while typing in
     // a field, and never with Ctrl, Alt or Cmd held, so browser and screen-reader keys keep working.
     const shortcutList = document.querySelector('[data-nav-shortcuts]');
