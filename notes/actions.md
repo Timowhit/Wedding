@@ -124,7 +124,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.8 UX/UI audit defects (2026-12-08)
 
-- [ ] **CLD-065** — Raise the contrast of days outside the month in the dark calendar. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-011; `.month-grid__day--outside` in `main.css`
 - [ ] **CLD-066** — Stop the task progress ring from covering page titles on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-012; `.task-badge-dock` in `main.css`
 
 ### 2.9 Roadmap Priority 1 (owner approved the order on 2026-12-08)

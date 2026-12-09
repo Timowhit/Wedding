@@ -32,6 +32,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/wedding-menu-focus.test.js` (fails on the old rule); Chromium at 390 px, a planner with two weddings, Tab into the open switcher: computed outline `3px solid` in the focus colour, none before.
 - **Not verified:** Safari, Firefox, custom colour palettes on screen (the focus token is shared).
 
+#### CLD-065: Days outside the month are readable in the dark calendar
+
+- **Source:** QA-011 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** the day numbers of the previous and next month on `/calendar` meet AA text contrast (4.5:1) in light and dark mode.
+- **Implementation:** `.month-grid__day--outside` in `public/css/main.css` drops `opacity: 0.6`; those days are still told apart by having no card and the muted colour (`--text-muted` on `--bg` is AA in every theme, `tests/unit/themes.test.js`).
+- **Verification evidence:** `tests/unit/calendar-contrast.test.js` (no opacity or filter on the rule); axe-core `color-contrast` on `/calendar` at 1280 px in dark mode, Chromium: one violation at 4.01:1 before, none after.
+- **Not verified:** custom colour palettes on screen (their tokens are AA-checked by `customTokens()`).
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -849,6 +857,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-064).
 - **Verification evidence:** see the CLD-064 record above.
+
+#### QA-011: Days outside the month are too faint in dark mode
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-065).
+- **Verification evidence:** see the CLD-065 record above.
 
 #### QA-018: Small touch targets
 

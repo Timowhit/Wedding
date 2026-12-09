@@ -3231,10 +3231,11 @@ input[type='color'] {
     background: var(--primary-soft);
 }
 
+/* Told apart by the missing card and the muted colour alone: an opacity on top took the number
+   below AA contrast in dark mode (QA-011). --text-muted on --bg is AA in every theme. */
 .month-grid__day--outside {
     background: transparent;
     color: var(--text-muted);
-    opacity: 0.6;
 }
 
 .month-grid__day--today {
