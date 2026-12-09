@@ -1519,7 +1519,7 @@ export default {
     'templates.replaced': '“{name}” substituído por esta lista.',
     'templates.nothingToSave': 'Ainda não há nada para salvar: adicione alguns itens primeiro.',
     'templates.tooManyItems': 'Um modelo pode ter no máximo {max} itens.',
-    'templates.limit': 'Você pode guardar até {max} modelos. Exclua um na página Modelos primeiro.',
+    'templates.limit': 'Você pode guardar até {max} modelos. Exclua um na [página Modelos](place:templates) primeiro.',
     'templates.applied': '{count} tarefas adicionadas de “{name}”.',
     'templates.appliedSkipped': '{count} tarefas adicionadas de “{name}”. {skipped} já estavam na lista.',
     'templates.appliedNoDate':
@@ -1579,7 +1579,7 @@ export default {
     'unsubscribe.confirm': 'Parar os e-mails de resumo diário desta conta?',
     'unsubscribe.submit': 'Cancelar inscrição',
     'unsubscribe.done': 'Pronto. Você não receberá mais resumos diários.',
-    'unsubscribe.later': 'Você pode reativá-los nas Configurações quando quiser.',
+    'unsubscribe.later': 'Você pode reativá-los nas [Configurações](place:settings-notifications) quando quiser.',
     'action.dismiss': 'Fechar',
     'validation.color': 'Escolha uma cor ou digite um código hexadecimal como #a85a73.',
     'palette.custom': 'Suas próprias cores',
@@ -2269,7 +2269,7 @@ export default {
     'agency.joinHeading': 'Entre em uma *empresa de cerimonial*',
     'agency.joinBody':
         '{name} convida você para entrar na empresa de cerimonial como cerimonialista. O plano Agency dela vai cobrir você.',
-    'agency.joinWeddingsHint': 'Você pode sair quando quiser na página Empresa.',
+    'agency.joinWeddingsHint': 'Você pode sair quando quiser na [página Empresa](place:agency).',
     'agency.needsPlanner':
         'Só contas de cerimonialista podem entrar em uma empresa. Mude primeiro para uma conta de cerimonialista.',
     'agency.join': 'Entrar em {name}',
@@ -2359,7 +2359,8 @@ export default {
         'Ainda não há dados suficientes. Registre seu tempo por algumas semanas e aqui aparecerá uma resposta.',
     'business.drill.inputs': 'Como foi calculado',
     'business.drill.inputHours': 'Horas que você pode trabalhar por mês',
-    'business.drill.inputHoursDefault': '{hours} (o padrão; defina as suas em Configurações)',
+    'business.drill.inputHoursDefault':
+        '{hours} (o padrão; defina as suas em [Configurações](place:settings-business))',
     'business.drill.inputHoursOwn': '{hours} (das suas Configurações)',
     'business.drill.inputHistory': 'Tempo que você registrou, de {from} a {to}',
     'business.drill.inputHistoryValue':
@@ -2780,7 +2781,7 @@ export default {
     'invoices.sendEmpty': 'Adicione uma linha a {number} antes de enviá-la.',
     'invoices.emailOff': 'O e-mail não está configurado neste site, então {number} não foi enviada.',
     'invoices.noClients':
-        'Nenhum cliente entrou neste casamento ainda, então {number} não foi enviada. Convide o casal pelas Configurações primeiro.',
+        'Nenhum cliente entrou neste casamento ainda, então {number} não foi enviada. Convide o casal pelas [Configurações](place:settings-invite) primeiro.',
     'invoices.sendFailed': 'Não foi possível enviar {number}. Tente de novo em alguns minutos.',
     'invoices.emailedOne': 'Fatura {number} enviada a 1 cliente.',
     'invoices.emailed': 'Fatura {number} enviada a {count} clientes.',

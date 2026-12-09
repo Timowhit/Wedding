@@ -10,7 +10,7 @@
         <h2 class="card-title" id="agency-join-name"><%= invite.agency_name %></h2>
         <p><%= t('agency.joinBody', { name: invite.invited_by_name }) %></p>
         <p class="notice"><%= t('agency.privacyNotice') %></p>
-        <p class="hint"><%= t('agency.joinWeddingsHint') %></p>
+        <p class="hint"><%- placeText('agency.joinWeddingsHint') %></p>
 
         <% if (!invite.is_usable) { %>
             <p class="notice notice--error"><%= t('invite.unavailable') %></p>
