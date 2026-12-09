@@ -137,6 +137,33 @@ describe('templates', { skip: skipWithoutDb }, () => {
             await planner.post('/checklist', { text: 'Write vows', category: 'Other', due_date: '' });
         });
 
+        it('empty template lists link to "Save as template" on the active wedding (editors only)', async () => {
+            await open(ana);
+            const page = (await planner.get('/templates')).body;
+            assert.match(
+                page,
+                /<a href="\/checklist#checklist-save-template">Open “Save as template” on Ana &amp; Luis’s checklist<\/a>/
+            );
+            assert.match(
+                page,
+                /<a href="\/schedule#schedule-save-template">Open “Save as template” on Ana &amp; Luis’s schedule<\/a>/
+            );
+            assert.match(
+                (await planner.get('/checklist')).body,
+                /<details class="disclosure" id="checklist-save-template"/
+            );
+            assert.match(
+                (await planner.get('/schedule')).body,
+                /<details class="disclosure" id="schedule-save-template"/
+            );
+            await viewer.get('/checklist');
+            assert.doesNotMatch(
+                (await viewer.get('/templates')).body,
+                /-save-template"/,
+                'viewers cannot save templates'
+            );
+        });
+
         it('a planner saves a checklist and fills another wedding with recalculated dates', async () => {
             await planner.get('/checklist');
             const saved = await planner.post('/checklist/template', { name: 'Full service' });

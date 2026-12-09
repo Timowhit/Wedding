@@ -21,6 +21,10 @@
             <% } %>
             <% if (templates.length === 0) { %>
                 <p class="empty-state"><%= t(`templates.empty.${kind}`) %></p>
+                <% if (kind !== 'wedding' && locals.wedding && canEdit) { %>
+                    <%# The message names a control on another page: link straight to it for the active wedding. %>
+                    <p class="empty-state__action"><a href="/<%= kind %>#<%= kind %>-save-template"><%= t(kind === 'checklist' ? 'templates.openSaveAs.checklist' : 'templates.openSaveAs.schedule', { name: wedding.name }) %></a></p>
+                <% } %>
             <% } else { %>
                 <ul class="item-list">
                     <% templates.forEach((template) => { %>

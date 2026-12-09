@@ -1541,6 +1541,8 @@ export default {
         'Aún no hay plantillas de tareas. En la lista de tareas de una boda, abre «Guardar como plantilla».',
     'templates.empty.schedule':
         'Aún no hay plantillas de programa. En el programa del día de una boda, abre «Guardar como plantilla».',
+    'templates.openSaveAs.checklist': 'Abrir «Guardar como plantilla» en la lista de tareas de {name}',
+    'templates.openSaveAs.schedule': 'Abrir «Guardar como plantilla» en el programa del día de {name}',
     'templates.count.checklist': '{count} tareas',
     'templates.count.schedule': '{count} elementos',
     'templates.savedOn': 'guardada el {date}',
