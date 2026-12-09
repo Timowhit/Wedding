@@ -35,6 +35,13 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 - **Cause:** on phones the picker is a sheet over a dimmed backdrop. A tap on the backdrop closed the picker at `pointerdown`, removing the backdrop and making the field editable again before the tap's `click`, which then landed on the field beneath (the script scrolls the field just above the sheet, so it is often under the finger). iPhone opens its own picker for a tapped date or time field. Present since the picker was added (CLD-067); it showed once the fields fitted on screen (CLD-080).
 - **Implementation task:** CLD-083.
 
+### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
+
+- **Source:** Claude, 2026-12-09, while checking QA-021 at 390 px in Chromium. **Classification:** Defect, confirmed (minor). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
+- **Actual:** on `/calendar` the "Siguiente" / "Suivant" button ends 1 px (Spanish) and 4 px (French) past the screen's right edge, so the page scrolls sideways a little; English and Portuguese fit.
+- **Cause:** `.calendar-nav` is a one-line flex row and `.calendar-nav__month` keeps `min-width: 10rem`, so the two buttons and the month have no room to give.
+- **Smallest fix:** let the row wrap or drop the month's minimum width under 30rem.
+
 ### QA-009: The home link has no accessible name when only the rings show
 
 - **Classification:** Defect, confirmed (axe `link-name`, serious, on every page at phone width). **Suggested priority:** P2. **Status:** Not Started.
