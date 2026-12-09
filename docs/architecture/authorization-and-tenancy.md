@@ -64,6 +64,16 @@ These belong to a person, not a wedding, and every query is scoped by `user_id`:
 - **Personal calendar events** (`calendar_events`): scoped by `user_id`.
 - **Preferences** (`users.nav_prefs`, `users.settings_layout`, theme, reminders, `users.notify_kinds`): the signed-in user's row only.
 
+### Planning companies
+
+A planning company (Agency plan, CLD-018) groups planner accounts; it is **not** a tenant of wedding data. Being in a company gives no access to anyone's weddings, leads, time, templates or invoices: those stay scoped by wedding membership and `user_id` exactly as above, and no query joins `agency_members` to wedding data. A person is in at most one company (`UNIQUE (user_id)`), as its `admin` (exactly one, the payer) or a `planner`; compare with `AGENCY_ROLE_RANK`.
+
+- Every company query in `models/agencies.js` starts from the signed-in person's own membership; no route takes a company id. Administrator actions are scoped to `(SELECT agency_id … WHERE user_id = $1 AND role = 'admin')` in SQL as well as guarded by `requireAgencyAdmin`, so another company's invite or member id changes nothing and answers 404.
+- Routes: `/agency` on `billingPage` (reads and leaving work while lapsed); starting, renaming and inviting on the `planner` chain with `requireFeature('team')`; removing and withdrawing on `planner` + `requireAgencyAdmin`.
+- Invites (`agency_invites`): 32 random bytes (base64url), single use, only for the invited address, 7 days, `inviteLimiter` on sending and accepting, `noindex`. The join page (`/agency/join/:token`, signed in) shows the company name to whoever holds the link, like a wedding invite; only a planner account with the invited email can accept, and only while it is in no company. Couples are told to become a planner first.
+- Decision D2 (2026-12-08): the administrator will see each planner's totals (revenue, pipeline, hours), never individual leads or time entries. Planners are told so before joining (join page and email) and on `/agency`. The totals page itself is CLD-018 release 3.
+- Removing a planner or leaving keeps all of their records; the administrator cannot leave or be removed.
+
 ### Cross-wedding views
 
 Calendar and search (`models/calendar.js`) start from the person's memberships (`MY_WEDDINGS`); never query another wedding by id alone. Archived weddings (`archived_at`) stay out of active lists, the calendar and reminders, but search finds them. An event added on the calendar for a wedding is an appointment there, and changes made from the calendar check the role in _that_ wedding (`EDIT_ROLES` from `ROLE_RANK`, `controllers/calendar.js`) and set `req.wedding` to it so the activity log lands in the right place. A lapsed planner's planner-side rows are filtered the same way as on the wedding's own pages (`plannerSideFilter`).
@@ -128,6 +138,7 @@ Only its owner, after typing its name (`validateDeleteWedding`, case and spacing
 ## 8. Tests and verification
 
 - `tests/unit/route-access.test.js`: every route without `requireLogin` is on the reviewed public list.
+- `tests/integration/agency.test.js`: companies are Agency-only, invites work only for their address and once, seats hold under concurrent accepts, administrator actions stay with the administrator of that company, a company gives no access to a planner's weddings, leads or time, and cover ends at once on removal, leaving or a lapsed administrator plan.
 - `tests/integration/vendor-role.test.js`: every route that loads a wedding refuses vendors unless allowed; account routes are a fixed reviewed list; cross-wedding vendor links are refused.
 - `tests/integration/role-matrix.test.js` (CLD-046): every wedding route carries the rule this matrix gives it; an editor, a client and a viewer in a planner wedding are refused every action outside their role and change nothing; a couple never reaches planner-only routes; and a second planner, given the first planner's ids in every route parameter and in forged form fields, sees none of their data and changes nothing (a fingerprint of every row of the first planner's wedding, team and account). A new route with an `:id` parameter fails until its table is added to `PARAM_TABLES`, and a new table fails until the fingerprint knows how to scope it.
 - `tests/integration/collaboration.test.js` (viewer, editor, client versus couple), `invoices.test.js`, `calendar.test.js`, `calendar-feed.test.js`, `files.test.js`, `rsvp.test.js`, `inquiry.test.js`, `wedding-delete.test.js`, `billing.test.js`.

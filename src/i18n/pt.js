@@ -2139,6 +2139,68 @@ export default {
     'time.hoursFormat': 'Informe as horas como 1,5 ou 1:30, de 1 minuto a 24 horas.',
     'time.duration': '{hours} h {minutes} min',
     'nav.business': 'Negócio',
+    'nav.agency': 'Empresa',
+    'agency.title': 'Empresa',
+    'agency.heading': 'Sua *empresa*',
+    'agency.subtitle': 'Cerimonialistas que trabalham juntos com um mesmo plano Agency.',
+    'agency.startHeading': 'Crie uma empresa de cerimonial',
+    'agency.startIntro':
+        'Com o plano Agency, até {seats} cerimonialistas, incluindo você, trabalham na mesma empresa com uma só assinatura. Cada cerimonialista mantém seus casamentos, leads e horas.',
+    'agency.name': 'Nome da empresa',
+    'agency.start': 'Criar a empresa',
+    'agency.joinHint': 'Vai entrar na empresa de outra pessoa? Abra o link de convite que ela enviou.',
+    'agency.youAdmin': 'Você é o administrador: seu plano Agency cobre todos os cerimonialistas daqui.',
+    'agency.youPlanner': 'Você é um dos cerimonialistas.',
+    'agency.notCovered':
+        'O plano Agency da empresa não está ativo, então não cobre você agora. Vale o seu próprio plano ou teste.',
+    'agency.notCoveredAdmin': 'Seu plano Agency não está ativo, então não cobre seus cerimonialistas agora.',
+    'agency.paysOwnPlan':
+        'O plano Agency da sua empresa cobre você, e você também paga um plano próprio. Você pode cancelar o seu plano em Cobrança.',
+    'agency.privacyNotice':
+        'O administrador da empresa vê seus totais: receita, funil de vendas e horas. Nunca seus leads nem seus registros de horas um a um. Seus casamentos continuam seus: ninguém da empresa os vê, a menos que você compartilhe um.',
+    'agency.rename': 'Renomear',
+    'agency.members': 'Cerimonialistas',
+    'agency.seatsUsed': '{used} de {seats}',
+    'agency.role.admin': 'Administrador',
+    'agency.role.planner': 'Cerimonialista',
+    'agency.confirmRemove': 'Remover {name} da empresa? Os casamentos, leads e horas continuam dele.',
+    'agency.confirmLeave':
+        'Sair de {name}? Seus casamentos, leads e horas continuam seus, e volta a valer o seu próprio plano ou teste.',
+    'agency.leave': 'Sair da empresa',
+    'agency.leaveHint': 'Seus casamentos, leads e horas continuam seus se você sair.',
+    'agency.inviteHeading': 'Convidar um cerimonialista',
+    'agency.full': 'As {seats} vagas da empresa estão ocupadas.',
+    'agency.inviteIntro':
+        'A pessoa recebe um e-mail com um link válido por 7 dias, só para esse endereço. Antes de entrar, ela vê o que você verá do trabalho dela.',
+    'agency.invite': 'Enviar o convite',
+    'agency.pendingInvites': 'Aguardando resposta',
+    'agency.inviteLinkFor': 'Link de convite para {email}',
+    'agency.copyLinkFor': 'Copiar o link de convite para {email}',
+    'agency.revokeFor': 'Retirar o convite para {email}',
+    'agency.adminOnly': 'Só o administrador da empresa pode fazer isso.',
+    'agency.alreadyIn': 'Você já está em uma empresa de cerimonial. Saia dela primeiro para entrar em outra.',
+    'agency.alreadyMember': 'Esse cerimonialista já está na sua empresa.',
+    'agency.created': '{name} está pronta. Convide seus cerimonialistas abaixo.',
+    'agency.renamed': 'A empresa agora se chama {name}.',
+    'agency.removed': 'O cerimonialista foi removido da empresa.',
+    'agency.left': 'Você saiu da empresa.',
+    'agency.cannotLeave': 'O administrador não pode sair da empresa.',
+    'agency.joinTitle': 'Entrar em uma empresa de cerimonial',
+    'agency.joinHeading': 'Entre em uma *empresa de cerimonial*',
+    'agency.joinBody':
+        '{name} convida você para entrar na empresa de cerimonial como cerimonialista. O plano Agency dela vai cobrir você.',
+    'agency.joinWeddingsHint': 'Você pode sair quando quiser na página Empresa.',
+    'agency.needsPlanner':
+        'Só contas de cerimonialista podem entrar em uma empresa. Mude primeiro para uma conta de cerimonialista.',
+    'agency.join': 'Entrar em {name}',
+    'agency.joined': 'Boas-vindas a {name}. O plano Agency dela agora cobre você.',
+    'email.agencyInviteSubject': '{inviter} convida você para entrar em {company} no Forever Planner',
+    'email.agencyInviteIntro':
+        '{inviter} convida você para entrar na empresa de cerimonial {company} como cerimonialista. O plano Agency dela vai cobrir sua conta.',
+    'billing.needsAgency': 'Empresas de cerimonial fazem parte do plano Agency.',
+    'billing.coveredByAgency': 'Sua empresa, {name}, cobre você com o plano Agency.',
+    'billing.pastDueAgency':
+        'O último pagamento da sua empresa não foi aprovado. O administrador pode atualizar o cartão em Cobrança.',
     'business.title': 'Negócio',
     'business.heading': 'Seu *negócio*',
     'business.subtitle':
@@ -2347,7 +2409,8 @@ export default {
     'billing.feature.professional.2': 'Funil de leads: cada contato, da primeira mensagem ao casamento fechado',
     'billing.feature.professional.3': 'Um formulário de contato para o seu site que alimenta o seu funil',
     'billing.feature.agency.1': 'Tudo do Professional',
-    'billing.feature.agency.2': 'Várias contas de cerimonialista e casamentos compartilhados (em breve)',
+    'billing.feature.agency.2':
+        'Até {seats} contas de cerimonialista em uma mesma empresa; casamentos compartilhados em breve',
     'billing.feature.agency.3': 'Carga de trabalho da equipe (em breve)',
     'billing.compare.heading': 'Compare os planos em detalhe',
     'billing.compare.hint':
@@ -2392,7 +2455,7 @@ export default {
         'Formulário de contato para o seu próprio site, que alimenta o seu funil de leads',
     'billing.compare.row.businessView':
         'Visão do negócio: receita, conversão de contatos e os casamentos que precisam de atenção, em um só lugar',
-    'billing.compare.row.teamAccounts': 'Várias contas de cerimonialista em uma mesma empresa',
+    'billing.compare.row.teamAccounts': 'Até {seats} contas de cerimonialista em uma mesma empresa',
     'billing.compare.row.sharedWeddings': 'Casamentos de clientes compartilhados entre seus cerimonialistas',
     'billing.compare.row.workload': 'Carga de trabalho da equipe entre seus cerimonialistas',
     'billing.currentPlan': 'Seu plano',

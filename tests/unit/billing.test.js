@@ -1,7 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
-import { MAX_FILE_MB, MAX_WEDDING_FILES_MB, PLAN_COMPARISON, PLAN_FEATURES, PLANS } from '../../src/constants.js';
+import {
+    AGENCY_SEATS,
+    MAX_FILE_MB,
+    MAX_WEDDING_FILES_MB,
+    PLAN_COMPARISON,
+    PLAN_FEATURES,
+    PLANS
+} from '../../src/constants.js';
 import { foundingDiscountPct, hasFeature, planAccess, planComparison } from '../../src/utils/billing.js';
 import { verifyStripeSignature } from '../../src/services/stripe.js';
 
@@ -100,6 +107,95 @@ describe('plan access', () => {
     });
 });
 
+describe('plan access through a planning company (Agency)', () => {
+    const ended = { trialEndsAt: new Date(NOW - DAY).toISOString() };
+    const company = (adminPlan, adminStatus, role = 'planner') => ({
+        id: 'a',
+        name: 'Co',
+        role,
+        adminPlan,
+        adminStatus
+    });
+    const access = (fields) => planAccess(planner(fields), { configured: true, now: NOW });
+
+    it('covers a planner whose own trial ended while the administrator pays for Agency', () => {
+        const covered = access({ ...ended, agency: company('agency', 'active') });
+        assert.deepEqual(covered, {
+            status: 'active',
+            plan: 'agency',
+            canWrite: true,
+            daysLeft: null,
+            source: 'agency'
+        });
+        assert.equal(hasFeature(covered, 'team'), true);
+        assert.equal(hasFeature(covered, 'leads'), true);
+    });
+
+    it('beats a planner’s own Solo, Professional or trial, since Agency is the top plan', () => {
+        for (const own of [
+            { plan: 'solo', subscriptionStatus: 'active' },
+            { plan: 'professional', subscriptionStatus: 'active' },
+            {}
+        ]) {
+            const result = access({ ...own, agency: company('agency', 'active') });
+            assert.equal(result.plan, 'agency');
+            assert.equal(result.source, 'agency');
+        }
+    });
+
+    it('keeps the administrator’s own Agency subscription as their own', () => {
+        const admin = access({
+            ...ended,
+            plan: 'agency',
+            subscriptionStatus: 'active',
+            agency: company('agency', 'active', 'admin')
+        });
+        assert.equal(admin.source, 'own');
+        assert.equal(admin.plan, 'agency');
+    });
+
+    it('covers nobody when the administrator’s plan is not Agency or has ended', () => {
+        for (const [plan, status] of [
+            ['professional', 'active'],
+            ['agency', 'canceled'],
+            ['agency', 'unpaid'],
+            ['agency', null],
+            [null, 'active']
+        ]) {
+            const result = access({ ...ended, agency: company(plan, status) });
+            assert.equal(result.status, 'lapsed', `${plan} ${status}`);
+            assert.equal(result.canWrite, false);
+            assert.equal(hasFeature(result, 'team'), false);
+        }
+        const ownSolo = access({
+            ...ended,
+            plan: 'solo',
+            subscriptionStatus: 'active',
+            agency: company('agency', 'canceled')
+        });
+        assert.equal(ownSolo.plan, 'solo', 'falls back to their own plan');
+    });
+
+    it('passes on a past-due company plan as past due, still writable', () => {
+        const result = access({ ...ended, agency: company('agency', 'past_due') });
+        assert.equal(result.status, 'past_due');
+        assert.equal(result.canWrite, true);
+    });
+
+    it('changes nothing for couples or when billing is off', () => {
+        const agency = company('agency', 'active');
+        assert.equal(planAccess({ isPlanner: false, agency }, { configured: true, now: NOW }).status, 'couple');
+        assert.equal(planAccess(planner({ agency }), { configured: false, now: NOW }).status, 'free');
+    });
+
+    it('gates team features to Agency only, and says so on the pricing pages', () => {
+        assert.deepEqual(PLAN_FEATURES.team, ['agency']);
+        const pro = access({ plan: 'professional', subscriptionStatus: 'active' });
+        assert.equal(hasFeature(pro, 'team'), false);
+        assert.equal(hasFeature(access({}), 'team'), false, 'the trial is Professional');
+    });
+});
+
 describe('plan comparison on the pricing pages', () => {
     const rows = planComparison().flatMap((group) => group.rows);
     const row = (key) => rows.find((r) => r.key === key);
@@ -128,7 +224,9 @@ describe('plan comparison on the pricing pages', () => {
     });
 
     it('shows unbuilt team features as coming soon on Agency only, and ungated rows on every plan', () => {
-        assert.deepEqual(row('teamAccounts').plans, { solo: 'no', professional: 'no', agency: 'soon' });
+        assert.deepEqual(row('sharedWeddings').plans, { solo: 'no', professional: 'no', agency: 'soon' });
+        assert.deepEqual(row('teamAccounts').plans, { solo: 'no', professional: 'no', agency: 'yes' });
+        assert.deepEqual(row('teamAccounts').vars, { seats: AGENCY_SEATS });
         assert.deepEqual(row('invoices').plans, { solo: 'yes', professional: 'yes', agency: 'yes' });
         assert.ok(rows.every((r) => PLANS.every((plan) => ['yes', 'no', 'soon'].includes(r.plans[plan]))));
     });

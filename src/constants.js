@@ -27,8 +27,19 @@ const TRIAL_DAYS = 14;
 /** Features that need more than Solo: feature -> plans that include it (a trial counts as Professional). */
 const PLAN_FEATURES = Object.freeze({
     leads: Object.freeze(['professional', 'agency']),
-    business: Object.freeze(['professional', 'agency'])
+    business: Object.freeze(['professional', 'agency']),
+    // A planning company with several planner accounts (CLD-018); its planners are covered by
+    // the administrator's Agency subscription (planAccess).
+    team: Object.freeze(['agency'])
 });
+/** Planners one Agency subscription covers, the administrator included (owner decision 2026-12-08). */
+const AGENCY_SEATS = 5;
+/** Roles inside a planning company (agency_members.role); compare with AGENCY_ROLE_RANK. */
+const AGENCY_ROLE_RANK = Object.freeze({ planner: 1, admin: 2 });
+/** Longest company name (also a CHECK in migration 052). */
+const AGENCY_NAME_MAX = 120;
+/** Random bytes in a company invite token (base64url), like an RSVP link. */
+const AGENCY_INVITE_TOKEN_BYTES = 32;
 /** Stripe subscription statuses that keep planner features writable (past_due while Stripe retries). */
 const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'past_due']);
 /** Stripe subscription statuses that are final: a new subscription may replace one of these. */
@@ -486,6 +497,7 @@ const NAV_GROUPS = [
         items: [
             { id: 'allWeddings', href: '/planner', needs: 'planner' },
             { id: 'business', href: '/business', needs: 'planner' },
+            { id: 'agency', href: '/agency', needs: 'planner' },
             { id: 'time', href: '/time', needs: 'planner' },
             { id: 'leads', href: '/leads', needs: 'planner' },
             { id: 'templates', href: '/templates', needs: 'planner' },
@@ -547,7 +559,7 @@ const PLAN_COMPARISON = Object.freeze([
     Object.freeze({
         group: 'team',
         rows: Object.freeze([
-            Object.freeze({ key: 'teamAccounts', comingSoon: Object.freeze(['agency']) }),
+            Object.freeze({ key: 'teamAccounts', feature: 'team', vars: Object.freeze({ seats: AGENCY_SEATS }) }),
             Object.freeze({ key: 'sharedWeddings', comingSoon: Object.freeze(['agency']) }),
             Object.freeze({ key: 'workload', comingSoon: Object.freeze(['agency']) })
         ])
@@ -563,6 +575,10 @@ export {
     DAY_OF_CHANGES_HOURS,
     DAY_OF_CHANGES_LIMIT,
     RSVP_TOKEN_BYTES,
+    AGENCY_SEATS,
+    AGENCY_ROLE_RANK,
+    AGENCY_NAME_MAX,
+    AGENCY_INVITE_TOKEN_BYTES,
     MAX_GUEST_IMPORT_ROWS,
     VENDOR_AVAILABILITY,
     PROPOSAL_STATUSES,

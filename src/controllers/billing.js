@@ -1,4 +1,5 @@
 import {
+    AGENCY_SEATS,
     BILLING_INTERVALS,
     ENDED_SUBSCRIPTION_STATUSES,
     PLAN_PRICES_USD,
@@ -105,6 +106,7 @@ const showBilling = async (req, res) => {
         plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
         comparison: planComparison(),
         trialDays: TRIAL_DAYS,
+        agencySeats: AGENCY_SEATS,
         intervals: BILLING_INTERVALS,
         foundingPct: user.foundingPct ?? 0,
         subscribed: WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus),

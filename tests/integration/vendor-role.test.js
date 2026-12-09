@@ -292,6 +292,14 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /billing',
             // Only the planner's own figures; a wedding where they are a vendor is left out.
             'GET /business',
+            // A planning company: its members and invites, never anyone's weddings.
+            'GET /agency',
+            'POST /agency',
+            'POST /agency/name',
+            'POST /agency/invites',
+            'POST /agency/invites/:id/delete',
+            'POST /agency/members/:userId/delete',
+            'POST /agency/leave',
             'POST /billing/checkout',
             'POST /billing/portal',
             'GET /search',

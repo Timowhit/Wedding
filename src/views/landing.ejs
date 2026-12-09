@@ -68,7 +68,7 @@
                     <p class="plan-card__price"><strong><%= t('billing.perMonth', { amount: prices.month }) %></strong></p>
                     <p class="hint"><%= t('billing.perYear', { amount: prices.year }) %></p>
                     <ul class="plan-card__features">
-                        <% [1, 2, 3].forEach((n) => { %><li><%= t(`billing.feature.${plan}.${n}`) %></li><% }); %>
+                        <% [1, 2, 3].forEach((n) => { %><li><%= t(`billing.feature.${plan}.${n}`, { seats: agencySeats }) %></li><% }); %>
                     </ul>
                     <a class="btn <%= plan === 'professional' ? 'btn-primary' : 'btn-secondary' %>" href="/register?as=planner"
                        aria-label="<%= t('landing.startPlan', { plan: t(`billing.plan.${plan}`) }) %>"><%= t('auth.createAccount') %></a>

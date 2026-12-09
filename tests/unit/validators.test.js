@@ -8,6 +8,8 @@ import {
     validateRegistration
 } from '../../src/validators/auth.js';
 import { extractInviteToken, validateInvite, validateWedding } from '../../src/validators/weddings.js';
+import { isAgencyToken, validateAgencyInvite, validateAgencyName } from '../../src/validators/agencies.js';
+import { AGENCY_NAME_MAX } from '../../src/constants.js';
 import { validateContract, validatePayment } from '../../src/validators/payments.js';
 import { validateScheduleItem } from '../../src/validators/schedule.js';
 import { validateAppointment } from '../../src/validators/appointments.js';
@@ -401,5 +403,30 @@ describe('validateEmergencyInfo', () => {
             ]
         );
         assert.equal(values.notes, '');
+    });
+});
+
+describe('planning company validators', () => {
+    it('needs a company name of at most AGENCY_NAME_MAX characters, trimmed', () => {
+        assert.deepEqual(validateAgencyName({ name: '  Bloom & Co  ' }).data, { name: 'Bloom & Co' });
+        assert.equal(validateAgencyName({ name: '   ' }).errors[0].key, 'validation.required');
+        assert.equal(validateAgencyName({ name: 'x'.repeat(AGENCY_NAME_MAX) }).errors.length, 0);
+        assert.equal(validateAgencyName({ name: 'x'.repeat(AGENCY_NAME_MAX + 1) }).errors[0].key, 'validation.tooLong');
+        assert.equal(validateAgencyName({ name: 'Équipe Mariée 💍' }).errors.length, 0);
+    });
+
+    it('needs a valid invite email, lower-cased', () => {
+        assert.deepEqual(validateAgencyInvite({ email: ' Ana@Example.COM ' }).data, { email: 'ana@example.com' });
+        assert.equal(validateAgencyInvite({ email: '' }).errors[0].key, 'validation.required');
+        assert.equal(validateAgencyInvite({ email: 'not-an-email' }).errors[0].key, 'validation.email');
+        assert.equal(validateAgencyInvite({}).errors[0].key, 'validation.required');
+    });
+
+    it('accepts only well-formed invite tokens', () => {
+        assert.equal(isAgencyToken('A'.repeat(43)), true);
+        assert.equal(isAgencyToken('a-b_c'.padEnd(43, 'x')), true);
+        for (const bad of ['A'.repeat(42), 'A'.repeat(44), `${'A'.repeat(42)}/`, '', null, undefined, 42]) {
+            assert.equal(isAgencyToken(bad), false, String(bad));
+        }
     });
 });

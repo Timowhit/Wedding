@@ -1,6 +1,6 @@
 # Agency plan: planning companies, shared client weddings and team workload (CLD-018)
 
-- **Status:** PROPOSED. Nothing here is built. The owner approved building the Agency features (2026-12-08) and decided what an administrator may see (D2); this plan, its seat number (section 9) and its release order still need the owner's approval before any code is written.
+- **Status:** APPROVED by the owner on 2026-12-08 (card in this plan's thread: "Approve, 5 planners included"), so `AGENCY_SEATS = 5`. Building in three releases under CLD-018 in [actions.md](../actions.md); release 1 is the first pull request after this plan.
 - **Date:** 2026-12-08, checked against `main` at commit `ecfd003`, with open pull requests #89 (plan comparison, `PLAN_COMPARISON`) and #93 (business view, CLD-071) read as well.
 - **Source:** the owner chose "Build Agency-only features now" on the Agency plan card (thread "Make plan features more specific", PR #89): several planner accounts under one company, shared client weddings, team workload. Decision D2 of the [roadmap audit](2026-12-08-roadmap-feature-audit.md): an agency administrator sees each planner's revenue, pipeline and hours as totals only; leads and time entries stay private; planners are told in the app.
 - **Method:** read `src/constants.js` (`PLANS`, `PLAN_FEATURES`, `PLAN_PRICES_USD`), `src/utils/billing.js`, `src/middleware/billing.js`, `src/middleware/auth.js`, `src/middleware/wedding.js`, `src/models/planner.js`, `src/models/invites.js`, migrations `000`, `008` and `037`, [authorization-and-tenancy.md](../../docs/architecture/authorization-and-tenancy.md) and [billing-and-entitlements.md](../../docs/architecture/billing-and-entitlements.md). No code was changed and no tests were run for this write-up.
@@ -48,9 +48,9 @@
 
 ## 3. Schema (one numbered migration per release)
 
-Next free numbers today: 049 and 050 are taken by open PRs #87 and #92, so these start at **051** (checked again before each PR).
+Next free numbers today: 049 and 050 are taken by open PRs #87 and #92, so these start at **052** (checked again before each PR).
 
-**Release 1, `051_agencies.sql`:**
+**Release 1, `052_agencies.sql`:**
 
 ```sql
 CREATE TABLE IF NOT EXISTS agencies (
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS agency_invites (
 
 ## 5. Releases (one pull request each, each with its migration and access tests)
 
-1. **Company and team accounts.** Migration 051; `/agency` page (create, rename, invite by email, list members and pending invites, remove, leave); `/agency/invite/:token` accept page with the D2 notice; `AGENCY_SEATS`; `planAccess` inherits the administrator's Agency plan; `PLAN_FEATURES.team`; billing page says when the company covers you; invite email through `sendLoggedEmail`. Switches the `teamAccounts` row in `PLAN_COMPARISON` from `comingSoon` to `feature: 'team'` and drops "(coming soon)" from that billing line.
+1. **Company and team accounts.** Migration 052; `/agency` page (create, rename, invite by email, list members and pending invites, remove, leave); `/agency/invite/:token` accept page with the D2 notice; `AGENCY_SEATS`; `planAccess` inherits the administrator's Agency plan; `PLAN_FEATURES.team`; billing page says when the company covers you; invite email through `sendLoggedEmail`. Switches the `teamAccounts` row in `PLAN_COMPARISON` from `comingSoon` to `feature: 'team'` and drops "(coming soon)" from that billing line.
 2. **Shared client weddings.** `wedding_members.agency_id`; on a planner wedding's team settings, the owner picks a colleague to add as co-planner (and can remove them); leaving the company removes those memberships. The colleague's dashboard, calendar and search pick the wedding up through the existing membership queries. Switches `sharedWeddings`.
 3. **Team workload and totals (D2).** The administrator's Team page, the planner notices on `/leads`, `/time`, `/business` and `/agency`. Depends on PR #93 (business view) being merged. Switches `workload`, and the last "(coming soon)" goes from the Agency card.
 
@@ -132,3 +132,5 @@ Per-seat Stripe billing, a price or plan-name change, the administrator opening 
 ## 9. Owner decision
 
 **How many planners does the Agency price include?** Recommended: up to **5 planners, the administrator included**, enforced in the app with no Stripe change. A larger team is asked to contact you for now. Alternatives: unlimited planners (simplest, but one $79 subscription could cover a large company), or a different number.
+
+**Decided 2026-12-08:** approved as written, with 5 planners included (the administrator counts as one).

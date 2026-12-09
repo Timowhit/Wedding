@@ -9,6 +9,7 @@ import { LEGAL_SECTIONS } from '../../src/utils/legal.js';
 import { MILESTONES } from '../../src/utils/celebrate.js';
 import { NAV_ICON_NAMES } from '../../src/utils/nav-icons.js';
 import {
+    AGENCY_ROLE_RANK,
     BUDGET_CATEGORIES,
     CUSTOM_FIELD_ENTITIES,
     CUSTOM_FIELD_TYPES,
@@ -83,6 +84,7 @@ const dynamicKeys = () => [
     ...MUSIC_SECTIONS.map((s) => `music.section.${s.slug}`),
     ...EXAMPLE_TASKS.map((task) => task.key),
     ...['owner', 'editor', 'client', 'viewer', 'vendor'].map((r) => `role.${r}`),
+    ...Object.keys(AGENCY_ROLE_RANK).map((r) => `agency.role.${r}`),
     ...['upcoming', 'past', 'archived', 'all'].map((w) => `planner.when.${w}`),
     ...['task', 'decision'].map((k) => `planner.kind.${k}`),
     ...['open', 'approved', 'changes_requested'].map((s) => `decisionStatus.${s}`),

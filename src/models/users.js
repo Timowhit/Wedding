@@ -7,12 +7,25 @@ const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_a
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
                         stripe_customer_id, subscription_id, nav_prefs, notify_kinds, sidebar_open`;
 
+// The planning company a person is in (at most one), with whether its administrator's
+// subscription covers them (planAccess). Read on every request, so leaving or a lapsed plan applies at once.
+const AGENCY_OF_USER = `(SELECT json_build_object('id', ag.id, 'name', ag.name, 'role', am.role,
+                                'adminPlan', admin.plan, 'adminStatus', admin.subscription_status)
+                           FROM agency_members am
+                           JOIN agencies ag ON ag.id = am.agency_id
+                           JOIN agency_members adm ON adm.agency_id = ag.id AND adm.role = 'admin'
+                           JOIN users admin ON admin.id = adm.user_id
+                          WHERE am.user_id = users.id)`;
+
 /**
+ * The user's public columns plus `agency` (their planning company, or null).
  * @param {string} id - users.id (UUID).
  * @returns {Promise<{id: string, email: string, display_name: string|null, avatar_url: string|null, language: string}|null>}
  */
 const findUserById = async (id) => {
-    const result = await db.query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1;`, [id]);
+    const result = await db.query(`SELECT ${PUBLIC_COLUMNS}, ${AGENCY_OF_USER} AS agency FROM users WHERE id = $1;`, [
+        id
+    ]);
     return result.rows[0] ?? null;
 };
 

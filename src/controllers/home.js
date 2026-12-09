@@ -1,4 +1,11 @@
-import { FOUNDING_DISCOUNT_PCT, FOUNDING_SPOTS, PLAN_PRICES_USD, PLANS, TRIAL_DAYS } from '../constants.js';
+import {
+    AGENCY_SEATS,
+    FOUNDING_DISCOUNT_PCT,
+    FOUNDING_SPOTS,
+    PLAN_PRICES_USD,
+    PLANS,
+    TRIAL_DAYS
+} from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
 import { planComparison } from '../utils/billing.js';
 
@@ -38,7 +45,8 @@ const showLanding = async (req, res, next) => {
         outcomes: OUTCOMES,
         plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
         comparison: planComparison(),
-        trialDays: TRIAL_DAYS
+        trialDays: TRIAL_DAYS,
+        agencySeats: AGENCY_SEATS
     });
 };
 
