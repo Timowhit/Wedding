@@ -81,6 +81,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-095: Templates page links to "Save as template"
+
+- **Source:** the owner's screenshot in the project chat, 2026-12-09, through the design review: the Templates page's empty messages name a "Save as template" control that is not a link (QA-024). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** from an empty checklist or timeline template list, one tap reaches "Save as template" on the active wedding, already open.
+- **Implementation:** `src/views/templates.ejs` adds a link under each empty checklist or schedule list ("Open “Save as template” on Ana & Luis’s checklist", `templates.openSaveAs.*` in all four languages), shown only with an active wedding the person can edit; it points to `/checklist#checklist-save-template` or `/schedule#schedule-save-template`, the ids now on the disclosure in `partials/template-tools.ejs`. `openTargetFold` in `public/js/app.js` also opens a folded section that is itself the link's target. Without JavaScript the link scrolls to the closed section. The existing messages are unchanged.
+- **Verification evidence:** `tests/integration/templates.test.js` (both links for an editor, the ids on the checklist and schedule pages, no link for a viewer); Chromium at 390 px in English and Portuguese: the link opens the checklist with "Save as template" unfolded at the top.
+- **Not verified:** Safari, native-speaker review of the new es, fr and pt text.
+
 #### REQ-091: Delete a task from the wedding dashboard
 
 - **Source:** the owner in the project chat, 2026-12-08, in a list of improvements: "allow deleting a task from the dashboard" ("All is for wedding"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -771,6 +779,12 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
 ## 2. Resolved tester findings
+
+#### QA-024: The Templates page names a button that is not a link
+
+- **Source:** the owner's screenshot, project chat, 2026-12-09. **Classification:** Improvement (usability), confirmed. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-095).
+- **Actual:** "No checklist templates yet. On a wedding’s checklist, open “Save as template”." with no way to get there from the message.
+- **Verification evidence:** see the CLD-095 record above.
 
 #### QA-002: Budget terminology should be consistent
 

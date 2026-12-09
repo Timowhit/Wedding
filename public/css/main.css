@@ -1007,6 +1007,13 @@ main > * + * {
     text-align: center;
 }
 
+/* A link to where the empty list gets filled, right under its message. */
+.empty-state__action {
+    margin-top: calc(-1 * var(--space-4));
+    padding: 0 var(--space-4) var(--space-5);
+    text-align: center;
+}
+
 /* ---------- Forms ---------- */
 .form-grid {
     display: grid;

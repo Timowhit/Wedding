@@ -1476,6 +1476,8 @@ export default {
         'Nenhum modelo de lista ainda. Na lista de tarefas de um casamento, abra “Salvar como modelo”.',
     'templates.empty.schedule':
         'Nenhum modelo de cronograma ainda. No cronograma do dia de um casamento, abra “Salvar como modelo”.',
+    'templates.openSaveAs.checklist': 'Abrir “Salvar como modelo” na lista de tarefas de {name}',
+    'templates.openSaveAs.schedule': 'Abrir “Salvar como modelo” no cronograma do dia de {name}',
     'templates.count.checklist': '{count} tarefas',
     'templates.count.schedule': '{count} itens',
     'templates.savedOn': 'salvo em {date}',

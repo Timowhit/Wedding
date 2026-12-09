@@ -1779,7 +1779,8 @@
         });
     }
 
-    // A link to a card inside a folded section (#delete-wedding, an error summary) opens it first.
+    // A link to a card inside a folded section (#delete-wedding, an error summary) opens it first, and
+    // a link to a folded section itself (#checklist-save-template) opens that section.
     const openTargetFold = function () {
         if (!location.hash || location.hash.length < 2) return;
         let target = null;
@@ -1789,7 +1790,7 @@
             return;
         }
         const fold = target && target.closest('details:not([open])');
-        if (fold && fold.classList.contains('settings-section__fold')) {
+        if (fold && (fold === target || fold.classList.contains('settings-section__fold'))) {
             fold.open = true;
             target.scrollIntoView();
         }
