@@ -33,6 +33,20 @@
                            placeholder="1:30" <%- fieldState(entryForm.errors, 'hours', 'time-errors', 'hours-hint') %>>
                     <p class="hint" id="hours-hint"><%= t('time.hoursHint') %></p>
                 </div>
+                <% if (companyCodes.length + myCodes.length > 0) { %>
+                <div class="field">
+                    <label for="cost_code_id"><%= t('field.cost_code_id') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <select id="cost_code_id" name="cost_code_id" <%- fieldState(entryForm.errors, 'cost_code_id', 'time-errors', 'cost-code-hint') %>>
+                        <option value=""><%= t('time.noCode') %></option>
+                        <% [['company', companyCodes, companyName || t('time.companyCodes')], ['me', myCodes, t('time.myCodes')]].forEach(([owner, codes, label]) => { if (codes.length === 0) return; %>
+                            <optgroup label="<%= label %>">
+                                <% codes.forEach((code) => { %><option value="<%= code.id %>" <%= code.id === entryForm.values.cost_code_id ? 'selected' : '' %>><%= t('time.codeOption', { name: code.name, rate: formatCurrency(code.rate) }) %></option><% }); %>
+                            </optgroup>
+                        <% }); %>
+                    </select>
+                    <p class="hint" id="cost-code-hint"><%= t('time.codeHint') %></p>
+                </div>
+                <% } %>
                 <div class="field field--wide">
                     <label for="note"><%= t('field.note') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <input type="text" id="note" name="note" maxlength="<%= noteMax %>" value="<%= entryForm.values.note %>"
@@ -68,14 +82,14 @@
             <% } else { %>
                 <div class="table-scroll">
                     <table class="time-totals">
-                        <thead><tr><th scope="col"><%= t('field.wedding_id') %></th><th scope="col"><%= t('field.hours') %></th><th scope="col"><%= t('field.rate') %></th><th scope="col"><%= t('time.toBill') %></th></tr></thead>
+                        <thead><tr><th scope="col"><%= t('field.wedding_id') %></th><th scope="col"><%= t('field.hours') %></th><th scope="col"><%= t('time.defaultRate') %></th><th scope="col"><%= t('time.toBill') %></th></tr></thead>
                         <tbody>
                             <% totals.forEach((row) => { %>
                                 <tr>
                                     <th scope="row"><%= row.wedding_name %><% if (!row.member) { %> <span class="hint">(<%= t('time.leftWedding') %>)</span><% } %></th>
                                     <td><%= formatDuration(row.minutes) %></td>
                                     <td><%= row.rate === null ? '—' : t('time.perHour', { rate: formatCurrency(row.rate) }) %></td>
-                                    <td><%= row.amount === null ? '—' : formatCurrency(row.amount) %></td>
+                                    <td><%= row.amount === null ? '—' : formatCurrency(row.amount) %><% if (row.amount !== null && row.unpriced_minutes > 0) { %> <span class="hint"><%= t('time.unpriced', { duration: formatDuration(row.unpriced_minutes) }) %></span><% } %></td>
                                 </tr>
                             <% }); %>
                         </tbody>
@@ -95,7 +109,7 @@
                         <li class="item-card">
                             <div class="item-info">
                                 <p class="item-name"><%= formatDuration(entry.minutes) %> · <%= entry.wedding_name %></p>
-                                <p class="item-meta"><span><%= formatDate(entry.worked_on) %></span><% if (entry.note) { %><span><%= entry.note %></span><% } %></p>
+                                <p class="item-meta"><span><%= formatDate(entry.worked_on) %></span><% if (entry.cost_code_name) { %><span><%= t('time.codeOption', { name: entry.cost_code_name, rate: formatCurrency(entry.rate) }) %></span><% } %><% if (entry.note) { %><span><%= entry.note %></span><% } %></p>
                             </div>
                             <%- include('partials/row-actions', { deleteAction: `/time/${entry.id}/delete`, name: t('time.entryName', { duration: formatDuration(entry.minutes), date: formatDate(entry.worked_on) }) }) %>
                         </li>
@@ -126,6 +140,18 @@
             </ul>
         </details>
     <% } %>
+
+    <details class="disclosure card" id="cost-codes" <%= codeForm ? 'open' : '' %>>
+        <summary><%= t('time.codes') %></summary>
+        <p class="hint"><%= t('time.codesHint') %></p>
+        <% if (companyName) { %>
+            <h3 class="subheading"><%= t('time.companyCodesOf', { name: companyName }) %></h3>
+            <% if (!canWriteCompanyCodes) { %><p class="hint"><%= t('time.companyCodesReadOnly') %></p><% } %>
+            <%- include('partials/cost-codes', { codes: companyCodes, owner: 'company', base: '/agency/codes', editable: canWriteCompanyCodes }) %>
+        <% } %>
+        <h3 class="subheading"><%= t('time.myCodes') %></h3>
+        <%- include('partials/cost-codes', { codes: myCodes, owner: 'me', base: '/time/codes', editable: true }) %>
+    </details>
 </main>
 
 <%- include('partials/footer') %>

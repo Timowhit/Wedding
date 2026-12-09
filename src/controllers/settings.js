@@ -13,6 +13,8 @@ import {
 } from '../models/users.js';
 import {
     CUSTOM_BACKGROUNDS,
+    DEFAULT_MONTHLY_HOURS,
+    MONTHLY_HOURS_MAX,
     PALETTES,
     REMINDER_DAY_CHOICES,
     REMINDER_FREQUENCIES,
@@ -202,9 +204,14 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         customBackgrounds: CUSTOM_BACKGROUNDS,
         appearanceForm: forms.appearance ?? { values: appearanceValues(req.session.user), errors: [] },
         businessForm: forms.business ?? {
-            values: { business_name: req.session.user.businessName ?? '' },
+            values: {
+                business_name: req.session.user.businessName ?? '',
+                monthly_hours: req.session.user.monthlyHours === null ? '' : String(req.session.user.monthlyHours)
+            },
             errors: []
         },
+        defaultMonthlyHours: DEFAULT_MONTHLY_HOURS,
+        monthlyHoursMax: MONTHLY_HOURS_MAX,
         inviteForm: forms.invite ?? { values: { email: '', role: 'editor' }, errors: [] },
         handoverForm: forms.handover ?? { values: { email: '' }, errors: [] },
         deleteForm: forms.delete ?? { values: { confirm_name: '' }, errors: [] },
