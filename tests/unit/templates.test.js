@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
     checklistItemsFrom,
     daysBefore,
+    dependencyPairsOf,
     dueDateFrom,
     normaliseChecklistItems,
     normaliseScheduleItems,
@@ -72,6 +73,30 @@ describe('template helpers', () => {
         });
     });
 
+    it('a checklist template keeps what each task waits for, by text (CLD-072)', () => {
+        const tasks = [
+            { id: 'a', text: 'Book venue', category: 'Venue', due_date: null, depends_on: [] },
+            { id: 'b', text: 'Send invitations', category: 'Stationery', due_date: null, depends_on: ['a', 'gone'] }
+        ];
+        const items = checklistItemsFrom(tasks, null);
+        assert.equal('waitsFor' in items[0], false, 'a task that waits for nothing stores no list');
+        assert.deepEqual(items[1].waitsFor, ['Book venue'], 'a link to a task not in the list is dropped');
+
+        const stored = normaliseChecklistItems([
+            ...items,
+            { text: 'Loop', category: 'Other', waitsFor: ['Loop', 'Not here', 42, '  Book venue  '] },
+            { text: 'Odd', category: 'Other', waitsFor: 'Book venue' }
+        ]);
+        assert.deepEqual(
+            stored.map((item) => item.waitsFor),
+            [[], ['Book venue'], ['Loop', 'Not here', 'Book venue'], []]
+        );
+        assert.deepEqual(dependencyPairsOf(stored), [
+            ['Send invitations', 'Book venue'],
+            ['Loop', 'Book venue']
+        ]);
+    });
+
     it('normalisers skip broken items and map unknown categories', () => {
         assert.deepEqual(
             normaliseChecklistItems([
@@ -82,8 +107,8 @@ describe('template helpers', () => {
                 'nonsense'
             ]),
             [
-                { text: 'Ok', category: 'Venue', daysBefore: 10 },
-                { text: 'Old category', category: 'Other', daysBefore: null }
+                { text: 'Ok', category: 'Venue', daysBefore: 10, waitsFor: [] },
+                { text: 'Old category', category: 'Other', daysBefore: null, waitsFor: [] }
             ]
         );
         assert.deepEqual(normaliseChecklistItems('not an array'), []);

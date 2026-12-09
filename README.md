@@ -54,7 +54,7 @@ There is no frontend framework, bundler or TypeScript. `public/js/app.js` is a s
 - **Budget**: total budget, expenses, spending per category, spent/remaining with an over-budget warning
 - **Guests**: RSVP status (changed from a picker on each row), dietary needs, plus-ones, filter by RSVP, edit
 - **Vendors**: contact details, booking status (changed from a picker on each row), notes, filter by status, edit
-- **Checklist**: tasks with categories and due dates, overdue highlighting, progress, example tasks
+- **Checklist**: tasks with categories and due dates, overdue highlighting, progress, example tasks. On a task's edit page, **Waits for** picks the tasks that must be done first: the task shows "Waiting on: …" and cannot be ticked until they are (unticking always works). A task can't wait for itself, for a task of another wedding, or in a loop. Checklist and whole-wedding templates keep these links
 - **Music**: Spotify search, playlists for six parts of the day, in-page previews
 - **Inspiration**: Unsplash search with photographer credit, a saved board
 - **Collaboration**: several weddings per user, email invites and share links, owner/editor/client/viewer/vendor roles, leave a wedding

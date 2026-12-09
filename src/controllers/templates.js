@@ -2,7 +2,7 @@ import { MAX_TEMPLATE_ITEMS, MAX_TEMPLATES_PER_USER } from '../constants.js';
 import { findBudgetCategories } from '../models/budget.js';
 import { findCustomFields } from '../models/custom-fields.js';
 import { findVendors } from '../models/vendors.js';
-import { findTasks } from '../models/checklist.js';
+import { addDependenciesByText, findTasks } from '../models/checklist.js';
 import { PG_ERRORS } from '../models/db.js';
 import { findScheduleItems } from '../models/schedule.js';
 import {
@@ -24,6 +24,7 @@ import { toIsoDate } from '../utils/format.js';
 import { isUuid } from '../validators/common.js';
 import {
     checklistItemsFrom,
+    dependencyPairsOf,
     dueDateFrom,
     normaliseChecklistItems,
     normaliseScheduleItems,
@@ -86,6 +87,7 @@ const processApplyTemplate = (kind) => async (req, res, next) => {
             req.wedding.id,
             items.map((item) => ({ ...item, dueDate: dueDateFrom(weddingIso, item.daysBefore) }))
         );
+        await addDependenciesByText(req.wedding.id, dependencyPairsOf(items));
         const needsDate = !weddingIso && items.some((item) => item.daysBefore !== null);
         const key = needsDate
             ? 'templates.appliedNoDate'

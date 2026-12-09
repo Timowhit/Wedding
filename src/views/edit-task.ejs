@@ -9,6 +9,17 @@
         <form method="post" action="<%= formAction %>" class="form-grid">
             <%- include('partials/csrf-field') %>
             <%- include('partials/task-fields', { values, errors, errorsId: 'form-errors' }) %>
+            <% if (taskOptions.length > 0) { %>
+                <div class="field field--wide">
+                    <label for="depends_on"><%= t('field.depends_on') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <select id="depends_on" name="depends_on" multiple size="<%= Math.min(taskOptions.length, 6) %>" <%- fieldState(errors, 'depends_on', 'form-errors', 'depends-on-hint') %>>
+                        <% taskOptions.forEach((option) => { %>
+                            <option value="<%= option.id %>" <%= (values.depends_on || []).includes(option.id) ? 'selected' : '' %>><%= option.text %><%= option.done ? ` (${t('checklist.statusDone')})` : '' %></option>
+                        <% }); %>
+                    </select>
+                    <p class="hint" id="depends-on-hint"><%= t('checklist.dependsOnHint') %></p>
+                </div>
+            <% } %>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
                 <a class="btn btn-ghost" href="/checklist"><%= t('action.cancel') %></a>

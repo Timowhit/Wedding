@@ -322,6 +322,12 @@ export default {
     'checklist.overdue': 'Overdue: {date}',
     'checklist.markDone': 'Mark “{name}” as done',
     'checklist.markActive': 'Mark “{name}” as not done',
+    'field.depends_on': 'Waits for',
+    'checklist.dependsOnHint':
+        'This task can be ticked off once these are done. Hold Ctrl (or Cmd on a Mac) to choose more than one.',
+    'checklist.waitingOn': 'Waiting on: {tasks}',
+    'checklist.stillWaiting': 'This task is waiting on: {tasks}. Tick those off first.',
+    'checklist.dependencyCycle': "Those tasks already wait for this one, so it can't wait for them too.",
     'checklist.duplicate': 'You already have a task with this text.',
     'checklist.taskAdded': 'Task added.',
     'checklist.taskSaved': 'Task saved.',

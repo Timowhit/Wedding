@@ -321,6 +321,12 @@ export default {
     'checklist.overdue': 'Vencida: {date}',
     'checklist.markDone': 'Marcar «{name}» como hecha',
     'checklist.markActive': 'Marcar «{name}» como pendiente',
+    'field.depends_on': 'Espera a',
+    'checklist.dependsOnHint':
+        'Podrás marcar esta tarea cuando estas estén hechas. Mantén pulsado Ctrl (o Cmd en un Mac) para elegir más de una.',
+    'checklist.waitingOn': 'Esperando a: {tasks}',
+    'checklist.stillWaiting': 'Esta tarea está esperando a: {tasks}. Márcalas primero.',
+    'checklist.dependencyCycle': 'Esas tareas ya esperan a esta, así que esta no puede esperarlas también.',
     'checklist.duplicate': 'Ya tienes una tarea con este texto.',
     'checklist.taskAdded': 'Tarea agregada.',
     'checklist.taskSaved': 'Tarea guardada.',
