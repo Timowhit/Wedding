@@ -1520,6 +1520,8 @@ export default {
     'templates.empty.checklist': 'No checklist templates yet. On a wedding’s checklist, open “Save as template”.',
     'templates.empty.schedule':
         'No timeline templates yet. On a wedding’s event-day schedule, open “Save as template”.',
+    'templates.openSaveAs.checklist': 'Open “Save as template” on {name}’s checklist',
+    'templates.openSaveAs.schedule': 'Open “Save as template” on {name}’s schedule',
     'templates.count.checklist': '{count} tasks',
     'templates.count.schedule': '{count} items',
     'templates.savedOn': 'saved {date}',
