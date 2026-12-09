@@ -1,13 +1,13 @@
 ---
 name: delegate-reading
-description: "Keep raw bulk content out of the working context on multi-file tasks. Trigger whenever a task involves scanning a codebase, locating symbols across many files, summarizing directories, surveying repo state, auditing a branch, answering \"where is X\" or \"which files touch Y\", or any \"read a lot, decide a little\" work — even if the user didn't explicitly mention subagents, cost, or efficiency. Applies whether running as the top-level orchestrator (where subagent delegation is the strongest tactic) or as a subagent doing the reading itself (where the same principles apply via search-first, narrow reads, and digesting before propagating). Lean toward applying this whenever bulk reading is on the path — context discipline is the single biggest lever for reducing token consumption."
+description: 'Keep raw bulk content out of the working context on multi-file tasks. Trigger whenever a task involves scanning a codebase, locating symbols across many files, summarizing directories, surveying repo state, auditing a branch, answering "where is X" or "which files touch Y", or any "read a lot, decide a little" work — even if the user didn''t explicitly mention subagents, cost, or efficiency. Applies whether running as the top-level orchestrator (where subagent delegation is the strongest tactic) or as a subagent doing the reading itself (where the same principles apply via search-first, narrow reads, and digesting before propagating). Lean toward applying this whenever bulk reading is on the path — context discipline is the single biggest lever for reducing token consumption.'
 ---
 
 # Delegate reading
 
 ## The principle
 
-Every token of raw source pulled directly into the working context stays there until the session ends or is compacted, and gets reprocessed on every subsequent turn. Bulk reading is grunt work — get the *digest*, not the raw source. The goal isn't "always use subagents." The goal is: **the raw text of large files should never settle into the context that has to keep thinking.**
+Every token of raw source pulled directly into the working context stays there until the session ends or is compacted, and gets reprocessed on every subsequent turn. Bulk reading is grunt work — get the _digest_, not the raw source. The goal isn't "always use subagents." The goal is: **the raw text of large files should never settle into the context that has to keep thinking.**
 
 Subagent delegation is the strongest version of this pattern (the bulk text lands in a context that gets discarded), but the same principle applies even when subagents aren't available. What changes is the tactic, not the discipline.
 
@@ -17,7 +17,7 @@ Apply the cheapest tactic that does the job. Escalate only when the cheaper one 
 
 ### 1. Search before reading
 
-Grep is dramatically cheaper than Read. Often the grep output *is* the answer — file paths, line numbers, hit counts, a one-line context per match. There's no need to open the file at all.
+Grep is dramatically cheaper than Read. Often the grep output _is_ the answer — file paths, line numbers, hit counts, a one-line context per match. There's no need to open the file at all.
 
 Run `grep -rn <pattern> <scope>` first (or `rg`, or the dedicated Grep tool where the harness provides one). Inspect the matches. Only Read a file when the grep output isn't enough to act on.
 
@@ -33,7 +33,7 @@ Anti-pattern: Reading entire files "to get context" when the relevant region is 
 
 When the task genuinely requires reading many files end-to-end — multi-file surveys, "summarize this module's responsibilities", cross-cutting audits — spawn a subagent with a cheaper model to do the reading. The subagent's context absorbs the raw text and is discarded when it returns. Only its summary (a few hundred tokens) lands in the orchestrator.
 
-This tactic belongs mainly to the top-level session. Current Claude Code does let a subagent spawn its own subagents a few levels deep (the depth is configurable, and some agent types have no Agent tool at all), but if you *are* a subagent you were most likely spawned to be the throwaway reading context. Do the reading yourself with tactics 1 and 2, and delegate further only when your sub-task is itself a large, independent survey.
+This tactic belongs mainly to the top-level session. Current Claude Code does let a subagent spawn its own subagents a few levels deep (the depth is configurable, and some agent types have no Agent tool at all), but if you _are_ a subagent you were most likely spawned to be the throwaway reading context. Do the reading yourself with tactics 1 and 2, and delegate further only when your sub-task is itself a large, independent survey.
 
 See [Subagent delegation](#subagent-delegation) below for how to do this well.
 
@@ -63,23 +63,23 @@ When the orchestrator decides bulk reading is unavoidable, route it through a su
 
 ### Picking subagent_type
 
-| Type | Best for |
-|---|---|
-| `Explore` | Read-only locating — "where is X", "find files matching Y", "which callers of Z exist". The default for pure retrieval. In current builds it tends to work from excerpts rather than whole files, so treat it as a finder, not a reviewer. Can't write files. |
-| `general-purpose` | Anything that needs files read in full and reasoned about — "summarize this module's responsibilities", audits, "what's left to ship" — or that must write its output to disk. Slower and pricier than Explore. |
+| Type              | Best for                                                                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Explore`         | Read-only locating — "where is X", "find files matching Y", "which callers of Z exist". The default for pure retrieval. In current builds it tends to work from excerpts rather than whole files, so treat it as a finder, not a reviewer. Can't write files. |
+| `general-purpose` | Anything that needs files read in full and reasoned about — "summarize this module's responsibilities", audits, "what's left to ship" — or that must write its output to disk. Slower and pricier than Explore.                                               |
 
 A survey splits along the same line: "what's in this repo and where does each thing live" is structure, so `Explore` handles it; "what's left to ship" or "anything weird about this branch" needs files read and judged, so it goes to `general-purpose`.
 
-The agent types on offer vary by harness version and by what the user has defined in `.claude/agents/`; check the list your Agent tool actually shows. If it offers a *fork* (a copy of yourself), note that a fork inherits your entire context and your model — its reading still stays out of your context, but it is the expensive way to get a digest, so prefer a fresh agent for bulk reading.
+The agent types on offer vary by harness version and by what the user has defined in `.claude/agents/`; check the list your Agent tool actually shows. If it offers a _fork_ (a copy of yourself), note that a fork inherits your entire context and your model — its reading still stays out of your context, but it is the expensive way to get a digest, so prefer a fresh agent for bulk reading.
 
 ### Picking model
 
 Match to the judgment the work actually requires.
 
-| Tier | When |
-|---|---|
-| Smallest (`haiku`) | Pure retrieval, grep-style lookups, mechanical summarization, listing matches. |
-| Mid (`sonnet`) | Bulk reading + light reasoning ("explain this module's responsibilities", "summarize what this PR changes"). |
+| Tier                  | When                                                                                                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Smallest (`haiku`)    | Pure retrieval, grep-style lookups, mechanical summarization, listing matches.                                                                                       |
+| Mid (`sonnet`)        | Bulk reading + light reasoning ("explain this module's responsibilities", "summarize what this PR changes").                                                         |
 | Top (`opus` or above) | Rare for read-only work. If the reading needs top-tier reasoning, the orchestrator should usually do it directly so the conclusion can immediately shape next steps. |
 
 The built-in agent types generally run on the session's model unless told otherwise, which is the wrong default for retrieval — pass the Agent tool's `model` parameter explicitly. It takes the aliases your harness lists (`haiku`, `sonnet`, …), not full model IDs. The trade-off is real, though: a digest is only as good as its reader, so when a missed detail would send the next decision the wrong way, step up a tier rather than saving on the read and paying for a wrong turn.
@@ -98,7 +98,7 @@ Report back: <the specific format and length wanted>
 
 State the goal and what has already been ruled out, but not the answer you expect. A subagent handed a hypothesis tends to return it confirmed, and its mistakes come back in the same confident tone as its findings.
 
-Always cap response length explicitly: "report in under 200 words", "list paths only, no prose", "≤30 entries — if more, group by directory." Without a cap, subagents return verbose write-ups that defeat the savings — the orchestrator now has the long write-up *and* still has to read it.
+Always cap response length explicitly: "report in under 200 words", "list paths only, no prose", "≤30 entries — if more, group by directory." Without a cap, subagents return verbose write-ups that defeat the savings — the orchestrator now has the long write-up _and_ still has to read it.
 
 ### The subagent won't have this skill loaded — bake the principles into the brief
 
@@ -138,7 +138,7 @@ Subagents usually run in the background and notify you when they finish. While o
 
 ### After a subagent returns
 
-Its full report lands in context as a tool result — that *is* a cost, just a much smaller one than reading the raw files would have been. Extract what's needed and move on. There's no need to restate the findings back to the user unless they asked for them.
+Its full report lands in context as a tool result — that _is_ a cost, just a much smaller one than reading the raw files would have been. Extract what's needed and move on. There's no need to restate the findings back to the user unless they asked for them.
 
 If the summary is missing something, continue the same subagent (via `SendMessage`, by its name or ID) rather than spawning a new one — it still has the files in its context, so the follow-up costs a question instead of a re-read. Some lightweight read-only types, `Explore` among them, finish without a resumable ID; for those, send a new and narrower brief instead.
 

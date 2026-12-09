@@ -14,18 +14,18 @@ Preserve server-rendered core flows that work without JavaScript, responsive/mob
 
 Each kind of information has one canonical home. Link to it rather than copying its contents.
 
-| Concern | Canonical location |
-|---|---|
-| Rules applying to every code change | `CLAUDE.md` (this file) |
-| System behavior, invariants and system-specific tests | `docs/architecture/` |
-| Systems likely affected by a feature/change | `docs/architecture/feature-impact-matrix.md` |
-| What automated quality gates enforce | `docs/architecture/quality-gates.md` |
-| All open work, including owner-only actions (`ENG-`, `CLD-`, `SHR-`, `REQ-`) | `notes/actions.md` (only task tracker) |
-| Requests, plans, decisions and open questions (refer to task IDs; do not duplicate task status) | `notes/notes.md` |
-| Unapproved proposals/specs/audits | `notes/future/` |
-| QA findings (`QA-` IDs; Defect, Improvement, Enhancement) | `notes/tester_findings.md` |
-| Completed, superseded and retired work (append-only) | `notes/archive.notes.md` |
-| Reusable workflows | `.claude/skills/` |
+| Concern                                                                                         | Canonical location                           |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Rules applying to every code change                                                             | `CLAUDE.md` (this file)                      |
+| System behavior, invariants and system-specific tests                                           | `docs/architecture/`                         |
+| Systems likely affected by a feature/change                                                     | `docs/architecture/feature-impact-matrix.md` |
+| What automated quality gates enforce                                                            | `docs/architecture/quality-gates.md`         |
+| All open work, including owner-only actions (`ENG-`, `CLD-`, `SHR-`, `REQ-`)                    | `notes/actions.md` (only task tracker)       |
+| Requests, plans, decisions and open questions (refer to task IDs; do not duplicate task status) | `notes/notes.md`                             |
+| Unapproved proposals/specs/audits                                                               | `notes/future/`                              |
+| QA findings (`QA-` IDs; Defect, Improvement, Enhancement)                                       | `notes/tester_findings.md`                   |
+| Completed, superseded and retired work (append-only)                                            | `notes/archive.notes.md`                     |
+| Reusable workflows                                                                              | `.claude/skills/`                            |
 
 Owner-only work (Render settings, secrets/configuration, manual browser/device checks, legal review and business decisions) is tracked as an `ENG-` or `SHR-` task in `notes/actions.md`. Tell the owner what is needed; never claim or mark it complete on their behalf.
 
@@ -59,17 +59,17 @@ If instructions conflict, follow safety and the owner's explicit current instruc
 - Comments explain why, not what. Do not add `FIX:` changelog comments; history belongs in git.
 - Use `console.info/warn/error` only (ESLint blocks `console.log`). Never log guest/payment data, tokens or secrets.
 
-| Layer | Responsibility |
-|---|---|
-| `src/routes/index.js` | Single route list. Every route declares its access chain (`team`, `member`, `editor`, `owner`, `account`, `planner`, `asker`/`answerer`, `invoiceReader`/`invoiceManager`, or public). |
-| `src/middleware/` | Session user, wedding loading and role checks, plan access, CSRF, uploads, rate limits and activity log. |
-| `src/controllers/` | Validate, call models/services, then render or redirect. No SQL. On success use `setFlash` then redirect (post/redirect/get). On validation errors re-render with status 400 and submitted values. |
-| `src/validators/` | Pure functions returning `{ values, data, errors }`; errors are `{ field, key, vars? }` with i18n keys. No database/network. |
-| `src/models/` | All SQL: parameterized, owner-scoped, explicit column lists. Never `SELECT *` on `users` (it loads `password_hash`). Use `withTransaction` for multi-step writes. |
-| `src/services/` | Third-party APIs through `fetchJson` (timeouts); normalize failures as `ServiceError`. Never trust URLs from forms; look details up by ID server-side. |
-| `src/utils/` | Shared pure helpers (dates, money, formatting and view helpers). |
-| `src/db/migrations/` | Schema changes: new numbered, idempotent migration per change. Never edit a shipped migration. |
-| `src/views/`, `public/` | EJS pages/partials; `public/js/app.js` is progressive enhancement only. |
+| Layer                   | Responsibility                                                                                                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/routes/index.js`   | Single route list. Every route declares its access chain (`team`, `member`, `editor`, `owner`, `account`, `planner`, `asker`/`answerer`, `invoiceReader`/`invoiceManager`, or public).             |
+| `src/middleware/`       | Session user, wedding loading and role checks, plan access, CSRF, uploads, rate limits and activity log.                                                                                           |
+| `src/controllers/`      | Validate, call models/services, then render or redirect. No SQL. On success use `setFlash` then redirect (post/redirect/get). On validation errors re-render with status 400 and submitted values. |
+| `src/validators/`       | Pure functions returning `{ values, data, errors }`; errors are `{ field, key, vars? }` with i18n keys. No database/network.                                                                       |
+| `src/models/`           | All SQL: parameterized, owner-scoped, explicit column lists. Never `SELECT *` on `users` (it loads `password_hash`). Use `withTransaction` for multi-step writes.                                  |
+| `src/services/`         | Third-party APIs through `fetchJson` (timeouts); normalize failures as `ServiceError`. Never trust URLs from forms; look details up by ID server-side.                                             |
+| `src/utils/`            | Shared pure helpers (dates, money, formatting and view helpers).                                                                                                                                   |
+| `src/db/migrations/`    | Schema changes: new numbered, idempotent migration per change. Never edit a shipped migration.                                                                                                     |
+| `src/views/`, `public/` | EJS pages/partials; `public/js/app.js` is progressive enhancement only.                                                                                                                            |
 
 ESLint enforces the SQL boundary: outside `src/models` and `src/db`, nothing imports `pg`, calls `.query()` or takes the pool from `models/db.js`. Controllers may use `withTransaction` and `PG_ERRORS` and pass the client to models.
 
@@ -77,13 +77,13 @@ ESLint enforces the SQL boundary: outside `src/models` and `src/db`, nothing imp
 
 Every read, insert, update, delete, export, download, background job and integration call must be scoped to an owner the signed-in person may act for. An ID from a form, URL or query string is never proof of access: resolve records through their authorized owner. See `docs/architecture/authorization-and-tenancy.md` for the full role matrix and details.
 
-| Ownership | Examples | Required scope |
-|---|---|---|
-| Wedding-owned | Guests, vendors, payments, budget, checklist, schedule, layout, files, decisions, invoices, appointments, sent questionnaires | `wedding_id` from `req.wedding` (loaded by `loadActiveWedding`, membership re-checked each request); child rows through a parent belonging to that wedding |
-| Account-owned | Templates, message templates, questionnaires, service packages, leads, time entries/rates, personal calendar events, preferences | `user_id` from `req.session.user` |
-| Vendor-member | Vendor's own vendor page, files and proposals | `wedding_id` and `wedding_members.vendor_id` (`ownVendorOnly` or controller check); vendors are denied elsewhere |
-| Cross-wedding views | Calendar, search, planner dashboard, payments due, reminder digests | The person's memberships (`MY_WEDDINGS` in `models/calendar.js`), excluding `role = 'vendor'`; check the role in each wedding for changes |
-| Public links (no session) | RSVP, invite, inquiry form, calendar feed, published website, unsubscribe | Unguessable token/key/slug/signature, rate-limited, `noindex`, and reveal only the information intended for that link |
+| Ownership                 | Examples                                                                                                                         | Required scope                                                                                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wedding-owned             | Guests, vendors, payments, budget, checklist, schedule, layout, files, decisions, invoices, appointments, sent questionnaires    | `wedding_id` from `req.wedding` (loaded by `loadActiveWedding`, membership re-checked each request); child rows through a parent belonging to that wedding |
+| Account-owned             | Templates, message templates, questionnaires, service packages, leads, time entries/rates, personal calendar events, preferences | `user_id` from `req.session.user`                                                                                                                          |
+| Vendor-member             | Vendor's own vendor page, files and proposals                                                                                    | `wedding_id` and `wedding_members.vendor_id` (`ownVendorOnly` or controller check); vendors are denied elsewhere                                           |
+| Cross-wedding views       | Calendar, search, planner dashboard, payments due, reminder digests                                                              | The person's memberships (`MY_WEDDINGS` in `models/calendar.js`), excluding `role = 'vendor'`; check the role in each wedding for changes                  |
+| Public links (no session) | RSVP, invite, inquiry form, calendar feed, published website, unsubscribe                                                        | Unguessable token/key/slug/signature, rate-limited, `noindex`, and reveal only the information intended for that link                                      |
 
 - Compare roles with `ROLE_RANK` (`middleware/wedding.js`); never infer edit access from ad-hoc role-string checks. Use canonical helpers: `decisionPermissions`, `invoicePermissions`, `assignableRoles`, `planAccess`/`requireFeature`.
 - A route loading a wedding refuses vendors unless it is on the vendor allow-list. A route without `requireLogin` must be on the public-route list. Tests enforce these boundaries.
@@ -102,6 +102,7 @@ Every read, insert, update, delete, export, download, background job and integra
 ## Change impact assessment
 
 Before editing, use `docs/architecture/feature-impact-matrix.md` to identify affected systems. In the plan or PR description, briefly state:
+
 1. Systems touched (for example authorization, schema, billing/entitlements, money, notifications/jobs, navigation/preferences, localization, themes/layout, offline, integrations, reports/dashboards).
 2. What changes and what must remain unchanged (persisted IDs, role boundaries, totals, URLs and cached pages).
 3. Likely regressions and the tests/manual checks that will detect them.
@@ -114,7 +115,7 @@ Scale the assessment to the change: a small isolated fix needs a short note, not
 - Every form includes `partials/csrf-field`; list-page forms also include `partials/return-to` so filters survive.
 - No inline `<script>`, event handlers or `style=""` (CSP/tests enforce this). Styles belong in `public/css/main.css` using existing tokens; behavior belongs in `public/js/app.js` and every core feature must work without it. Link assets with `asset()`.
 - Every input has a label; errors use `fieldState()` for `aria-invalid`/`aria-describedby`; icon-only or repeated buttons have an `aria-label` that identifies the item.
-- Every user-facing string uses `t()` with a key in every language file: `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js` (Brazilian Portuguese). Stored values use prefixed translation keys (for example `t(\`rsvp.${guest.rsvp}\`)`). `*word*` in a heading becomes `<em>`; translations contain no HTML.
+- Every user-facing string uses `t()` with a key in every language file: `src/i18n/en.js`, `es.js`, `fr.js`, `pt.js` (Brazilian Portuguese). Stored values use prefixed translation keys (for example `t(\`rsvp.${guest.rsvp}\`)`). `_word_`in a heading becomes`<em>`; translations contain no HTML.
 - For relevant UI changes, check responsive behavior, keyboard/focus, contrast/themes, reduced motion, touch targets, empty/success/error states, validation value retention, destructive confirmations, JS-disabled fallback and all four locales. See `docs/architecture/frontend-and-accessibility.md`.
 
 ## Testing and verification
@@ -129,6 +130,7 @@ Scale the assessment to the change: a small isolated fix needs a short note, not
 ## Reusable workflows
 
 Use the existing skills when they fit the task; do not load every skill by default:
+
 - `/feature-development`
 - `/security-audit`
 - `/qa-regression`
@@ -139,6 +141,7 @@ Use the existing skills when they fit the task; do not load every skill by defau
 A change is complete only when its acceptance criteria are met, relevant verification is performed, the final diff is reviewed and affected canonical records/documentation are updated.
 
 Report concisely:
+
 - Result and user-visible outcome.
 - Key files/areas and schema/config/API impact.
 - Exact tests/commands and results, including anything not run and why.

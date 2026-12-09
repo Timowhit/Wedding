@@ -19,14 +19,14 @@ Many shell commands return unbounded output by default. A bare `git log`, `find 
 
 Pin every command:
 
-| Default (bad) | Pinned (good) |
-|---|---|
-| `git log` | `git log --max-count=20 --oneline` |
-| `find .` | narrow path + `-maxdepth N` |
-| `grep -r pattern` | scope to a dir + `--include='*.kt'`, optionally pipe through `head` |
-| `cat large.log` | grep for the relevant line first, then Read with `offset`/`limit` around it (or `tail -100` if the end is what matters) |
-| `tree` | `tree -L 2`, or narrow to a subdir |
-| `npm ls` | `npm ls --depth=0` |
+| Default (bad)     | Pinned (good)                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `git log`         | `git log --max-count=20 --oneline`                                                                                      |
+| `find .`          | narrow path + `-maxdepth N`                                                                                             |
+| `grep -r pattern` | scope to a dir + `--include='*.kt'`, optionally pipe through `head`                                                     |
+| `cat large.log`   | grep for the relevant line first, then Read with `offset`/`limit` around it (or `tail -100` if the end is what matters) |
+| `tree`            | `tree -L 2`, or narrow to a subdir                                                                                      |
+| `npm ls`          | `npm ls --depth=0`                                                                                                      |
 
 If the answer is going to be one fact (latest commit message, last error line, top-level package list), the command should return one screen, not the world. A common slip: running an unconstrained command to "just check" something, then dragging the entire output along for the rest of the session.
 
@@ -34,7 +34,7 @@ If the answer is going to be one fact (latest commit message, last error line, t
 
 Once a file is in context as a tool result, it stays there. Re-reading the same file later doesn't refresh anything for the model — it appends a second copy, and both copies are then paid for on every later turn.
 
-Before opening Read on a file, scan the conversation for a prior read. If the content is still relevant and the file hasn't been edited since, work from the existing tool result. If it *has* been edited, re-reading is fine — but only if the new content actually matters for the next decision. The Edit tool's success message tells you what changed; trust it for confirmation.
+Before opening Read on a file, scan the conversation for a prior read. If the content is still relevant and the file hasn't been edited since, work from the existing tool result. If it _has_ been edited, re-reading is fine — but only if the new content actually matters for the next decision. The Edit tool's success message tells you what changed; trust it for confirmation.
 
 ### 3. Edit, not Write, for changes to existing files
 
@@ -44,7 +44,7 @@ Reserve Write for genuinely new files or true full-file rewrites. The cost shows
 
 ### 4. Parallelize independent tool calls
 
-When the result of tool A is *not* an input to tool B, fire them in the same message. They execute concurrently. The tool results cost the same, but the conversation has fewer turns — and every turn re-reads the whole context (cached reads are discounted, not free), so three calls in one turn pay for that re-read once instead of three times. It is also faster wall-clock for the user.
+When the result of tool A is _not_ an input to tool B, fire them in the same message. They execute concurrently. The tool results cost the same, but the conversation has fewer turns — and every turn re-reads the whole context (cached reads are discounted, not free), so three calls in one turn pay for that re-read once instead of three times. It is also faster wall-clock for the user.
 
 Anti-pattern: a chain of single-tool turns when three could have gone out together.
 
@@ -69,6 +69,6 @@ If the user asks how to reduce token usage and these would help, suggest them �
 
 ## Why this matters
 
-Each turn sends the whole conversation again. Prompt caching makes the part that hasn't changed cheap to re-read, but not free, and anything new is written to the cache at a premium first. Appending to the conversation doesn't break the cache — the cache is a prefix match, so it only breaks when something *earlier* changes, the model changes, or the session sits idle past the cache lifetime. So the tactics here are not about protecting the cache; they're about *not adding* things that will be re-read forever.
+Each turn sends the whole conversation again. Prompt caching makes the part that hasn't changed cheap to re-read, but not free, and anything new is written to the cache at a premium first. Appending to the conversation doesn't break the cache — the cache is a prefix match, so it only breaks when something _earlier_ changes, the model changes, or the session sits idle past the cache lifetime. So the tactics here are not about protecting the cache; they're about _not adding_ things that will be re-read forever.
 
 That is why small habits beat one-shot optimizations. A 2,000-line command output pulled in at turn 5 of a 50-turn session isn't paid for once — it's paid for on each of the 45 turns that follow, and it brings the session closer to the point where context gets compacted and detail is lost. The cost of an unnecessary token is its size times the number of turns still to come, which makes the early turns of a long session the most valuable place to be careful.
