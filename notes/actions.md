@@ -124,7 +124,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.8 UX/UI audit defects (2026-12-08)
 
-- [ ] **CLD-064** — Show a visible focus outline on the wedding switcher's options. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P2) | Refs: QA-010; `.wedding-menu__option:focus-visible` in `main.css`
 - [ ] **CLD-066** — Stop the task progress ring from covering page titles on phones. | Owner: Claude | Status: Not Started | Priority: Unprioritized (suggested P3) | Refs: QA-012; `.task-badge-dock` in `main.css`
 
 ### 2.9 Roadmap Priority 1 (owner approved the order on 2026-12-08)
