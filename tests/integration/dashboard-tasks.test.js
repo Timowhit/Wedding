@@ -85,14 +85,18 @@ describe('deleting a task from the wedding dashboard', { skip: skipWithoutDb }, 
             new RegExp(`<form method="post" action="/checklist/${cakeId}/delete"[^>]*>[\\s\\S]*?</form>`)
         )?.[0];
         assert.ok(form, 'each task has a plain POST delete form');
-        assert.match(
-            form,
-            /data-confirm="Delete the task “Order the cake”\?"/,
-            'the same confirmation as the checklist'
-        );
+        assert.match(form, /<p>Delete the task “Order the cake”\?<\/p>/, 'the same confirmation as the checklist');
         assert.match(form, /name="_csrf"/);
         assert.match(form, /name="return_to" value="\/"/);
         assert.match(form, /aria-label="Delete Order the cake"/);
+        assert.match(
+            card,
+            new RegExp(
+                `<details class="row-actions__delete">\\s*<summary class="link-action link-action--danger"[^>]*>Delete</summary>\\s*<form method="post" action="/checklist/${cakeId}/delete"`
+            ),
+            'Delete only opens the confirmation, so deleting needs a second tap even without JavaScript (QA-013)'
+        );
+        assert.doesNotMatch(form, /data-confirm/, 'no second, browser-dialog confirmation on top');
     });
 
     it('shows at most five tasks and no card when nothing is open', async () => {
