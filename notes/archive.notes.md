@@ -48,6 +48,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/task-badge-space.test.js`; Chromium at 390 px (iPhone 13 emulation), 14 signed-in pages: the dashboard title overlapped the badge before ("Our wedding dashboard" ran to 344 px under the badge at 330 px), none overlap after; "Our wedding dashboard" now takes two lines on a phone.
 - **Not verified:** Safari (`:has()` needs Safari 15.4 or later; older browsers keep the previous look).
 
+#### CLD-096: The calendar's month bar fits a phone screen
+
+- **Source:** QA-022 (found by Claude, 2026-12-09); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** `/calendar` never scrolls sideways on a phone, in any language.
+- **Found while fixing:** besides Spanish and French at 390 px, every language overflowed at 360 and 320 px (English by 3 px, Portuguese by 23 px, Spanish by 31 px, French by 34 px).
+- **Implementation:** under 30rem `.calendar-nav` wraps in `public/css/main.css`: the month takes its own line (`order: -1`, visual only; reading order is unchanged) and Previous and Next sit under it at either side. Wider screens are unchanged.
+- **Verification evidence:** `tests/unit/calendar-nav-phone.test.js`; Chromium with touch at 390, 360 and 320 px in all four languages: 9 of 12 combinations scrolled sideways before, none after.
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -875,6 +883,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-066).
 - **Verification evidence:** see the CLD-066 record above.
+
+#### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
+
+- **Source:** Claude, 2026-12-09. **Classification:** Defect (minor). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-096).
+- **Verification evidence:** see the CLD-096 record above.
 
 #### QA-018: Small touch targets
 
