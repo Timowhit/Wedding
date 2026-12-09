@@ -75,12 +75,7 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 
 Accepted because the advisor's P0 or P1 priority list names them and the owner followed that list.
 
-### QA-005: Mobile usability on real phones
-
-- **Classification:** Improvement (manual test). **Status:** Not Started.
-- **Affected:** the seating chart, venue editor, guest list, long forms, and above all the mobile event-day schedule.
-- **Concern (as reported):** the layout is responsive, but these screens should be tried on actual phones.
-- **Implementation task:** ENG-006 (a manual check; new defects found become new QA IDs).
+None open. QA-005 and QA-006 were resolved on 2026-12-09 (archive).
 
 ## 3. Optional enhancements
 
@@ -93,16 +88,6 @@ These are suggestions. They are not defects and are only built if the owner asks
 - **Concern (as reported):** test whether the room grid and movable seating elements work for larger venues and whether the layout can be exported or printed as a useful floor plan. The advisor listed "floor plan exports" as P2.
 - **Findings so far:** several rooms or floors and an inventory exist; no print or export route exists (verified, again on 2026-12-09: a browser print of `/layout` only hides the tool panel). Larger venues were not tested.
 - **Implementation task:** REQ-001.
-
-### QA-006: Event-day mode could add more
-
-- **Classification:** Enhancement, priority P1 for offline improvements, with the warning "prioritize reliability over adding more features". **Status:** Needs Verification (everything requested is built; waits on the real-phone check, ENG-006).
-- **Affected:** `/schedule/day`, `src/views/day-of.ejs`, `public/sw.js`.
-- **Requested (as reported):** large readable timeline entries; current and upcoming activities; vendor contact shortcuts; setup and teardown checklists; emergency information; last-minute changes; clear offline availability indicators.
-- **Findings so far:** the day-of page has progress, the next item, done and undo, and a needs-connection state; the schedule has vendor contacts and contingency notes. No emergency information or setup and teardown checklists were found. Ticks need a connection (CLD-015).
-- **Update 2026-12-05:** emergency information (venue contact, nearest hospital, notes, booked vendors' phones) and offline ticks are built (archived: CLD-015 and the REQ-005 emergency record). Still missing: setup and teardown checklists and a last-minute-changes view (REQ-005).
-- **Update 2026-12-08:** everything requested is built: setup and teardown checklists (PR #71), last-minute changes (PR #72) and a clear offline status on day-of mode (PR #73), on top of the emergency information and offline ticks. Stays Needs Verification until checked on a real phone (ENG-006); REQ-005 is archived.
-- **Implementation tasks:** REQ-005, CLD-015.
 
 ### UX/UI suggestions from the audit of 2026-12-08
 

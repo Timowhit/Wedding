@@ -61,7 +61,7 @@ As of 2026-12-09 (commit `ec5e19a`, pull requests up to #104). Full records are 
 
 - **Built and merged since (PRs #61 to #104):** event emails with a sent-email log, booked-vendor tasks and a default wedding template, the business view, planning companies with seats (Agency release 1), planners' own automation rules, approval-triggered tasks, task dependencies, the couple's progress strip, the budget money overview, the recovery runbook and restore check, the role-matrix audit, day-of mode's offline ticks, emergency card, setup and teardown lists, changes feed and offline status, menu icons and two-key shortcuts, auto-saving settings, resizable settings cards, three colour palettes, app-styled date and time fields, link previews, plan comparison on the pricing pages, and deleting a task from the dashboard.
 - **Built and merged (PRs #9 to #60):** couple planning tools (checklist, guests, RSVP links, seating, venue layout, budget and what-if, schedule, day-of mode, gifts, hotels, website, DJ page); planner tools (several weddings, calendar and feed, leads, inquiry form, time tracking, templates, library, invoices, vendor proposals and comparison); collaboration (owner, editor, client, viewer, vendor roles; activity log); money (Stripe plans with a 14-day trial and founding discounts); search engine readiness; customizable side menu and foldable settings; four languages (English, Spanish, French, Portuguese).
-- **Not verifiable from the repository (owner side):** whether the SMTP settings and reminder cron job are live (ENG-001), whether Stripe is configured in production, whether backups are on (ENG-008), the legal text review (ENG-007), and the real-phone check (ENG-006). The PDF and calendar-file checks passed (ENG-002, ENG-005, archived).
+- **Not verifiable from the repository (owner side):** whether the SMTP settings and reminder cron job are live (ENG-001), whether Stripe is configured in production, whether backups are on (ENG-008), and the legal text review (ENG-007). The PDF, calendar-file and real-phone checks passed (ENG-002, ENG-005, ENG-006, archived).
 - **Test status:** the audits that rewrote these files (2026-12-05 and 2026-12-09) did not run the automated suites. Feature pull requests since PR #65 record their own full `npm run check` runs in the archive; the latest recorded is 1,024 tests, all passing (REQ-090, PR #101). Do not read any "verified" in these documents as "tests passed".
 - **Open QA:** one P0 defect not reproduced (QA-001); a fix awaiting an iPhone check (QA-021); four confirmed accessibility and layout defects (QA-009 to QA-012) and one minor one (QA-022); the audit's suggestions QA-013 to QA-019 await the owner's review; see [tester_findings.md](tester_findings.md).
 
@@ -80,7 +80,7 @@ As of 2026-12-09 (commit `ec5e19a`, pull requests up to #104). Full records are 
 | Error monitoring and logging             | High       | No monitoring service in `package.json`; only `console` logging. Monitoring: CLD-058                                                                                            |
 | Privacy policy and terms of service      | High       | Built as drafts; launch details: ENG-007, CLD-031                                                                                                                               |
 | Rate limiting and abuse prevention       | High       | Built (`express-rate-limit`, inquiry trap field and limits); follow-ups in CLD-027                                                                                              |
-| Mobile responsiveness                    | High       | Built; real-phone testing: ENG-006                                                                                                                                              |
+| Mobile responsiveness                    | High       | Built; real-phone testing done (ENG-006, archived 2026-12-09)                                                                                                                   |
 
 ## 4. Important decisions
 
@@ -136,9 +136,9 @@ Still shape future work. Most recent first within each group.
 - **Own domain (SHR-001)** gates per-language addresses and `hreflang` (CLD-042); search work beyond what is built is deferred until then.
 - **Google Cloud project and consent screen (SHR-006)** gates two-way Google sync (CLD-022), which gates Outlook sync (CLD-023, same design).
 - **Owner decisions** gate SHR-005 (founding program terms).
-- **Owner manual checks** (ENG-006) can send new defects back as QA findings. ENG-002 and ENG-005 passed on 2026-12-07.
+- **Owner manual checks** can send new defects back as QA findings. ENG-002 and ENG-005 passed on 2026-12-07, ENG-006 on 2026-12-09.
 - **Agency plan features (CLD-018)** should be designed with the planner-account and shared-client-wedding model before more Agency pricing claims are made on the landing page.
-- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks, archived 2026-12-05), then REQ-005 (archived 2026-12-08). Only CLD-047, waiting on the tester, and the real-phone check (ENG-006) remain.
+- **Event-day work order (the advisor's P1):** CLD-047 (time correctness) first, then CLD-015 (offline ticks, archived 2026-12-05), then REQ-005 (archived 2026-12-08). Only CLD-047, waiting on the tester, remains; the real-phone check (ENG-006) is done.
 
 The advisor's development priorities, with where each stands:
 
@@ -150,7 +150,7 @@ The advisor's development priorities, with where each stands:
 | P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063 (archived); leftovers CLD-026 to CLD-028                        |
 | P1       | Client proposals and invoices          | Built: REQ-036, REQ-067 (archived); open CLD-056 (plan gate), CLD-033, CLD-035, CLD-036 |
 | P1       | Google Calendar integration            | One-way built (REQ-065); two-way Blocked on SHR-006: CLD-022                            |
-| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005 (archived); open CLD-053, ENG-006             |
+| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005 (archived); open CLD-053                      |
 | P2       | Email integration                      | Not Started: REQ-002 (still right: email is send-only)                                  |
 | P2       | Floor plan exports                     | Not Started: REQ-001 (still right: no print or export)                                  |
 | P2       | Advanced automation                    | Partly built (REQ-077, CLD-073, REQ-090); the rest Deferred: REQ-003                    |

@@ -610,6 +610,13 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Fix:** `.github/workflows/label.yml` runs on `pull_request` and skips pull requests from forks (read-only token). No repository setting was changed; the alternative was an Actions policy allowing `pull_request_target` for that file (Settings → Actions → Policies).
 - **Verification evidence:** the Labeler run on PR #68 succeeded and added the `documentation` and `ci` labels (GitHub Actions run 47881172362).
 
+#### ENG-006: Test on real phones
+
+- **Source:** `actions.md` (QA-005, the advisor's P0 for the event-day schedule). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-09 (ticked by the owner in `actions.md`; the owner confirmed "Yes, it's done" in the project chat on 2026-12-09; archived by Claude in the notes audit).
+- **Scope asked for:** the seating chart, venue editor, guest list, long forms, the date and time pickers (CLD-067) and, with special attention, the mobile event-day schedule, also with no signal.
+- **Verification evidence:** the owner's confirmation only; no notes on devices or results were left in `actions.md`. **Code references:** `/schedule/day`, `public/sw.js`.
+- **Outcome:** no new defect reported from it. The date-field fix of 2026-12-09 (CLD-080, QA-021) keeps its own iPhone check, because the confirmation does not say it was covered.
+
 #### ENG-002: PDFs open in the owner's browsers
 
 - **Source:** `actions.md` (former `ACTIONS.md` task 4 and `notes.txt` PR #20 follow-ups). **Owner:** Engineer. **Final status:** Completed. **Completed:** 2026-12-07 (ticked by the owner in `actions.md`; archived by Claude).
@@ -780,6 +787,17 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX/UI audit by Claude, 2026-12-08 (commit `f5927e0`), reproduced in Chromium. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-062).
 - **Verification evidence:** see the CLD-062 record above.
+
+#### QA-005: Mobile usability on real phones
+
+- **Source:** the advisor's review in `tester_findings.txt`. **Classification:** Improvement (manual test). **Owner:** Engineer. **Final status:** Resolved. **Completed:** 2026-12-09 (ENG-006).
+- **Verification evidence:** see the ENG-006 record above.
+
+#### QA-006: Event-day mode could add more
+
+- **Source:** the advisor's review in `tester_findings.txt` (large readable entries, current and upcoming activities, vendor contact shortcuts, setup and teardown checklists, emergency information, last-minute changes, clear offline indicators). **Classification:** Enhancement, P1. **Owner:** Claude (build), Engineer (real-phone check). **Final status:** Resolved. **Completed:** 2026-12-09.
+- **Verification evidence:** every requested part is built and archived (REQ-056, CLD-015, CLD-052 and the four REQ-005 records, PRs #65 and #71 to #73); the owner confirmed the real-phone check (ENG-006) on 2026-12-09.
+- **Follow-up still open:** CLD-053 (keep the tap time of an offline tick).
 
 ## 3. Cancelled, superseded and retired
 
