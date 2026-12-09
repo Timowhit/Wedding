@@ -21,6 +21,16 @@ const findScheduleItems = async (weddingId) => {
 };
 
 /**
+ * How many event-day schedule items a wedding has.
+ * @param {string} weddingId
+ * @returns {Promise<number>}
+ */
+const countScheduleItems = async (weddingId) => {
+    const result = await db.query('SELECT COUNT(*)::int AS n FROM schedule_items WHERE wedding_id = $1;', [weddingId]);
+    return result.rows[0].n;
+};
+
+/**
  * @param {string} id
  * @param {string} weddingId
  * @returns {Promise<Object|null>}
@@ -122,6 +132,7 @@ const clearDone = async (weddingId) => {
 };
 
 export {
+    countScheduleItems,
     setItemDone,
     clearDone,
     findScheduleItems,
