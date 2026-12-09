@@ -903,6 +903,10 @@ export default {
     'field.palette': 'Couleurs',
     'field.mode': 'Clair ou sombre',
     'field.business_name': 'Nom de l’entreprise',
+    'field.monthly_hours': 'Heures que vous pouvez travailler par mois',
+    'settings.monthlyHoursHint':
+        'Utilisé dans Votre activité pour savoir si vous avez de la place pour d’autres mariages. Laissé vide, {hours} heures sont supposées.',
+    'settings.monthlyHoursFormat': 'Saisissez un nombre entier d’heures de 1 à {max}, ou laissez vide.',
     'palette.rose': 'Rose et or',
     'palette.sage': 'Eucalyptus',
     'palette.navy': 'Minuit',
@@ -2336,6 +2340,63 @@ export default {
     'business.risk.installments': 'Échéances client en retard : {amount}',
     'business.risk.overBudget': 'Engagé au-delà du budget de {amount}',
     'business.risk.noDate': 'Pas encore de date de mariage',
+    'business.drillHint':
+        'Ouvrez un mois pour voir ses heures, son argent et si vous avez de la place pour plus de travail.',
+    'business.showMonth': 'Voir le détail de {month}',
+    'business.hideMonth': 'Masquer le détail de {month}',
+    'business.drill.heading': '{month} en détail',
+    'business.drill.hoursHeading': 'Heures par rapport à celles que vous pouvez travailler',
+    'business.drill.hoursUsed': 'Vous avez saisi {logged} sur vos {available} ({pct} %).',
+    'business.drill.hoursLeft': 'Il reste {hours}.',
+    'business.drill.hoursOver': '{hours} de trop.',
+    'business.drill.defaultHours':
+        'Ceci utilise les {hours} heures par mois par défaut. Indiquez les vôtres sous Votre activité, dans',
+    'business.drill.value': 'Vos heures à vos tarifs',
+    'business.drill.perHour': 'Encaissé par heure saisie',
+    'business.drill.unrated':
+        '{hours} de ce temps n’a pas de tarif horaire et ne compte donc pas dans la valeur ci-dessus.',
+    'business.drill.byWedding': 'Heures par mariage en {month}',
+    'business.drill.wedding': 'Mariage',
+    'business.drill.hours': 'Heures',
+    'business.drill.atRate': 'À votre tarif',
+    'business.drill.noRate': 'Pas de tarif',
+    'business.drill.noTime': 'Aucun temps saisi en {month}.',
+    'business.drill.timeLink': 'Temps saisi en {month}',
+    'business.drill.weddingsInMonth': 'Mariages en {month}',
+    'business.drill.noWeddingsInMonth': 'Aucun de vos mariages n’a lieu en {month}.',
+    'business.drill.bandwidthHeading': 'Pouvez-vous prendre plus de travail ?',
+    'business.drill.pastNote': 'La réponse est donnée pour ce mois et les suivants. Ouvrez l’un d’eux pour la voir.',
+    'business.drill.verdict.room':
+        'Oui. Vous avez de la place pour environ {count} mariages de plus avant d’atteindre vos heures.',
+    'business.drill.verdict.roomOne':
+        'Oui. Vous avez de la place pour environ 1 mariage de plus avant d’atteindre vos heures.',
+    'business.drill.verdict.roomSmall': 'Un peu. Il vous reste {hours}, moins que ce qu’un mariage de plus demande.',
+    'business.drill.verdict.near':
+        'Tout juste. Vous devriez utiliser {pct} % de vos heures. Prenez du nouveau travail avec prudence et voyez ce que vous pourriez automatiser.',
+    'business.drill.verdict.automate':
+        'Pas sans aide. Il vous faudrait {hours} de plus que vous n’en avez. Automatiser les tâches répétitives ou une aide à temps partiel peut suffire.',
+    'business.drill.verdict.hire':
+        'Non. Il vous faudrait {hours} de plus que vous n’en avez, le travail d’environ {count} organisateurs de plus.',
+    'business.drill.verdict.hireOne':
+        'Non. Il vous faudrait {hours} de plus que vous n’en avez, le travail d’environ 1 organisateur de plus.',
+    'business.drill.verdict.unknown':
+        'Pas encore assez de données. Saisissez votre temps pendant quelques semaines et une réponse s’affichera ici.',
+    'business.drill.inputs': 'Comment c’est calculé',
+    'business.drill.inputHours': 'Heures que vous pouvez travailler par mois',
+    'business.drill.inputHoursDefault': '{hours} (par défaut ; indiquez les vôtres dans Paramètres)',
+    'business.drill.inputHoursOwn': '{hours} (de vos Paramètres)',
+    'business.drill.inputHistory': 'Temps saisi, de {from} à {to}',
+    'business.drill.inputHistoryValue':
+        '{hours} sur {count} mariages-mois (chaque mois compte une fois chaque mariage sur lequel vous avez saisi du temps) : {perWedding} par mariage et par mois',
+    'business.drill.inputHistoryNone': 'Aucun',
+    'business.drill.inputActive': 'Vos mariages encore à venir en {month}',
+    'business.drill.inputActiveUndated': '{count}, dont {undated} sans date',
+    'business.drill.inputExpected': 'Heures prévues',
+    'business.drill.inputExpectedValue': '{count} × {perWedding} = {hours}, soit {pct} % de vos heures.',
+    'business.drill.inputExpectedThisMonth': 'Pour ce mois-ci, jamais moins que les {hours} déjà saisies.',
+    'business.drill.thresholds':
+        'Sous {room} % de vos heures, il y a de la place pour plus. Jusqu’à {automate} %, l’automatisation ou une aide à temps partiel peut combler l’écart ; au-delà, il vous faut un autre organisateur.',
+    'business.drill.close': 'Fermer',
     'nav.leads': 'Prospects',
     'planner.leadsDue': 'prospects à relancer',
     'planner.leadsDueOne': 'prospect à relancer',

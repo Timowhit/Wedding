@@ -4842,6 +4842,95 @@ input[type='file'] {
     padding-left: var(--space-5);
 }
 
+/* Month drill-down: a row that opens under the month it belongs to, and wraps on a phone. */
+.business__month-row {
+    cursor: pointer;
+}
+
+.business__month-row:hover th,
+.business__month-row:hover td,
+.business__month-row.is-open th,
+.business__month-row.is-open td {
+    background: var(--surface-2);
+}
+
+.business__month-link {
+    font-weight: 600;
+}
+
+.business__drill-row > td {
+    white-space: normal;
+    padding: var(--space-3);
+    background: var(--surface-2);
+}
+
+.business__drill {
+    max-width: 48rem;
+}
+
+.business__drill h4 {
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.business__drill-title {
+    margin: 0 0 var(--space-2);
+}
+
+.business__drill .progress {
+    width: 100%;
+}
+
+.business__drill-table th {
+    white-space: normal;
+}
+
+.business__drill-list {
+    margin: 0;
+    padding-left: var(--space-5);
+}
+
+.business__verdict {
+    margin: 0 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-left: 4px solid var(--border);
+    background: var(--surface);
+}
+
+.business__verdict--room {
+    border-left-color: var(--success);
+}
+
+.business__verdict--near,
+.business__verdict--automate {
+    border-left-color: var(--accent);
+}
+
+.business__verdict--hire {
+    border-left-color: var(--danger);
+}
+
+.business__inputs-title {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: inherit;
+}
+
+.business__inputs {
+    margin: 0;
+}
+
+.business__inputs > div {
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.business__inputs dt {
+    font-weight: 600;
+}
+
+.business__inputs dd {
+    margin: 0;
+}
+
 /* Budget "what if" ------------------------------------------------------------------------------- */
 
 .budget__what-if {
