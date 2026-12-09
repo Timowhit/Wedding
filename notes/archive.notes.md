@@ -883,6 +883,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** the file passes the Prettier check; `npm run check` results are in the pull request. GitHub validates the file once it is on `main`.
 - **Not verified:** the first Dependabot pull request arriving and passing CI (needs the merge; the audit plan's "done when"). Security updates depend on ENG-010.
 
+#### CLD-101: Harden the CI workflow
+
+- **Source:** audit action plan of 2026-12-09, AP-08 (the owner asked Claude to act on the plan, project chat, 2026-12-09). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** cancel superseded runs per pull request, bound the job's run time, pin actions to commit SHAs, and run `npm audit` weekly and on demand instead of only when someone pushes.
+- **Implementation:** `.github/workflows/ci.yml`: a `concurrency` group per pull request with `cancel-in-progress` on pull requests only (other runs get a group of their own, so runs on `main` are never cancelled or dropped); `timeout-minutes: 20`; `actions/checkout` and `actions/setup-node` pinned to the SHAs of v4.4.0, the release `@v4` pointed to, so nothing else changes; `workflow_dispatch` and a weekly `schedule` (Monday 06:17 UTC). Recorded in `docs/architecture/quality-gates.md`.
+- **Verification evidence:** SHAs read from the actions' tags with `git ls-remote`; Prettier check of the workflow; `npm run check` results are in the pull request.
+- **Not verified:** a second push cancelling the first run and a scheduled run appearing in the Actions tab (both need the merge; the cloud session cannot read Actions run pages). GitHub disables scheduled workflows after 60 days without repository activity.
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones
@@ -1121,3 +1129,4 @@ Pull requests that merged records written as "pending merge", read from GitHub o
 | CLD-062                                                          | #103         |
 | CLD-076                                                          | #126         |
 | CLD-075                                                          | #127         |
+| CLD-101                                                          | #136         |
