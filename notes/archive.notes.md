@@ -10,6 +10,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - Where the claim is visual or needs a person (translation quality, how a page looks, a deployed service), the record says so and the item is archived on the strength of the code and the original note only.
 - The original `notes.txt`, `tester_findings.txt` and `ACTIONS.md` are recoverable from Git at commit `7a7ae6f`.
 - New records are added at the end of their section. Never rewrite an existing record; add a note under it.
+- Records written before their pull request merged say "pending merge". All of them have merged; section 5 gives each record's pull request (notes audit, 2026-12-09).
 
 ## 1. Completed requests and features
 
@@ -881,3 +882,39 @@ Copied from `notes.txt` at commit `7a7ae6f`, with the open follow-ups removed (t
 - **REQ-082** (project chat, 2026-12-08): "The flash notifications should hover over the page and not affect the layout, when saving or marking something as done don't jump to the top again the page should stay where it is"
 - **REQ-083** (project thread, 2026-12-08, one item of the owner's improvement list): "make the price plans much more specific on what features are available"
 - **REQ-084** (project chat, 2026-12-08): "all non critical changes in settings should auto save instead"
+
+## 5. Merge references (notes audit, 2026-12-09)
+
+Pull requests that merged records written as "pending merge", read from GitHub on 2026-12-09. All merged into `main`.
+
+| Record                                                           | Pull request |
+| ---------------------------------------------------------------- | ------------ |
+| REQ-082                                                          | #86          |
+| CLD-002                                                          | #74          |
+| REQ-078 (confetti)                                               | #88          |
+| CLD-046                                                          | #67          |
+| REQ-083                                                          | #89          |
+| CLD-015                                                          | #65          |
+| REQ-005 (part): emergency information                            | #65          |
+| REQ-005 (part): setup and teardown checklists                    | #71          |
+| REQ-005 (part): last-minute changes                              | #72          |
+| REQ-005 (part): clear offline status, and REQ-005 closed         | #73          |
+| CLD-052                                                          | #69          |
+| REQ-079 (colour palettes; the pull request's title says REQ-078) | #87          |
+| REQ-084                                                          | #90          |
+| REQ-080                                                          | #91          |
+| REQ-081                                                          | #92          |
+| CLD-054                                                          | #66          |
+| CLD-049, CLD-039, CLD-001, CLD-041                               | #75          |
+| CLD-061 and QA-007                                               | #76          |
+| CLD-067                                                          | #77          |
+| CLD-068                                                          | #81          |
+| CLD-069, CLD-007, CLD-010                                        | #82          |
+| CLD-070, CLD-048 and QA-002                                      | #83          |
+| CLD-071                                                          | #93          |
+| CLD-072                                                          | #96          |
+| CLD-073                                                          | #99          |
+| CLD-074 (and the shared migration number 052)                    | #100         |
+| REQ-090                                                          | #101         |
+| REQ-091                                                          | #102         |
+| CLD-062                                                          | #103         |

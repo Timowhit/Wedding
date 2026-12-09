@@ -6,7 +6,7 @@ QA records for Forever Planner: the single place where findings are described an
 
 - The findings come from an AI reviewer's walkthrough of a screen recording of the app, pasted into the original `tester_findings.txt`. No tester name or build version was recorded.
 - The reviewer wrote "this might be a recording-specific input or timezone issue". Treat each finding as a lead to check, not a confirmed bug, until its status says otherwise.
-- Statuses were checked against the code on 2026-12-05 (commit `7a7ae6f`). Tests were read but not run.
+- Statuses were checked against the code on 2026-12-05 (commit `7a7ae6f`) and again on 2026-12-09 (commit `ec5e19a`, notes audit). Tests were read but not run.
 - Classification: **Defect** (behaves wrongly), **Improvement** (existing behaviour worth making better or checking), **Enhancement** (optional new capability).
 
 ## 1. Unresolved defects
@@ -91,12 +91,12 @@ These are suggestions. They are not defects and are only built if the owner asks
 - **Classification:** Enhancement. **Status:** Not Started.
 - **Affected:** `/layout`, `src/controllers/layout.js`, `src/validators/layout.js`.
 - **Concern (as reported):** test whether the room grid and movable seating elements work for larger venues and whether the layout can be exported or printed as a useful floor plan. The advisor listed "floor plan exports" as P2.
-- **Findings so far:** several rooms or floors and an inventory exist; no print or export route exists (verified).
+- **Findings so far:** several rooms or floors and an inventory exist; no print or export route exists (verified, again on 2026-12-09: a browser print of `/layout` only hides the tool panel). Larger venues were not tested.
 - **Implementation task:** REQ-001.
 
 ### QA-006: Event-day mode could add more
 
-- **Classification:** Enhancement, priority P1 for offline improvements, with the warning "prioritize reliability over adding more features". **Status:** Needs Verification (partly built).
+- **Classification:** Enhancement, priority P1 for offline improvements, with the warning "prioritize reliability over adding more features". **Status:** Needs Verification (everything requested is built; waits on the real-phone check, ENG-006).
 - **Affected:** `/schedule/day`, `src/views/day-of.ejs`, `public/sw.js`.
 - **Requested (as reported):** large readable timeline entries; current and upcoming activities; vendor contact shortcuts; setup and teardown checklists; emergency information; last-minute changes; clear offline availability indicators.
 - **Findings so far:** the day-of page has progress, the next item, done and undo, and a needs-connection state; the schedule has vendor contacts and contingency notes. No emergency information or setup and teardown checklists were found. Ticks need a connection (CLD-015).
