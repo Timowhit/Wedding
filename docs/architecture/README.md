@@ -11,6 +11,7 @@ How Forever Planner's systems work, their invariants, the mistakes to avoid and 
 | [financial-calculations.md](financial-calculations.md)                 | vendor payments, budget, invoices, anything that shows an amount                          |
 | [offline-and-caching.md](offline-and-caching.md)                       | event-day pages, the service worker, cache headers, assets                                |
 | [integrations-and-notifications.md](integrations-and-notifications.md) | third-party APIs, email, reminder and notice jobs, calendar files, the activity log       |
+| [dates-and-time-zones.md](dates-and-time-zones.md)                     | "today", a wedding's time zone, calendar export times, day-based rules                    |
 | [frontend-and-accessibility.md](frontend-and-accessibility.md)         | views, CSP, navigation, Settings, themes, venue layout, translations, SEO and legal pages |
 | [quality-gates.md](quality-gates.md)                                   | lint, tests, CI, the migration check, Claude Code hooks                                   |
 

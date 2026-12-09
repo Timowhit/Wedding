@@ -42,7 +42,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 ### Automations (REQ-090)
 
 - A planner's rules (`/automations`) run from two existing moments: a vendor becoming Booked (`addBookedVendorTasks` in `controllers/vendors.js`, also used by accepting a proposal), after the vendor change and the standard booked-vendor tasks are saved, in a transaction of their own; and a decision approved (`processAnswer` in `controllers/decisions.js`), inside the answer's transaction, after the decision's own template (CLD-073).
-- `runAutomations` (`controllers/automations.js`) skips couples' own weddings and weddings whose day has passed (`todayIso()`). Each rule runs in a savepoint (`runRule` in `models/automations.js`): a `done` row in `automation_runs` is claimed first under a partial unique index, so a rule adds its template's tasks at most once per vendor or decision, also between two requests at once; a failing rule is rolled back alone, recorded as `failed` and logged with ids only, and the change that triggered it still saves. A failed run does not block a later one. Only the person whose own rule failed is told (an error flash); the history is on the Automations page.
+- `runAutomations` (`controllers/automations.js`) skips couples' own weddings and weddings whose day has passed (`weddingToday()`, the wedding's zone). Each rule runs in a savepoint (`runRule` in `models/automations.js`): a `done` row in `automation_runs` is claimed first under a partial unique index, so a rule adds its template's tasks at most once per vendor or decision, also between two requests at once; a failing rule is rolled back alone, recorded as `failed` and logged with ids only, and the change that triggered it still saves. A failed run does not block a later one. Only the person whose own rule failed is told (an error flash); the history is on the Automations page.
 - Automations send no email in this version.
 
 ### Reminder emails (scheduled job)
@@ -57,7 +57,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 ### Calendar exports
 
 - `.ics` files come from `utils/ics.js`. Appointment downloads are member-scoped (`team` chain, so vendors get their own appointments) and `private, no-store`.
-- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only: never notes, amounts or anything a viewer of the person's calendar page could not see. Follow-ups: CLD-012, CLD-024, CLD-025.
+- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only (each wedding's appointments in that wedding's time zone, own events in `APP_TIME_ZONE`; see [dates-and-time-zones.md](dates-and-time-zones.md)): never notes, amounts or anything a viewer of the person's calendar page could not see. Follow-ups: CLD-012, CLD-024, CLD-025.
 
 ### Activity log
 
@@ -75,7 +75,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 ## 5. Dependencies
 
-Authorization (digest and feed scoping), financial calculations (amounts in digests), time zones (`APP_TIME_ZONE`), i18n (`email.*`, `reminders.*` keys in all four languages), CSP in `src/app.js`, Render cron configuration (owner actions ENG-001, ENG-004).
+Authorization (digest and feed scoping), financial calculations (amounts in digests), time zones (`APP_TIME_ZONE`, each wedding's `time_zone`), i18n (`email.*`, `reminders.*` keys in all four languages), CSP in `src/app.js`, Render cron configuration (owner actions ENG-001, ENG-004).
 
 ## 6. Common mistakes
 

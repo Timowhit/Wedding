@@ -35,27 +35,6 @@ What passed: no missing labels or names apart from QA-009; the one urgent defect
 - **Cause:** on phones the picker is a sheet over a dimmed backdrop. A tap on the backdrop closed the picker at `pointerdown`, removing the backdrop and making the field editable again before the tap's `click`, which then landed on the field beneath (the script scrolls the field just above the sheet, so it is often under the finger). iPhone opens its own picker for a tapped date or time field. Present since the picker was added (CLD-067); it showed once the fields fitted on screen (CLD-080).
 - **Implementation task:** CLD-083.
 
-### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
-
-- **Source:** Claude, 2026-12-09, while checking QA-021 at 390 px in Chromium. **Classification:** Defect, confirmed (minor). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
-- **Actual:** on `/calendar` the "Siguiente" / "Suivant" button ends 1 px (Spanish) and 4 px (French) past the screen's right edge, so the page scrolls sideways a little; English and Portuguese fit.
-- **Cause:** `.calendar-nav` is a one-line flex row and `.calendar-nav__month` keeps `min-width: 10rem`, so the two buttons and the month have no room to give.
-- **Smallest fix:** let the row wrap or drop the month's minimum width under 30rem.
-
-### QA-011: Days outside the month are too faint in dark mode
-
-- **Classification:** Defect, confirmed (axe `color-contrast`). **Suggested priority:** P3. **Status:** Not Started.
-- **Affected:** `/calendar` month grid on tablet and desktop in dark mode; `.month-grid__day--outside` (`opacity: 0.6`, line 2843) gives 4.0:1 where text needs 4.5:1.
-- **Smallest fix:** drop the opacity and use `--text-muted` alone, or mark those numbers decorative if they carry no information.
-- **Implementation task:** CLD-065.
-
-### QA-012: The task progress ring overlaps page titles on phones
-
-- **Classification:** Defect, confirmed on screen. **Suggested priority:** P3. **Status:** Not Started.
-- **Affected:** `.task-badge-dock` (absolutely placed, `public/css/main.css` line 2973) sits over the right end of each page heading at 390 px, for example "dashboard" on the dashboard.
-- **Smallest fix:** reserve space for it on narrow screens (padding on the page header) or move it into the header bar.
-- **Implementation task:** CLD-066.
-
 ## 2. Accepted improvements
 
 Accepted because the advisor's P0 or P1 priority list names them and the owner followed that list.
@@ -101,12 +80,6 @@ How these were found is under "UX/UI audit of 2026-12-08" in section 1. These ar
 - **Classification:** Improvement (copy). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
 - **Evidence:** "Manage templates" (checklist templates) is the first line of the Appearance card (`settings/appearance.ejs` line 4); day-of mode states the offline status twice (the green banner, then "Saved for offline…" just below); the calendar's month bar holds a search of the whole app whose placeholder is cut off at 390 px; the Settings page always shows the drag instructions above its sections.
 - **Smallest change:** move the templates link to the checklist card or Settings section it belongs to; keep one offline status line; move search out of the calendar toolbar; show the drag hint only inside "Arrange this page".
-
-#### QA-018: Small touch targets
-
-- **Classification:** Improvement (accessibility). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
-- **Evidence:** the footer "Terms of service" and "Privacy policy" links are 22 px tall on phones, and the checkboxes on Settings (notifications, reminders) and Website are 13 to 18 px, below the 44 px `--target` the stylesheet uses for other controls on touch screens.
-- **Smallest change:** give these the same `min-height: var(--target)` treatment under `(pointer: coarse)`.
 
 #### QA-019: The wedding name is cut short with room to spare
 

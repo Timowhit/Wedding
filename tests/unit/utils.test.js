@@ -6,7 +6,14 @@ import { isLocalPath, isSafeReturnPath } from '../../src/utils/session.js';
 import { daysUntil, formatCurrency, formatDate, formatShortDate, toIsoDate } from '../../src/utils/format.js';
 import { emphasize, fieldState } from '../../src/utils/view-helpers.js';
 import { escapeHtml } from '../../src/services/email.js';
-import { isValidTimeZone, todayIso } from '../../src/utils/today.js';
+import {
+    canonicalTimeZone,
+    isValidTimeZone,
+    timeZoneNames,
+    todayIso,
+    weddingTimeZone,
+    weddingToday
+} from '../../src/utils/today.js';
 import { groupByPhase } from '../../src/utils/schedule-phases.js';
 
 describe('password hashing', () => {
@@ -68,6 +75,12 @@ describe('formatting', () => {
         assert.equal(daysUntil(null, today), null);
     });
 
+    it('counts days from a YYYY-MM-DD today, such as the wedding’s (CLD-082)', () => {
+        assert.equal(daysUntil('2027-01-01', '2026-12-31'), 1, 'across a year end');
+        assert.equal(daysUntil('2027-03-29', '2027-03-27'), 2, 'across a daylight saving change');
+        assert.equal(daysUntil('2026-12-31', '2027-01-01'), -1);
+    });
+
     it('formats currency from pg NUMERIC strings', () => {
         assert.equal(formatCurrency('1250.5', 'en'), '$1,250.50');
     });
@@ -102,6 +115,52 @@ describe('todayIso', () => {
         assert.equal(todayIso('Not/AZone'), '2027-03-01');
         assert.equal(isValidTimeZone('Not/AZone'), false);
         assert.equal(isValidTimeZone('Europe/Madrid'), true);
+    });
+});
+
+describe('wedding time zones (CLD-082)', () => {
+    const withAppZone = (t, zone) => {
+        const saved = process.env.APP_TIME_ZONE;
+        process.env.APP_TIME_ZONE = zone;
+        t.after(() => {
+            if (saved === undefined) delete process.env.APP_TIME_ZONE;
+            else process.env.APP_TIME_ZONE = saved;
+        });
+    };
+
+    it('a wedding without its own zone, or with one this runtime does not know, uses the app zone', (t) => {
+        withAppZone(t, 'America/Denver');
+        assert.equal(weddingTimeZone({ time_zone: null }), 'America/Denver');
+        assert.equal(weddingTimeZone(null), 'America/Denver');
+        assert.equal(weddingTimeZone({ time_zone: 'Gone/Zone' }), 'America/Denver');
+        assert.equal(weddingTimeZone({ time_zone: 'Asia/Tokyo' }), 'Asia/Tokyo');
+        withAppZone(t, 'Not/AZone');
+        assert.equal(weddingTimeZone({ time_zone: null }), 'UTC');
+    });
+
+    it('today differs between weddings either side of midnight', (t) => {
+        withAppZone(t, 'UTC');
+        // 10:30 UTC on New Year's Eve: 23:30 in Auckland, already New Year's Day in Kiritimati.
+        t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-31T10:30:00Z') });
+        assert.equal(weddingToday({ time_zone: 'Pacific/Auckland' }), '2026-12-31');
+        assert.equal(weddingToday({ time_zone: 'Pacific/Kiritimati' }), '2027-01-01');
+        assert.equal(weddingToday({ time_zone: null }), '2026-12-31');
+        // Just after midnight in Lisbon on the night clocks go forward (01:00 UTC becomes 02:00 local).
+        t.mock.timers.setTime(new Date('2027-03-28T00:30:00Z').getTime());
+        assert.equal(weddingToday({ time_zone: 'Europe/Lisbon' }), '2027-03-28');
+        assert.equal(weddingToday({ time_zone: 'America/Los_Angeles' }), '2027-03-27');
+    });
+
+    it('only named zones from the list are accepted, in their proper spelling', () => {
+        assert.equal(canonicalTimeZone('europe/lisbon'), 'Europe/Lisbon');
+        assert.equal(canonicalTimeZone('UTC'), 'UTC');
+        assert.equal(canonicalTimeZone('+05:00'), null, 'a bare offset ignores daylight saving');
+        assert.equal(canonicalTimeZone('Mars/Base'), null);
+        assert.equal(canonicalTimeZone(''), null);
+        assert.equal(canonicalTimeZone(undefined), null);
+        const names = timeZoneNames();
+        assert.ok(names.includes('UTC') && names.includes('America/New_York'));
+        assert.deepEqual(names, [...names].sort());
     });
 });
 

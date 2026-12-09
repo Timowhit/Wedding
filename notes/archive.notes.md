@@ -32,6 +32,39 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/wedding-menu-focus.test.js` (fails on the old rule); Chromium at 390 px, a planner with two weddings, Tab into the open switcher: computed outline `3px solid` in the focus colour, none before.
 - **Not verified:** Safari, Firefox, custom colour palettes on screen (the focus token is shared).
 
+#### CLD-065: Days outside the month are readable in the dark calendar
+
+- **Source:** QA-011 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** the day numbers of the previous and next month on `/calendar` meet AA text contrast (4.5:1) in light and dark mode.
+- **Implementation:** `.month-grid__day--outside` in `public/css/main.css` drops `opacity: 0.6`; those days are still told apart by having no card and the muted colour (`--text-muted` on `--bg` is AA in every theme, `tests/unit/themes.test.js`).
+- **Verification evidence:** `tests/unit/calendar-contrast.test.js` (no opacity or filter on the rule); axe-core `color-contrast` on `/calendar` at 1280 px in dark mode, Chromium: one violation at 4.01:1 before, none after.
+- **Not verified:** custom colour palettes on screen (their tokens are AA-checked by `customTokens()`).
+
+#### CLD-066: The task progress ring no longer covers page titles on phones
+
+- **Source:** QA-012 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on narrow screens a page title never runs under the task progress badge at the top right.
+- **Implementation:** under 52rem, when the badge is on the page (`.page-top:has(.task-badge-dock)`), the page title (`.page-header h1`) gets 3rem of padding on both sides in `public/css/main.css`, so a centred title stays centred and a long one wraps instead. The badge, its position and the subtitle are unchanged.
+- **Verification evidence:** `tests/unit/task-badge-space.test.js`; Chromium at 390 px (iPhone 13 emulation), 14 signed-in pages: the dashboard title overlapped the badge before ("Our wedding dashboard" ran to 344 px under the badge at 330 px), none overlap after; "Our wedding dashboard" now takes two lines on a phone.
+- **Not verified:** Safari (`:has()` needs Safari 15.4 or later; older browsers keep the previous look).
+
+#### CLD-096: The calendar's month bar fits a phone screen
+
+- **Source:** QA-022 (found by Claude, 2026-12-09); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** `/calendar` never scrolls sideways on a phone, in any language.
+- **Found while fixing:** besides Spanish and French at 390 px, every language overflowed at 360 and 320 px (English by 3 px, Portuguese by 23 px, Spanish by 31 px, French by 34 px).
+- **Implementation:** under 30rem `.calendar-nav` wraps in `public/css/main.css`: the month takes its own line (`order: -1`, visual only; reading order is unchanged) and Previous and Next sit under it at either side. Wider screens are unchanged.
+- **Verification evidence:** `tests/unit/calendar-nav-phone.test.js`; Chromium with touch at 390, 360 and 320 px in all four languages: 9 of 12 combinations scrolled sideways before, none after.
+
+#### CLD-097: The footer's legal links are big enough to tap
+
+- **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** every link and control on a phone is at least the 44 px `--target` tall, or sits inside a label that is.
+- **Found while fixing:** the checkboxes QA-018 listed (Settings notifications and reminders, Website) are drawn 13 to 18 px but sit in `.choice` labels 44 px tall, and tapping the label ticks them, so they already meet the target. Only the footer's "Terms of service" and "Privacy policy" links (22 px) did not.
+- **Implementation:** `.footer-links a` joins the touch-target list (`min-height: var(--target)`, centred with `inline-flex`) under `(pointer: coarse), (max-width: 52rem)` in `public/css/main.css`. Desktop with a mouse is unchanged.
+- **Verification evidence:** `tests/unit/touch-targets.test.js`; Chromium with iPhone 13 emulation on six signed-in pages with every folding section open: no checkbox, radio or footer link with a target under 44 px after (two footer links at 22 px before).
+- **Not verified:** Safari.
+
 #### REQ-007: Grouped navigation, styled wedding menu, task badge, question pill
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed (later reshaped by REQ-068, REQ-069, REQ-071, REQ-073). **Completed:** 2026-11-27 (PR #17; pill and one-line header PR #19).
@@ -91,7 +124,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** the owner in the project chat, 2026-12-09, then two decision cards the same day ("Yes, as read"; "Website only"). **Owner:** Claude. **Final status:** Completed for colours; the rest of REQ-092 (other duplicate settings) stays open in actions.md. **Completed:** 2026-12-09 (PR #107, pending merge).
 - **Objective:** remove the duplicate colour palette choice in Settings, keeping light and dark mode and company colours; company colours set a planner's own palette and do not change the whole wedding; a wedding's own colours style only its public website.
 - **Before:** planners had two colour choices on Settings: their own palette (Appearance) and a brand palette (Your business) that recoloured their clients' pages inside the planner's weddings and the wedding website. The Wedding colours page could also switch a wedding's colours on for everyone in the app.
-- **Implementation:** the brand palette field leaves `src/views/settings/business.ejs` (`validateBusiness` and `updateBusiness` save the business name only); `src/views/settings/appearance.ejs` labels a planner's palette "Company colours" with a hint that clients keep their own (couples see the same choice as before) and loses the "this wedding uses its own colours" note. `resolveTheme({ user })` in `src/themes.js` uses only the person's own choice; new `siteTheme(wedding)` gives the public website the wedding's colours or the default (`controllers/websites.js`). The Wedding colours card now reads "Use these colours on the wedding website" (same routes and column) in all four languages. `owner_brand_palette` is no longer selected in `models/weddings.js` or `models/websites.js`; `brandPalette` leaves the session user; the Appearance JSON reply drops `applied`; `public/js/app.js` always previews live. Migration 054 copies a planner's brand palette into their own palette so what they saw in their weddings does not change (custom colours stay saved). `users.brand_palette` is left unread for one release (CLD-083 drops it). Two landing-page lines promising clients the planner's brand colours were reworded in all four languages.
+- **Implementation:** the brand palette field leaves `src/views/settings/business.ejs` (`validateBusiness` and `updateBusiness` save the business name only); `src/views/settings/appearance.ejs` labels a planner's palette "Company colours" with a hint that clients keep their own (couples see the same choice as before) and loses the "this wedding uses its own colours" note. `resolveTheme({ user })` in `src/themes.js` uses only the person's own choice; new `siteTheme(wedding)` gives the public website the wedding's colours or the default (`controllers/websites.js`). The Wedding colours card now reads "Use these colours on the wedding website" (same routes and column) in all four languages. `owner_brand_palette` is no longer selected in `models/weddings.js` or `models/websites.js`; `brandPalette` leaves the session user; the Appearance JSON reply drops `applied`; `public/js/app.js` always previews live. Migration 054 copies a planner's brand palette into their own palette so what they saw in their weddings does not change (custom colours stay saved). `users.brand_palette` is left unread for one release (CLD-099 drops it). Two landing-page lines promising clients the planner's brand colours were reworded in all four languages.
 - **Verification evidence:** `tests/integration/themes.test.js` (company colours apply to the planner only, clients keep their own, a posted `brand_palette` is ignored, couples see no "Company colours", wedding colours leave the app alone, migration 054 copies and is idempotent), `tests/integration/colors.test.js` (the switch saves the website colours and leaves every member's app unchanged), `tests/integration/website.test.js` (the site wears the wedding's colours), `tests/unit/custom-theme.test.js` and `tests/unit/themes.test.js` (`resolveTheme`, `siteTheme`). `npm run check` and the browser checks: see the pull request.
 - **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
 
@@ -793,6 +826,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Full check and browser check:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 1,011 tests, all pass. In Chromium: the strip at desktop width, iPhone 13 width, dark theme and 200% zoom with no overflow, without JavaScript, no console errors.
 - **Also in this change:** main's check failed after PR #98 and PR #99 both shipped a migration numbered 052. Shipped files are never renamed, the two touch different tables and apply in file-name order, so `tests/unit/migrations.test.js` now lists 052 as a number two shipped migrations share (`SHIPPED_SHARED_NUMBERS`), and still refuses any new repeat.
 
+#### CLD-082: Each wedding has its own time zone
+
+- **Source:** `actions.md` (found during CLD-047); the owner decided on a decision card on 2026-12-09 that each wedding gets its own time zone instead of one app-wide zone. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (branch `claude/project-thread-81eezp`, pull request pending merge).
+- **Objective:** a destination wedding's appointments export at the right moment and its day rules ("today", overdue, RSVP closing) follow where it happens, without moving any existing wedding.
+- **Implementation:** migration `058_wedding_time_zone.sql`: `weddings.time_zone` (NULL = `APP_TIME_ZONE`, so every existing wedding keeps its zone; length check). `src/utils/today.js`: `appTimeZone`, `weddingTimeZone`, `weddingToday`, `canonicalTimeZone` (named zones from Node's list only, no bare offsets), `timeZoneNames`. Settings > Wedding details: a "Time zone" select for the owner (first option "Same as the app (…)"), shown read-only to other members; `validateWedding`/`updateWedding`. Wedding pages use `weddingToday(req.wedding)` for every day rule (payments, budget, vendors, invoices and the invoice email, checklist, schedule, appointments, hotels, decisions, proposals, gifts, dashboard and vendor-home countdowns, wrap-up, automations, message templates); `daysUntil` takes a `YYYY-MM-DD` today. Public RSVP links close and show the answered day in the wedding's zone. Appointment `.ics` files and the personal feed use each wedding's zone (`buildCalendarFeed` takes a zone per event); own calendar events stay in the app zone. Activity log and day-of changes give times in the wedding's zone, now worked out in Node. `<body data-time-zone>` is the wedding's zone on its pages. Views across weddings keep the app zone (follow-ups in CLD-098). Four new strings in all four languages. New [dates-and-time-zones.md](../docs/architecture/dates-and-time-zones.md); financial-calculations, integrations, offline docs, the feature impact matrix and the README updated.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 1,115 tests, all pass. New `tests/integration/wedding-time-zone.test.js` (10 tests): a wedding without a zone keeps the app zone; the owner saves a zone (stored as `Europe/Lisbon` from `europe/lisbon`); `Mars/Base` and `+05:00` refused with the value kept and `aria-invalid`; a viewer sees it and cannot change it; Lisbon spring and autumn daylight saving changes; an Auckland party from 23:30 to 00:30 and a 9 AM New Year's Day breakfast that is still the old year in UTC; the feed with a Lisbon wedding, an Auckland wedding and an own event in the app zone; the activity log on the far side of midnight in Kiritimati; RSVP answers closed in Kiritimati on the app's closing day (this test fails on the old code). Unit tests: `weddingTimeZone` fallbacks, today either side of midnight and on a DST night, zone validation, `daysUntil` with a day string, a feed event in its own zone on New York's repeated hour. In Chromium at iPhone 13 width, with and without JavaScript: the zone saves, `data-time-zone` follows it, no overflow, no console errors.
+- **Not verified:** 200% zoom, dark theme and a real phone. **Owner action:** run `npm run migrate` on Render after merging (decision C, 2026-12-08).
+
 #### CLD-062: The file upload field stays inside its card on phones
 
 - **Source:** `actions.md`, from the UX/UI audit of 2026-12-08 (QA-008); fixed with CLD-080 after the owner asked, on 2026-12-09, for more problems like the overflowing date fields to be found while fixing them. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09 (branch `claude/project-thread-omhpom`, pull request pending merge).
@@ -840,6 +881,26 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-064).
 - **Verification evidence:** see the CLD-064 record above.
+
+#### QA-011: Days outside the month are too faint in dark mode
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-065).
+- **Verification evidence:** see the CLD-065 record above.
+
+#### QA-012: The task progress ring overlaps page titles on phones
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-066).
+- **Verification evidence:** see the CLD-066 record above.
+
+#### QA-022: The calendar's month bar is a few pixels too wide in Spanish and French
+
+- **Source:** Claude, 2026-12-09. **Classification:** Defect (minor). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-096).
+- **Verification evidence:** see the CLD-096 record above.
+
+#### QA-018: Small touch targets
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (accessibility). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-097).
+- **Verification evidence:** see the CLD-097 record above.
 
 #### QA-002: Budget terminology should be consistent
 

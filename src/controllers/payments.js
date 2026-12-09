@@ -21,7 +21,7 @@ import {
 import { findVendor, rateVendor, updateContract } from '../models/vendors.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
-import { todayIso } from '../utils/today.js';
+import { weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateContract, validatePayment } from '../validators/payments.js';
 import { validateRating } from '../validators/wrapup.js';
@@ -60,7 +60,7 @@ const renderVendorPage = async (
     vendor,
     { status = 200, paymentForm, ratingForm, uploadForm, availabilityForm, proposalForm, inviteForm } = {}
 ) => {
-    const today = todayIso();
+    const today = weddingToday(req.wedding);
     const [payments, money, vendorFiles, proposals] = await Promise.all([
         findPayments(vendor.id, req.wedding.id),
         findVendorMoney(req.wedding.id, today),
@@ -189,11 +189,11 @@ const processEditPayment = async (req, res, next) => {
     res.redirect(`/vendors/${payment.vendor_id}`);
 };
 
-/** "Mark paid" records today's date (in APP_TIME_ZONE); "Mark unpaid" clears it. */
+/** "Mark paid" records today's date (where the wedding is: its time zone); "Mark unpaid" clears it. */
 const processPaid = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const paid = req.body.paid === '1';
-    const payment = await setPaymentPaid(req.params.id, req.wedding.id, paid ? todayIso() : null);
+    const payment = await setPaymentPaid(req.params.id, req.wedding.id, paid ? weddingToday(req.wedding) : null);
     if (!payment) return next();
     setFlash(req, 'success', paid ? 'payments.markedPaid' : 'payments.markedUnpaid');
     res.redirect(`/vendors/${payment.vendor_id}`);

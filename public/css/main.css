@@ -3177,6 +3177,22 @@ input[type='color'] {
     text-align: center;
 }
 
+/* Phones: the month and both buttons on one line ran past the screen's edge (QA-022). The month
+   takes its own line, with Previous and Next under it at either side. */
+@media (max-width: 30rem) {
+    .calendar-nav {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .calendar-nav__month {
+        flex-basis: 100%;
+        order: -1;
+        min-width: 0;
+    }
+}
+
 .search-form {
     display: flex;
     gap: var(--space-2);
@@ -3231,10 +3247,11 @@ input[type='color'] {
     background: var(--primary-soft);
 }
 
+/* Told apart by the missing card and the muted colour alone: an opacity on top took the number
+   below AA contrast in dark mode (QA-011). --text-muted on --bg is AA in every theme. */
 .month-grid__day--outside {
     background: transparent;
     color: var(--text-muted);
-    opacity: 0.6;
 }
 
 .month-grid__day--today {
@@ -3366,6 +3383,14 @@ input[type='color'] {
     top: calc(100% + var(--space-2));
     right: var(--space-4);
     z-index: 15;
+}
+
+/* On narrow screens a long page title reached under the badge (QA-012): keep both sides of the
+   title clear of it, so a centred title stays centred. */
+@media (max-width: 52rem) {
+    .page-top:has(.task-badge-dock) ~ main .page-header h1 {
+        padding-inline: 3rem;
+    }
 }
 
 .task-badge {
@@ -4548,7 +4573,8 @@ input[type='file'] {
     .category-total__name,
     .step a,
     .due__vendor,
-    .link-button {
+    .link-button,
+    .footer-links a {
         min-height: var(--target);
     }
 
@@ -4563,7 +4589,8 @@ input[type='file'] {
     .due__vendor,
     .link-button,
     .disclosure summary,
-    .track__preview summary {
+    .track__preview summary,
+    .footer-links a {
         display: inline-flex;
         align-items: center;
     }

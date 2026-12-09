@@ -15,6 +15,7 @@ import { sendInBackground } from '../services/email.js';
 import { notifyDecisionAnswered } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
+import { weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateAnswer, validateDecision } from '../validators/decisions.js';
 
@@ -41,7 +42,7 @@ const renderDecisions = async (req, res, { status = 200, decisionForm, answerFor
         title: req.t('decisions.title'),
         decisions,
         taskTemplates: res.locals.canAskDecisions ? await templateOptions(req) : [],
-        today: toIsoDate(new Date()),
+        today: weddingToday(req.wedding),
         decisionForm: decisionForm ?? { values: EMPTY_DECISION, errors: [] },
         // The answer form with errors belongs to one decision; the others render clean.
         answerForm: answerForm ?? { id: null, values: { status: '', comment: '' }, errors: [] }

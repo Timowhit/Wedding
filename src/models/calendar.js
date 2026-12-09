@@ -3,7 +3,7 @@ import db from './db.js';
 
 // Every query below starts from the person's memberships, so another wedding never appears. A
 // wedding where they are only a vendor is left out: vendors see no tasks, money or guests.
-const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date, wm.role, w.planner_managed
+const MY_WEDDINGS = `SELECT w.id, w.name, w.wedding_date, wm.role, w.planner_managed, w.time_zone
                      FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
                      WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND ($4::uuid IS NULL OR w.id = $4)`;
 // A planner whose plan ended changes nothing on the planner side of a planner wedding
@@ -22,7 +22,8 @@ const ACTIVE = `AND (w.archived_at IS NULL OR w.id = $4)`;
  * @param {string} to - YYYY-MM-DD.
  * @param {{weddingId?: string|null, editRoles?: string[]}} [options] - weddingId: only this wedding
  *   (ignored unless the person belongs to it); editRoles: roles that may change a wedding's appointments.
- * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment'|'hotel'|'event', id: string, day: string, title: string, wedding_id: string|null, wedding_name: string|null, amount: string|null, time: string|null, end_time: string|null, location: string|null, editable: boolean}>>}
+ * @returns {Promise<Array<{kind: 'wedding'|'task'|'payment'|'decision'|'appointment'|'hotel'|'event', id: string, day: string, title: string, wedding_id: string|null, wedding_name: string|null, amount: string|null, time: string|null, end_time: string|null, location: string|null, editable: boolean, time_zone: string|null}>>}
+ *   time_zone: the wedding's own zone (null: the app's zone, and always null for personal events).
  */
 const findCalendarEntries = async (
     userId,
@@ -34,36 +35,40 @@ const findCalendarEntries = async (
         `WITH mine AS (${MY_WEDDINGS} ${ACTIVE})
          SELECT 'wedding' AS kind, m.id, to_char(m.wedding_date, 'YYYY-MM-DD') AS day, m.name AS title,
                 m.id AS wedding_id, m.name AS wedding_name, NULL::numeric AS amount, 0 AS ord,
-                NULL::text AS time, NULL::text AS end_time, NULL::text AS location, false AS editable
+                NULL::text AS time, NULL::text AS end_time, NULL::text AS location, false AS editable,
+                m.time_zone
          FROM mine m WHERE m.wedding_date BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'task', t.id, to_char(t.due_date, 'YYYY-MM-DD'), t.text, m.id, m.name, NULL, 1, NULL, NULL, NULL, false
+         SELECT 'task', t.id, to_char(t.due_date, 'YYYY-MM-DD'), t.text, m.id, m.name, NULL, 1, NULL, NULL, NULL, false,
+                m.time_zone
          FROM checklist_tasks t JOIN mine m ON m.id = t.wedding_id
          WHERE NOT t.done AND t.due_date BETWEEN $2 AND $3
          UNION ALL
          SELECT 'payment', p.id, to_char(p.due_date, 'YYYY-MM-DD'), v.name || ': ' || p.label, m.id, m.name, p.amount, 2,
-                NULL, NULL, NULL, false
+                NULL, NULL, NULL, false, m.time_zone
          FROM vendor_payments p
          JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
          JOIN mine m ON m.id = p.wedding_id
          WHERE p.paid_on IS NULL AND v.status = $5 AND p.due_date BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'decision', d.id, to_char(d.due_date, 'YYYY-MM-DD'), d.title, m.id, m.name, NULL, 3, NULL, NULL, NULL, false
+         SELECT 'decision', d.id, to_char(d.due_date, 'YYYY-MM-DD'), d.title, m.id, m.name, NULL, 3, NULL, NULL, NULL, false,
+                m.time_zone
          FROM decisions d JOIN mine m ON m.id = d.wedding_id
          WHERE d.status = 'open' AND d.due_date BETWEEN $2 AND $3
          UNION ALL
          SELECT 'appointment', a.id, to_char(a.starts_on, 'YYYY-MM-DD'), a.title, m.id, m.name, NULL, 4,
                 to_char(a.starts_at, 'HH24:MI'), to_char(a.ends_at, 'HH24:MI'), a.location,
-                m.role = ANY($6::text[]) AND ${plannerSideFilter('m', 'm', '$7::boolean')}
+                m.role = ANY($6::text[]) AND ${plannerSideFilter('m', 'm', '$7::boolean')}, m.time_zone
          FROM appointments a JOIN mine m ON m.id = a.wedding_id
          WHERE a.starts_on BETWEEN $2 AND $3
          UNION ALL
          SELECT 'event', e.id, to_char(e.starts_on, 'YYYY-MM-DD'), e.title, NULL, NULL, NULL, 4,
-                to_char(e.starts_at, 'HH24:MI'), to_char(e.ends_at, 'HH24:MI'), e.location, true
+                to_char(e.starts_at, 'HH24:MI'), to_char(e.ends_at, 'HH24:MI'), e.location, true, NULL
          FROM calendar_events e
          WHERE e.user_id = $1 AND $4::uuid IS NULL AND e.starts_on BETWEEN $2 AND $3
          UNION ALL
-         SELECT 'hotel', h.id, to_char(h.book_by, 'YYYY-MM-DD'), h.name, m.id, m.name, NULL, 5, NULL, NULL, NULL, false
+         SELECT 'hotel', h.id, to_char(h.book_by, 'YYYY-MM-DD'), h.name, m.id, m.name, NULL, 5, NULL, NULL, NULL, false,
+                m.time_zone
          FROM hotel_blocks h JOIN mine m ON m.id = h.wedding_id
          WHERE h.book_by BETWEEN $2 AND $3
          ORDER BY day, ord, time NULLS LAST, wedding_name NULLS FIRST, title;`,

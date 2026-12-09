@@ -16,7 +16,7 @@ import { appUrl } from '../utils/app-url.js';
 import { buildCalendarFeed } from '../utils/ics.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
-import { isValidTimeZone, todayIso } from '../utils/today.js';
+import { appTimeZone, todayIso, weddingTimeZone } from '../utils/today.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
 import { CALENDAR_TOKEN_BYTES, isCalendarToken, validateCalendarEvent } from '../validators/calendar.js';
 import { EDIT_ROLES, renderCalendar } from './calendar.js';
@@ -206,7 +206,9 @@ const toFeedEvent = (entry, lang, baseUrl) => {
         starts_at: entry.time,
         ends_at: entry.end_time,
         location: entry.location,
-        url: `${baseUrl}${monthOf(entry.day)}`
+        url: `${baseUrl}${monthOf(entry.day)}`,
+        // A wedding's appointments are at its own wall-clock times (CLD-082); personal events use the app's zone.
+        timeZone: entry.wedding_id ? weddingTimeZone(entry) : appTimeZone()
     };
 };
 
@@ -223,7 +225,6 @@ const showCalendarFeed = async (req, res, next) => {
         shiftDay(today, -FEED_DAYS_BEFORE),
         shiftDay(today, FEED_DAYS_AFTER)
     );
-    const zone = process.env.APP_TIME_ZONE;
     const baseUrl = appUrl(req);
     res.set({
         'Content-Type': 'text/calendar; charset=utf-8',
@@ -233,7 +234,7 @@ const showCalendarFeed = async (req, res, next) => {
     res.send(
         buildCalendarFeed(
             entries.map((entry) => toFeedEvent(entry, owner.language, baseUrl)),
-            { name: translate(owner.language, 'calendar.feedName'), timeZone: isValidTimeZone(zone) ? zone : 'UTC' }
+            { name: translate(owner.language, 'calendar.feedName'), timeZone: appTimeZone() }
         )
     );
 };

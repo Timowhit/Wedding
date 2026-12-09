@@ -10,7 +10,7 @@ import {
 } from '../models/notifications.js';
 import { formatCurrency, formatDate } from '../utils/format.js';
 import { invoiceNumberLabel, summarizeInvoice } from '../utils/invoices.js';
-import { dayIso, todayIso } from '../utils/today.js';
+import { dayIso, weddingToday } from '../utils/today.js';
 import { isEmailConfigured, renderEmail, sendLoggedEmail } from './email.js';
 
 /**
@@ -142,13 +142,13 @@ const notifyDecisionAnswered = async (wedding, decision, answer, answerer) => {
  * Emails an invoice to every client of its wedding (CLD-034): the number, total, what is still
  * owed and the next installment, with a link to the invoice in the app. Replies go to the
  * issuing planner.
- * @param {{id: string, name: string}} wedding
+ * @param {{id: string, name: string, time_zone?: string|null}} wedding - time_zone: what "overdue" is counted in.
  * @param {object} invoice - From findInvoice (with lines, installments and payments).
  * @returns {Promise<{recipients: number, sent: number}>} recipients 0 means the wedding has no client yet.
  */
 const sendInvoice = async (wedding, invoice) => {
     const clients = await findInvoiceRecipients(wedding.id);
-    const summary = summarizeInvoice(invoice, todayIso());
+    const summary = summarizeInvoice(invoice, weddingToday(wedding));
     const number = invoiceNumberLabel(invoice.number);
     const issuer = invoice.issuer_name || invoice.issuer_email;
     let sent = 0;

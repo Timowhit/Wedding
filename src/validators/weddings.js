@@ -1,4 +1,5 @@
 import { assignableRoles } from '../models/weddings.js';
+import { canonicalTimeZone } from '../utils/today.js';
 import { EMAIL_MAX, checkText, collectErrors, isEmail, isUuid, isValidDate, readChoice, readText } from './common.js';
 
 const WEDDING_NAME_MAX = 200;
@@ -16,18 +17,25 @@ const checkOptionalDate = (fail, field, value) => {
 };
 
 /**
- * Wedding name and date (settings page and the "new wedding" form).
+ * Wedding name, date and time zone (settings page and the "new wedding" forms). An empty time
+ * zone means the app's zone (APP_TIME_ZONE); a known one is stored in the runtime's spelling.
  * @param {object} [body] - req.body
- * @returns {{values: {name: string, wedding_date: string}, data: {name: string, weddingDate: string|null}, errors: Array}}
+ * @returns {{values: {name: string, wedding_date: string, time_zone: string}, data: {name: string, weddingDate: string|null, timeZone: string|null}, errors: Array}}
  */
 const validateWedding = (body = {}) => {
-    const values = { name: readText(body.name), wedding_date: readText(body.wedding_date) };
+    const values = {
+        name: readText(body.name),
+        wedding_date: readText(body.wedding_date),
+        time_zone: readText(body.time_zone)
+    };
     const { errors, fail } = collectErrors();
 
     checkText(fail, 'name', values.name, { required: true, max: WEDDING_NAME_MAX });
     const weddingDate = checkOptionalDate(fail, 'wedding_date', values.wedding_date);
+    const timeZone = values.time_zone === '' ? null : canonicalTimeZone(values.time_zone);
+    if (values.time_zone !== '' && !timeZone) fail('time_zone', 'validation.timeZone');
 
-    return { values, data: { name: values.name, weddingDate }, errors };
+    return { values, data: { name: values.name, weddingDate, timeZone }, errors };
 };
 
 /** A name as compared for deletion: spaces collapsed and case ignored, so a typed name need not be exact. */
