@@ -41,7 +41,7 @@ try {
                 JSON.stringify({
                     hookSpecificOutput: {
                         hookEventName: 'PostToolUse',
-                        additionalContext: context.join('\\n')
+                        additionalContext: context.join('\n')
                     }
                 })
             );
