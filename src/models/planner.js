@@ -131,6 +131,22 @@ const findWeddingsPerMonth = async (userId, fromMonth, months) => {
 };
 
 /**
+ * A planner's current weddings (non-vendor, not archived) with their dates, soonest first and
+ * undated last, for the business view's month drill-down.
+ * @param {string} userId
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: string|null}>>}
+ */
+const findCurrentWeddingDates = async (userId) => {
+    const result = await db.query(
+        `SELECT w.id, w.name, to_char(w.wedding_date, 'YYYY-MM-DD') AS wedding_date
+         FROM weddings w WHERE w.id IN (${CURRENT_WEDDINGS})
+         ORDER BY w.wedding_date ASC NULLS LAST, LOWER(w.name) ASC, w.id ASC;`,
+        [userId]
+    );
+    return result.rows;
+};
+
+/**
  * What can put each of a planner's current weddings at risk, counted per wedding: overdue tasks,
  * decisions still waiting after their due date, and the budget limit with what is committed
  * against it (findCommittedByWedding). Overdue vendor payments and client installments come from
@@ -177,4 +193,11 @@ const createClientWedding = async (plannerId, { name, weddingDate }, client) => 
     return client ? create(client) : withTransaction(create);
 };
 
-export { findPlannerOverview, findPlannerWorkload, findWeddingsPerMonth, findWeddingRiskCounts, createClientWedding };
+export {
+    findPlannerOverview,
+    findPlannerWorkload,
+    findWeddingsPerMonth,
+    findCurrentWeddingDates,
+    findWeddingRiskCounts,
+    createClientWedding
+};

@@ -9,6 +9,12 @@
             <input type="text" id="business_name" name="business_name" maxlength="120" autocomplete="organization"
                    value="<%= businessForm.values.business_name %>" <%- fieldState(businessForm.errors, 'business_name', 'business-errors') %>>
         </div>
+        <div class="field">
+            <label for="monthly_hours"><%= t('field.monthly_hours') %> <span class="optional"><%= t('form.optional') %></span></label>
+            <input type="number" id="monthly_hours" name="monthly_hours" min="1" max="<%= monthlyHoursMax %>" step="1" inputmode="numeric"
+                   value="<%= businessForm.values.monthly_hours %>" <%- fieldState(businessForm.errors, 'monthly_hours', 'business-errors', 'monthly_hours-hint') %>>
+            <p class="hint" id="monthly_hours-hint"><%= t('settings.monthlyHoursHint', { hours: defaultMonthlyHours }) %></p>
+        </div>
         <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %></p><% } %>
         <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
     </form>

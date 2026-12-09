@@ -1,0 +1,53 @@
+<%# One owner's cost codes on the time page. Expects: codes, owner ('me' | 'company'), base (form action prefix),
+    editable, codeForm (a failed form or null), codeNameMax. %>
+<% const errorsId = `code-errors-${owner}`; const failedHere = codeForm && codeForm.owner === owner; %>
+<% if (failedHere) { %><%- include('form-errors', { errors: codeForm.errors, id: errorsId }) %><% } %>
+<% if (codes.length === 0) { %>
+    <p class="hint"><%= t(owner === 'company' ? 'time.noCompanyCodes' : 'time.noCodes') %></p>
+<% } else if (!editable) { %>
+    <ul class="cost-codes">
+        <% codes.forEach((code) => { %>
+            <li class="cost-codes__row"><span class="cost-codes__name"><%= code.name %></span> <span class="cost-codes__rate"><%= t('time.perHour', { rate: formatCurrency(code.rate) }) %></span></li>
+        <% }); %>
+    </ul>
+<% } else { %>
+    <ul class="cost-codes">
+        <% codes.forEach((code) => { const failed = failedHere && codeForm.id === code.id; const values = failed ? codeForm.values : { name: code.name, rate: code.rate.toFixed(2) }; %>
+            <li class="cost-codes__row">
+                <form method="post" action="<%= base %>/<%= code.id %>/edit" class="inline-form cost-codes__form">
+                    <%- include('csrf-field') %>
+                    <%- include('return-to') %>
+                    <label for="code-name-<%= code.id %>" class="visually-hidden"><%= t('time.codeNameFor', { name: code.name }) %></label>
+                    <input type="text" id="code-name-<%= code.id %>" class="cost-codes__name-input" name="name" required maxlength="<%= codeNameMax %>" value="<%= values.name %>"
+                           <%- failed ? fieldState(codeForm.errors, 'name', errorsId) : '' %>>
+                    <label for="code-rate-<%= code.id %>" class="visually-hidden"><%= t('time.codeRateFor', { name: code.name }) %></label>
+                    <input type="text" inputmode="decimal" id="code-rate-<%= code.id %>" name="rate" required maxlength="12" class="cost-codes__rate-input" value="<%= values.rate %>"
+                           <%- failed ? fieldState(codeForm.errors, 'rate', errorsId) : '' %>>
+                    <button type="submit" class="btn btn-secondary btn-small" aria-label="<%= t('time.saveCodeNamed', { name: code.name }) %>"><%= t('time.saveRate') %></button>
+                </form>
+                <form method="post" action="<%= base %>/<%= code.id %>/delete" class="inline-form" data-confirm="<%= t('time.confirmDeleteCode', { name: code.name }) %>">
+                    <%- include('csrf-field') %>
+                    <%- include('return-to') %>
+                    <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: code.name }) %>"><%= t('action.delete') %></button>
+                </form>
+            </li>
+        <% }); %>
+    </ul>
+<% } %>
+<% if (editable) { const failedNew = failedHere && codeForm.id === null; const values = failedNew ? codeForm.values : { name: '', rate: '' }; %>
+    <form method="post" action="<%= base %>" class="form-grid">
+        <%- include('csrf-field') %>
+        <%- include('return-to') %>
+        <div class="field">
+            <label for="new-code-name-<%= owner %>"><%= t('time.codeName') %></label>
+            <input type="text" id="new-code-name-<%= owner %>" name="name" required maxlength="<%= codeNameMax %>" value="<%= values.name %>"
+                   placeholder="<%= t('time.codeNamePlaceholder') %>" <%- failedNew ? fieldState(codeForm.errors, 'name', errorsId) : '' %>>
+        </div>
+        <div class="field">
+            <label for="new-code-rate-<%= owner %>"><%= t('field.rate') %></label>
+            <input type="text" inputmode="decimal" id="new-code-rate-<%= owner %>" name="rate" required maxlength="12" value="<%= values.rate %>"
+                   placeholder="<%= t('time.ratePlaceholder') %>" <%- failedNew ? fieldState(codeForm.errors, 'rate', errorsId) : '' %>>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-secondary"><%= t(owner === 'company' ? 'time.addCompanyCode' : 'time.addCode') %></button></div>
+    </form>
+<% } %>
