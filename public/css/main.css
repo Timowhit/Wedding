@@ -170,6 +170,14 @@ button {
     border: 0;
 }
 
+/* Controls that need a physical keyboard (menu shortcuts). Hidden on touch screens with no mouse or
+   trackpad, where they cannot be used; form fields inside still post their values. */
+@media (hover: none) and (pointer: coarse) {
+    .keyboard-only {
+        display: none !important;
+    }
+}
+
 .skip-link {
     display: inline-flex;
     align-items: center;
@@ -1010,6 +1018,13 @@ main > * + * {
 .empty-state {
     padding: var(--space-6) var(--space-4);
     color: var(--text-muted);
+    text-align: center;
+}
+
+/* A link to where the empty list gets filled, right under its message. */
+.empty-state__action {
+    margin-top: calc(-1 * var(--space-4));
+    padding: 0 var(--space-4) var(--space-5);
     text-align: center;
 }
 

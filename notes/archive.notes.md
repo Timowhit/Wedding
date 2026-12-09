@@ -95,6 +95,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Objective:** an editor can correct an expense's description, category or amount, with the same validation, permissions and activity log as adding one, without JavaScript.
 - **Implementation:** `GET` and `POST /budget/expenses/:id/edit` (`editor`) in `src/routes/index.js`; `showEditExpense` and `processEditExpense` in `src/controllers/budget.js` reuse `validateExpense` with the wedding's own categories; `findExpense` and `updateExpense` in `src/models/budget.js` are scoped by `wedding_id`. The fields moved into `partials/expense-fields.ejs`, shared by the add form on `/budget` and the new `edit-expense.ejs`; each expense row gets the usual Edit link (`partials/row-actions`). The success notice `budget.expenseSaved` (all four languages) is recorded in the activity log like the other budget changes. After saving, the page returns to `/budget` (a category filter is not kept, as for hotels). No schema change; totals still come only from `models/payments.js`.
 - **Verification evidence:** `tests/integration/budget-expense-edit.test.js` (Edit link for editors only; the form shows the saved values; saving changes the row, the money figures and the activity log; negative, empty and unknown-category input returns 400 with what was typed and changes nothing; viewer, another wedding, unknown and malformed ids and a missing CSRF token change nothing); `tests/integration/role-matrix.test.js` covers the new routes. Chromium with iPhone 13 emulation in English and French: Edit opens the form, saving shows the notice and the new amount.
+
+#### CLD-095: Templates page links to "Save as template"
+
+- **Source:** the owner's screenshot in the project chat, 2026-12-09, through the design review: the Templates page's empty messages name a "Save as template" control that is not a link (QA-024). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** from an empty checklist or timeline template list, one tap reaches "Save as template" on the active wedding, already open.
+- **Implementation:** `src/views/templates.ejs` adds a link under each empty checklist or schedule list ("Open “Save as template” on Ana & Luis’s checklist", `templates.openSaveAs.*` in all four languages), shown only with an active wedding the person can edit; it points to `/checklist#checklist-save-template` or `/schedule#schedule-save-template`, the ids now on the disclosure in `partials/template-tools.ejs`. `openTargetFold` in `public/js/app.js` also opens a folded section that is itself the link's target. Without JavaScript the link scrolls to the closed section. The existing messages are unchanged.
+- **Verification evidence:** `tests/integration/templates.test.js` (both links for an editor, the ids on the checklist and schedule pages, no link for a viewer); Chromium at 390 px in English and Portuguese: the link opens the checklist with "Save as template" unfolded at the top.
 - **Not verified:** Safari, native-speaker review of the new es, fr and pt text.
 
 #### REQ-091: Delete a task from the wedding dashboard
@@ -470,6 +477,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/integration/nav-settings.test.js` (six column names per page row); Chromium at 390 px (iPhone 13 emulation, French) and 1280 px: no sideways scroll on the page or inside any group. `npm run check`: see the pull request.
 - **Not verified:** a real phone, Safari.
 
+#### REQ-096: Hide menu shortcuts on phones
+
+- **Source:** the owner in the project chat, 2026-12-09, through the design review: "On mobile, hide features that can't be used, such as keyboard shortcuts." **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** a phone or tablet without a mouse or trackpad does not show the menu shortcut settings, and saving Settings > Menu there leaves the person's shortcuts as they were.
+- **Decision made by Claude, open to the owner:** "can't be used" is detected with `(hover: none) and (pointer: coarse)` (touch-only screens). A tablet with a trackpad, or a narrow desktop window, still shows them, since a keyboard cannot be detected. Hints that mention the keyboard as one of two ways (Settings arrangement, venue layout) were left as they are.
+- **Implementation:** a `.keyboard-only` class in `public/css/main.css`, on the Shortcut column, its fields, the "Use keyboard shortcuts" box and its hint in `src/views/settings-navigation.ejs`. Hidden fields still post, so nothing is lost. No change to saving, the header or `nav-shortcuts.js`.
+- **Verification evidence:** `tests/integration/nav-settings.test.js` (markup); Chromium with iPhone 13 and iPad emulation (hidden; a renamed page saves and shortcuts stay on) and with a mouse at 390 and 1280 px (shown).
+- **Not verified:** real phones and tablets, Safari.
+
 #### REQ-068: Side header with a hide and show button
 
 - **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed, then superseded in behaviour by REQ-071. **Completed:** 2026-12-04 (PR #52).
@@ -800,6 +816,12 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08, confirmed by the owner's screenshot, 2026-12-09. **Classification:** Improvement (usability). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-094).
 - **Verification evidence:** see the CLD-094 record above.
+
+#### QA-024: The Templates page names a button that is not a link
+
+- **Source:** the owner's screenshot, project chat, 2026-12-09. **Classification:** Improvement (usability), confirmed. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-095).
+- **Actual:** "No checklist templates yet. On a wedding’s checklist, open “Save as template”." with no way to get there from the message.
+- **Verification evidence:** see the CLD-095 record above.
 
 #### QA-010: The wedding switcher shows almost no keyboard focus
 
