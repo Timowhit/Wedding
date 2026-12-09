@@ -1,5 +1,5 @@
 -- ============================================================
---  051: planning companies (Agency plan, CLD-018 release 1)
+--  052: planning companies (Agency plan, CLD-018 release 1)
 --  agencies: a planning company. agency_members: who is in it, as its administrator (the one who
 --  pays for the Agency plan, exactly one) or a planner. A person is in at most one company, so
 --  whose plan covers them and who sees their totals is never ambiguous.

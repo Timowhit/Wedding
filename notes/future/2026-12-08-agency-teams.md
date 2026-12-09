@@ -48,9 +48,9 @@
 
 ## 3. Schema (one numbered migration per release)
 
-Next free numbers today: 049 and 050 are taken by open PRs #87 and #92, so these start at **051** (checked again before each PR).
+Next free numbers today: 049 and 050 are taken by open PRs #87 and #92, so these start at **052** (checked again before each PR).
 
-**Release 1, `051_agencies.sql`:**
+**Release 1, `052_agencies.sql`:**
 
 ```sql
 CREATE TABLE IF NOT EXISTS agencies (
@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS agency_invites (
 
 ## 5. Releases (one pull request each, each with its migration and access tests)
 
-1. **Company and team accounts.** Migration 051; `/agency` page (create, rename, invite by email, list members and pending invites, remove, leave); `/agency/invite/:token` accept page with the D2 notice; `AGENCY_SEATS`; `planAccess` inherits the administrator's Agency plan; `PLAN_FEATURES.team`; billing page says when the company covers you; invite email through `sendLoggedEmail`. Switches the `teamAccounts` row in `PLAN_COMPARISON` from `comingSoon` to `feature: 'team'` and drops "(coming soon)" from that billing line.
+1. **Company and team accounts.** Migration 052; `/agency` page (create, rename, invite by email, list members and pending invites, remove, leave); `/agency/invite/:token` accept page with the D2 notice; `AGENCY_SEATS`; `planAccess` inherits the administrator's Agency plan; `PLAN_FEATURES.team`; billing page says when the company covers you; invite email through `sendLoggedEmail`. Switches the `teamAccounts` row in `PLAN_COMPARISON` from `comingSoon` to `feature: 'team'` and drops "(coming soon)" from that billing line.
 2. **Shared client weddings.** `wedding_members.agency_id`; on a planner wedding's team settings, the owner picks a colleague to add as co-planner (and can remove them); leaving the company removes those memberships. The colleague's dashboard, calendar and search pick the wedding up through the existing membership queries. Switches `sharedWeddings`.
 3. **Team workload and totals (D2).** The administrator's Team page, the planner notices on `/leads`, `/time`, `/business` and `/agency`. Depends on PR #93 (business view) being merged. Switches `workload`, and the last "(coming soon)" goes from the Agency card.
 

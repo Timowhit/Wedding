@@ -36,7 +36,7 @@ const PLAN_FEATURES = Object.freeze({
 const AGENCY_SEATS = 5;
 /** Roles inside a planning company (agency_members.role); compare with AGENCY_ROLE_RANK. */
 const AGENCY_ROLE_RANK = Object.freeze({ planner: 1, admin: 2 });
-/** Longest company name (also a CHECK in migration 051). */
+/** Longest company name (also a CHECK in migration 052). */
 const AGENCY_NAME_MAX = 120;
 /** Random bytes in a company invite token (base64url), like an RSVP link. */
 const AGENCY_INVITE_TOKEN_BYTES = 32;

@@ -434,7 +434,7 @@ guests             (id PK, wedding_id, name, rsvp CHECK, diet, plus_one, group_n
 vendors            (id PK, wedding_id, name, category, phone, email, website, status CHECK, notes,
                     contract_total >= 0 NULL, contract_signed_on, contract_url, contract_includes, contract_cancellation)
 users (reminders)  reminder_emails BOOLEAN DEFAULT TRUE, reminders_sent_on DATE
-agencies (051)     (id PK, name 1..120, created_by FK users SET NULL, created_at)  -- a planning company (Agency plan)
+agencies (052)     (id PK, name 1..120, created_by FK users SET NULL, created_at)  -- a planning company (Agency plan)
 agency_members     (agency_id FK CASCADE, user_id FK CASCADE UNIQUE, role admin|planner, joined_at)  -- one company per
                     person; exactly one admin (partial unique index)
 agency_invites     (id PK, agency_id FK CASCADE, invited_by FK, invited_email, token UNIQUE (32 random bytes),
