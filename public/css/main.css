@@ -170,6 +170,14 @@ button {
     border: 0;
 }
 
+/* Controls that need a physical keyboard (menu shortcuts). Hidden on touch screens with no mouse or
+   trackpad, where they cannot be used; form fields inside still post their values. */
+@media (hover: none) and (pointer: coarse) {
+    .keyboard-only {
+        display: none !important;
+    }
+}
+
 .skip-link {
     display: inline-flex;
     align-items: center;

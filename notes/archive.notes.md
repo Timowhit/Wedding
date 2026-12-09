@@ -446,6 +446,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Menu, settings and account
 
+#### REQ-096: Hide menu shortcuts on phones
+
+- **Source:** the owner in the project chat, 2026-12-09, through the design review: "On mobile, hide features that can't be used, such as keyboard shortcuts." **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** a phone or tablet without a mouse or trackpad does not show the menu shortcut settings, and saving Settings > Menu there leaves the person's shortcuts as they were.
+- **Decision made by Claude, open to the owner:** "can't be used" is detected with `(hover: none) and (pointer: coarse)` (touch-only screens). A tablet with a trackpad, or a narrow desktop window, still shows them, since a keyboard cannot be detected. Hints that mention the keyboard as one of two ways (Settings arrangement, venue layout) were left as they are.
+- **Implementation:** a `.keyboard-only` class in `public/css/main.css`, on the Shortcut column, its fields, the "Use keyboard shortcuts" box and its hint in `src/views/settings-navigation.ejs`. Hidden fields still post, so nothing is lost. No change to saving, the header or `nav-shortcuts.js`.
+- **Verification evidence:** `tests/integration/nav-settings.test.js` (markup); Chromium with iPhone 13 and iPad emulation (hidden; a renamed page saves and shortcuts stay on) and with a mouse at 390 and 1280 px (shown).
+- **Not verified:** real phones and tablets, Safari.
+
 #### REQ-068: Side header with a hide and show button
 
 - **Source:** `notes.txt` gap analysis. **Owner:** Claude. **Final status:** Completed, then superseded in behaviour by REQ-071. **Completed:** 2026-12-04 (PR #52).

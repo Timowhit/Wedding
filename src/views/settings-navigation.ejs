@@ -91,7 +91,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col"><%= t('navSettings.colPage') %></th>
-                                    <% columns.forEach((column) => { %><th scope="col"><%= t(columnName[column]) %></th><% }); %>
+                                    <% columns.forEach((column) => { %><th scope="col"<% if (column === 'key') { %> class="keyboard-only"<% } %>><%= t(columnName[column]) %></th><% }); %>
                                 </tr>
                             </thead>
                             <tbody>
@@ -124,7 +124,7 @@
                                             <label class="visually-hidden" for="<%= id('pin') %>"><%= fieldLabel('pin', name) %></label>
                                             <input type="checkbox" id="<%= id('pin') %>" name="pin_<%= item.id %>" <%= v.pin ? 'checked' : '' %>>
                                         </td>
-                                        <td>
+                                        <td class="keyboard-only">
                                             <label class="visually-hidden" for="<%= id('key') %>"><%= fieldLabel('key', name) %></label>
                                             <input type="text" id="<%= id('key') %>" name="key_<%= item.id %>" value="<%= v.key %>" maxlength="3" autocomplete="off" class="nav-settings__key" placeholder="<%= (defaultKeys[item.id] ?? '').toUpperCase() %>"
                                                    <%- fieldState(errors, `key_${item.id}`, 'nav-errors', 'nav-shortcut-hint') %>>
@@ -137,12 +137,14 @@
                 <% } %>
             </fieldset>
         <% }); %>
-        <div class="nav-settings__remove">
+        <%# Shortcuts need a keyboard: hidden on touch screens without a mouse or trackpad (CSS). The
+            fields stay in the form, so saving from a phone keeps the shortcuts as they were. %>
+        <div class="nav-settings__remove keyboard-only">
             <input type="hidden" name="shortcuts_on_form" value="1">
             <input type="checkbox" id="nav-shortcuts" name="shortcuts" aria-describedby="nav-shortcut-hint" <%= values.shortcuts ? 'checked' : '' %>>
             <label for="nav-shortcuts"><%= t('navSettings.useShortcuts') %></label>
         </div>
-        <p class="field-hint" id="nav-shortcut-hint"><%= t('navSettings.shortcutHint') %></p>
+        <p class="field-hint keyboard-only" id="nav-shortcut-hint"><%= t('navSettings.shortcutHint') %></p>
         <p class="field-hint"><%= t('navSettings.settingsStays') %></p>
         <div class="form-actions">
             <%- include('partials/autosave-status', { buttonClass: 'btn-primary', savedKey: 'navSettings.savedLive', heldKey: 'navSettings.removeHeld' }) %>
