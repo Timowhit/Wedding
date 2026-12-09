@@ -24,15 +24,17 @@ const findVendors = async (weddingId, status = null) => {
 /**
  * Number of vendors per status, over all vendors.
  * @param {string} weddingId
- * @returns {Promise<{total: number, booked: number}>}
+ * @returns {Promise<{total: number, booked: number, declined: number}>}
  */
 const findVendorStats = async (weddingId) => {
     const result = await db.query(
-        `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status = 'Booked') AS booked
+        `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE status = 'Booked') AS booked,
+                COUNT(*) FILTER (WHERE status = 'Declined') AS declined
          FROM vendors WHERE wedding_id = $1;`,
         [weddingId]
     );
-    return { total: Number(result.rows[0].total), booked: Number(result.rows[0].booked) };
+    const row = result.rows[0];
+    return { total: Number(row.total), booked: Number(row.booked), declined: Number(row.declined) };
 };
 
 /**

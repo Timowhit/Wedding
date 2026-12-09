@@ -46,6 +46,7 @@ import {
     BOOKED_VENDOR_TASKS,
     AUTOMATION_TRIGGERS
 } from '../../src/constants.js';
+import { MILESTONE_KEYS, MILESTONE_STATES } from '../../src/utils/milestones.js';
 
 /** A search description's length range: long enough to say something, short enough not to be cut. */
 const DESCRIPTION_LIMITS = { min: 70, max: 160 };
@@ -102,6 +103,8 @@ const dynamicKeys = () => [
     ...QUESTION_TYPES.map((k) => `questionType.${k}`),
     ...FILE_KINDS.flatMap((k) => [`fileKind.${k}`, `fileKindPlural.${k}`]),
     ...MILESTONES.map((m) => `celebrate.milestone${m}`),
+    ...MILESTONE_KEYS.map((k) => `milestones.${k}`),
+    ...MILESTONE_STATES.map((s) => `milestoneState.${s}`),
     ...WRAPUP_TASKS.map((task) => task.key),
     ...['wedding', 'task', 'payment', 'decision', 'appointment', 'hotel', 'event'].map((k) => `calendar.kind.${k}`),
     ...['guest', 'vendor', 'task', 'decision', 'schedule', 'appointment'].map((k) => `search.kind.${k}`),
