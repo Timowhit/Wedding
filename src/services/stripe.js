@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { BILLING_INTERVALS, PLANS } from '../constants.js';
 import { ServiceError, fetchJson } from './http.js';
 
@@ -9,6 +9,17 @@ import { ServiceError, fetchJson } from './http.js';
  */
 
 const API_URL = 'https://api.stripe.com/v1';
+// Every request names the API version it was written and tested against, so a change to the
+// account's default version in the Stripe dashboard cannot change what these calls send or read.
+// Webhook payloads follow the webhook endpoint's own version, set in the dashboard (see
+// docs/architecture/billing-and-entitlements.md). Change this only with the fields read below.
+const STRIPE_API_VERSION = '2026-11-18.endive';
+// Repeated Checkout requests with the same choices inside this window get Stripe's first answer
+// back (one session), so a double submit or two tabs cannot start two checkouts.
+const CHECKOUT_IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000;
+// Stripe answers 409 while a request with the same idempotency key is still running.
+const HTTP_CONFLICT = 409;
+const IDEMPOTENCY_RETRY_MS = 1000;
 // Stripe's hosted pages (Checkout and the customer portal), built so they don't read as i18n keys.
 const STRIPE_PAGE_HOSTS = ['checkout', 'billing'].map((name) => `${name}.stripe.com`);
 // Stripe's own default: a signed event older than five minutes may be a replay.
@@ -66,14 +77,16 @@ const toForm = (values, prefix = '', form = new URLSearchParams()) => {
     return form;
 };
 
-const callStripe = (path, { method = 'GET', body, query } = {}) => {
+const callStripe = (path, { method = 'GET', body, query, idempotencyKey } = {}) => {
     if (!isStripeConfigured()) throw new ServiceError('not-configured', 'Stripe settings are missing');
     const search = query ? `?${toForm(query)}` : '';
     return fetchJson(`${API_URL}${path}${search}`, {
         method,
         headers: {
             Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
-            'Content-Type': 'application/x-www-form-urlencoded'
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Stripe-Version': STRIPE_API_VERSION,
+            ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {})
         },
         body: body ? toForm(body).toString() : undefined
     });
@@ -90,26 +103,55 @@ const stripePageUrl = (url) => {
 };
 
 /**
+ * The idempotency key for one planner's Checkout choice: the same user, price, coupon, customer,
+ * email and return pages inside one time window give the same key. Stripe rejects a reused key
+ * whose request differs, so everything sent is part of it. Hashed, so no email reaches the key.
+ * @param {Object} body - The Checkout request body.
+ * @param {number} [now] - Milliseconds, for tests.
+ * @returns {string}
+ */
+const checkoutIdempotencyKey = (body, now = Date.now()) => {
+    const slot = Math.floor(now / CHECKOUT_IDEMPOTENCY_WINDOW_MS);
+    const digest = createHash('sha256')
+        .update(JSON.stringify([slot, toForm(body).toString()]))
+        .digest('hex');
+    return `checkout-${digest}`;
+};
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
  * Starts a Stripe Checkout session for a subscription.
  * @param {{userId: string, email: string, customerId: string|null, priceId: string, couponId: string|null, successUrl: string, cancelUrl: string}} options
+ * @param {{retryDelayMs?: number}} [timing] - How long to wait before retrying a 409, for tests.
  * @returns {Promise<string>} The Checkout page to send the planner to.
  * @throws {ServiceError} When Stripe is not configured, fails or answers with an unexpected URL.
  */
-const createCheckoutSession = async ({ userId, email, customerId, priceId, couponId, successUrl, cancelUrl }) => {
-    const session = await callStripe('/checkout/sessions', {
-        method: 'POST',
-        body: {
-            mode: 'subscription',
-            line_items: [{ price: priceId, quantity: 1 }],
-            client_reference_id: userId,
-            // A returning planner reuses their customer (and its saved card); a new one is created from the email.
-            ...(customerId ? { customer: customerId } : { customer_email: email }),
-            subscription_data: { metadata: { user_id: userId } },
-            ...(couponId ? { discounts: [{ coupon: couponId }] } : { allow_promotion_codes: 'true' }),
-            success_url: successUrl,
-            cancel_url: cancelUrl
-        }
-    });
+const createCheckoutSession = async (
+    { userId, email, customerId, priceId, couponId, successUrl, cancelUrl },
+    { retryDelayMs = IDEMPOTENCY_RETRY_MS } = {}
+) => {
+    const body = {
+        mode: 'subscription',
+        line_items: [{ price: priceId, quantity: 1 }],
+        client_reference_id: userId,
+        // A returning planner reuses their customer (and its saved card); a new one is created from the email.
+        ...(customerId ? { customer: customerId } : { customer_email: email }),
+        subscription_data: { metadata: { user_id: userId } },
+        ...(couponId ? { discounts: [{ coupon: couponId }] } : { allow_promotion_codes: 'true' }),
+        success_url: successUrl,
+        cancel_url: cancelUrl
+    };
+    const request = { method: 'POST', body, idempotencyKey: checkoutIdempotencyKey(body) };
+    let session;
+    try {
+        session = await callStripe('/checkout/sessions', request);
+    } catch (error) {
+        // A second submit that overlaps the first: once the first finishes, the same key returns its session.
+        if (error.status !== HTTP_CONFLICT) throw error;
+        await wait(retryDelayMs);
+        session = await callStripe('/checkout/sessions', request);
+    }
     const url = stripePageUrl(session.url);
     if (!url) throw new ServiceError('unavailable', 'Stripe Checkout answered without a Stripe URL');
     return url;
@@ -190,6 +232,8 @@ const readSubscription = (subscription) => {
 };
 
 export {
+    STRIPE_API_VERSION,
+    checkoutIdempotencyKey,
     isStripeConfigured,
     priceIdFor,
     couponFor,

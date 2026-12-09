@@ -6,15 +6,15 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 
 ## 2. Components and files
 
-| Concern                           | Where                                                                                                                                                                                                                      |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plans, prices, features, statuses | `src/constants.js`: `PLANS`, `PLAN_PRICES_USD`, `BILLING_INTERVALS`, `PLAN_FEATURES`, `PLAN_COMPARISON`, `TRIAL_DAYS`, `WRITABLE_SUBSCRIPTION_STATUSES`, `ENDED_SUBSCRIPTION_STATUSES`, `FOUNDING_TIERS`, `FOUNDING_SPOTS` |
-| Access decision (pure)            | `src/utils/billing.js`: `planAccess`, `hasFeature`, `foundingDiscountPct`, `planIncludes`, `planComparison`                                                                                                                |
-| Middleware                        | `src/middleware/billing.js`: `exposePlanAccess`, `requirePlannerWrite`, `requireFeature`; `applyPlanAccess` in `src/middleware/wedding.js`                                                                                 |
-| Stripe REST client                | `src/services/stripe.js`: `isStripeConfigured`, `priceIdFor`, `planForPrice`, `couponFor`, `createCheckoutSession`, `retrieveCheckoutSession`, `createPortalSession`, `verifyStripeSignature`, `readSubscription`          |
-| Persistence                       | `src/models/billing.js`: `stripeEventSeen`, `recordStripeEvent`, `saveSubscription`; `src/models/founding.js`                                                                                                              |
-| Pages and webhook                 | `src/controllers/billing.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook`                                                                                                                |
-| Schema                            | `src/db/migrations/037_billing.sql` (subscription columns, `stripe_events`, the trial trigger), `008_planner_release.sql` (founding counter)                                                                               |
+| Concern                           | Where                                                                                                                                                                                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plans, prices, features, statuses | `src/constants.js`: `PLANS`, `PLAN_PRICES_USD`, `BILLING_INTERVALS`, `PLAN_FEATURES`, `PLAN_COMPARISON`, `TRIAL_DAYS`, `WRITABLE_SUBSCRIPTION_STATUSES`, `ENDED_SUBSCRIPTION_STATUSES`, `FOUNDING_TIERS`, `FOUNDING_SPOTS`                                        |
+| Access decision (pure)            | `src/utils/billing.js`: `planAccess`, `hasFeature`, `foundingDiscountPct`, `planIncludes`, `planComparison`                                                                                                                                                       |
+| Middleware                        | `src/middleware/billing.js`: `exposePlanAccess`, `requirePlannerWrite`, `requireFeature`; `applyPlanAccess` in `src/middleware/wedding.js`                                                                                                                        |
+| Stripe REST client                | `src/services/stripe.js`: `STRIPE_API_VERSION`, `checkoutIdempotencyKey`, `isStripeConfigured`, `priceIdFor`, `planForPrice`, `couponFor`, `createCheckoutSession`, `retrieveCheckoutSession`, `createPortalSession`, `verifyStripeSignature`, `readSubscription` |
+| Persistence                       | `src/models/billing.js`: `stripeEventSeen`, `recordStripeEvent`, `saveSubscription`; `src/models/founding.js`                                                                                                                                                     |
+| Pages and webhook                 | `src/controllers/billing.js`; routes `/billing`, `/billing/checkout`, `/billing/portal`, `/billing/webhook`                                                                                                                                                       |
+| Schema                            | `src/db/migrations/037_billing.sql` (subscription columns, `stripe_events`, the trial trigger), `008_planner_release.sql` (founding counter)                                                                                                                      |
 
 ## 3. Current implementation and data flow
 
@@ -46,10 +46,11 @@ The landing page and `/billing` show each plan's cards and a comparison table (`
 ### Stripe
 
 - REST through `fetchJson` (no Stripe SDK); tests fake `fetch`.
-- **Checkout:** `POST /billing/checkout` reads a plan and interval from a fixed list, maps them to an env price id, applies the founding coupon (`couponFor(foundingPct)`), and redirects only to a `checkout.stripe.com` URL. A planner with a live subscription is sent to the portal instead.
+- **Checkout:** `POST /billing/checkout` reads a plan and interval from a fixed list, maps them to an env price id, applies the founding coupon (`couponFor(foundingPct)`), and redirects only to a `checkout.stripe.com` URL. A planner with a live subscription is sent to the portal instead. The request carries an `Idempotency-Key` (`checkoutIdempotencyKey`: a hash of everything sent plus a ten-minute window), so a double submit or a second tab with the same choice gets the same session back rather than a second checkout; a 409 (the first request still running) is retried once after a second.
 - **Return from Checkout:** `/billing?session_id=cs_…` re-reads the session from Stripe by id (format-checked) and saves it only when `client_reference_id` is this planner, it is `complete` and it has a subscription. The query string is never trusted beyond the id.
 - **Portal:** plan changes, card, Stripe invoices and cancelling.
 - **Webhook** `POST /billing/webhook`: CSRF-exempt, gets the raw body (`src/app.js`) for `verifyStripeSignature` (HMAC-SHA256 of `timestamp.body`, five-minute tolerance, constant-time compare). Events already in `stripe_events` are acknowledged and skipped. `customer.subscription.created|updated|deleted` go through `saveSubscription`, which ignores a report older than the last one applied and a report about another subscription while the saved one is live. The event is recorded after it is applied, so a crash makes Stripe retry it.
+- **API version:** every request sends `Stripe-Version: STRIPE_API_VERSION`, so the account's default version in the dashboard cannot change what the app sends or reads. Webhook payloads follow the webhook endpoint's own API version, set in the Stripe dashboard; keep it on a version whose subscription objects `readSubscription` reads (it accepts the current period on the item or on the subscription). Change the constant only together with the fields read here and a test-mode checkout.
 - Subscription state is only written from Stripe (the webhook or a Checkout session read back by id), never from a form.
 - Without the Stripe settings (`isStripeConfigured`: secret key, webhook secret and every price), billing is off and nobody is limited.
 
@@ -92,7 +93,7 @@ Planning companies (`user.agency` from `findUserById`, see [authorization-and-te
 
 ## 8. Tests and verification
 
-`tests/unit/billing.test.js` (`planAccess`, `hasFeature`, founding tiers), `tests/integration/billing.test.js` (checkout, portal, webhook signature, idempotency, ordering, lapsed read-only, couples unaffected), `tests/integration/planner.test.js` (founding claims under concurrency), `tests/integration/leads.test.js` (feature gate), `tests/integration/business.test.js` (business view figures and isolation; its plan gate is in `billing.test.js`), `tests/integration/automations.test.js` (gate, Solo owner's rules not run, lapsed read-only). Never call live Stripe in tests.
+`tests/unit/billing.test.js` (`planAccess`, `hasFeature`, founding tiers), `tests/unit/stripe.test.js` (idempotency key, 409 retry), `tests/integration/billing.test.js` (checkout, its version and idempotency headers, portal, webhook signature, event de-duplication, ordering, lapsed read-only, couples unaffected), `tests/integration/planner.test.js` (founding claims under concurrency), `tests/integration/leads.test.js` (feature gate), `tests/integration/business.test.js` (business view figures and isolation; its plan gate is in `billing.test.js`), `tests/integration/automations.test.js` (gate, Solo owner's rules not run, lapsed read-only). Never call live Stripe in tests.
 
 ## 9. Related documentation
 

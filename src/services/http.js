@@ -9,11 +9,13 @@ class ServiceError extends Error {
     /**
      * @param {'not-configured'|'unavailable'|'not-found'} reason
      * @param {string} message - Details for the server log only, never shown to users.
+     * @param {number} [status] - The HTTP status the service answered with, when it answered.
      */
-    constructor(reason, message) {
+    constructor(reason, message, status) {
         super(message);
         this.name = 'ServiceError';
         this.reason = reason;
+        this.status = status ?? null;
     }
 }
 
@@ -30,8 +32,10 @@ const fetchJson = async (url, options = {}) => {
     } catch (err) {
         throw new ServiceError('unavailable', `${new URL(url).host} request failed: ${err.message}`);
     }
-    if (response.status === 404) throw new ServiceError('not-found', `${new URL(url).host} returned 404`);
-    if (!response.ok) throw new ServiceError('unavailable', `${new URL(url).host} returned ${response.status}`);
+    if (response.status === 404) throw new ServiceError('not-found', `${new URL(url).host} returned 404`, 404);
+    if (!response.ok) {
+        throw new ServiceError('unavailable', `${new URL(url).host} returned ${response.status}`, response.status);
+    }
     try {
         return await response.json();
     } catch {
