@@ -77,6 +77,25 @@
         <% } %>
     </section>
 
+    <% if (milestones.length > 0) { %>
+        <section class="card milestones" aria-labelledby="milestones-heading">
+            <h2 class="card-title" id="milestones-heading"><%= t('milestones.heading') %></h2>
+            <p class="hint"><%= t('milestones.progress', { done: milestones.filter((m) => m.state === 'done').length, total: milestones.length }) %></p>
+            <ol class="milestones__list">
+                <% milestones.forEach((m) => { %>
+                    <li class="milestone milestone--<%= m.state %>">
+                        <span class="milestone__mark" aria-hidden="true"><%= m.state === 'done' ? '✓' : '' %></span>
+                        <span class="milestone__text">
+                            <a class="milestone__name" href="<%= m.href %>"><%= t(`milestones.${m.key}`) %></a>
+                            <span class="milestone__state"><%= t(`milestoneState.${m.state}`) %></span>
+                            <span class="milestone__detail"><%= t(m.detail.key, m.detail.vars) %></span>
+                        </span>
+                    </li>
+                <% }); %>
+            </ol>
+        </section>
+    <% } %>
+
     <% if (wrapUp) { %>
         <section class="card wrapup" aria-labelledby="wrapup-heading">
             <h2 class="card-title" id="wrapup-heading"><%= t('wrapup.heading') %></h2>
