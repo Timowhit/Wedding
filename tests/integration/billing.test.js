@@ -2,6 +2,7 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { TestClient, registeredClient, realFetch, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { STRIPE_API_VERSION } from '../../src/services/stripe.js';
 
 const PASSWORD = 'correct horse battery';
 const WEBHOOK_SECRET = 'whsec_test_secret';
@@ -234,11 +235,22 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.equal(form.get('customer_email'), 'pia@example.com');
         assert.match(form.get('success_url'), /^http:\/\/planner\.test\/billing\?session_id=\{CHECKOUT_SESSION_ID\}$/);
         assert.equal(form.get('cancel_url'), 'http://planner.test/billing');
+        assert.equal(call.options.headers['Stripe-Version'], STRIPE_API_VERSION);
+        assert.match(call.options.headers['Idempotency-Key'], /^checkout-[0-9a-f]{64}$/);
+        assert.doesNotMatch(call.options.headers['Idempotency-Key'], /pia/);
 
         const wrong = await pia.post('/billing/checkout', { plan: 'platinum', interval: 'year' });
         assert.equal(wrong.status, 302);
         assert.equal(wrong.location, '/billing');
         assert.equal(stripeCalls.length, 1, 'an unknown plan never reaches Stripe');
+
+        // A second submit of the same choice reuses the key, so Stripe returns the same session
+        // instead of starting a second checkout (CLD-021); another choice is a new checkout.
+        await pia.post('/billing/checkout', { plan: 'professional', interval: 'year' });
+        await pia.post('/billing/checkout', { plan: 'professional', interval: 'month' });
+        const [first, again, monthly] = stripeCalls.map((c) => c.options.headers['Idempotency-Key']);
+        assert.equal(again, first);
+        assert.notEqual(monthly, first);
     });
 
     it('coming back from Checkout saves the subscription, after checking it is theirs', async () => {
