@@ -8,7 +8,8 @@ import {
     customTokens,
     parseColorsKey,
     renderCustomCss,
-    resolveTheme
+    resolveTheme,
+    siteTheme
 } from '../../src/themes.js';
 
 const TEXT_AA = 4.5;
@@ -105,20 +106,26 @@ describe('custom colours', () => {
         assert.equal(renderCustomCss('nope'), null);
     });
 
-    it('resolveTheme: wedding colours, then the personal choice', () => {
+    it("resolveTheme: always the person's own choice, whatever the wedding's colours", () => {
         const user = { themePalette: 'custom', themeColors: '111111-222222-333333-n', themeMode: 'dark' };
-        assert.deepEqual(resolveTheme({ user }), { palette: 'custom', mode: 'dark', colors: '111111-222222-333333-n' });
+        const own = { palette: 'custom', mode: 'dark', colors: '111111-222222-333333-n' };
+        assert.deepEqual(resolveTheme({ user }), own);
         assert.deepEqual(resolveTheme({ user: { ...user, themeColors: 'broken' } }), { palette: 'rose', mode: 'dark' });
         const colored = { planner_managed: true, theme_colors: 'a85a73-4f7a59-b8862b-p' };
-        assert.deepEqual(resolveTheme({ user, wedding: colored }), {
+        assert.deepEqual(resolveTheme({ user, wedding: colored }), own, 'wedding colours are for the website only');
+    });
+
+    it("siteTheme: the wedding's own colours, else the default palette", () => {
+        assert.deepEqual(siteTheme({ theme_colors: 'a85a73-4f7a59-b8862b-p' }), {
             palette: 'custom',
-            mode: 'dark',
+            mode: 'auto',
             colors: 'a85a73-4f7a59-b8862b-p'
         });
-        assert.deepEqual(resolveTheme({ user, wedding: { theme_colors: 'bad' } }), {
-            palette: 'custom',
-            mode: 'dark',
-            colors: '111111-222222-333333-n'
+        assert.deepEqual(siteTheme({ theme_colors: 'bad' }), { palette: 'rose', mode: 'auto' });
+        assert.deepEqual(siteTheme({ theme_colors: null, owner_brand_palette: 'navy' }), {
+            palette: 'rose',
+            mode: 'auto'
         });
+        assert.deepEqual(siteTheme(null), { palette: 'rose', mode: 'auto' });
     });
 });

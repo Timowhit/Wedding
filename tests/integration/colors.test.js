@@ -67,7 +67,7 @@ describe('wedding colours', { skip: skipWithoutDb }, () => {
         assert.match(page.body, /data-palette-photo/);
     });
 
-    it('turns the app colours on and off for everyone in the wedding', async () => {
+    it("turns the website colours on and off; the app keeps everyone's own colours", async () => {
         const [rose, sage] = await colors();
         await owner.get('/colors');
         const on = await owner.post('/colors/app', {
@@ -77,13 +77,17 @@ describe('wedding colours', { skip: skipWithoutDb }, () => {
             background: 'p'
         });
         assert.equal(on.location, '/colors');
-        assert.deepEqual(themeOf((await owner.get('/')).body), ['custom', 'auto']);
+        const stored = await app.pool.query(`SELECT theme_colors FROM weddings WHERE id = $1;`, [weddingId]);
+        assert.equal(stored.rows[0].theme_colors, 'c48b9f-7a9e7e-b8862b-p', 'saved for the website');
+        assert.deepEqual(themeOf((await owner.get('/')).body), ['rose', 'auto'], 'the app is unchanged');
         const seen = await viewer.get('/');
-        assert.deepEqual(themeOf(seen.body), ['custom', 'auto'], 'every member sees them');
-        assert.match(seen.body, /\/css\/custom\/c48b9f-7a9e7e-b8862b-p.css/);
+        assert.deepEqual(themeOf(seen.body), ['rose', 'auto'], 'for every member');
+        assert.doesNotMatch(seen.body, /\/css\/custom\//);
+        assert.match((await owner.get('/colors')).body, /Your wedding website uses these colours/);
 
         await owner.post('/colors/app/off', {});
-        assert.deepEqual(themeOf((await viewer.get('/')).body), ['rose', 'auto']);
+        const off = await app.pool.query(`SELECT theme_colors FROM weddings WHERE id = $1;`, [weddingId]);
+        assert.equal(off.rows[0].theme_colors, null);
 
         assert.equal(
             (

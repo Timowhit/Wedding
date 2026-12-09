@@ -79,9 +79,6 @@ const appearanceValues = (user) => {
     return { palette: foldPalette(user.themePalette) ?? user.themePalette, mode: user.themeMode, ...colors };
 };
 
-/** Whose colours this page shows: the wedding's (switched on in Colours) or the person's own. */
-const themeSource = (wedding) => (parseColorsKey(wedding?.theme_colors) ? 'wedding' : 'personal');
-
 /** Which card each form on the page belongs to, so a mistake in it opens that card's section. */
 const FORM_CARDS = Object.freeze({
     wedding: 'details',
@@ -204,7 +201,6 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         themeModes: THEME_MODES,
         customBackgrounds: CUSTOM_BACKGROUNDS,
         appearanceForm: forms.appearance ?? { values: appearanceValues(req.session.user), errors: [] },
-        themeSource: themeSource(wedding),
         businessForm: forms.business ?? {
             values: { business_name: req.session.user.businessName ?? '' },
             errors: []
@@ -370,8 +366,7 @@ const processAppearance = async (req, res) => {
         return res.json({
             palette: personal.palette,
             mode: personal.mode,
-            colors: personal.colors ?? null,
-            applied: themeSource(req.wedding) === 'personal'
+            colors: personal.colors ?? null
         });
     }
     setFlash(req, 'success', 'settings.appearanceSaved');

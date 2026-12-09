@@ -147,7 +147,7 @@ const createApp = (env = process.env) => {
         // Optional features without API keys are left out of the navigation and dashboard.
         res.locals.features = { inspiration: isUnsplashConfigured() };
         // A function, because the wedding is only loaded later by the route's own middleware.
-        res.locals.currentTheme = () => resolveTheme({ user: res.locals.user, wedding: res.locals.wedding });
+        res.locals.currentTheme = () => resolveTheme({ user: res.locals.user });
         // The main menu, arranged by the person's own choices (Settings > Menu); a function for the same reason.
         res.locals.navIcon = resolveNavIcon;
         res.locals.mainNav = () =>

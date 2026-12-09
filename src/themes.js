@@ -391,22 +391,32 @@ const foldPalette = (value) => {
 };
 
 /**
- * Which palette and mode a page uses. Inside a wedding with its own colours switched on, those
- * win; otherwise the person's own palette or custom colours (a planner's company colours). A
- * planner's colours never change what their clients see (REQ-092). The mode is always personal.
- * Unknown or malformed stored values (e.g. a palette removed later) fall back to the defaults;
- * retired palettes fold to their successor (see foldPalette).
- * @param {{user?: {themePalette?: string, themeMode?: string, themeColors?: string|null}|null, wedding?: {theme_colors?: string|null}|null}} context
+ * Which palette and mode an app page uses: always the person's own palette or custom colours (a
+ * planner's company colours) and their own mode. Nobody else's colours apply in the app: not a
+ * planner's for their clients, nor a wedding's own colours, which style only its public website
+ * (siteTheme; owner decisions 2026-12-09, REQ-092). Unknown or malformed stored values (e.g. a
+ * palette removed later) fall back to the defaults; retired palettes fold to their successor.
+ * @param {{user?: {themePalette?: string, themeMode?: string, themeColors?: string|null}|null}} context
  * @returns {{palette: string, mode: string, colors?: string}} `colors` (a custom colours key) only when palette is "custom".
  */
-const resolveTheme = ({ user = null, wedding = null } = {}) => {
+const resolveTheme = ({ user = null } = {}) => {
     const mode = THEME_MODES.includes(user?.themeMode) ? user.themeMode : DEFAULT_MODE;
-    if (parseColorsKey(wedding?.theme_colors)) return { palette: CUSTOM_PALETTE, mode, colors: wedding.theme_colors };
     if (user?.themePalette === CUSTOM_PALETTE && parseColorsKey(user.themeColors)) {
         return { palette: CUSTOM_PALETTE, mode, colors: user.themeColors };
     }
     return { palette: foldPalette(user?.themePalette) ?? DEFAULT_PALETTE, mode };
 };
+
+/**
+ * The palette of a wedding's public website: the wedding's own colours when the couple chose
+ * them on the Wedding colours page, otherwise the default palette. The visitor's mode is followed.
+ * @param {{theme_colors?: string|null}|null} wedding
+ * @returns {{palette: string, mode: string, colors?: string}}
+ */
+const siteTheme = (wedding) =>
+    parseColorsKey(wedding?.theme_colors)
+        ? { palette: CUSTOM_PALETTE, mode: DEFAULT_MODE, colors: wedding.theme_colors }
+        : { palette: DEFAULT_PALETTE, mode: DEFAULT_MODE };
 
 export {
     DEFAULT_PALETTE,
@@ -419,5 +429,6 @@ export {
     parseColorsKey,
     renderCustomCss,
     renderThemesCss,
-    resolveTheme
+    resolveTheme,
+    siteTheme
 };

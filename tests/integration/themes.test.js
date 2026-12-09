@@ -77,7 +77,7 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
         assert.deepEqual(saved.rows[0], { business_name: 'Pia Events', theme_palette: 'sage' });
     });
 
-    it('wedding colours switched on still apply to everyone in that wedding, planner included', async () => {
+    it("a wedding's own colours style its website only; in the app everyone keeps their own", async () => {
         const planner = await registeredClient(app.baseUrl, 'Paz', 'paz@example.com');
         await planner.post('/settings/become-planner');
         await planner.post('/settings/appearance', { palette: 'navy', mode: 'auto' });
@@ -87,8 +87,8 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
                          WHERE u.email = 'paz@example.com' AND wm.role = 'owner');`
         );
         const page = (await planner.get('/settings')).body;
-        assert.deepEqual(themeOf(page), ['custom', 'auto']);
-        assert.match(page, /This wedding uses its own colours/);
+        assert.deepEqual(themeOf(page), ['navy', 'auto'], 'the planner keeps their company colours');
+        assert.doesNotMatch(page, /data-custom-theme/);
     });
 
     it('only planners can save business details', async () => {

@@ -49,7 +49,7 @@ const processDeleteColor = async (req, res, next) => {
     res.redirect('/colors');
 };
 
-/** POST /colors/app: everyone in this wedding sees the app in these colours. */
+/** POST /colors/app: the wedding's public website uses these colours (the app keeps each person's own). */
 const processAppColors = async (req, res) => {
     const { values, data, errors } = validateAppColors(req.body);
     if (errors.length > 0) return renderColors(req, res, { status: 400, appForm: { values, errors } });
@@ -58,7 +58,7 @@ const processAppColors = async (req, res) => {
     res.redirect('/colors');
 };
 
-/** POST /colors/app/off: back to each person's own colours (or the planner's brand). */
+/** POST /colors/app/off: the wedding website goes back to the default palette. */
 const processAppColorsOff = async (req, res) => {
     await setWeddingThemeColors(req.wedding.id, null);
     setFlash(req, 'success', 'colors.appOff');

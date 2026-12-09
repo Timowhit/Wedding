@@ -82,14 +82,6 @@ describe('colour themes', () => {
             { palette: 'sage', mode: 'dark' },
             "a planner's colours never recolour their clients' pages (REQ-092)"
         );
-        assert.deepEqual(
-            resolveTheme({ wedding: { planner_managed: true, owner_brand_palette: 'navy' } }),
-            {
-                palette: 'rose',
-                mode: 'auto'
-            },
-            'a public wedding website ignores the planner too'
-        );
         assert.deepEqual(resolveTheme({ user: { themePalette: 'neon', themeMode: 'sepia' } }), {
             palette: 'rose',
             mode: 'auto'
