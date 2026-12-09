@@ -1,0 +1,24 @@
+# Dependency update pull requests (CLD-075). Every one runs the full CI, so merge only green ones.
+# Security updates are a repository setting (ENG-010) and arrive outside this schedule.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # A version must have been public a few days before it is proposed.
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      # Minor and patch updates in one pull request; each major update gets its own.
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      github-actions:
+        patterns: ['*']

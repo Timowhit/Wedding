@@ -867,6 +867,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/unit/migration-numbers.test.js` (parsing, clash on the base branch, lower than the highest, clash with an open pull request naming both, several problems, empty base). Run by hand: two untracked files numbered 053 and 057 failed with the files on `main` named; the open pull request reader, run against the live API, found migration 058 in PR #123; a refused token printed the notice and passed. `npm run check` results are in the pull request.
 - **Not verified:** a real clash between two open pull requests in CI (it needs two such pull requests).
 
+#### CLD-075: Dependabot version updates
+
+- **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 7 (owner approved it first, 2026-12-08); audit action plan of 2026-12-09, AP-07 (include GitHub Actions so pinned actions stay current). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** dependency and GitHub Actions updates arrive as tested pull requests instead of waiting for someone to remember or for `npm audit` to turn an unrelated pull request red.
+- **Implementation:** `.github/dependabot.yml`: npm weekly, minor and patch grouped, majors one at a time, a 3-day cooldown, at most 5 open; GitHub Actions monthly, grouped, at most 2 open. No new package. Recorded in `docs/architecture/quality-gates.md`.
+- **Verification evidence:** the file passes the Prettier check; `npm run check` results are in the pull request. GitHub validates the file once it is on `main`.
+- **Not verified:** the first Dependabot pull request arriving and passing CI (needs the merge; the audit plan's "done when"). Security updates depend on ENG-010.
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones
@@ -1099,3 +1107,4 @@ Pull requests that merged records written as "pending merge", read from GitHub o
 | REQ-091                                                          | #102         |
 | CLD-062                                                          | #103         |
 | CLD-076                                                          | #126         |
+| CLD-075                                                          | #127         |
