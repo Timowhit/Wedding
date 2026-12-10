@@ -4,6 +4,8 @@ All notable changes to Forever Planner are documented here.
 
 ## [Unreleased]
 
+- Updated copyright attribution and removed a stale ISC license reference from the README.
+
 - Replaced the prior permissive ISC project license with proprietary, all-rights-reserved terms.
 - Marked the npm package as UNLICENSED and private to prevent accidental publication to the npm registry.
 

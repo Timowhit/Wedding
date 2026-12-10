@@ -594,14 +594,12 @@ Automated tests cover behavior. Before considering a UI change done, also check:
 
 ## License
 
-ISC
-
-
+Proprietary — All rights reserved. See [`LICENSE`](LICENSE) for the applicable notice.
 ## Ownership and commercial licensing
 
-Forever Planner is proprietary software. Copyright and all other intellectual
-property rights are retained by the copyright owner, except where a separate
-written agreement expressly provides otherwise. No rights to use, copy,
+Forever Planner is proprietary software. Copyright (c) 2026 Timothy Antonio
+Whitehead. All rights reserved, except where a separate written agreement
+expressly provides otherwise. No rights to use, copy,
 modify, distribute, sublicense, or create derivative works are granted by
 access to this repository.
 

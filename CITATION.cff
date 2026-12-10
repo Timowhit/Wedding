@@ -3,7 +3,7 @@ message: "If you use or reference Forever Planner, please cite this software."
 title: "Forever Planner"
 type: software
 authors:
-  - name: "Timowhit"
+  - name: "Timothy Antonio Whitehead"
 version: "2.0.0"
 date-released: "2026-12-10"
 repository-code: "https://github.com/Timowhit/Wedding"
