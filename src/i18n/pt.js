@@ -433,6 +433,8 @@ export default {
     'rsvpPage.thanksComing': 'Obrigado! Mal podemos esperar para ver você.',
     'rsvpPage.thanksNotComing': 'Obrigado por avisar.',
     'rsvpLinks.heading': 'Links de confirmação',
+    'rsvpLinks.missingOne': '1 convidado ainda não tem link',
+    'rsvpLinks.missing': '{count} convidados ainda não têm link',
     'rsvpLinks.hint':
         'Cada convidado recebe um link privado para responder por si mesmo: se vem ou não, refeição, dieta e necessidades. Copie o link de um convidado na linha dele e envie como preferir.',
     'rsvpLinks.create': 'Criar links para todos os convidados',

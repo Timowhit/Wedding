@@ -459,6 +459,8 @@ export default {
     'rsvpPage.thanksComing': 'Thank you! We can’t wait to see you.',
     'rsvpPage.thanksNotComing': 'Thank you for letting us know.',
     'rsvpLinks.heading': 'Guest RSVP links',
+    'rsvpLinks.missingOne': '1 guest has no link yet',
+    'rsvpLinks.missing': '{count} guests have no link yet',
     'rsvpLinks.hint':
         'Each guest gets a private link to answer for themselves: coming or not, meal, diet and needs. Copy a guest’s link from their row and send it however you like.',
     'rsvpLinks.create': 'Create links for all guests',
