@@ -38,16 +38,20 @@ const STRIPE_ENV = {
     STRIPE_PRICE_AGENCY_YEAR: 'price_agency_y'
 };
 
-/** The drill-down's text, or '' when the page has none. */
-const drillOf = (html) => {
-    const start = html.indexOf('id="month-detail"');
+/** One month dropdown's text (money-YYYY-MM or ahead-YYYY-MM), or '' when the page has none. */
+const drillOf = (html, id) => {
+    const start = html.indexOf(`id="${id}"`);
     if (start === -1) return '';
-    return textOf(html.slice(start, html.indexOf('</section>', start)));
+    return textOf(html.slice(start, html.indexOf('</details>', start)));
 };
 
-describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, () => {
+/** The ids of the month dropdowns that are open when the page loads. */
+const openIds = (html) => [...html.matchAll(/<details class="business__month" id="([^"]+)" open>/g)].map((m) => m[1]);
+
+describe('business view month dropdowns (CLD-084)', { skip: skipWithoutDb }, () => {
     let app;
     let pia;
+    let ann;
     let quinn;
     let piaId;
     let quinnId;
@@ -124,74 +128,102 @@ describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, ()
     });
     after(() => app?.close());
 
-    it('every month row is a plain link that opens its drill-down, nothing open at first', async () => {
+    it('every month is a dropdown that opens in place, with its details already on the page', async () => {
         const page = await pia.get('/business');
         assert.equal(page.status, 200);
-        assert.equal(drillOf(page.body), '');
-        assert.match(page.body, new RegExp(`href="/business\\?month=${lastMonth}#month-detail" aria-expanded="false"`));
-        assert.match(page.body, new RegExp(`href="/business\\?month=${ahead}#month-detail" aria-expanded="false"`));
+        assert.deepEqual(openIds(page.body), [], 'nothing open at first');
+        assert.doesNotMatch(page.body, /href="\/business\?month=/, 'no month is a link any more');
+        // Native <details>: the summary opens it with a tap, Enter or Space, with or without JavaScript.
+        for (const id of [`money-${thisMonth}`, `money-${lastMonth}`, `ahead-${ahead}`]) {
+            assert.match(
+                page.body,
+                new RegExp(`<details class="business__month" id="${id}">\\s*<summary class="business__month-summary">`),
+                id
+            );
+        }
+        const summary = page.body.slice(page.body.indexOf(`id="money-${lastMonth}"`));
+        assert.match(
+            textOf(summary.slice(0, summary.indexOf('</summary>'))),
+            /, Invoiced: \$0\.00 , Collected: \$0\.00/,
+            'each figure in the summary is named for screen readers'
+        );
+        assert.match(drillOf(page.body, `money-${thisMonth}`), /Planner usage in /);
+        assert.match(drillOf(page.body, `ahead-${ahead}`), /Ada and Ben/);
+        assert.doesNotMatch(page.body, /data-row-link/);
     });
 
-    it('this month: hours against the default hours, by wedding, and room for more work', async () => {
-        const page = await pia.get(`/business?month=${thisMonth}`);
-        assert.equal(page.status, 200);
-        assert.match(page.body, new RegExp(`href="/business" aria-expanded="true"`), 'the open month closes');
-        const drill = drillOf(page.body);
-        assert.match(drill, /You logged 1h 30m of your 120h 00m \(1%\)\. 118h 30m left\./);
-        assert.match(drill, /default of 120 hours a month/);
-        assert.match(drill, /Ada and Ben 1h 30m \$60\.00/, 'at the rate of 40 an hour');
+    it('?month= opens that month on load, in the money list or the weddings-ahead list', async () => {
+        assert.deepEqual(openIds((await pia.get(`/business?month=${thisMonth}`)).body), [`money-${thisMonth}`]);
+        assert.deepEqual(openIds((await pia.get(`/business?month=${lastMonth}`)).body), [`money-${lastMonth}`]);
+        assert.deepEqual(openIds((await pia.get(`/business?month=${ahead}`)).body), [`ahead-${ahead}`]);
+    });
+
+    it('this month: the planner’s usage, the hours by wedding, and room for more work', async () => {
+        const drill = drillOf((await pia.get('/business')).body, `money-${thisMonth}`);
+        assert.match(drill, /Planner usage in /);
+        assert.match(
+            drill,
+            /By planner .* Pia \(you\) 1h 30m 120h 00m \(default\) 1% \$0\.00 \$0\.00 Room \(25% expected\)/
+        );
+        assert.match(drill, /1h 30m logged of 120h 00m available \(1%\)\. 118h 30m still available\./);
+        assert.match(drill, /count as 120 hours a month/);
+        assert.match(drill, /Hours by wedding .*Ada and Ben 1h 30m \$60\.00/, 'at the rate of 40 an hour');
         assert.doesNotMatch(drill, /5h 00m/, 'Quinn’s time on the shared wedding is not Pia’s');
         assert.match(drill, /Weddings in .* Cleo First/);
         assert.doesNotMatch(drill, /Archived Pair|Vendor Gig|Dee Last/);
         // Ada (ahead), the undated couple and Cleo (1st of the month) are still to come; Dee is over.
         assert.match(drill, /still to come in .*? 3, 1 of them without a date/);
         assert.match(drill, /30h 00m over 3 wedding-months .*: 10h 00m per wedding a month/);
-        assert.match(drill, /3 × 10h 00m = 30h 00m, 25% of your hours\./);
-        assert.match(drill, /Yes\. You have room for about 9 more weddings before you reach your hours\./);
-        const at = page.body.indexOf('id="month-detail"');
-        assert.ok(at < page.body.indexOf('business-pipeline-heading'), 'opens under its row in the money table');
+        assert.match(drill, /3 × 10h 00m = 30h 00m, 25% of the hours available\./);
+        assert.match(
+            drill,
+            /Can the business take on more work\? Yes\. There is room for about 9 more weddings before the planners reach their hours\./
+        );
+        assert.doesNotMatch(drill, /You see each planner’s totals only/, 'no team, no team note');
     });
 
     it('last month: only its own days, and no bandwidth answer for the past', async () => {
-        const drill = drillOf((await pia.get(`/business?month=${lastMonth}`)).body);
-        assert.match(drill, /You logged 10h 00m of your 120h 00m \(8%\)/, 'the last day counts, the 1st does not');
+        const drill = drillOf((await pia.get('/business')).body, `money-${lastMonth}`);
+        assert.match(drill, /10h 00m logged of 120h 00m available \(8%\)/, 'the last day counts, the 1st does not');
         assert.match(drill, /Dee Last/);
         assert.doesNotMatch(drill, /Cleo First/);
         assert.match(drill, /answered for this month and the months ahead/);
-        assert.doesNotMatch(drill, /room for about/);
+        assert.doesNotMatch(drill, /room for about|Room for more work/);
     });
 
-    it('a month ahead opens under its row in the weddings table', async () => {
-        const page = await pia.get(`/business?month=${ahead}`);
-        const drill = drillOf(page.body);
+    it('a month ahead opens under its row in the weddings-ahead list', async () => {
+        const page = await pia.get('/business');
+        const drill = drillOf(page.body, `ahead-${ahead}`);
         assert.match(drill, /No time logged in/);
         assert.match(drill, /Weddings in .* Ada and Ben/);
         assert.match(drill, /still to come in .*? 2, 1 of them without a date/);
-        assert.match(drill, /2 × 10h 00m = 20h 00m, 17% of your hours\./);
-        assert.ok(page.body.indexOf('id="month-detail"') > page.body.indexOf('business-capacity-heading'));
+        assert.match(drill, /2 × 10h 00m = 20h 00m, 17% of the hours available\./);
+        assert.ok(page.body.indexOf(`id="ahead-${ahead}"`) > page.body.indexOf('business-capacity-heading'));
     });
 
-    it('a month the page does not show, or not a month, opens nothing', async () => {
+    it('a month the page does not show, or not a month, opens nothing and has no dropdown', async () => {
         for (const month of [shiftMonth(thisMonth, -12), shiftMonth(thisMonth, 12), '2026-13', 'x', '../time']) {
             const page = await pia.get(`/business?month=${encodeURIComponent(month)}`);
             assert.equal(page.status, 200, month);
-            assert.equal(drillOf(page.body), '', month);
+            assert.equal(drillOf(page.body, `money-${month}`), '', month);
+            assert.deepEqual(openIds(page.body), [], month);
         }
     });
 
     it('the planner’s own hours a month from Settings change the answer, and are checked', async () => {
         const saved = await pia.post('/settings/business', { business_name: 'Pia Plans', monthly_hours: '40' });
         assert.equal(saved.status, 302);
-        let drill = drillOf((await pia.get(`/business?month=${thisMonth}`)).body);
+        let drill = drillOf((await pia.get('/business')).body, `money-${thisMonth}`);
         assert.match(drill, /40 \(from your Settings\)/);
-        assert.match(drill, /Only just\. You are expected to use 75% of your hours\./);
-        assert.doesNotMatch(drill, /default of/);
+        assert.match(drill, /Pia \(you\) 1h 30m 40h 00m 4%/);
+        assert.match(drill, /Only just\. The planners are expected to use 75% of their hours\./);
+        assert.doesNotMatch(drill, /\(default\)|count as 120 hours/);
 
         await pia.post('/settings/business', { business_name: 'Pia Plans', monthly_hours: '20' });
-        drill = drillOf((await pia.get(`/business?month=${thisMonth}`)).body);
+        drill = drillOf((await pia.get('/business')).body, `money-${thisMonth}`);
         assert.match(
             drill,
-            /No\. You are expected to need 10h 00m more than you have, the work of about 1 more planner\./
+            /No\. The planners are expected to need 10h 00m more than they have, the work of about 1 more planner\./
         );
 
         const refused = await pia.post('/settings/business', { business_name: 'Pia Plans', monthly_hours: '745' });
@@ -205,8 +237,9 @@ describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, ()
     });
 
     it('another planner on a shared wedding sees only their own hours and weddings', async () => {
-        const drill = drillOf((await quinn.get(`/business?month=${thisMonth}`)).body);
-        assert.match(drill, /You logged 5h 00m of your/);
+        const drill = drillOf((await quinn.get('/business')).body, `money-${thisMonth}`);
+        assert.match(drill, /Quinn \(you\) 5h 00m/);
+        assert.match(drill, /5h 00m logged of/);
         assert.doesNotMatch(drill, /1h 30m|Undated Couple|Cleo First/);
         assert.match(drill, /Not enough to go on yet/, 'Quinn has no history of their own');
     });
@@ -218,14 +251,14 @@ describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, ()
              VALUES ($1, $2, $3, 60, 'Design', 50);`,
             [ada, quinnId, `${thisMonth}-01`]
         );
-        const drill = drillOf((await quinn.get(`/business?month=${thisMonth}`)).body);
-        assert.match(drill, /You logged 6h 00m of your/);
-        assert.match(drill, /Your hours at your rates \$50\.00/);
-        assert.match(drill, /5h 00m of this time has no hourly rate/);
+        const drill = drillOf((await quinn.get('/business')).body, `money-${thisMonth}`);
+        assert.match(drill, /6h 00m logged of/);
+        assert.match(drill, /Hours logged, at the planners’ rates \$50\.00/);
+        assert.match(drill, /5h 00m of the time logged has no hourly rate/);
     });
 
-    it('an agency administrator sees none of a member planner’s detail (decision D2)', async () => {
-        const ann = await registerPlanner(app.baseUrl, 'Ann', 'ann@example.com');
+    it('an agency administrator sees each planner’s totals, never their detail (decision D2)', async () => {
+        ann = await registerPlanner(app.baseUrl, 'Ann', 'ann@example.com');
         const annId = await idOf('ann@example.com');
         const agency = await one(`INSERT INTO agencies (name, created_by) VALUES ('Ann Co', $1) RETURNING id;`, [
             annId
@@ -234,14 +267,48 @@ describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, ()
             `INSERT INTO agency_members (agency_id, user_id, role) VALUES ($1, $2, 'admin'), ($1, $3, 'planner');`,
             [agency.id, annId, piaId]
         );
-        for (const month of [thisMonth, lastMonth, ahead]) {
-            const page = await ann.get(`/business?month=${month}`);
-            assert.equal(page.status, 200);
-            const text = textOf(page.body);
-            assert.doesNotMatch(text, /Ada and Ben|Undated Couple|Cleo First|Dee Last|1h 30m|10h 00m/, month);
+        // Pia invoices 500 this month; Ann logs 2h on a wedding of her own.
+        const ada = (await one(`SELECT id FROM weddings WHERE name = 'Ada and Ben';`)).id;
+        const invoice = await one(
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on) VALUES ($1, $2, 1, 'Planning', $3) RETURNING id;`,
+            [ada, piaId, today]
+        );
+        await q(
+            `INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES ($1, 'Fee', 1, 500);`,
+            [invoice.id]
+        );
+        const annWedding = await wedding(annId, 'Ann Own Couple', `${ahead}-20`);
+        await logTime(annWedding, annId, `${thisMonth}-01`, 120);
+
+        const page = await ann.get('/business');
+        assert.equal(page.status, 200);
+        const body = textOf(page.body);
+        assert.match(body, /across your company’s planners/);
+        assert.match(body, /Your planners logged 3h 30m in/, 'Ann’s 2h and Pia’s 1h 30m');
+        const drill = drillOf(page.body, `money-${thisMonth}`);
+        assert.match(drill, /Ann \(you\) 2h 00m 120h 00m \(default\) 2% \$0\.00 \$0\.00 Not enough time logged yet/);
+        assert.match(drill, /Pia 1h 30m 120h 00m \(default\) 1% \$500\.00 \$0\.00 Room \(25% expected\)/);
+        assert.match(drill, /You see each planner’s totals only/);
+        assert.match(drill, /3h 30m logged of 240h 00m available \(1%\)/, 'the business’s totals');
+        assert.match(drill, /Invoiced \$500\.00/, 'the company’s invoices');
+        assert.match(drill, /1 planner logged no time from .* so they are left out/);
+        assert.match(drill, /Hours available a month 120h 00m, from 1 planner /);
+        assert.match(drill, /Your own hours by wedding .*Ann Own Couple 2h 00m/);
+        // None of Pia's weddings, entries or the inputs behind her answer, in any month.
+        for (const month of [`money-${thisMonth}`, `money-${lastMonth}`, `ahead-${ahead}`]) {
+            const text = drillOf(page.body, month);
+            assert.doesNotMatch(text, /Ada and Ben|Undated Couple|Cleo First|Dee Last/, month);
+            assert.doesNotMatch(text, /wedding-months|per wedding a month|still to come/, month);
         }
-        // Pia's own drill-down is unchanged by joining.
-        assert.match(drillOf((await pia.get(`/business?month=${thisMonth}`)).body), /You logged 1h 30m/);
+        assert.doesNotMatch(body, /Ada and Ben|Undated Couple|Cleo First|Dee Last/);
+        assert.match(drillOf(page.body, `money-${lastMonth}`), /Pia 10h 00m/, 'a month’s total is a total');
+
+        // Pia, a member, still sees only herself: no Ann, no company totals.
+        const pias = await pia.get('/business');
+        const own = drillOf(pias.body, `money-${thisMonth}`);
+        assert.match(own, /Pia \(you\) 1h 30m/);
+        assert.doesNotMatch(textOf(pias.body), /Ann|2h 00m|3h 30m/);
+        assert.doesNotMatch(textOf(pias.body), /across your company’s planners/);
     });
 
     it('couples, signed-out visitors and Solo planners get no drill-down', async () => {
@@ -273,11 +340,14 @@ describe('business view month drill-down (CLD-084)', { skip: skipWithoutDb }, ()
     it('reads in every language, with no missing key', async () => {
         for (const lang of ['es', 'fr', 'pt', 'en']) {
             await pia.post('/language', { language: lang, return_to: '/business' });
-            for (const month of [thisMonth, lastMonth, ahead]) {
-                const page = await pia.get(`/business?month=${month}`);
-                assert.notEqual(drillOf(page.body), '', `${lang} ${month}`);
-                assert.doesNotMatch(textOf(page.body), /business\.[a-zA-Z.]+|settings\.[a-zA-Z]+/, `${lang} ${month}`);
-            }
+            await ann.post('/language', { language: lang, return_to: '/business' });
+            const page = await pia.get('/business');
+            for (const id of [`money-${thisMonth}`, `money-${lastMonth}`, `ahead-${ahead}`])
+                assert.notEqual(drillOf(page.body, id), '', `${lang} ${id}`);
+            assert.doesNotMatch(textOf(page.body), /business\.[a-zA-Z.]+|settings\.[a-zA-Z]+/, lang);
+            // An agency administrator's page uses the team wording.
+            const team = await ann.get('/business');
+            assert.doesNotMatch(textOf(team.body), /business\.[a-zA-Z.]+/, `${lang} team`);
             const settings = textOf((await pia.get('/settings')).body);
             assert.doesNotMatch(settings, /field\.monthly_hours|settings\.monthlyHours/, lang);
         }
