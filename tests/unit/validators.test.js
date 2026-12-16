@@ -11,7 +11,7 @@ import { extractInviteToken, validateInvite, validateWedding } from '../../src/v
 import { isAgencyToken, validateAgencyInvite, validateAgencyName } from '../../src/validators/agencies.js';
 import { AGENCY_NAME_MAX } from '../../src/constants.js';
 import { validateContract, validatePayment } from '../../src/validators/payments.js';
-import { validateScheduleItem } from '../../src/validators/schedule.js';
+import { readTapTime, validateScheduleItem } from '../../src/validators/schedule.js';
 import { validateAppointment } from '../../src/validators/appointments.js';
 import { validateCalendarEvent } from '../../src/validators/calendar.js';
 import { validateEmergencyInfo } from '../../src/validators/emergency.js';
@@ -440,5 +440,36 @@ describe('planning company validators', () => {
         for (const bad of ['A'.repeat(42), 'A'.repeat(44), `${'A'.repeat(42)}/`, '', null, undefined, 42]) {
             assert.equal(isAgencyToken(bad), false, String(bad));
         }
+    });
+});
+
+describe('readTapTime: when an offline day-of tick was tapped (CLD-053)', () => {
+    const NOW = Date.UTC(2027, 5, 12, 23, 0);
+    const HOUR = 60 * 60 * 1000;
+
+    it('keeps a tap time from the last two days', () => {
+        assert.equal(readTapTime(String(NOW - 3 * HOUR), NOW).toISOString(), new Date(NOW - 3 * HOUR).toISOString());
+        assert.equal(readTapTime(String(NOW - 48 * HOUR), NOW).getTime(), NOW - 48 * HOUR, 'the oldest kept');
+        assert.equal(readTapTime(` ${NOW - HOUR} `, NOW).getTime(), NOW - HOUR, 'trimmed like any field');
+    });
+
+    it('never later than now: a device clock running fast is cut back', () => {
+        assert.equal(readTapTime(String(NOW + 5 * HOUR), NOW).getTime(), NOW);
+    });
+
+    it('anything else means "now" (null): too old, missing, malformed', () => {
+        for (const bad of [
+            String(NOW - 48 * HOUR - 1),
+            '',
+            undefined,
+            null,
+            'abc',
+            '-5',
+            '1.5e12',
+            '12:30',
+            String(10 ** 16),
+            ['1']
+        ])
+            assert.equal(readTapTime(bad, NOW), null, String(bad));
     });
 });

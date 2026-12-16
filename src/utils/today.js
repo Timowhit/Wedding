@@ -90,8 +90,29 @@ const canonicalTimeZone = (name) => {
     return timeZoneNames().includes(canonical) ? canonical : null;
 };
 
+/**
+ * The wall-clock time a moment falls on in a zone, as "HH:MM" (24-hour), ready for formatTime.
+ * @param {Date|string} moment
+ * @param {string} [timeZone] - IANA name; defaults to APP_TIME_ZONE, falling back to UTC.
+ * @returns {string}
+ */
+const timeOfDay = (moment, timeZone = process.env.APP_TIME_ZONE) => {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat('en-CA', {
+            timeZone: isValidTimeZone(timeZone) ? timeZone : FALLBACK_TIME_ZONE,
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+        })
+            .formatToParts(new Date(moment))
+            .map((part) => [part.type, part.value])
+    );
+    return `${parts.hour}:${parts.minute}`;
+};
+
 export {
     isValidTimeZone,
+    timeOfDay,
     todayIso,
     dayIso,
     appTimeZone,

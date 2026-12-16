@@ -969,10 +969,37 @@
             tag.textContent = text;
         };
 
+        // "Tapped at 7:42 PM" under a done item. A tick waiting on this device shows its own tap
+        // time, which is the time the server keeps once it is sent (CLD-053); an item the page
+        // already shows as done keeps the server's time, since ticking it again changes nothing.
+        const showTapped = (row, title, item, queue, serverDone) => {
+            let line = row.querySelector('[data-tapped]');
+            if (serverDone && line) {
+                line.hidden = !item.done; // an undo waiting to send hides it; ticking again shows it
+                return;
+            }
+            const entry = queue[item.id];
+            if (!item.done || !entry || !title) {
+                if (line) line.remove();
+                return;
+            }
+            if (!line) {
+                line = document.createElement('p');
+                line.className = 'item-meta dayof__tapped';
+                line.setAttribute('data-tapped', '');
+                title.after(line);
+            }
+            line.textContent = (list.getAttribute('data-tapped-at') || '').replace(
+                '{time}',
+                formatSavedTime(new Date(entry.at))
+            );
+        };
+
         /** Shows the list as the page plus the ticks waiting on this device. */
         const render = () => {
             if (!list) return;
-            const view = tickQueue.applyQueue(pageState, readQueue());
+            const queue = readQueue();
+            const view = tickQueue.applyQueue(pageState, queue);
             view.items.forEach((item, index) => {
                 const row = rows[index];
                 const title = row.querySelector('.dayof__title');
@@ -995,6 +1022,7 @@
                     tagIn(title, 'tag--done', item.done ? list.getAttribute('data-done') : '');
                     tagIn(title, 'tag--pending', item.pending ? list.getAttribute('data-pending') : '');
                 }
+                showTapped(row, title, item, queue, pageState[index].done);
                 const form = row.querySelector('form[data-offline-queue]');
                 if (form) {
                     form.querySelector('input[name="done"]').value = item.done ? '0' : '1';
@@ -1053,7 +1081,12 @@
                     const entry = queue[id];
                     let outcome = 'refused';
                     if (token) {
-                        const form = new URLSearchParams({ _csrf: token, done: entry.done ? '1' : '0' });
+                        // The tap time, so a tick sent late keeps the time it was made (CLD-053).
+                        const form = new URLSearchParams({
+                            _csrf: token,
+                            done: entry.done ? '1' : '0',
+                            tapped_at: String(entry.at)
+                        });
                         const response = await fetch(`/schedule/${id}/done`, {
                             method: 'POST',
                             credentials: 'same-origin',
@@ -1164,6 +1197,7 @@
                 event.preventDefault();
                 // Read before render(), which turns the form into the opposite action.
                 const formBody = new URLSearchParams(new FormData(form));
+                formBody.set('tapped_at', String(readQueue()[itemId].at));
                 render();
                 const online = navigator.onLine && !isSavedCopy;
                 // While other ticks are being sent this one waits its turn (the retries send it).

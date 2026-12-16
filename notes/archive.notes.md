@@ -146,6 +146,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-053: Day-of ticks made offline keep the time they were tapped
+
+- **Source:** `actions.md` 2.2 (follow-up of CLD-015); owner decision 2026-12-07: keep the tap time within limits and say on screen that it is the tap time. Picked up when the owner asked to work on the next items, 2026-12-16. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-16.
+- **Objective:** a tick made without signal and sent hours later is stored with the time it was tapped, not sent, and the screen says so ("Tapped at 7:42 PM"), so nobody ticks again because the time looks wrong.
+- **Implementation:** `public/js/app.js` sends the queue entry's tap time as `tapped_at` with every tick (queued and straight away) and shows "Tapped at …" for a tick still waiting to send; `readTapTime` (`src/validators/schedule.js`) accepts it only if no more than two days old (the queue's own limit) and cuts a time in the future back to now; `setItemDone` (`src/models/schedule.js`) keeps the first time of an item already done and never stores a time later than the database's now; `timeOfDay` (`src/utils/today.js`) and `day-of.ejs` show the time under each done item in the wedding's zone (`dayof.tappedAt`, four languages). Without JavaScript nothing changes: the tick gets the time it arrives. No schema change.
+- **Verification evidence:** `tests/unit/validators.test.js` (`readTapTime`: kept, cut back, too old, malformed), `tests/unit/utils.test.js` (`timeOfDay` across zones and midnight), `tests/integration/day-of.test.js` (a late tick keeps its tap time and shows it in the wedding's New York zone; a future time is cut to now; older than two days is now; a second tick keeps the first time; undo clears it; the line in all four languages). Chromium at phone size: ticked offline with the device clock three hours back, the row read "Waiting to send · Tapped at 6:30 AM"; back online it was sent and the database held exactly the tap time.
+- **Not verified:** Safari and a real phone; a device clock that is wrong by less than two days is trusted (the owner's "within limits").
+
 #### REQ-097: Edit a budget expense
 
 - **Source:** the owner on a decision card in the design review thread, 2026-12-09 ("Let budget expenses be edited"), after the review found that each expense had only Delete, so a typo meant deleting and re-adding it. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.

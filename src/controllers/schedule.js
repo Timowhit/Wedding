@@ -15,9 +15,9 @@ import {
 import { findTemplates } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
 import { groupByPhase } from '../utils/schedule-phases.js';
-import { weddingTimeZone, weddingToday } from '../utils/today.js';
+import { timeOfDay, weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
-import { validateScheduleItem } from '../validators/schedule.js';
+import { readTapTime, validateScheduleItem } from '../validators/schedule.js';
 
 const EMPTY_ITEM = {
     phase: 'event',
@@ -126,6 +126,7 @@ const DAY_OF_FRESH = 'updated=1';
 const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
     // Vendors cannot read the activity log, so they don't get its last-minute changes either.
     const { isVendor } = res.locals;
+    const zone = weddingTimeZone(req.wedding);
     const [items, card, changes] = await Promise.all([
         findScheduleItems(req.wedding.id),
         loadEmergencyCard(req),
@@ -135,7 +136,7 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
                   keys: DAY_OF_CHANGE_KEYS,
                   hours: DAY_OF_CHANGES_HOURS,
                   limit: DAY_OF_CHANGES_LIMIT,
-                  timeZone: weddingTimeZone(req.wedding)
+                  timeZone: zone
               })
     ]);
     const next = items.find((item) => !item.done_at) ?? null;
@@ -145,6 +146,10 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
         // The page's own offline status says the same, with what still works.
         hideOfflineBanner: true,
         items,
+        // "Tapped at 7:42 PM": the time a tick was made, in the wedding's zone like the schedule.
+        tappedTimes: Object.fromEntries(
+            items.filter((item) => item.done_at).map((item) => [item.id, timeOfDay(item.done_at, zone)])
+        ),
         phases: groupByPhase(items),
         changes,
         today: weddingToday(req.wedding),
@@ -154,11 +159,15 @@ const showDayOf = async (req, res, { status = 200, resetErrors = [] } = {}) => {
     });
 };
 
-/** POST /schedule/:id/done: ticked off (done=1) or back on; lands on what now comes next. */
+/**
+ * POST /schedule/:id/done: ticked off (done=1) or back on; lands on what now comes next. A tick
+ * sent late from offline says when it was tapped (tapped_at), which becomes its time.
+ */
 const processItemDone = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const done = req.body?.done === '1';
-    const item = await setItemDone(req.params.id, req.wedding.id, done);
+    const tappedAt = done ? readTapTime(req.body?.tapped_at, Date.now()) : null;
+    const item = await setItemDone(req.params.id, req.wedding.id, done, tappedAt);
     if (!item) return next();
     setFlash(req, 'success', done ? 'dayof.markedDone' : 'dayof.markedUndone', { title: item.title });
     // "updated" keeps the offline worker from answering with the copy saved before this tick.

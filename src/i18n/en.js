@@ -1144,6 +1144,7 @@ export default {
     'dayof.queueHint':
         'Saved for offline. Ticks made without a connection are kept on this phone and sent when the connection is back.',
     'dayof.pending': 'Waiting to send',
+    'dayof.tappedAt': 'Tapped at {time}',
     'dayof.queuedOne': '1 tick is waiting on this phone and will be sent when the connection is back.',
     'dayof.queued': '{count} ticks are waiting on this phone and will be sent when the connection is back.',
     'dayof.sentOne': 'The tick waiting on this phone was sent.',

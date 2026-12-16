@@ -1101,6 +1101,7 @@ export default {
     'dayof.queueHint':
         'Salva para uso offline. O que você marcar sem conexão fica neste celular e é enviado quando a conexão voltar.',
     'dayof.pending': 'Aguardando envio',
+    'dayof.tappedAt': 'Marcado às {time}',
     'dayof.queuedOne': '1 marcação está aguardando neste celular e será enviada quando a conexão voltar.',
     'dayof.queued': '{count} marcações estão aguardando neste celular e serão enviadas quando a conexão voltar.',
     'dayof.sentOne': 'A marcação que aguardava neste celular foi enviada.',

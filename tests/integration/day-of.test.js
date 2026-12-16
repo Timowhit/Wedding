@@ -180,6 +180,54 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
             assert.equal(await doneAt(dinner), null);
         });
 
+        it('a tick sent late keeps the time it was tapped, within limits, and says so on screen (CLD-053)', async () => {
+            const HOUR = 60 * 60 * 1000;
+            await q(`UPDATE schedule_items SET done_at = NULL WHERE wedding_id = $1;`, [weddingId]);
+            await q(`UPDATE weddings SET time_zone = 'America/New_York' WHERE id = $1;`, [weddingId]);
+            const tapped = Date.now() - 3 * HOUR;
+            await ana.post(`/schedule/${dinner}/done`, { done: '1', tapped_at: String(tapped) });
+            assert.equal((await doneAt(dinner)).getTime(), tapped);
+            const wall = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'America/New_York',
+                hour: 'numeric',
+                minute: '2-digit'
+            }).format(tapped);
+            assert.match(textOf((await ana.get('/schedule/day')).body), new RegExp(`Dinner Done Tapped at ${wall}`));
+
+            const before = Date.now();
+            await ana.post(`/schedule/${photos}/done`, { done: '1', tapped_at: String(Date.now() + 5 * HOUR) });
+            const future = (await doneAt(photos)).getTime();
+            assert.ok(future >= before - 1000 && future <= Date.now() + 1000, 'a fast device clock is cut back to now');
+
+            await ana.post(`/schedule/${ceremony}/done`, { done: '1', tapped_at: String(Date.now() - 72 * HOUR) });
+            assert.ok(Date.now() - (await doneAt(ceremony)).getTime() < HOUR, 'older than two days: now');
+
+            await ana.post(`/schedule/${dinner}/done`, { done: '1', tapped_at: String(Date.now() - HOUR) });
+            assert.equal((await doneAt(dinner)).getTime(), tapped, 'a second tick keeps the first time');
+            await ana.post(`/schedule/${dinner}/done`, { done: '0', tapped_at: String(tapped) });
+            assert.equal(await doneAt(dinner), null, 'an undo clears it, whatever time it sends');
+            assert.doesNotMatch(
+                textOf((await ana.get('/schedule/day')).body),
+                /Dinner Tapped at/,
+                'no tap time on an item that is not done'
+            );
+            await q(`UPDATE weddings SET time_zone = NULL WHERE id = $1;`, [weddingId]);
+        });
+
+        it('says when it was tapped in every language', async () => {
+            await q(`UPDATE schedule_items SET done_at = NULL WHERE wedding_id = $1;`, [weddingId]);
+            await ana.post(`/schedule/${dinner}/done`, { done: '1' });
+            const words = { es: 'Marcado a las', fr: 'Coché à', pt: 'Marcado às' };
+            try {
+                for (const [lang, phrase] of Object.entries(words)) {
+                    await q(`UPDATE users SET language = $1 WHERE email = 'ana@example.com';`, [lang]);
+                    assert.match(textOf((await ana.get('/schedule/day')).body), new RegExp(phrase), lang);
+                }
+            } finally {
+                await q(`UPDATE users SET language = 'en' WHERE email = 'ana@example.com';`);
+            }
+        });
+
         it('signed out, the page sends people to sign in (the queue keeps its ticks)', async () => {
             const anon = new TestClient(app.baseUrl);
             const page = await anon.get('/schedule/day?updated=1');
