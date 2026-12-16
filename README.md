@@ -595,6 +595,7 @@ Automated tests cover behavior. Before considering a UI change done, also check:
 ## License
 
 Proprietary — All rights reserved. See [`LICENSE`](LICENSE) for the applicable notice.
+
 ## Ownership and commercial licensing
 
 Forever Planner is proprietary software. Copyright (c) 2026 Timothy Antonio
