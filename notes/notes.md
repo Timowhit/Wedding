@@ -10,7 +10,6 @@ Requests the owner has made or accepted that are not finished. Each one is track
 
 | Request                                                                                                   | Task                                           |
 | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Floor plan export or print; check the layout on larger venues                                             | REQ-001 (P2)                                   |
 | Email integration (Gmail, Outlook) tied to the right wedding                                              | REQ-002 (P2)                                   |
 | Signup page copy: founding button wording until spots are full, what the 40% discount applies to, no card | REQ-006                                        |
 | Two-way Google and Outlook calendar sync                                                                  | CLD-022, CLD-023 (P1)                          |
@@ -155,7 +154,7 @@ The advisor's development priorities, with where each stands:
 | P1       | Google Calendar integration            | One-way built (REQ-065); two-way Blocked on SHR-006: CLD-022                            |
 | P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005 (archived); open CLD-053                      |
 | P2       | Email integration                      | Not Started: REQ-002 (still right: email is send-only)                                  |
-| P2       | Floor plan exports                     | Not Started: REQ-001 (still right: no print or export)                                  |
+| P2       | Floor plan exports                     | Built: REQ-001 (archived 2026-12-16): print and PDF of every room, large venues scroll  |
 | P2       | Advanced automation                    | Partly built (REQ-077, CLD-073, REQ-090); the rest Deferred: REQ-003                    |
 
 ## 6. Outstanding questions and follow-ups
