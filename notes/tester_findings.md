@@ -45,23 +45,9 @@ None open. QA-005 and QA-006 were resolved on 2026-12-09 (archive).
 
 These are suggestions. They are not defects and are only built if the owner asks.
 
-### QA-004: Venue layout for larger venues, with export or print
-
-- **Classification:** Enhancement. **Status:** Not Started.
-- **Affected:** `/layout`, `src/controllers/layout.js`, `src/validators/layout.js`.
-- **Concern (as reported):** test whether the room grid and movable seating elements work for larger venues and whether the layout can be exported or printed as a useful floor plan. The advisor listed "floor plan exports" as P2.
-- **Findings so far:** several rooms or floors and an inventory exist; no print or export route exists (verified, again on 2026-12-09: a browser print of `/layout` only hides the tool panel). Larger venues were not tested.
-- **Implementation task:** REQ-001.
-
 ### UX/UI suggestions from the audit of 2026-12-08
 
 How these were found is under "UX/UI audit of 2026-12-08" in section 1. These are suggestions, not approved work: none has a task until the owner asks for it.
-
-#### QA-015: On phones the main list starts far down the page
-
-- **Classification:** Improvement (subjective). **Suggested priority:** P2. **Status:** Not Started, needs owner review.
-- **Evidence:** on `/guests` the five stat tiles, the add panel, RSVP links and import come before the list (with the RSVP panel open the first guest is about 1,100 px down); on `/budget` five summary tiles stack one per row (about 430 px) before the budget form. Stat tiles wrap three and two, leaving a gap.
-- **Smallest change:** a two-column stat grid on phones, and setup panels (RSVP links, import) closed by default or moved below the list.
 
 #### QA-016: Buttons and folding sections are styled in several ways
 

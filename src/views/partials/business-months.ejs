@@ -1,0 +1,24 @@
+<%# The business view's months as dropdowns: each <summary> is the month's row and opens its details in
+    place (native <details>, so no JavaScript is needed). Needs: kind ('money'|'ahead', for the ids),
+    caption, columns (labels after the month), rows ({month, detail, cells: [{text, bar}]}), openMonth. %>
+<div class="business__months business__months--<%= columns.length + 1 %>">
+    <div class="business__months-head" aria-hidden="true">
+        <span><%= t('time.month') %></span>
+        <% columns.forEach((label) => { %><span><%= label %></span><% }); %>
+    </div>
+    <ul class="business__months-list" aria-label="<%= caption %>">
+        <% rows.forEach((row) => { %>
+            <li>
+                <details class="business__month" id="<%= kind %>-<%= row.month %>"<%= openMonth === row.month ? ' open' : '' %>>
+                    <summary class="business__month-summary">
+                        <span class="business__month-name"><%= formatMonth(row.month) %></span>
+                        <% row.cells.forEach((cell, index) => { %>
+                            <span class="business__cell"><span class="visually-hidden">, <%= columns[index] %>: </span><span class="business__amount"><%= cell.text %></span><progress class="progress progress--thin" max="100" value="<%= cell.bar %>" aria-hidden="true"></progress></span>
+                        <% }); %>
+                    </summary>
+                    <%- include('business-month', { detail: row.detail, idPrefix: `${kind}-${row.month}` }) %>
+                </details>
+            </li>
+        <% }); %>
+    </ul>
+</div>

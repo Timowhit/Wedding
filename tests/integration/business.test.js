@@ -242,13 +242,13 @@ describe('business view (CLD-071)', { skip: skipWithoutDb }, () => {
         const monthLabel = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(
             new Date(`${thisMonth}-01T00:00:00Z`)
         );
-        const capacity = text.slice(text.indexOf('Weddings in the next'));
-        assert.match(capacity, new RegExp(`${monthLabel} ${n} `));
+        const capacity = textOf(page.body.slice(page.body.indexOf(`id="ahead-${thisMonth}"`)));
+        assert.match(capacity, new RegExp(`^ ?id="ahead-${thisMonth}"> ${monthLabel} , Weddings: ${n} `));
     });
 
     it('hours this month are the planner’s own', async () => {
-        const mine = (await one(`SELECT wedding_id FROM wedding_members WHERE user_id = $1 LIMIT 1;`, [piaId]))
-            .wedding_id;
+        // A wedding they both work on, so each logs time on it as a member would.
+        const mine = (await one(`SELECT id FROM weddings WHERE name = 'Shared Couple';`)).id;
         await q(`INSERT INTO time_entries (wedding_id, user_id, worked_on, minutes) VALUES ($1, $2, $3, 90);`, [
             mine,
             piaId,

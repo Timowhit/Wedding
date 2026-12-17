@@ -66,6 +66,8 @@ Cards sit on a 12-column grid. Each card's width (`data-width`, from `settingsCa
 
 Delete under a list row (`partials/row-actions.ejs`) is red at all times and, when the row passes a `confirm` message, opens a small panel with that message and the real Delete button (`<details class="row-actions__delete">`), so deleting takes two taps with or without JavaScript; that form carries no `data-confirm`, so there is only one confirmation (CLD-100). Other destructive forms still use `data-confirm`, which only works with JavaScript.
 
+On phones (under 40rem) summary tiles (`.stats-grid--compact`, `.budget-summary`) sit two to a row so the page's main list starts sooner, and setup panels above a list (RSVP links, import) start folded, with a short note in the heading when something waits there (CLD-103).
+
 Settings that only shape the signed-in person's own experience save themselves as they change (CLD-079); settings that change money, access, privacy, sharing or what other people see keep an explicit Save, and the irreversible ones a confirmation too.
 
 | Saves itself (`data-autosave`)                                                        | Explicit Save                                                                                                                                                   |
@@ -92,6 +94,8 @@ A new setting goes in the explicit column unless it affects only its own person.
 ### Venue layout
 
 A wedding has one or more rooms (`venue_rooms`; `findRooms` creates the first). A piece with `room_id` null is in the inventory, sized in feet; convert with `convertPiece` when it moves between units. Positions are piece centres in room units; every write goes through `clampToRoom` (and new pieces through `findFreeSpot`) in `validators/layout.js`. `public/js/app.js` repeats `clampToRoom` for dragging, so keep the two the same.
+
+The plan drawing is `partials/floor-plan.ejs`, shared by `/layout` and the printable `/layout?print=1` (every room on a landscape A4 page with a key; Save as PDF is the export). Give each plan on a page its own `planId`, since the title and grid pattern ids come from it. Large rooms get a minimum width from `planMinWidthRem` (`src/utils/floor-plan.js`) and scroll sideways inside a focusable region rather than shrink their labels; the `.floor-plan-scroll--min-<n>` rules in `main.css` must match `PLAN_MIN_WIDTHS_REM`.
 
 ### Translations
 

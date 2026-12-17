@@ -1,0 +1,33 @@
+<%#
+    One room's floor plan, drawn to scale. Locals: room (with label), items, grid, unitLabel, nameOf,
+    fmt, fontSize, planId (unique on the page: ids of the title and grid pattern), editable.
+    Positions and sizes are SVG attributes in room units, so the CSP (no inline styles) is never in the way.
+%>
+<svg class="floor-plan" viewBox="0 0 <%= fmt(room.width) %> <%= fmt(room.depth) %>" role="<%= editable ? 'group' : 'img' %>" aria-labelledby="<%= planId %>-title"
+     <% if (editable) { %>data-layout-editable data-room-width="<%= fmt(room.width) %>" data-room-depth="<%= fmt(room.depth) %>"<% } %>>
+    <title id="<%= planId %>-title"><%= t('layout.planTitle', { width: fmt(room.width), depth: fmt(room.depth), unit: unitLabel, count: items.length }) %></title>
+    <defs>
+        <pattern id="<%= planId %>-grid" width="<%= grid %>" height="<%= grid %>" patternUnits="userSpaceOnUse">
+            <path class="floor-plan__grid-line" d="M <%= grid %> 0 L 0 0 0 <%= grid %>"/>
+        </pattern>
+    </defs>
+    <rect class="floor-plan__room" width="<%= fmt(room.width) %>" height="<%= fmt(room.depth) %>"/>
+    <rect class="floor-plan__grid" width="<%= fmt(room.width) %>" height="<%= fmt(room.depth) %>" fill="url(#<%= planId %>-grid)"/>
+    <% items.forEach((item) => { %>
+        <g class="piece piece--<%= item.kind %>" transform="translate(<%= fmt(item.x) %> <%= fmt(item.y) %>)"
+           data-piece-id="<%= item.id %>" data-width="<%= fmt(item.width) %>" data-depth="<%= fmt(item.depth) %>" data-rotation="<%= item.rotation %>"
+           <% if (editable) { %>tabindex="0" role="button" aria-label="<%= t('layout.moveLabel', { name: nameOf(item) }) %>"<% } %>>
+            <g transform="rotate(<%= item.rotation %>)">
+                <% if (item.shape === 'round') { %>
+                    <ellipse class="piece__shape" rx="<%= fmt(item.width / 2) %>" ry="<%= fmt(item.depth / 2) %>"/>
+                <% } else { %>
+                    <rect class="piece__shape" x="<%= fmt(-item.width / 2) %>" y="<%= fmt(-item.depth / 2) %>" width="<%= fmt(item.width) %>" height="<%= fmt(item.depth) %>" rx="<%= fmt(Math.min(item.width, item.depth) / 10) %>"/>
+                <% } %>
+            </g>
+            <text class="piece__label" font-size="<%= fontSize.toFixed(2) %>" text-anchor="middle" y="<%= item.kind === 'table' ? (-fontSize * 0.2).toFixed(2) : (fontSize * 0.35).toFixed(2) %>"><%= nameOf(item) %></text>
+            <% if (item.kind === 'table') { %>
+                <text class="piece__count" font-size="<%= (fontSize * 0.85).toFixed(2) %>" text-anchor="middle" y="<%= (fontSize * 0.95).toFixed(2) %>"><%= item.seated %>/<%= item.seats %></text>
+            <% } %>
+        </g>
+    <% }); %>
+</svg>

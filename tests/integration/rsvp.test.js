@@ -41,6 +41,14 @@ describe('guest RSVP links: guests answer for themselves', { skip: skipWithoutDb
     });
     after(() => app?.close());
 
+    it('the RSVP links panel starts folded and says how many guests have no link yet (QA-015)', async () => {
+        const page = (await ana.get('/guests')).body;
+        assert.match(
+            page,
+            /<details class="card disclosure rsvp-links"\s*>\s*<summary>Guest RSVP links <span class="disclosure__note">· 3 guests have no link yet<\/span><\/summary>/
+        );
+    });
+
     it('an editor creates a private link for every guest, shown on the guest list', async () => {
         await ana.get('/guests');
         const made = await ana.post('/guests/rsvp-links', {});
@@ -52,6 +60,11 @@ describe('guest RSVP links: guests answer for themselves', { skip: skipWithoutDb
         assert.match(page.body, new RegExp(`/rsvp/${maria.rsvp_token}`));
         await ana.post('/guests/rsvp-links', {});
         assert.equal((await guest('Maria Lopez')).rsvp_token, maria.rsvp_token, 'existing links are kept');
+        assert.doesNotMatch(
+            (await ana.get('/guests')).body,
+            /class="disclosure__note"/,
+            'no note once every guest has a link'
+        );
     });
 
     it('viewers neither see the links nor make them', async () => {

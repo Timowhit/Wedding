@@ -594,4 +594,18 @@ Automated tests cover behavior. Before considering a UI change done, also check:
 
 ## License
 
-ISC
+Proprietary — All rights reserved. See [`LICENSE`](LICENSE) for the applicable notice.
+
+## Ownership and commercial licensing
+
+Forever Planner is proprietary software. Copyright (c) 2026 Timothy Antonio
+Whitehead. All rights reserved, except where a separate written agreement
+expressly provides otherwise. No rights to use, copy,
+modify, distribute, sublicense, or create derivative works are granted by
+access to this repository.
+
+Businesses and other customers may obtain permission to use Forever Planner
+under a separate written commercial license. License scope, fees, term, users,
+permitted use, support, hosting, data handling, and termination are governed
+by that agreement. Contact the copyright owner for commercial licensing
+inquiries.

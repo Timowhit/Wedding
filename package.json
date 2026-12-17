@@ -10,7 +10,7 @@
     "type": "git",
     "url": "git+https://github.com/Timowhit/Wedding.git"
   },
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "server.js",
   "engines": {
@@ -34,7 +34,7 @@
     "build:themes": "node scripts/build-themes.js"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "bcryptjs": "^3.0.3",
     "connect-pg-simple": "^10.0.0",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
@@ -42,16 +42,17 @@
     "express-session": "^1.18.1",
     "helmet": "^8.1.0",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1",
+    "nodemailer": "^10.6.4",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "pg": "^8.16.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.0",
-    "eslint": "^9.30.0",
+    "eslint": "^10.16.0",
     "globals": "^16.3.0",
-    "nodemon": "^3.1.10",
-    "prettier": "^3.6.2"
-  }
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2"
+  },
+  "private": true
 }

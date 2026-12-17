@@ -64,6 +64,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/integration/dashboard-tasks.test.js` (Delete only opens the confirmation; no `data-confirm`), `tests/integration/payments.test.js` (the vendor message still names the payments); Chromium with iPhone 13 emulation on `/budget`, JavaScript on and off: the first tap opens the panel and deletes nothing, the second deletes, and no browser dialog appears.
 - **Not verified:** Safari; the 42 other forms that use `data-confirm` (for example removing a member, clearing a rating) still confirm only with JavaScript.
 
+#### CLD-103: Guest and budget lists start sooner on phones
+
+- **Source:** QA-015 (UX audit, 2026-12-08); the owner chose "Build all three" on 2026-12-09 for the remaining design-review suggestions. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** on a phone, less scrolling before the guest list and the expenses, without hiding anything.
+- **Implementation:** under 40rem the compact summary tiles (`.stats-grid--compact`: guests, planner, business) and the budget summary (`.budget-summary`) sit two to a row, an odd last tile spanning the row, with smaller figures (`public/css/main.css`). The "Guest RSVP links" panel on `/guests` no longer opens by itself when some guests have no link: it starts folded (still opened by an error) and its heading says how many guests have no link yet (`rsvpLinks.missing`/`missingOne`, four languages). Import stays folded, as before.
+- **Verification evidence:** `tests/unit/phone-summary-grid.test.js`; `tests/integration/rsvp.test.js` (folded, with "3 guests have no link yet", and no note once every guest has one). Chromium with iPhone 13 emulation on the trial wedding, English and French: the guest list heading moved from 1,180 px to 887 px down, and the budget summary from 651 px to 372 px tall (expenses from 2,148 px to 1,737 px); no sideways scroll.
+- **Not verified:** Safari; very long amounts in two columns were not tried beyond the trial wedding.
+
 #### CLD-097: The footer's legal links are big enough to tap
 
 - **Source:** QA-018 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -137,6 +145,19 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
 
 ### Planning tools
+
+#### REQ-001: A printable floor plan, and plans that work for larger venues
+
+- **Source:** QA-004 (tester), the advisor's P2 "floor plan exports"; `actions.md` REQ-001. Picked up when the owner asked to work on the next items, 2026-12-16. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-16.
+- **Objective:** a floor plan the venue team can print or receive as a file, and a check that the layout works for large venues.
+- **Implementation:** `GET /layout?print=1` (`&color=1` for colour; same `team` access as `/layout`) renders `layout-print.ejs`: the wedding's name and date, then every room on a landscape A4 page of its own (`@page a4-landscape`) with its plan, scale and a key (name, size, seated/seats; tables in number order), and the tables and pieces not on any plan. Black and white by default, like the printable schedule. "Save as PDF" in the print dialog is the export (the page says so); no new dependency. The plan drawing moved into `partials/floor-plan.ejs`, shared with `/layout`, with ids unique per room. Large venues: a 200 × 120 ft hall drew labels 8 px tall on a computer and 3 px on a phone; `planMinWidthRem` (`src/utils/floor-plan.js`) now gives rooms that need it a minimum width (60 to 160 rem), and the plan scrolls sideways inside its card (a focusable region) instead of shrinking, so labels stay at least about 9 px. Ordinary rooms (up to about 110 ft wide) look as before. New keys `layout.printable`, `printHeading`, `backFromPrint`, `printHint`, `printRoomEmpty`, `keyCaption`, `keyName`, `keySize`, `keySeated`, `offPlan` in four languages.
+- **Verification evidence:** `tests/unit/floor-plan.test.js`; `tests/integration/layout-print.test.js` (link, one sheet per room, unique ids, not editable, key order, off-plan list, colour, empty room, viewer access, another wedding's rooms never shown, the large-venue scroll class, four languages). Chromium: a 200 × 120 ft hall with 40 tables, labels 13 px on screen; the page itself does not scroll sideways at 390 px; printed to PDF it gave landscape A4 pages (plan on page 1, key on page 2, the second room on page 3).
+- **Not verified:** Safari and a real printer; tables' own labels can still be wider than a small round table at any room size (unchanged); rooms much deeper than wide are not given a minimum width.
+
+#### QA-004: Venue layout for larger venues, with export or print
+
+- **Source:** tester. **Classification:** Enhancement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-16 (REQ-001).
+- **Verification evidence:** see the REQ-001 record above.
 
 #### REQ-097: Edit a budget expense
 
@@ -887,9 +908,10 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** audit action plan of 2026-12-09, AP-08 (the owner asked Claude to act on the plan, project chat, 2026-12-09). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
 - **Objective:** cancel superseded runs per pull request, bound the job's run time, pin actions to commit SHAs, and run `npm audit` weekly and on demand instead of only when someone pushes.
-- **Implementation:** `.github/workflows/ci.yml`: a `concurrency` group per pull request with `cancel-in-progress` on pull requests only (other runs get a group of their own, so runs on `main` are never cancelled or dropped); `timeout-minutes: 20`; `actions/checkout` and `actions/setup-node` pinned to the SHAs of v4.4.0, the release `@v4` pointed to, so nothing else changes; `workflow_dispatch` and a weekly `schedule` (Monday 06:17 UTC). Recorded in `docs/architecture/quality-gates.md`.
+- **Implementation:** `.github/workflows/ci.yml`: a `concurrency` group per pull request with `cancel-in-progress` on pull requests only (other runs get a group of their own, so runs on `main` are never cancelled or dropped); `timeout-minutes: 20`; `actions/checkout` and `actions/setup-node` pinned to the SHAs of the releases `main` already used (`@v7` after Dependabot's PR #129: checkout v7.0.1, setup-node v7.2.0), so nothing else changes; `workflow_dispatch` and a weekly `schedule` (Monday 06:17 UTC). Recorded in `docs/architecture/quality-gates.md`.
 - **Verification evidence:** SHAs read from the actions' tags with `git ls-remote`; Prettier check of the workflow; `npm run check` results are in the pull request.
-- **Not verified:** a second push cancelling the first run and a scheduled run appearing in the Actions tab (both need the merge; the cloud session cannot read Actions run pages). GitHub disables scheduled workflows after 60 days without repository activity.
+- **Seen working on the pull request:** its second push cancelled the first run's `check` (check run `cancelled` on 5a5b06a, `success` on e92f963).
+- **Not verified:** a scheduled run appearing in the Actions tab (needs the merge; the cloud session cannot read Actions run pages). GitHub disables scheduled workflows after 60 days without repository activity.
 
 ## 2. Resolved tester findings
 
@@ -933,6 +955,11 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 - **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement (risk of deleting by mistake). **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-100).
 - **Verification evidence:** see the CLD-100 record above.
+
+#### QA-015: On phones the main list starts far down the page
+
+- **Source:** UX audit by Claude, 2026-12-08. **Classification:** Improvement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-103).
+- **Verification evidence:** see the CLD-103 record above.
 
 #### QA-018: Small touch targets
 
