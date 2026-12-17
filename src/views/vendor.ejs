@@ -129,7 +129,7 @@
                             <p class="item-name"><%= p.title %> <span class="tag proposal-status proposal-status--<%= p.status %>"><%= t(`proposalStatus.${p.status}`) %></span></p>
                             <p class="item-meta">
                                 <% if (p.amount !== null) { %><span><%= formatCurrency(p.amount) %></span><% } %>
-                                <% if (p.valid_until) { %><span class="<%= p.status === 'received' && toIsoDate(p.valid_until) < today ? 'text-danger' : '' %>"><%= t('proposals.validUntil', { date: formatDate(p.valid_until) }) %></span><% } %>
+                                <% if (p.valid_until) { const expired = p.status === 'received' && toIsoDate(p.valid_until) < today; %><span class="<%= expired ? 'text-danger' : '' %>"><%= t(expired ? 'proposals.expiredOn' : 'proposals.validUntil', { date: formatDate(p.valid_until) }) %></span><% } %>
                                 <% if (p.file_id && p.file_name) { %><a href="/files/<%= p.file_id %>"><%= p.file_name %></a><% } %>
                             </p>
                             <% if (p.notes) { %><p class="item-notes preserve-lines"><%= p.notes %></p><% } %>

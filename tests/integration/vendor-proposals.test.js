@@ -85,7 +85,7 @@ describe('vendor availability and proposals', { skip: skipWithoutDb }, () => {
         const added = await owner.post(`/vendors/${florist}/proposals`, {
             title: 'Full package',
             amount: '2,400',
-            valid_until: '2027-02-01',
+            valid_until: '2036-02-01',
             file_id: file,
             notes: 'Arch, bouquets and centrepieces'
         });
@@ -94,7 +94,7 @@ describe('vendor availability and proposals', { skip: skipWithoutDb }, () => {
         const text = textOf(page.body);
         assert.match(text, /Full package/);
         assert.match(text, /\$2,400\.00/);
-        assert.match(text, /Valid until Monday, February 1, 2027/);
+        assert.match(text, /Valid until Friday, February 1, 2036/);
         assert.match(page.body, new RegExp(`href="/files/${file}"`));
     });
 
@@ -117,6 +117,23 @@ describe('vendor availability and proposals', { skip: skipWithoutDb }, () => {
         assert.equal(noTitle.status, 400);
         assert.match(noTitle.body, /value="300"/);
         assert.equal(await proposalId('Sneaky'), undefined);
+    });
+
+    it('says a received proposal past its date has expired, on the vendor and compare pages (CLD-013)', async () => {
+        await q(
+            `INSERT INTO vendor_proposals (wedding_id, vendor_id, title, valid_until, status)
+             VALUES ($1, $2, 'Old quote', '2020-03-02', 'received'), ($1, $2, 'Old accepted quote', '2020-03-03', 'accepted');`,
+            [weddingId, band]
+        );
+        try {
+            const vendorPage = textOf((await owner.get(`/vendors/${band}`)).body);
+            assert.match(vendorPage, /Expired on Monday, March 2, 2020/);
+            assert.match(vendorPage, /Valid until Tuesday, March 3, 2020/, 'an accepted one is not called expired');
+            const compare = textOf((await owner.get('/vendors/compare?category=DJ%20%2F%20Band')).body);
+            assert.match(compare, /Expired on/);
+        } finally {
+            await q(`DELETE FROM vendor_proposals WHERE title IN ('Old quote', 'Old accepted quote');`);
+        }
     });
 
     it('accepts or declines a proposal; proposal amounts never count as money spent', async () => {
