@@ -1579,7 +1579,8 @@ export default {
     'templates.replaced': '«{name}» reemplazada con esta lista.',
     'templates.nothingToSave': 'Aún no hay nada que guardar: añade algunos elementos primero.',
     'templates.tooManyItems': 'Una plantilla puede tener como máximo {max} elementos.',
-    'templates.limit': 'Puedes tener hasta {max} plantillas. Elimina una en la página de plantillas primero.',
+    'templates.limit':
+        'Puedes tener hasta {max} plantillas. Elimina una en la [página de plantillas](place:templates) primero.',
     'templates.applied': 'Se añadieron {count} tareas de «{name}».',
     'templates.appliedSkipped': 'Se añadieron {count} tareas de «{name}». {skipped} ya estaban en la lista.',
     'templates.appliedNoDate':
@@ -1639,7 +1640,7 @@ export default {
     'unsubscribe.confirm': '¿Dejar de recibir los resúmenes diarios en esta cuenta?',
     'unsubscribe.submit': 'Darse de baja',
     'unsubscribe.done': 'Hecho. Ya no recibirás resúmenes diarios.',
-    'unsubscribe.later': 'Puedes volver a activarlos en Ajustes cuando quieras.',
+    'unsubscribe.later': 'Puedes volver a activarlos en [Ajustes](place:settings-notifications) cuando quieras.',
     'action.dismiss': 'Cerrar',
     'validation.color': 'Elige un color o escribe un código hexadecimal como #a85a73.',
     'palette.custom': 'Tus propios colores',
@@ -2336,7 +2337,7 @@ export default {
     'agency.joinHeading': 'Únete a una *empresa de organización*',
     'agency.joinBody':
         '{name} te invita a unirte a su empresa de organización como organizador. Su plan Agency te cubrirá.',
-    'agency.joinWeddingsHint': 'Puedes salir cuando quieras desde la página Empresa.',
+    'agency.joinWeddingsHint': 'Puedes salir cuando quieras desde la [página Empresa](place:agency).',
     'agency.needsPlanner':
         'Solo las cuentas de organizador pueden unirse a una empresa. Cambia primero a una cuenta de organizador.',
     'agency.join': 'Unirme a {name}',
@@ -2453,7 +2454,8 @@ export default {
         '1 persona organizadora no registró tiempo de {from} a {to}, así que no cuenta en esta respuesta.',
     'business.drill.inputs': 'Cómo se calculó',
     'business.drill.inputHours': 'Horas disponibles al mes',
-    'business.drill.inputHoursDefault': '{hours} (el valor predeterminado; indica las tuyas en Ajustes)',
+    'business.drill.inputHoursDefault':
+        '{hours} (el valor predeterminado; indica las tuyas en [Ajustes](place:settings-business))',
     'business.drill.inputHoursOwn': '{hours} (de tus Ajustes)',
     'business.drill.inputHoursTeam': '{hours}, de {count} personas organizadoras',
     'business.drill.inputHoursTeamOne': '{hours}, de 1 persona organizadora',
@@ -2874,7 +2876,7 @@ export default {
     'invoices.sendEmpty': 'Añade una línea a {number} antes de enviarla.',
     'invoices.emailOff': 'El correo no está configurado en este sitio, así que {number} no se envió.',
     'invoices.noClients':
-        'Ningún cliente se ha unido aún a esta boda, así que {number} no se envió. Invita primero a la pareja desde Ajustes.',
+        'Ningún cliente se ha unido aún a esta boda, así que {number} no se envió. Invita primero a la pareja desde [Ajustes](place:settings-invite).',
     'invoices.sendFailed': 'No se pudo enviar {number}. Inténtalo de nuevo en unos minutos.',
     'invoices.emailedOne': 'Factura {number} enviada a 1 cliente.',
     'invoices.emailed': 'Factura {number} enviada a {count} clientes.',

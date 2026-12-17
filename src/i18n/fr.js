@@ -1539,7 +1539,8 @@ export default {
     'templates.replaced': '« {name} » remplacé par cette liste.',
     'templates.nothingToSave': 'Rien à enregistrer pour l’instant : ajoutez d’abord des éléments.',
     'templates.tooManyItems': 'Un modèle peut contenir au maximum {max} éléments.',
-    'templates.limit': 'Vous pouvez garder jusqu’à {max} modèles. Supprimez-en d’abord un sur la page Modèles.',
+    'templates.limit':
+        'Vous pouvez garder jusqu’à {max} modèles. Supprimez-en d’abord un sur la [page Modèles](place:templates).',
     'templates.applied': '{count} tâches ajoutées depuis « {name} ».',
     'templates.appliedSkipped': '{count} tâches ajoutées depuis « {name} ». {skipped} étaient déjà dans la liste.',
     'templates.appliedNoDate':
@@ -1599,7 +1600,7 @@ export default {
     'unsubscribe.confirm': 'Arrêter les e-mails de résumé quotidien pour ce compte ?',
     'unsubscribe.submit': 'Se désabonner',
     'unsubscribe.done': 'C’est fait. Vous ne recevrez plus de résumés quotidiens.',
-    'unsubscribe.later': 'Vous pouvez les réactiver à tout moment dans les paramètres.',
+    'unsubscribe.later': 'Vous pouvez les réactiver à tout moment dans les [paramètres](place:settings-notifications).',
     'action.dismiss': 'Fermer',
     'validation.color': 'Choisissez une couleur ou saisissez un code hexadécimal comme #a85a73.',
     'palette.custom': 'Vos propres couleurs',
@@ -2313,7 +2314,7 @@ export default {
     'agency.joinHeading': 'Rejoindre une *entreprise d’organisation*',
     'agency.joinBody':
         '{name} vous invite à rejoindre son entreprise d’organisation en tant qu’organisateur. Son plan Agency vous couvrira.',
-    'agency.joinWeddingsHint': 'Vous pouvez partir à tout moment depuis la page Entreprise.',
+    'agency.joinWeddingsHint': 'Vous pouvez partir à tout moment depuis la [page Entreprise](place:agency).',
     'agency.needsPlanner':
         'Seuls les comptes organisateur peuvent rejoindre une entreprise. Passez d’abord à un compte organisateur.',
     'agency.join': 'Rejoindre {name}',
@@ -2431,7 +2432,8 @@ export default {
         '1 organisateur n’a saisi aucun temps de {from} à {to} ; il ne compte donc pas dans cette réponse.',
     'business.drill.inputs': 'Comment c’est calculé',
     'business.drill.inputHours': 'Heures disponibles par mois',
-    'business.drill.inputHoursDefault': '{hours} (par défaut ; indiquez les vôtres dans Paramètres)',
+    'business.drill.inputHoursDefault':
+        '{hours} (par défaut ; indiquez les vôtres dans [Paramètres](place:settings-business))',
     'business.drill.inputHoursOwn': '{hours} (de vos Paramètres)',
     'business.drill.inputHoursTeam': '{hours}, de {count} organisateurs',
     'business.drill.inputHoursTeamOne': '{hours}, d’1 organisateur',
@@ -2859,7 +2861,7 @@ export default {
     'invoices.sendEmpty': 'Ajoutez une ligne à {number} avant de l’envoyer.',
     'invoices.emailOff': 'L’e-mail n’est pas configuré sur ce site : {number} n’a pas été envoyée.',
     'invoices.noClients':
-        'Aucun client n’a encore rejoint ce mariage : {number} n’a pas été envoyée. Invitez d’abord le couple depuis les Paramètres.',
+        'Aucun client n’a encore rejoint ce mariage : {number} n’a pas été envoyée. Invitez d’abord le couple depuis les [Paramètres](place:settings-invite).',
     'invoices.sendFailed': '{number} n’a pas pu être envoyée. Réessayez dans quelques minutes.',
     'invoices.emailedOne': 'Facture {number} envoyée à 1 client.',
     'invoices.emailed': 'Facture {number} envoyée à {count} clients.',

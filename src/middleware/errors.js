@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { emphasize } from '../utils/view-helpers.js';
+import { emphasize, placeText } from '../utils/view-helpers.js';
 import { assetUrl } from '../utils/assets.js';
 import { resolveTheme } from '../themes.js';
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, translate } from '../i18n/index.js';
@@ -66,6 +66,7 @@ const handleError = (err, req, res, next) => {
         res.locals.currentPath = req.path;
         res.locals.csrfToken = () => '';
         res.locals.emphasize = emphasize;
+        res.locals.placeText = (key, vars) => placeText(DEFAULT_LANGUAGE, key, vars, {});
         res.locals.features = { inspiration: false };
         res.locals.currentTheme = () => resolveTheme({});
         res.locals.asset = assetUrl;

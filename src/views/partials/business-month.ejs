@@ -122,7 +122,7 @@
                     <% if (detail.team) { %>
                         <%= t(bw.planners === 1 ? 'business.drill.inputHoursTeamOne' : 'business.drill.inputHoursTeam', { hours: formatDuration(bw.budgetMinutes), count: bw.planners }) %>
                     <% } else { %>
-                        <%= detail.ownDefaultHours ? t('business.drill.inputHoursDefault', { hours: detail.defaultHoursValue }) : t('business.drill.inputHoursOwn', { hours: bw.budgetMinutes / 60 }) %>
+                        <% if (detail.ownDefaultHours) { %><%- placeText('business.drill.inputHoursDefault', { hours: detail.defaultHoursValue }) %><% } else { %><%= t('business.drill.inputHoursOwn', { hours: bw.budgetMinutes / 60 }) %><% } %>
                     <% } %>
                 </dd>
             </div>

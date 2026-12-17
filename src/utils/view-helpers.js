@@ -3,6 +3,9 @@
  * they escape everything they output and are the only things views print with <%- %>.
  */
 
+import { translateParts } from '../i18n/index.js';
+import { PLACES } from './places.js';
+
 const escapeHtml = (value) =>
     String(value ?? '')
         .replaceAll('&', '&amp;')
@@ -35,4 +38,22 @@ const fieldState = (errors, field, errorsId = 'form-errors', hintId = '') => {
         .join(' ');
 };
 
-export { escapeHtml, emphasize, fieldState };
+/**
+ * Translates a key into safe HTML, with each marked place as a link when the signed-in person
+ * can open it, and as plain words otherwise (signed out, or a page their account doesn't have).
+ * @param {string} lang
+ * @param {string} key
+ * @param {Record<string, string|number>|undefined} vars
+ * @param {Record<string, unknown>} locals - The response's locals (`user`).
+ * @returns {string} Safe HTML.
+ */
+const placeText = (lang, key, vars, locals) =>
+    translateParts(lang, key, vars)
+        .map(({ text, place }) => {
+            const target = place && PLACES[place];
+            if (!target || !target.can(locals)) return escapeHtml(text);
+            return `<a href="${escapeHtml(target.href)}">${escapeHtml(text)}</a>`;
+        })
+        .join('');
+
+export { escapeHtml, emphasize, fieldState, placeText };
