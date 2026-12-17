@@ -16,6 +16,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-040: Search engine minors
+
+- **Source:** PRs #54 and #55 reviews (REQ-070). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** four small follow-ups from the search engine work.
+- **Implementation:** Spanish `meta.try` no longer says "registrarte" twice ("sin crear una cuenta"); Spanish `meta.registerCouple` uses "tú" like the rest of the Spanish text. The invitation page (`src/controllers/invites.js`) and unsubscribe page (`src/controllers/reminders.js`) send `Cache-Control: private, no-store` like RSVP and inquiry, also to people who are signed out. [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) now says an audit lists seven intended noindex pages while the legal pages are drafts, five once they are final (the earlier audit record says five).
+- **Verification evidence:** `tests/integration/seo.test.js` checks both headers on both pages for a signed-out visitor. `npm run check` results are in the pull request.
+- **Not verified:** the Spanish wording by a native speaker; no new search audit was run.
+
 #### CLD-063: The home link keeps its name when only the logo shows
 
 - **Source:** QA-009 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
