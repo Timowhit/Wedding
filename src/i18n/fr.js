@@ -1706,6 +1706,17 @@ export default {
     'layout.empty':
         'Rien sur le plan pour l’instant. Placez vos tables et ajoutez une piste de danse, un bar ou une scène.',
     'layout.seated': '{seated}/{seats} placés',
+    'layout.printable': 'Plan à imprimer',
+    'layout.printHeading': 'Plan de salle',
+    'layout.backFromPrint': 'Retour au plan de salle',
+    'layout.printHint':
+        'Chaque salle s’imprime sur sa propre page à l’italienne. Pour l’envoyer en fichier, choisissez « Enregistrer au format PDF » à l’impression.',
+    'layout.printRoomEmpty': 'Rien n’est encore placé dans cette salle.',
+    'layout.keyCaption': 'Ce qui se trouve dans {name}',
+    'layout.keyName': 'Nom',
+    'layout.keySize': 'Taille ({unit})',
+    'layout.keySeated': 'Placés',
+    'layout.offPlan': 'Sur aucun plan pour l’instant :',
     'layout.pieceMeta': '{width} × {depth} {unit} · {x} depuis la gauche, {y} depuis le haut · tourné de {rotation}°',
     'layout.shape': 'Forme',
     'layoutShape.rect': 'Rectangle',

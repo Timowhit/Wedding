@@ -2585,7 +2585,8 @@ input[type='color'] {
 }
 
 /* ---------- Event-day schedule ---------- */
-.schedule__print {
+.schedule__print,
+.layout__print {
     text-align: right;
 }
 
@@ -2667,6 +2668,65 @@ input[type='color'] {
 @page a4-sheet {
     size: A4;
     margin: 15mm;
+}
+
+/* The printable floor plan: one room per landscape A4 page, as venues are wider than deep. */
+@media screen {
+    .print-view--landscape main {
+        width: min(297mm, 100%);
+        min-height: 210mm;
+    }
+}
+
+.print-view--landscape main {
+    max-width: none;
+    page: a4-landscape;
+}
+
+@page a4-landscape {
+    size: A4 landscape;
+    margin: 12mm;
+}
+
+.plan-sheet {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.plan-sheet + .plan-sheet {
+    break-before: page;
+}
+
+/* Room for the heading and the start of the key on the same page as the plan. */
+.plan-sheet .floor-plan {
+    max-height: 105mm;
+}
+
+.plan-sheet:last-of-type {
+    margin-bottom: 0;
+}
+
+.plan-key {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.plan-key th,
+.plan-key td {
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.plan-key tbody th {
+    font-weight: 500;
+}
+
+.plan-key tr {
+    break-inside: avoid;
 }
 
 /* Black and white (the default): the colour tokens become greys. Not a CSS filter, which would
@@ -2956,6 +3016,7 @@ input[type='color'] {
     .add-panel,
     .row-actions,
     .schedule__print,
+    .layout__print,
     .print-hide,
     .layout-tools,
     .piece-edit,
@@ -3075,6 +3136,33 @@ input[type='color'] {
     max-height: 75vh;
     overflow: visible;
     user-select: none;
+}
+
+/* A large venue's plan keeps its labels readable and scrolls sideways in its card instead
+   (planMinWidthRem in src/utils/floor-plan.js picks the class). */
+.floor-plan-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius);
+}
+
+.floor-plan-scroll .floor-plan {
+    max-height: none;
+}
+
+.floor-plan-scroll--min-60 .floor-plan {
+    min-width: 60rem;
+}
+
+.floor-plan-scroll--min-80 .floor-plan {
+    min-width: 80rem;
+}
+
+.floor-plan-scroll--min-120 .floor-plan {
+    min-width: 120rem;
+}
+
+.floor-plan-scroll--min-160 .floor-plan {
+    min-width: 160rem;
 }
 
 .floor-plan__room {
