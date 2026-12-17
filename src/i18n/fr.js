@@ -2871,6 +2871,7 @@ export default {
     'field.trigger': 'Quand',
     'field.title_contains': 'Le titre contient',
     'field.template_id': 'Modèle',
+    'billing.needsBusiness': 'La vue Activité fait partie de Professional et Agency.',
     'billing.needsAutomations': 'Les automatisations font partie de Professional et Agency.',
     'billing.compare.row.automations':
         'Automatisations : vos propres règles qui ajoutent un modèle de tâches quand un prestataire est réservé ou une décision approuvée',

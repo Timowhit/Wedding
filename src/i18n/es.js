@@ -2886,6 +2886,7 @@ export default {
     'field.trigger': 'Cuándo',
     'field.title_contains': 'El título contiene',
     'field.template_id': 'Plantilla',
+    'billing.needsBusiness': 'La vista de negocio forma parte de Professional y Agency.',
     'billing.needsAutomations': 'Las automatizaciones forman parte de Professional y Agency.',
     'billing.compare.row.automations':
         'Automatizaciones: tus propias reglas que añaden una plantilla de tareas cuando se contrata un proveedor o se aprueba una decisión',

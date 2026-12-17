@@ -2847,6 +2847,7 @@ export default {
     'field.trigger': 'When',
     'field.title_contains': 'Title contains',
     'field.template_id': 'Template',
+    'billing.needsBusiness': 'The business view is part of Professional and Agency.',
     'billing.needsAutomations': 'Automations are part of Professional and Agency.',
     'billing.compare.row.automations':
         'Automations: your own rules that add a checklist template when a vendor is booked or a decision is approved',
