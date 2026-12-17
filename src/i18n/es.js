@@ -1154,6 +1154,7 @@ export default {
     'dayof.queueHint':
         'Guardada para usar sin conexión. Lo que marques sin conexión se guarda en este teléfono y se envía cuando vuelva la conexión.',
     'dayof.pending': 'Pendiente de enviar',
+    'dayof.tappedAt': 'Marcado a las {time}',
     'dayof.queuedOne': '1 marca está esperando en este teléfono y se enviará cuando vuelva la conexión.',
     'dayof.queued': '{count} marcas están esperando en este teléfono y se enviarán cuando vuelva la conexión.',
     'dayof.sentOne': 'Se envió la marca que esperaba en este teléfono.',

@@ -106,14 +106,17 @@ const deleteScheduleItem = async (id, weddingId) => {
  * @param {string} id
  * @param {string} weddingId
  * @param {boolean} done
+ * @param {Date|null} [tappedAt] - When it was tapped (a tick sent late from offline); never later
+ *        than the database's own now. Null: now.
  * @returns {Promise<{id: string, title: string}|null>} Null when the item is not in this wedding.
  */
-const setItemDone = async (id, weddingId, done) => {
+const setItemDone = async (id, weddingId, done, tappedAt = null) => {
     const result = await db.query(
-        `UPDATE schedule_items SET done_at = CASE WHEN $3 THEN COALESCE(done_at, NOW()) ELSE NULL END
+        `UPDATE schedule_items
+         SET done_at = CASE WHEN $3 THEN COALESCE(done_at, LEAST($4::timestamptz, NOW()), NOW()) ELSE NULL END
          WHERE id = $1 AND wedding_id = $2
          RETURNING id, title;`,
-        [id, weddingId, done]
+        [id, weddingId, done, tappedAt]
     );
     return result.rows[0] ?? null;
 };

@@ -46,7 +46,7 @@
                data-refused-one="<%= t('dayof.refusedOne') %>" data-refused="<%= t('dayof.refused') %>"></p>
         <% } %>
         <div class="dayof__lists" data-dayof-list
-            data-next="<%= t('dayof.next') %>" data-done="<%= t('dayof.done') %>" data-pending="<%= t('dayof.pending') %>"
+            data-next="<%= t('dayof.next') %>" data-done="<%= t('dayof.done') %>" data-pending="<%= t('dayof.pending') %>" data-tapped-at="<%= t('dayof.tappedAt') %>"
             data-mark-done="<%= t('dayof.markDone') %>" data-mark-done-named="<%= t('dayof.markDoneNamed') %>"
             data-undo="<%= t('dayof.undo') %>" data-undo-named="<%= t('dayof.undoNamed') %>">
             <%# Setup and teardown are checklists of their own; one tick queue (app.js) serves all three. %>
@@ -63,6 +63,8 @@
                                 <% if (isNext) { %><p class="dayof__badge"><%= t('dayof.next') %></p><% } %>
                                 <p class="dayof__time"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% if (item.ends_at < item.starts_at) { %> (<%= t('schedule.nextDay') %>)<% } %><% } %></p>
                                 <p class="dayof__title"><%= item.title %><% if (item.done_at) { %> <span class="tag tag--done"><%= t('dayof.done') %></span><% } %></p>
+                                <%# The time it was tapped, even when sent later from offline (CLD-053), so nobody ticks again. %>
+                                <% if (item.done_at) { %><p class="item-meta dayof__tapped" data-tapped><%= t('dayof.tappedAt', { time: formatTime(tappedTimes[item.id]) }) %></p><% } %>
                                 <p class="item-meta">
                                     <% if (item.location) { %><span><%= item.location %></span><% } %>
                                     <% if (phone) { %><a href="tel:<%= phone.replace(/[^\d+]/g, '') %>"><%= phone %></a><% } %>

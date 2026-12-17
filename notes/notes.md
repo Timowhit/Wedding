@@ -13,7 +13,6 @@ Requests the owner has made or accepted that are not finished. Each one is track
 | Email integration (Gmail, Outlook) tied to the right wedding                                              | REQ-002 (P2)                                   |
 | Signup page copy: founding button wording until spots are full, what the 40% discount applies to, no card | REQ-006                                        |
 | Two-way Google and Outlook calendar sync                                                                  | CLD-022, CLD-023 (P1)                          |
-| Day-of ticks: keep the tap time                                                                           | CLD-053 (P2)                                   |
 | Delete your own account and change your account email                                                     | CLD-029, CLD-030                               |
 | Before launch: data export, error monitoring, email-delivery monitoring                                   | CLD-060, CLD-058, CLD-059                      |
 | Invoices: planner-controlled void and delete, paid-plan feature                                           | CLD-056                                        |
@@ -152,7 +151,7 @@ The advisor's development priorities, with where each stands:
 | P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063 (archived); leftovers CLD-026 to CLD-028                        |
 | P1       | Client proposals and invoices          | Built: REQ-036, REQ-067 (archived); open CLD-056 (plan gate), CLD-033, CLD-035, CLD-036 |
 | P1       | Google Calendar integration            | One-way built (REQ-065); two-way Blocked on SHR-006: CLD-022                            |
-| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005 (archived); open CLD-053                      |
+| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005, CLD-053 (archived)                           |
 | P2       | Email integration                      | Not Started: REQ-002 (still right: email is send-only)                                  |
 | P2       | Floor plan exports                     | Built: REQ-001 (archived 2026-12-16): print and PDF of every room, large venues scroll  |
 | P2       | Advanced automation                    | Partly built (REQ-077, CLD-073, REQ-090); the rest Deferred: REQ-003                    |

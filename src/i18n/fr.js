@@ -1115,6 +1115,7 @@ export default {
     'dayof.queueHint':
         'Enregistrée pour une utilisation hors connexion. Ce que vous cochez sans connexion est gardé sur ce téléphone et envoyé au retour de la connexion.',
     'dayof.pending': 'En attente d’envoi',
+    'dayof.tappedAt': 'Coché à {time}',
     'dayof.queuedOne': '1 coche attend sur ce téléphone et sera envoyée au retour de la connexion.',
     'dayof.queued': '{count} coches attendent sur ce téléphone et seront envoyées au retour de la connexion.',
     'dayof.sentOne': 'La coche en attente sur ce téléphone a été envoyée.',

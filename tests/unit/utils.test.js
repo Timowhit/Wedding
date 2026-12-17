@@ -9,6 +9,7 @@ import { escapeHtml } from '../../src/services/email.js';
 import {
     canonicalTimeZone,
     isValidTimeZone,
+    timeOfDay,
     timeZoneNames,
     todayIso,
     weddingTimeZone,
@@ -100,6 +101,17 @@ describe('view helpers', () => {
 
     it('email escaping covers attribute-breaking characters', () => {
         assert.equal(escapeHtml(`"><img src=x onerror='a'>&`), '&quot;&gt;&lt;img src=x onerror=&#39;a&#39;&gt;&amp;');
+    });
+});
+
+describe('timeOfDay', () => {
+    it('is the wall-clock time of a moment in a zone, as 24-hour HH:MM', () => {
+        const moment = '2027-06-12T23:05:00Z';
+        assert.equal(timeOfDay(moment, 'America/New_York'), '19:05');
+        assert.equal(timeOfDay(moment, 'Pacific/Auckland'), '11:05', 'the next day there');
+        assert.equal(timeOfDay(new Date('2027-06-12T04:00:00Z'), 'UTC'), '04:00');
+        assert.equal(timeOfDay('2027-06-13T04:00:00Z', 'America/New_York'), '00:00', 'midnight is 00, not 24');
+        assert.equal(timeOfDay(moment, 'Not/AZone'), '23:05', 'an unknown zone falls back to UTC');
     });
 });
 

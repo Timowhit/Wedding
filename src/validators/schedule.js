@@ -3,6 +3,11 @@ import { checkText, collectErrors, endsTooLate, readText } from './common.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+// Day-of ticks kept offline are dropped by the device after two days (public/js/tick-queue.js), so
+// an older tap time can only come from a wrong device clock.
+const TAP_TIME_MAX_AGE_MS = 2 * 24 * 60 * 60 * 1000;
+const EPOCH_MS_PATTERN = /^\d{1,15}$/;
+
 const LIMITS = Object.freeze({ title: 200, location: 200, contact: 200, notes: 2000, contingency: 2000 });
 
 /**
@@ -55,4 +60,21 @@ const validateScheduleItem = (body = {}, vendorIds = []) => {
     };
 };
 
-export { validateScheduleItem };
+/**
+ * When a day-of tick was tapped, as the device sent it (milliseconds since 1970, CLD-053). A tick
+ * kept offline is sent later, and the time it was done is the tap, not the send. Within limits:
+ * never later than now (a device clock running fast is cut back to now) and no more than two
+ * days old; anything else, or nothing (a form sent without JavaScript), means "now".
+ * @param {unknown} value - req.body.tapped_at
+ * @param {number} now - Date.now()
+ * @returns {Date|null} The tap time, or null to use the time it arrives.
+ */
+const readTapTime = (value, now) => {
+    const text = readText(value);
+    if (!EPOCH_MS_PATTERN.test(text)) return null;
+    const at = Number(text);
+    if (now - at > TAP_TIME_MAX_AGE_MS) return null;
+    return new Date(Math.min(at, now));
+};
+
+export { validateScheduleItem, readTapTime };
