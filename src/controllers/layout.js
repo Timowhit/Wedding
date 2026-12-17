@@ -24,6 +24,7 @@ import {
     updateLayoutItem
 } from '../models/layout.js';
 import { setFlash } from '../utils/flash.js';
+import { labelSize, planMinWidthRem } from '../utils/floor-plan.js';
 import { isUuid } from '../validators/common.js';
 import {
     clampToRoom,
@@ -84,6 +85,8 @@ const renderLayout = async (
         unplaced,
         venueCount,
         grid: GRID[room.unit],
+        fontSize: labelSize(room),
+        planMinWidth: planMinWidthRem(room),
         fixtures: Object.keys(LAYOUT_FIXTURES),
         shapes: LAYOUT_SHAPES,
         units: LAYOUT_UNITS,
@@ -100,9 +103,40 @@ const renderLayout = async (
     });
 };
 
+/**
+ * GET /layout?print=1 (&color=1): every room's plan on a landscape page of its own, with a key
+ * naming each piece, for the venue team. Black and white unless colour is asked for, like the
+ * printable schedule; saving it as a PDF from the print dialog is the export.
+ */
+const showLayoutPrint = async (req, res, rooms) => {
+    const [roomItems, inventory, unplaced] = await Promise.all([
+        Promise.all(rooms.map((room) => findLayoutItems(req.wedding.id, room.id))),
+        findLayoutItems(req.wedding.id, null),
+        findUnplacedTables(req.wedding.id)
+    ]);
+    const colour = req.query.color === '1';
+    const label = roomLabel(req, rooms);
+    res.render('layout-print', {
+        title: req.t('layout.printHeading'),
+        bodyClass: `print-view print-view--landscape${colour ? '' : ' print-mono'}`,
+        forceLightMode: true,
+        colour,
+        rooms: rooms.map((room, index) => ({
+            ...room,
+            label: label(room),
+            items: roomItems[index],
+            grid: GRID[room.unit],
+            fontSize: labelSize(room)
+        })),
+        unplaced,
+        inventory
+    });
+};
+
 /** GET /layout (?room=<id>): one room's floor plan, the other rooms, and the inventory. */
 const showLayout = async (req, res, next) => {
     const rooms = await findRooms(req.wedding.id);
+    if (req.query.print === '1') return showLayoutPrint(req, res, rooms);
     const room = pickRoom(rooms, req.query.room);
     if (!room) return next();
     return renderLayout(req, res, room, rooms);

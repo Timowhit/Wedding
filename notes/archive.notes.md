@@ -154,6 +154,19 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/validators.test.js` (`readTapTime`: kept, cut back, too old, malformed), `tests/unit/utils.test.js` (`timeOfDay` across zones and midnight), `tests/integration/day-of.test.js` (a late tick keeps its tap time and shows it in the wedding's New York zone; a future time is cut to now; older than two days is now; a second tick keeps the first time; undo clears it; the line in all four languages). Chromium at phone size: ticked offline with the device clock three hours back, the row read "Waiting to send · Tapped at 6:30 AM"; back online it was sent and the database held exactly the tap time.
 - **Not verified:** Safari and a real phone; a device clock that is wrong by less than two days is trusted (the owner's "within limits").
 
+#### REQ-001: A printable floor plan, and plans that work for larger venues
+
+- **Source:** QA-004 (tester), the advisor's P2 "floor plan exports"; `actions.md` REQ-001. Picked up when the owner asked to work on the next items, 2026-12-16. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-16.
+- **Objective:** a floor plan the venue team can print or receive as a file, and a check that the layout works for large venues.
+- **Implementation:** `GET /layout?print=1` (`&color=1` for colour; same `team` access as `/layout`) renders `layout-print.ejs`: the wedding's name and date, then every room on a landscape A4 page of its own (`@page a4-landscape`) with its plan, scale and a key (name, size, seated/seats; tables in number order), and the tables and pieces not on any plan. Black and white by default, like the printable schedule. "Save as PDF" in the print dialog is the export (the page says so); no new dependency. The plan drawing moved into `partials/floor-plan.ejs`, shared with `/layout`, with ids unique per room. Large venues: a 200 × 120 ft hall drew labels 8 px tall on a computer and 3 px on a phone; `planMinWidthRem` (`src/utils/floor-plan.js`) now gives rooms that need it a minimum width (60 to 160 rem), and the plan scrolls sideways inside its card (a focusable region) instead of shrinking, so labels stay at least about 9 px. Ordinary rooms (up to about 110 ft wide) look as before. New keys `layout.printable`, `printHeading`, `backFromPrint`, `printHint`, `printRoomEmpty`, `keyCaption`, `keyName`, `keySize`, `keySeated`, `offPlan` in four languages.
+- **Verification evidence:** `tests/unit/floor-plan.test.js`; `tests/integration/layout-print.test.js` (link, one sheet per room, unique ids, not editable, key order, off-plan list, colour, empty room, viewer access, another wedding's rooms never shown, the large-venue scroll class, four languages). Chromium: a 200 × 120 ft hall with 40 tables, labels 13 px on screen; the page itself does not scroll sideways at 390 px; printed to PDF it gave landscape A4 pages (plan on page 1, key on page 2, the second room on page 3).
+- **Not verified:** Safari and a real printer; tables' own labels can still be wider than a small round table at any room size (unchanged); rooms much deeper than wide are not given a minimum width.
+
+#### QA-004: Venue layout for larger venues, with export or print
+
+- **Source:** tester. **Classification:** Enhancement. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-16 (REQ-001).
+- **Verification evidence:** see the REQ-001 record above.
+
 #### REQ-097: Edit a budget expense
 
 - **Source:** the owner on a decision card in the design review thread, 2026-12-09 ("Let budget expenses be edited"), after the review found that each expense had only Delete, so a typo meant deleting and re-adding it. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.

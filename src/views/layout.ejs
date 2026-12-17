@@ -5,8 +5,6 @@
     const waitingTables = unplaced.length + inventory.filter((item) => item.kind === 'table').length;
     const unitLabel = t(`layoutUnit.${room.unit}`);
     const nameOf = (item) => (item.kind === 'table' ? item.table_name : item.label || t(`layoutKind.${item.kind}`));
-    // Label size in room units: readable on a phone, never larger than a small table.
-    const fontSize = Math.min(Math.max(room.width, room.depth) / 60, room.unit === "m" ? 0.5 : 1.6);
 %>
 
 <main id="main-content">
@@ -22,38 +20,19 @@
         </ul>
     </nav>
 
+    <p class="layout__print">
+        <a href="/layout?print=1"><%= t('layout.printable') %></a>
+        <span aria-hidden="true">·</span>
+        <a href="/layout?print=1&amp;color=1"><%= t('schedule.printColour') %></a>
+    </p>
+
     <div class="layout-grid">
     <section class="card floor-plan-card" aria-labelledby="plan-heading">
         <h2 class="card-title" id="plan-heading"><%= t('layout.planHeading', { name: room.label, width: fmt(room.width), depth: fmt(room.depth), unit: unitLabel }) %></h2>
-        <%# Positions and sizes are SVG attributes in room units, so the CSP (no inline styles) is never in the way. %>
-        <svg class="floor-plan" viewBox="0 0 <%= fmt(room.width) %> <%= fmt(room.depth) %>" role="<%= canEdit ? 'group' : 'img' %>" aria-labelledby="plan-title"
-             <% if (canEdit) { %>data-layout-editable data-room-width="<%= fmt(room.width) %>" data-room-depth="<%= fmt(room.depth) %>"<% } %>>
-            <title id="plan-title"><%= t('layout.planTitle', { width: fmt(room.width), depth: fmt(room.depth), unit: unitLabel, count: items.length }) %></title>
-            <defs>
-                <pattern id="plan-grid" width="<%= grid %>" height="<%= grid %>" patternUnits="userSpaceOnUse">
-                    <path class="floor-plan__grid-line" d="M <%= grid %> 0 L 0 0 0 <%= grid %>"/>
-                </pattern>
-            </defs>
-            <rect class="floor-plan__room" width="<%= fmt(room.width) %>" height="<%= fmt(room.depth) %>"/>
-            <rect class="floor-plan__grid" width="<%= fmt(room.width) %>" height="<%= fmt(room.depth) %>" fill="url(#plan-grid)"/>
-            <% items.forEach((item) => { %>
-                <g class="piece piece--<%= item.kind %>" transform="translate(<%= fmt(item.x) %> <%= fmt(item.y) %>)"
-                   data-piece-id="<%= item.id %>" data-width="<%= fmt(item.width) %>" data-depth="<%= fmt(item.depth) %>" data-rotation="<%= item.rotation %>"
-                   <% if (canEdit) { %>tabindex="0" role="button" aria-label="<%= t('layout.moveLabel', { name: nameOf(item) }) %>"<% } %>>
-                    <g transform="rotate(<%= item.rotation %>)">
-                        <% if (item.shape === 'round') { %>
-                            <ellipse class="piece__shape" rx="<%= fmt(item.width / 2) %>" ry="<%= fmt(item.depth / 2) %>"/>
-                        <% } else { %>
-                            <rect class="piece__shape" x="<%= fmt(-item.width / 2) %>" y="<%= fmt(-item.depth / 2) %>" width="<%= fmt(item.width) %>" height="<%= fmt(item.depth) %>" rx="<%= fmt(Math.min(item.width, item.depth) / 10) %>"/>
-                        <% } %>
-                    </g>
-                    <text class="piece__label" font-size="<%= fontSize.toFixed(2) %>" text-anchor="middle" y="<%= item.kind === 'table' ? (-fontSize * 0.2).toFixed(2) : (fontSize * 0.35).toFixed(2) %>"><%= nameOf(item) %></text>
-                    <% if (item.kind === 'table') { %>
-                        <text class="piece__count" font-size="<%= (fontSize * 0.85).toFixed(2) %>" text-anchor="middle" y="<%= (fontSize * 0.95).toFixed(2) %>"><%= item.seated %>/<%= item.seats %></text>
-                    <% } %>
-                </g>
-            <% }); %>
-        </svg>
+        <%# A large venue keeps its labels readable: the plan scrolls sideways instead of shrinking. %>
+        <% if (planMinWidth) { %><div class="floor-plan-scroll floor-plan-scroll--min-<%= planMinWidth %>" role="region" tabindex="0" aria-labelledby="plan-heading"><% } %>
+            <%- include('partials/floor-plan', { room, items, grid, unitLabel, nameOf, fmt, fontSize, planId: 'plan', editable: canEdit }) %>
+        <% if (planMinWidth) { %></div><% } %>
         <p class="hint"><%= t('layout.gridHint', { size: grid, unit: unitLabel }) %><% if (canEdit) { %> <span data-show-with-js hidden><%= t('layout.dragHint') %></span><% } %></p>
         <p class="hint text-danger" data-layout-error role="status" hidden><%= t('layout.moveFailed') %></p>
     </section>

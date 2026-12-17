@@ -7,22 +7,27 @@ import {
     DEFAULT_MONTHLY_HOURS,
     LEAD_STAGES
 } from '../constants.js';
+import { findAdministeredPlanners, findAgencyForUser } from '../models/agencies.js';
 import { findPlannerInvoices } from '../models/invoices.js';
 import { countLeadsDue, findLeadPipeline } from '../models/leads.js';
 import { findPlannerPaymentsDue } from '../models/payments.js';
-import { findCurrentWeddingDates, findWeddingRiskCounts, findWeddingsPerMonth } from '../models/planner.js';
-import { findMonthlyTime, findTimeTotals } from '../models/time.js';
+import { findCurrentWeddingDates, findWeddingRiskCounts } from '../models/planner.js';
+import { findMonthlyTime, findTimeTotalsByMonth } from '../models/time.js';
 import {
     assessBandwidth,
+    assessTeamBandwidth,
     conversionPct,
     hoursAgainstBudget,
     overdueByWedding,
     readDrillMonth,
     shiftMonth,
     summarizeRevenue,
-    weddingRisks
+    weddingRisks,
+    weddingsPerMonth
 } from '../utils/business.js';
 import { todayIso } from '../utils/today.js';
+
+const THRESHOLDS = { roomPct: BANDWIDTH_ROOM_PCT, automatePct: BANDWIDTH_AUTOMATE_PCT };
 
 /** How many rows each wedding id has. */
 const countByWedding = (rows) => {
@@ -31,45 +36,129 @@ const countByWedding = (rows) => {
     return counts;
 };
 
+/** Each row once, by id (a wedding or invoice two of the planners share counts once). */
+const uniqueById = (rows) => [...new Map(rows.map((row) => [row.id, row])).values()];
+
 /**
- * One month opened from the business view's tables: the hours logged in it against the hours the
- * planner can work, and (this month and ahead) whether they have room for more weddings. Every
- * figure is the signed-in planner's own, as on the rest of the page.
- * @param {string} userId
- * @param {{month: string, thisMonth: string, monthlyHours: number|null, revenue: Object}} context
+ * The planners whose figures the business view adds up: every planner of the company the person
+ * administers (decision D2: their totals only), or else just the person. The person comes first.
+ * Never read from the request.
+ * @param {{id: string, name: string, email: string, monthlyHours: number|null}} user - The session user.
  */
-const monthDetail = async (userId, { month, thisMonth, monthlyHours, revenue }) => {
-    const historyFrom = shiftMonth(thisMonth, -BANDWIDTH_HISTORY_MONTHS);
-    const historyTo = shiftMonth(thisMonth, -1);
-    const [totals, history, weddings] = await Promise.all([
-        findTimeTotals(userId, { month }),
-        month < thisMonth ? [] : findMonthlyTime(userId, historyFrom, historyTo),
-        findCurrentWeddingDates(userId)
+const findMonitoredPlanners = async (user) => {
+    const agency = await findAgencyForUser(user.id);
+    const self = { id: user.id, name: user.name || user.email, isSelf: true, monthlyHours: user.monthlyHours ?? null };
+    if (agency?.role !== 'admin') return { agency, planners: [self] };
+    const others = (await findAdministeredPlanners(user.id))
+        .filter((row) => row.user_id !== user.id)
+        .map((row) => ({
+            id: row.user_id,
+            name: row.display_name || row.email,
+            isSelf: false,
+            monthlyHours: row.monthly_hours ?? null
+        }));
+    return { agency, planners: [self, ...others] };
+};
+
+/**
+ * Everything the month drill-downs need from one planner, read once for every month the page shows.
+ * @param {{id: string}} planner
+ * @param {{today: string, firstMonth: string, lastMonth: string, historyFrom: string, historyTo: string}} range
+ */
+const loadPlanner = async (planner, { today, firstMonth, lastMonth, historyFrom, historyTo }) => {
+    const [invoices, time, history, weddings] = await Promise.all([
+        findPlannerInvoices(planner.id),
+        findTimeTotalsByMonth(planner.id, firstMonth, lastMonth),
+        findMonthlyTime(planner.id, historyFrom, historyTo),
+        findCurrentWeddingDates(planner.id)
     ]);
-    const hours = monthlyHours ?? DEFAULT_MONTHLY_HOURS;
-    const loggedMinutes = totals.reduce((sum, row) => sum + row.minutes, 0);
+    return {
+        ...planner,
+        hours: planner.monthlyHours ?? DEFAULT_MONTHLY_HOURS,
+        invoices,
+        revenue: summarizeRevenue(invoices, today, BUSINESS_MONTHS),
+        time,
+        history,
+        weddings
+    };
+};
+
+/**
+ * One month's drill-down: each planner's usage (hours logged against the hours they can work,
+ * invoiced, collected and, this month and ahead, whether they have room), the business's totals,
+ * and the signed-in planner's own hours by wedding and weddings that month. Another planner's row
+ * carries totals only, never their weddings, time entries or the inputs behind their answer (D2).
+ * @param {string} month - YYYY-MM.
+ * @param {{thisMonth: string, planners: Array<Object>, revenue: Object, historyFrom: string, historyTo: string}} context
+ */
+const monthDetail = (month, { thisMonth, planners, revenue, historyFrom, historyTo }) => {
+    const isPast = month < thisMonth;
+    const rows = planners.map((p) => {
+        const totals = p.time.filter((row) => row.month === month);
+        const loggedMinutes = totals.reduce((sum, row) => sum + row.minutes, 0);
+        const money = p.revenue.months.find((row) => row.month === month) ?? null;
+        return {
+            planner: p,
+            totals,
+            money,
+            hours: hoursAgainstBudget({
+                minutes: loggedMinutes,
+                monthlyHours: p.hours,
+                collected: money?.collected ?? 0,
+                totals
+            }),
+            bandwidth: isPast
+                ? null
+                : assessBandwidth(
+                      {
+                          month,
+                          thisMonth,
+                          monthlyHours: p.hours,
+                          loggedMinutes,
+                          history: p.history,
+                          weddings: p.weddings
+                      },
+                      THRESHOLDS
+                  )
+        };
+    });
+    const own = rows[0];
     const money = revenue.months.find((row) => row.month === month) ?? null;
     return {
         month,
-        isPast: month < thisMonth,
+        isPast,
         isFuture: month > thisMonth,
-        monthlyHours: hours,
-        defaultHours: monthlyHours === null,
+        team: rows.length > 1,
+        defaultHours: rows.filter((row) => row.planner.monthlyHours === null).length,
+        defaultHoursValue: DEFAULT_MONTHLY_HOURS,
+        ownDefaultHours: own.planner.monthlyHours === null,
+        planners: rows.map((row) => ({
+            name: row.planner.name,
+            isSelf: row.planner.isSelf,
+            defaultHours: row.planner.monthlyHours === null,
+            minutes: row.hours.minutes,
+            budgetMinutes: row.hours.budgetMinutes,
+            usedPct: row.hours.usedPct,
+            invoiced: row.money?.invoiced ?? null,
+            collected: row.money?.collected ?? null,
+            verdict: row.bandwidth?.verdict ?? null,
+            pct: row.bandwidth?.pct ?? null
+        })),
         money,
         hours: hoursAgainstBudget({
-            minutes: loggedMinutes,
-            monthlyHours: hours,
+            minutes: rows.reduce((sum, row) => sum + row.hours.minutes, 0),
+            monthlyHours: rows.reduce((sum, row) => sum + row.planner.hours, 0),
             collected: money?.collected ?? 0,
-            totals
+            totals: rows.flatMap((row) => row.totals)
         }),
-        weddingsInMonth: weddings.filter((w) => w.wedding_date?.startsWith(month)),
-        bandwidth:
-            month < thisMonth
-                ? null
-                : assessBandwidth(
-                      { month, thisMonth, monthlyHours: hours, loggedMinutes, history, weddings },
-                      { roomPct: BANDWIDTH_ROOM_PCT, automatePct: BANDWIDTH_AUTOMATE_PCT }
-                  ),
+        ownWeddings: own.hours.weddings,
+        weddingsInMonth: own.planner.weddings.filter((w) => w.wedding_date?.startsWith(month)),
+        bandwidth: isPast
+            ? null
+            : assessTeamBandwidth(
+                  rows.map((row) => row.bandwidth),
+                  THRESHOLDS
+              ),
         historyFrom,
         historyTo,
         roomPct: BANDWIDTH_ROOM_PCT,
@@ -78,48 +167,67 @@ const monthDetail = async (userId, { month, thisMonth, monthlyHours, revenue }) 
 };
 
 /**
- * The business view: how the signed-in planner's business is doing (money, sales, capacity and
- * the weddings at risk). Read-only, and every figure is their own: their invoices, their leads,
- * their time and the weddings they belong to.
+ * The business view: how the business is doing (money, sales, planner workload and the weddings at
+ * risk). Read-only. Money, workload and the month drill-downs add up the planners the person may
+ * monitor (findMonitoredPlanners); sales and the weddings at risk are always their own.
  */
 const showBusiness = async (req, res) => {
-    const userId = req.session.user.id;
+    const user = req.session.user;
+    const userId = user.id;
     const today = todayIso();
     const thisMonth = today.slice(0, 7);
     // The months of the revenue table: lead conversion counts the leads that came in during them.
     const since = `${shiftMonth(thisMonth, 1 - BUSINESS_MONTHS)}-01`;
-    const [invoices, pipeline, leadsDue, perMonth, time, risks, overdueVendor] = await Promise.all([
-        findPlannerInvoices(userId),
+    const range = {
+        today,
+        firstMonth: since.slice(0, 7),
+        lastMonth: shiftMonth(thisMonth, BUSINESS_MONTHS - 1),
+        historyFrom: shiftMonth(thisMonth, -BANDWIDTH_HISTORY_MONTHS),
+        historyTo: shiftMonth(thisMonth, -1)
+    };
+    const [{ agency, planners: monitored }, pipeline, leadsDue, risks, overdueVendor] = await Promise.all([
+        findMonitoredPlanners(user),
         findLeadPipeline(userId, since),
         countLeadsDue(userId, today),
-        findWeddingsPerMonth(userId, thisMonth, BUSINESS_MONTHS),
-        findTimeTotals(userId, { month: thisMonth }),
         findWeddingRiskCounts(userId, today),
         findPlannerPaymentsDue(userId, { filter: 'overdue', today })
     ]);
+    const planners = await Promise.all(monitored.map((p) => loadPlanner(p, range)));
+    const team = planners.length > 1;
 
-    const revenue = summarizeRevenue(invoices, today, BUSINESS_MONTHS);
-    // ?month= opens one month's drill-down under its row; a month the page does not show opens nothing.
-    const month = readDrillMonth(req.query.month, thisMonth, BUSINESS_MONTHS);
-    const detail = month
-        ? await monthDetail(userId, { month, thisMonth, monthlyHours: req.session.user.monthlyHours, revenue })
-        : null;
+    const revenue = team
+        ? summarizeRevenue(uniqueById(planners.flatMap((p) => p.invoices)), today, BUSINESS_MONTHS)
+        : planners[0].revenue;
+    const perMonth = weddingsPerMonth(uniqueById(planners.flatMap((p) => p.weddings)), thisMonth, BUSINESS_MONTHS);
+    const context = { thisMonth, planners, revenue, historyFrom: range.historyFrom, historyTo: range.historyTo };
+    // Every month opens in place (a <details> dropdown); ?month= opens one when the page loads.
+    const openMonth = readDrillMonth(req.query.month, thisMonth, BUSINESS_MONTHS);
 
     res.render('business', {
         title: req.t('business.title'),
+        team,
+        agencyName: team ? agency.name : null,
         revenue,
-        detail,
+        moneyMonths: revenue.months
+            .slice()
+            .reverse()
+            .map((row) => ({ ...row, detail: monthDetail(row.month, context) })),
+        openMonth,
         pipeline: { ...pipeline, stages: LEAD_STAGES, due: leadsDue, conversion: conversionPct(pipeline) },
         capacity: {
-            months: perMonth,
+            months: perMonth.map((row) => ({ ...row, detail: monthDetail(row.month, context) })),
             largest: Math.max(0, ...perMonth.map((row) => row.weddings)),
-            minutes: time.reduce((sum, row) => sum + row.minutes, 0)
+            minutes: planners.reduce(
+                (sum, p) =>
+                    sum + p.time.filter((row) => row.month === thisMonth).reduce((s, row) => s + row.minutes, 0),
+                0
+            )
         },
         atRisk: weddingRisks(
             {
                 weddings: risks,
                 overduePayments: countByWedding(overdueVendor),
-                overdueInstallments: overdueByWedding(invoices, today)
+                overdueInstallments: overdueByWedding(planners[0].invoices, today)
             },
             today,
             BUSINESS_SOON_DAYS

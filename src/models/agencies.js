@@ -43,6 +43,24 @@ const findAgencyMembers = async (userId) => {
 };
 
 /**
+ * The planners of the company the person administers, themselves first, with the hours each can
+ * work a month, for the business view's per-planner totals (decision D2: totals only). Empty when
+ * the person administers no company, so a member planner never sees the others.
+ * @param {string} adminUserId
+ * @returns {Promise<Array<{user_id: string, display_name: string|null, email: string, role: string, monthly_hours: number|null}>>}
+ */
+const findAdministeredPlanners = async (adminUserId) => {
+    const result = await db.query(
+        `SELECT u.id AS user_id, u.display_name, u.email, am.role, u.monthly_hours
+           FROM agency_members am JOIN users u ON u.id = am.user_id
+          WHERE am.agency_id = ${ADMINISTERED}
+          ORDER BY am.user_id = $1 DESC, am.joined_at, u.id;`,
+        [adminUserId]
+    );
+    return result.rows;
+};
+
+/**
  * Pending invites of the company the person administers, newest first (tokens: administrators only).
  * @param {string} adminUserId
  * @returns {Promise<Array<{id: string, invited_email: string, token: string, expires_at: Date, created_at: Date}>>}
@@ -235,6 +253,7 @@ const leaveAgency = async (userId) => {
 export {
     findAgencyForUser,
     findAgencyMembers,
+    findAdministeredPlanners,
     findAgencyInvites,
     createAgency,
     renameAgency,
