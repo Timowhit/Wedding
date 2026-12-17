@@ -155,6 +155,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-025: Calendar review leftovers
+
+- **Source:** PR #48 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** four small calendar fixes: a repeated `aria-describedby`, a feed limiter key per junk token, an empty name in the delete confirmation after a title error, and missing `SEQUENCE`/`LAST-MODIFIED` in the feed.
+- **Implementation:** `src/views/calendar.ejs` passes the "For" hint as `fieldState`'s fourth argument; `calendarFeedLimiter` (`src/middleware/rateLimit.js`) keys a string that fails `isCalendarToken` by address (`ipKeyGenerator`); the edit page's delete confirmation uses the stored title (`storedTitle` in `src/controllers/calendar-events.js`, `src/views/edit-calendar-event.ejs`); `findCalendarEntries` (`src/models/calendar.js`) returns `created_at`/`updated_at` for tasks, payments, decisions, appointments and personal events, and `toFeedEvent` passes them to `buildCalendarFeed` (the archived note said personal events already supplied them; in the feed they did not). Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md).
+- **Verification evidence:** `tests/integration/calendar-events.test.js` (one `aria-describedby` naming the hint and the errors; the stored title in the confirmation) and `tests/integration/calendar-feed.test.js` (`SEQUENCE:90` and `LAST-MODIFIED` on an edited appointment, none on the wedding day; made-up tokens from one address are refused after 30 while a real feed still answers). `npm run check` results are in the pull request.
+- **Not verified:** with a strict calendar client.
+
 #### CLD-053: Day-of ticks made offline keep the time they were tapped
 
 - **Source:** `actions.md` 2.2 (follow-up of CLD-015); owner decision 2026-12-07: keep the tap time within limits and say on screen that it is the tap time. Picked up when the owner asked to work on the next items, 2026-12-16. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-16.
