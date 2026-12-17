@@ -57,7 +57,8 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 ### Calendar exports
 
 - `.ics` files come from `utils/ics.js`. Appointment downloads are member-scoped (`team` chain, so vendors get their own appointments) and `private, no-store`.
-- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only (each wedding's appointments in that wedding's time zone, own events in `APP_TIME_ZONE`; see [dates-and-time-zones.md](dates-and-time-zones.md)): never notes, amounts or anything a viewer of the person's calendar page could not see. Follow-ups: CLD-012, CLD-024, CLD-025.
+- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only (each wedding's appointments in that wedding's time zone, own events in `APP_TIME_ZONE`; see [dates-and-time-zones.md](dates-and-time-zones.md)): never notes, amounts or anything a viewer of the person's calendar page could not see. Follow-ups: CLD-024, CLD-025.
+- Calendar files and the feed send times in UTC and name the zone in `X-WR-TIMEZONE` (the wedding's for an appointment file, the app zone for the feed) as a display hint only. Event UIDs end in `@forever-planner`, not the site's host, on purpose: a UID must never change, and the host will change when the app moves to its own domain (SHR-001), which would duplicate every event already in people's calendars.
 
 ### Activity log
 
