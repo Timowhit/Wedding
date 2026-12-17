@@ -26,7 +26,7 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 - TLS is strict by default (`DB_CA`, `DB_SSL_INSECURE` for troubleshooting, `DB_SSL_DISABLE` refused in production). With `NODE_ENV=development` and `ENABLE_SQL_LOGGING=true` every query is logged with its duration.
 - `withTransaction` runs `BEGIN`/`COMMIT`, and `ROLLBACK` plus rethrow on any error.
 - Concurrency is decided by the database: `UNIQUE` constraints (handled through `PG_ERRORS.UNIQUE_VIOLATION`), `CHECK` constraints on amounts and options, and `SELECT … FOR UPDATE` on the row that serialises a decision (founding counter, invoice, wedding being deleted, lead being booked, vendor receiving a proposal, music section reorder). Trials are cleaned with `FOR UPDATE SKIP LOCKED`.
-- `migrate()` creates `schema_migrations`, then applies each unapplied file in its own transaction; a failing file is rolled back and stops the run. The tests run every migration on a fresh schema for each test file.
+- `migrate()` creates `schema_migrations`, then applies each unapplied file in its own transaction; a failing file is rolled back and stops the run. The whole run holds a session-level advisory lock (`hashtext('schema_migrations')`), so two overlapping deploys, or a deploy and a hand-run `npm run migrate`, never apply a file twice: the second run logs that it is waiting, then finds the files already applied (`tests/integration/migrate-lock.test.js`). The tests run every migration on a fresh schema for each test file.
 
 ## 4. Rules and invariants
 
