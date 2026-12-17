@@ -161,7 +161,7 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Objective:** add an `X-WR-TIMEZONE` hint, and consider a real host in UIDs.
 - **Implementation:** `buildIcs` and `buildCalendarFeed` in `src/utils/ics.js` add `X-WR-TIMEZONE` (an appointment file names its wedding's zone, the feed the app zone). Times stay in UTC. Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md).
 - **Verification evidence:** `tests/unit/ics.test.js` checks the line in a file (UTC and Europe/Lisbon, with the UTC start unchanged) and in the feed. `npm run check` results are in the pull request.
-- **Outcome:** UIDs keep `@forever-planner` (Claude's engineering call, 2026-12-17): RFC 5545 only needs a UID to be unique and stable, and a host-based UID would change when the app moves to its own domain (SHR-001), duplicating every event already imported or subscribed. Not verified on a device (the manual check is ENG-005).
+- **Outcome:** UIDs keep `@forever-planner` (Claude's engineering call, 2026-12-17): RFC 5545 only needs a UID to be unique and stable, and a host-based UID would change when the app moves to its own domain (SHR-001), duplicating every event already imported or subscribed. Not verified on a phone or desktop calendar app in this change.
 
 #### CLD-053: Day-of ticks made offline keep the time they were tapped
 
