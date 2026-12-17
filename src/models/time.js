@@ -71,6 +71,30 @@ const findTimeTotals = async (userId, { weddingId = null, month = null } = {}) =
 };
 
 /**
+ * Minutes per month and wedding over a run of months, priced as findTimeTotals prices them, for
+ * the business view's month drill-downs (one query for every month the page shows).
+ * @param {string} userId
+ * @param {string} fromMonth - YYYY-MM, included.
+ * @param {string} toMonth - YYYY-MM, included.
+ * @returns {Promise<Array<{month: string, wedding_id: string, wedding_name: string, minutes: number, amount: number|null, unpriced_minutes: number}>>}
+ */
+const findTimeTotalsByMonth = async (userId, fromMonth, toMonth) => {
+    const result = await db.query(
+        `SELECT to_char(t.worked_on, 'YYYY-MM') AS month, t.wedding_id, w.name AS wedding_name,
+                SUM(t.minutes)::int AS minutes,
+                ROUND(SUM(t.minutes * COALESCE(t.rate, r.rate)) / 60, 2)::float AS amount,
+                COALESCE(SUM(t.minutes) FILTER (WHERE COALESCE(t.rate, r.rate) IS NULL), 0)::int AS unpriced_minutes
+         FROM time_entries t JOIN weddings w ON w.id = t.wedding_id
+              LEFT JOIN time_rates r ON r.wedding_id = t.wedding_id AND r.user_id = $1
+         WHERE t.user_id = $1 AND t.worked_on >= $2::date AND t.worked_on < $3::date + INTERVAL '1 month'
+         GROUP BY 1, t.wedding_id, w.id, w.name
+         ORDER BY 1, lower(w.name);`,
+        [userId, `${fromMonth}-01`, `${toMonth}-01`]
+    );
+    return result.rows;
+};
+
+/**
  * The months (YYYY-MM) a person has logged time in, newest first.
  * @param {string} userId
  * @returns {Promise<string[]>}
@@ -162,6 +186,7 @@ export {
     findTimeWeddings,
     findTimeEntries,
     findTimeTotals,
+    findTimeTotalsByMonth,
     findTimeMonths,
     findMonthlyTime,
     createTimeEntry,

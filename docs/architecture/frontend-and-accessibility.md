@@ -95,6 +95,8 @@ A new setting goes in the explicit column unless it affects only its own person.
 
 A wedding has one or more rooms (`venue_rooms`; `findRooms` creates the first). A piece with `room_id` null is in the inventory, sized in feet; convert with `convertPiece` when it moves between units. Positions are piece centres in room units; every write goes through `clampToRoom` (and new pieces through `findFreeSpot`) in `validators/layout.js`. `public/js/app.js` repeats `clampToRoom` for dragging, so keep the two the same.
 
+The plan drawing is `partials/floor-plan.ejs`, shared by `/layout` and the printable `/layout?print=1` (every room on a landscape A4 page with a key; Save as PDF is the export). Give each plan on a page its own `planId`, since the title and grid pattern ids come from it. Large rooms get a minimum width from `planMinWidthRem` (`src/utils/floor-plan.js`) and scroll sideways inside a focusable region rather than shrink their labels; the `.floor-plan-scroll--min-<n>` rules in `main.css` must match `PLAN_MIN_WIDTHS_REM`.
+
 ### Translations
 
 - Every user-facing string goes through `t()` with a key in **every** language file: `en.js`, `es.js`, `fr.js` and `pt.js` (Brazilian Portuguese). Tests fail on missing, unused or mismatched keys, placeholders and `*emphasis*` marks.

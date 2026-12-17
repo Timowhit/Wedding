@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
     assessBandwidth,
+    assessTeamBandwidth,
     conversionPct,
     hoursAgainstBudget,
     monthRange,
@@ -9,7 +10,8 @@ import {
     readDrillMonth,
     shiftMonth,
     summarizeRevenue,
-    weddingRisks
+    weddingRisks,
+    weddingsPerMonth
 } from '../../src/utils/business.js';
 import { validateBusiness } from '../../src/validators/auth.js';
 import { summarizeInvoice } from '../../src/utils/invoices.js';
@@ -348,6 +350,78 @@ describe('assessBandwidth', () => {
         assert.equal(result.verdict, 'unknown');
         assert.equal(result.expectedMinutes, null);
         assert.equal(result.active, 1);
+    });
+});
+
+describe('assessTeamBandwidth (the whole business)', () => {
+    const thresholds = { roomPct: 75, automatePct: 120 };
+    const planner = (expectedHours, { hours = 120, historyHours = 60, weddingMonths = 6, active = 2 } = {}) =>
+        assessBandwidth(
+            {
+                month: '2027-03',
+                thisMonth: '2027-02',
+                monthlyHours: hours,
+                loggedMinutes: 0,
+                history: [{ minutes: historyHours * 60, weddings: weddingMonths }],
+                weddings: Array.from({ length: active }, () => ({ wedding_date: '2027-03-15' }))
+            },
+            thresholds
+        );
+    const unknown = assessBandwidth(
+        { month: '2027-03', thisMonth: '2027-02', monthlyHours: 120, loggedMinutes: 0, history: [], weddings: [] },
+        thresholds
+    );
+
+    it('with one planner, the answer is that planner’s own', () => {
+        const own = planner(20, { active: 2 });
+        const team = assessTeamBandwidth([own], thresholds);
+        for (const key of ['verdict', 'pct', 'expectedMinutes', 'budgetMinutes', 'spareWeddings', 'perWeddingMinutes'])
+            assert.equal(team[key], own[key], key);
+        assert.equal(team.planners, 1);
+        assert.equal(team.unknownPlanners, 0);
+    });
+
+    it('adds up the planners’ expected hours against their hours, and counts more planners needed', () => {
+        // 10h per wedding a month each: 14 weddings = 140h of 120h, and 4 weddings = 40h of 120h.
+        const busy = planner(0, { active: 14 });
+        const quiet = planner(0, { active: 4 });
+        assert.equal(busy.verdict, 'automate');
+        const team = assessTeamBandwidth([busy, quiet], thresholds);
+        assert.equal(team.expectedMinutes, 180 * 60);
+        assert.equal(team.budgetMinutes, 240 * 60);
+        assert.equal(team.pct, 75);
+        assert.equal(team.verdict, 'near', 'one planner over, the business still within its hours');
+        const overloaded = assessTeamBandwidth([busy, planner(0, { active: 30 })], thresholds);
+        assert.equal(overloaded.verdict, 'hire');
+        assert.equal(overloaded.overMinutes, (440 - 240) * 60);
+        assert.equal(overloaded.extraPlanners, 2, '200h over, at 120h a planner');
+    });
+
+    it('leaves out planners with no history instead of counting them as free', () => {
+        const team = assessTeamBandwidth([planner(0, { active: 9 }), unknown], thresholds);
+        assert.equal(team.unknownPlanners, 1);
+        assert.equal(team.budgetMinutes, 120 * 60);
+        assert.equal(team.pct, 75);
+        assert.equal(assessTeamBandwidth([unknown, unknown], thresholds).verdict, 'unknown');
+        assert.equal(assessTeamBandwidth([], thresholds).verdict, 'unknown');
+    });
+});
+
+describe('weddingsPerMonth', () => {
+    it('counts each wedding once per month, months with none as 0, outside the range never', () => {
+        const weddings = [
+            { id: 'a', wedding_date: '2027-03-01' },
+            { id: 'a', wedding_date: '2027-03-01' },
+            { id: 'b', wedding_date: '2027-03-31' },
+            { id: 'c', wedding_date: '2027-05-10' },
+            { id: 'd', wedding_date: '2027-02-28' },
+            { id: 'e', wedding_date: null }
+        ];
+        assert.deepEqual(weddingsPerMonth(weddings, '2027-03', 3), [
+            { month: '2027-03', weddings: 2 },
+            { month: '2027-04', weddings: 0 },
+            { month: '2027-05', weddings: 1 }
+        ]);
     });
 });
 

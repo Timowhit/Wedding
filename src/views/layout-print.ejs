@@ -1,0 +1,65 @@
+<%- include('partials/head') %>
+<%- include('partials/offline-banner') %>
+<%
+    const fmt = (n) => String(Number(n));
+    const nameOf = (item) => (item.kind === 'table' ? item.table_name : item.label || t(`layoutKind.${item.kind}`));
+    const byName = (a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true });
+    const offPlan = [...unplaced.map((table) => table.name), ...inventory.map(nameOf)];
+%>
+
+<main id="main-content">
+    <p class="print-hide print-switch">
+        <a href="/layout"><%= t('layout.backFromPrint') %></a>
+        <% if (colour) { %>
+            <a href="/layout?print=1"><%= t('schedule.printMono') %></a>
+        <% } else { %>
+            <a href="/layout?print=1&amp;color=1"><%= t('schedule.printColour') %></a>
+        <% } %>
+        <button type="button" class="btn btn-primary btn-small" data-print hidden><%= t('schedule.printNow') %></button>
+    </p>
+    <header class="page-header">
+        <h1><%= wedding.name %></h1>
+        <p class="subtitle"><%= t('layout.printHeading') %><% if (wedding.wedding_date) { %> · <%= formatDate(wedding.wedding_date) %><% } %></p>
+    </header>
+    <p class="print-hide hint"><%= t('layout.printHint') %></p>
+
+    <% rooms.forEach((room, index) => {
+        const unitLabel = t(`layoutUnit.${room.unit}`);
+        const headingId = `room-${index + 1}-heading`;
+    %>
+        <section class="plan-sheet" aria-labelledby="<%= headingId %>">
+            <h2 class="section-heading" id="<%= headingId %>"><%= t('layout.planHeading', { name: room.label, width: fmt(room.width), depth: fmt(room.depth), unit: unitLabel }) %></h2>
+            <%- include('partials/floor-plan', { room, items: room.items, grid: room.grid, unitLabel, nameOf, fmt, fontSize: room.fontSize, planId: `room-${index + 1}-plan`, editable: false }) %>
+            <p class="hint"><%= t('layout.gridHint', { size: room.grid, unit: unitLabel }) %></p>
+            <% if (room.items.length === 0) { %>
+                <p class="empty-state"><%= t('layout.printRoomEmpty') %></p>
+            <% } else { %>
+                <table class="data-table plan-key">
+                    <caption class="visually-hidden"><%= t('layout.keyCaption', { name: room.label }) %></caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><%= t('layout.keyName') %></th>
+                            <th scope="col"><%= t('layout.keySize', { unit: unitLabel }) %></th>
+                            <th scope="col"><%= t('layout.keySeated') %></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% [...room.items].sort(byName).forEach((item) => { %>
+                            <tr>
+                                <th scope="row"><%= nameOf(item) %><% if (item.kind !== 'table' && item.label) { %> <span class="hint">(<%= t(`layoutKind.${item.kind}`) %>)</span><% } %></th>
+                                <td><%= fmt(item.width) %> × <%= fmt(item.depth) %></td>
+                                <td><%= item.kind === 'table' ? `${item.seated}/${item.seats}` : '' %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } %>
+        </section>
+    <% }); %>
+
+    <% if (offPlan.length > 0) { %>
+        <p class="plan-off"><strong><%= t('layout.offPlan') %></strong> <%= offPlan.join(', ') %></p>
+    <% } %>
+</main>
+</body>
+</html>

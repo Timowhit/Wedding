@@ -2585,7 +2585,8 @@ input[type='color'] {
 }
 
 /* ---------- Event-day schedule ---------- */
-.schedule__print {
+.schedule__print,
+.layout__print {
     text-align: right;
 }
 
@@ -2667,6 +2668,65 @@ input[type='color'] {
 @page a4-sheet {
     size: A4;
     margin: 15mm;
+}
+
+/* The printable floor plan: one room per landscape A4 page, as venues are wider than deep. */
+@media screen {
+    .print-view--landscape main {
+        width: min(297mm, 100%);
+        min-height: 210mm;
+    }
+}
+
+.print-view--landscape main {
+    max-width: none;
+    page: a4-landscape;
+}
+
+@page a4-landscape {
+    size: A4 landscape;
+    margin: 12mm;
+}
+
+.plan-sheet {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.plan-sheet + .plan-sheet {
+    break-before: page;
+}
+
+/* Room for the heading and the start of the key on the same page as the plan. */
+.plan-sheet .floor-plan {
+    max-height: 105mm;
+}
+
+.plan-sheet:last-of-type {
+    margin-bottom: 0;
+}
+
+.plan-key {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.plan-key th,
+.plan-key td {
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.plan-key tbody th {
+    font-weight: 500;
+}
+
+.plan-key tr {
+    break-inside: avoid;
 }
 
 /* Black and white (the default): the colour tokens become greys. Not a CSS filter, which would
@@ -2956,6 +3016,7 @@ input[type='color'] {
     .add-panel,
     .row-actions,
     .schedule__print,
+    .layout__print,
     .print-hide,
     .layout-tools,
     .piece-edit,
@@ -3075,6 +3136,33 @@ input[type='color'] {
     max-height: 75vh;
     overflow: visible;
     user-select: none;
+}
+
+/* A large venue's plan keeps its labels readable and scrolls sideways in its card instead
+   (planMinWidthRem in src/utils/floor-plan.js picks the class). */
+.floor-plan-scroll {
+    overflow-x: auto;
+    border-radius: var(--radius);
+}
+
+.floor-plan-scroll .floor-plan {
+    max-height: none;
+}
+
+.floor-plan-scroll--min-60 .floor-plan {
+    min-width: 60rem;
+}
+
+.floor-plan-scroll--min-80 .floor-plan {
+    min-width: 80rem;
+}
+
+.floor-plan-scroll--min-120 .floor-plan {
+    min-width: 120rem;
+}
+
+.floor-plan-scroll--min-160 .floor-plan {
+    min-width: 160rem;
 }
 
 .floor-plan__room {
@@ -4956,30 +5044,155 @@ input[type='file'] {
     padding-left: var(--space-5);
 }
 
-/* Month drill-down: a row that opens under the month it belongs to, and wraps on a phone. */
-.business__month-row {
-    cursor: pointer;
+/* Months as dropdowns: each summary is a row of figures (a grid, aligned under a header), and opens the
+   month's details under it with a turning chevron; native <details>, so it needs no JavaScript. */
+.business__months {
+    --business-cols: minmax(7.5rem, 1.3fr) repeat(2, minmax(0, 1fr));
 }
 
-.business__month-row:hover th,
-.business__month-row:hover td,
-.business__month-row.is-open th,
-.business__month-row.is-open td {
+.business__months--2 {
+    --business-cols: minmax(7.5rem, 1.3fr) minmax(0, 2fr);
+}
+
+.business__months-head,
+.business__month-summary {
+    display: grid;
+    grid-template-columns: var(--business-cols);
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+}
+
+.business__months-head {
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+}
+
+.business__months-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.business__month {
+    border-bottom: 1px solid var(--border);
+}
+
+.business__month-summary {
+    min-height: var(--target);
+    cursor: pointer;
+    list-style: none;
+}
+
+.business__month-summary::-webkit-details-marker {
+    display: none;
+}
+
+.business__month-summary:hover,
+.business__month[open] > .business__month-summary {
     background: var(--surface-2);
 }
 
-.business__month-link {
+.business__month-summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.business__month-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     font-weight: 600;
 }
 
-.business__drill-row > td {
-    white-space: normal;
+.business__month-name::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+}
+
+.business__month[open] > .business__month-summary .business__month-name::before {
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .business__month-name::before {
+        transition: none;
+    }
+}
+
+.business__cell {
+    min-width: 0;
+}
+
+/* Phones: a narrower month column and tighter padding keep three columns on a 320px screen. */
+@media (max-width: 30rem) {
+    .business__months {
+        --business-cols: minmax(6rem, 1.2fr) repeat(2, minmax(0, 1fr));
+    }
+
+    .business__months--2 {
+        --business-cols: minmax(6rem, 1.2fr) minmax(0, 1.5fr);
+    }
+
+    .business__months-head,
+    .business__month-summary {
+        gap: var(--space-2);
+        padding-inline: var(--space-2);
+    }
+
+    .business__month > .business__drill {
+        padding: var(--space-2);
+    }
+}
+
+.business__cell .business__amount {
+    display: block;
+}
+
+.business__cell .progress {
+    width: 100%;
+}
+
+.business__month > .business__drill {
     padding: var(--space-3);
     background: var(--surface-2);
 }
 
-.business__drill {
-    max-width: 48rem;
+.business__drill-caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: var(--space-2);
+}
+
+.business__chip {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-left: 4px solid var(--border);
+    white-space: nowrap;
+}
+
+.business__chip--room {
+    border-left-color: var(--success);
+}
+
+.business__chip--near,
+.business__chip--automate {
+    border-left-color: var(--accent);
+}
+
+.business__chip--hire {
+    border-left-color: var(--danger);
+}
+
+.business__drill > * {
+    max-width: 56rem;
 }
 
 .business__drill h4 {

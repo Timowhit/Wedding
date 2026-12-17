@@ -112,25 +112,6 @@ const CURRENT_WEDDINGS = `SELECT wm.wedding_id FROM wedding_members wm JOIN wedd
                           WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND cw.archived_at IS NULL`;
 
 /**
- * How many of a planner's current weddings fall in each month from `fromMonth` on, for the
- * business view's capacity table. Months with none are included as 0.
- * @param {string} userId
- * @param {string} fromMonth - YYYY-MM.
- * @param {number} months - How many months, `fromMonth` included.
- * @returns {Promise<Array<{month: string, weddings: number}>>}
- */
-const findWeddingsPerMonth = async (userId, fromMonth, months) => {
-    const result = await db.query(
-        `SELECT to_char(m.month, 'YYYY-MM') AS month, COUNT(w.id)::int AS weddings
-         FROM generate_series($2::date, $2::date + make_interval(months => $3 - 1), INTERVAL '1 month') AS m(month)
-         LEFT JOIN weddings w ON date_trunc('month', w.wedding_date) = m.month AND w.id IN (${CURRENT_WEDDINGS})
-         GROUP BY m.month ORDER BY m.month;`,
-        [userId, `${fromMonth}-01`, months]
-    );
-    return result.rows;
-};
-
-/**
  * A planner's current weddings (non-vendor, not archived) with their dates, soonest first and
  * undated last, for the business view's month drill-down.
  * @param {string} userId
@@ -196,7 +177,6 @@ const createClientWedding = async (plannerId, { name, weddingDate }, client) => 
 export {
     findPlannerOverview,
     findPlannerWorkload,
-    findWeddingsPerMonth,
     findCurrentWeddingDates,
     findWeddingRiskCounts,
     createClientWedding
