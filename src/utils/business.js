@@ -246,6 +246,28 @@ const assessBandwidth = (
     const perWeddingMinutes = Math.round(historyMinutes / weddingMonths);
     const forecast = stillToCome.length * perWeddingMinutes;
     const expectedMinutes = month === thisMonth ? Math.max(forecast, loggedMinutes) : forecast;
+    return {
+        ...base,
+        ...judgeBandwidth(
+            { expectedMinutes, budgetMinutes, perWeddingMinutes, plannerMinutes: budgetMinutes },
+            {
+                roomPct,
+                automatePct
+            }
+        )
+    };
+};
+
+/**
+ * The verdict, shared by one planner's answer and the whole business's.
+ * @param {{expectedMinutes: number, budgetMinutes: number, perWeddingMinutes: number, plannerMinutes: number}} facts
+ *   plannerMinutes: the hours one planner works a month, to count how many more planners are needed.
+ * @param {{roomPct: number, automatePct: number}} thresholds
+ */
+const judgeBandwidth = (
+    { expectedMinutes, budgetMinutes, perWeddingMinutes, plannerMinutes },
+    { roomPct, automatePct }
+) => {
     const pct = Math.round((expectedMinutes / budgetMinutes) * PERCENT);
     const overMinutes = Math.max(expectedMinutes - budgetMinutes, 0);
     let verdict = 'hire';
@@ -253,15 +275,77 @@ const assessBandwidth = (
     else if (expectedMinutes <= budgetMinutes) verdict = 'near';
     else if (pct <= automatePct) verdict = 'automate';
     return {
-        ...base,
         perWeddingMinutes,
         expectedMinutes,
         pct,
         verdict,
         spareWeddings: Math.max(Math.floor((budgetMinutes - expectedMinutes) / perWeddingMinutes), 0),
         overMinutes,
-        extraPlanners: verdict === 'hire' ? Math.ceil(overMinutes / budgetMinutes) : 0
+        extraPlanners: verdict === 'hire' ? Math.ceil(overMinutes / plannerMinutes) : 0
     };
+};
+
+/**
+ * Whether the business as a whole has room for more work in a month: every planner's own answer
+ * from assessBandwidth, added up. Planners with no time logged in the history months have no
+ * average to forecast with, so they are left out (counted in `unknownPlanners`) rather than
+ * counted as free. With one planner the answer is that planner's own.
+ *   per wedding:  all the history minutes over all the wedding-months, to count spare weddings
+ *   expected:     the sum of each planner's expected minutes, against the sum of their hours
+ *   more planners: the minutes over, in planners working the average hours of those counted
+ * @param {Array<ReturnType<typeof assessBandwidth>>} assessments
+ * @param {{roomPct: number, automatePct: number}} thresholds
+ * @returns {{planners: number, unknownPlanners: number, historyMinutes: number, weddingMonths: number, perWeddingMinutes: number|null, active: number, undated: number, expectedMinutes: number|null, budgetMinutes: number, pct: number|null, verdict: 'room'|'near'|'automate'|'hire'|'unknown', spareWeddings: number, overMinutes: number, extraPlanners: number}}
+ */
+const assessTeamBandwidth = (assessments, thresholds) => {
+    const known = assessments.filter((a) => a.verdict !== 'unknown');
+    const sum = (key) => known.reduce((total, a) => total + a[key], 0);
+    const base = {
+        planners: known.length,
+        unknownPlanners: assessments.length - known.length,
+        historyMinutes: sum('historyMinutes'),
+        weddingMonths: sum('weddingMonths'),
+        active: sum('active'),
+        undated: sum('undated'),
+        budgetMinutes: sum('budgetMinutes')
+    };
+    if (known.length === 0)
+        return {
+            ...base,
+            perWeddingMinutes: null,
+            expectedMinutes: null,
+            pct: null,
+            verdict: 'unknown',
+            spareWeddings: 0,
+            overMinutes: 0,
+            extraPlanners: 0
+        };
+    return {
+        ...base,
+        ...judgeBandwidth(
+            {
+                expectedMinutes: sum('expectedMinutes'),
+                budgetMinutes: base.budgetMinutes,
+                perWeddingMinutes: Math.round(base.historyMinutes / base.weddingMonths),
+                plannerMinutes: base.budgetMinutes / known.length
+            },
+            thresholds
+        )
+    };
+};
+
+/**
+ * How many weddings fall in each month from `fromMonth` on (months with none count 0), each
+ * wedding once even when several of the planners work on it.
+ * @param {Array<{id: string, wedding_date: string|null}>} weddings
+ * @param {string} fromMonth - YYYY-MM.
+ * @param {number} months
+ * @returns {Array<{month: string, weddings: number}>}
+ */
+const weddingsPerMonth = (weddings, fromMonth, months) => {
+    const counts = new Map(monthRange(fromMonth, months).map((month) => [month, new Set()]));
+    for (const w of weddings) counts.get(w.wedding_date?.slice(0, 7))?.add(w.id);
+    return [...counts].map(([month, ids]) => ({ month, weddings: ids.size }));
 };
 
 export {
@@ -273,5 +357,7 @@ export {
     weddingRisks,
     readDrillMonth,
     hoursAgainstBudget,
-    assessBandwidth
+    assessBandwidth,
+    assessTeamBandwidth,
+    weddingsPerMonth
 };
