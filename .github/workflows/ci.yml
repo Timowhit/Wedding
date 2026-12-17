@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  # Weekly, so a new advisory in `npm audit` shows without waiting for an unrelated pull request.
+  schedule:
+    - cron: '17 6 * * 1'
+
+# A new push to a pull request cancels its run still in progress; other runs each get their own group.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -13,6 +22,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A full run takes a few minutes; a hung test or service stops here instead of after 6 hours.
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -29,11 +40,11 @@ jobs:
     env:
       TEST_DB_URL: postgresql://postgres@localhost:5432/forever_planner_test
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history, so the shipped-migration check can find where the branch left main.
           fetch-depth: 0
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
