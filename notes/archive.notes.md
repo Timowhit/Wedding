@@ -930,6 +930,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Seen working on the pull request:** its second push cancelled the first run's `check` (check run `cancelled` on 5a5b06a, `success` on e92f963).
 - **Not verified:** a scheduled run appearing in the Actions tab (needs the merge; the cloud session cannot read Actions run pages). GitHub disables scheduled workflows after 60 days without repository activity.
 
+#### CLD-102: Guard the issue summary workflow
+
+- **Source:** audit action plan of 2026-12-09, AP-09 (the owner asked Claude to act on the plan, project chat, 2026-12-09). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
+- **Objective:** in a public repository, an issue from an outside account must not start an AI run (`models: read`) or a comment (`issues: write`).
+- **Implementation:** `.github/workflows/summary.yml`: the job runs only when `github.event.issue.author_association` is `OWNER`, `MEMBER` or `COLLABORATOR`; the unneeded checkout and `contents: read` are gone (`gh issue comment` now names the repository with `--repo`); `timeout-minutes: 5`. The workflow was kept rather than deleted, because whether issues are used for intake is the owner's call. Recorded in `docs/architecture/quality-gates.md`.
+- **Verification evidence:** Prettier check of the workflow; `npm run check` results are in the pull request.
+- **Not verified:** an issue from an outside account producing no run and no comment, and an owner's issue still getting its summary (both need the merge and a real issue).
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones
@@ -1174,3 +1182,4 @@ Pull requests that merged records written as "pending merge", read from GitHub o
 | CLD-076                                                          | #126         |
 | CLD-075                                                          | #127         |
 | CLD-101                                                          | #136         |
+| CLD-102                                                          | #146         |

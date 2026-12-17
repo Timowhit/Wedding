@@ -6,16 +6,16 @@ on:
 
 jobs:
   summary:
+    # The repository is public: only issues from the owner, organisation members or collaborators
+    # spend an AI run and get a comment, so an outside account cannot use the workflow.
+    if: contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
       models: read
-      contents: read
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
       - name: Run AI inference
         id: inference
         uses: actions/ai-inference@v3
@@ -27,8 +27,9 @@ jobs:
             Body: ${{ github.event.issue.body }}
 
       - name: Comment with AI summary
+        # No checkout, so name the repository instead of reading it from a local clone.
         run: |
-          gh issue comment $ISSUE_NUMBER --body "$RESPONSE"
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$RESPONSE"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
