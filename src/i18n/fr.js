@@ -2793,6 +2793,10 @@ export default {
     'invoices.method.other': 'Autre',
     'invoices.validation.quantity': 'Saisissez une quantité supérieure à 0, comme 1 ou 2.5.',
     'invoices.cannotManage': 'Seul l’organisateur modifie les factures.',
+    'invoices.refundTooLarge':
+        'Un remboursement ne peut pas dépasser ce qui a été payé et pas encore remboursé ({amount}).',
+    'invoices.overpaid': '{amount} payés en plus du total.',
+    'invoices.overRefunded': 'Les remboursements dépassent de {amount} ce qui a été payé.',
     'invoices.isVoid': 'Cette facture est annulée : elle ne peut plus être modifiée.',
     'invoices.full': 'Cette facture en contient déjà le nombre maximum.',
     'invoices.hasPayments': 'Cette facture a des paiements et est conservée : annulez-la plutôt.',

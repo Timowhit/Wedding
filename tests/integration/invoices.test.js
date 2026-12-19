@@ -248,6 +248,64 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         );
     });
 
+    it('a receipt shows the balance after its own payment, not today’s (CLD-036)', async () => {
+        const first = (
+            await q(`SELECT id FROM invoice_payments WHERE invoice_id = $1 AND receipt_no = 1;`, [invoiceId])
+        ).rows[0].id;
+        const receipt = textOf((await planner.get(`/invoices/${invoiceId}/payments/${first}/receipt`)).body);
+        // $6,300 less the $1,000 of R1; the $100 refund (R2) came later and is left out.
+        assert.match(receipt, /Balance \$5,300\.00/);
+        assert.match(textOf((await planner.get(`/invoices/${invoiceId}`)).body), /Balance \$5,400\.00/);
+    });
+
+    it('two lines added at once cannot pass the limit (CLD-036)', async () => {
+        const base = `/invoices/${invoiceId}`;
+        const have = await count('invoice_lines', 'invoice_id = $1', [invoiceId]);
+        await q(
+            `INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price)
+             SELECT $1, 'Filler ' || n, 1, 1 FROM generate_series(1, $2::int) n;`,
+            [invoiceId, 50 - have - 1]
+        );
+        await planner.get(base);
+        const line = (n) =>
+            planner.post(`${base}/lines`, { description: `Racer ${n}`, quantity: '1', unit_price: '1' });
+        await Promise.all([line(1), line(2), line(3)]);
+        assert.equal(await count('invoice_lines', 'invoice_id = $1', [invoiceId]), 50);
+        await q(
+            `DELETE FROM invoice_lines WHERE invoice_id = $1 AND (description LIKE 'Filler %' OR description LIKE 'Racer %');`,
+            [invoiceId]
+        );
+    });
+
+    it('a refund above what was paid is refused, and an overpayment is flagged (CLD-036)', async () => {
+        const base = `/invoices/${invoiceId}`;
+        await planner.get(base);
+        const refund = { kind: 'refund', amount: '900.01', received_on: '2027-01-20', method: 'bank', note: '' };
+        const refused = await planner.post(`${base}/payments`, refund);
+        assert.equal(refused.status, 400);
+        assert.match(
+            textOf(refused.body),
+            /A refund can’t be more than what was paid and not yet refunded \(\$900\.00\)/
+        );
+        assert.match(refused.body, /id="payment-amount"[^>]*value="900.01"/);
+        assert.equal(await count('invoice_payments', `invoice_id = $1 AND amount = 900.01`, [invoiceId]), 0);
+
+        const big = await planner.post(`${base}/payments`, { ...refund, kind: 'payment', amount: '6000' });
+        assert.equal(big.location, base);
+        assert.match(textOf((await planner.get(base)).body), /Paid \$600\.00 more than the total\./);
+        const extra = (await q(`SELECT id FROM invoice_payments WHERE invoice_id = $1 AND amount = 6000;`, [invoiceId]))
+            .rows[0].id;
+        await planner.post(`${base}/payments/${extra}/delete`, {});
+        assert.doesNotMatch(textOf((await planner.get(base)).body), /more than the total/);
+    });
+
+    it('deleting an item that is not there is not found, not "void" (CLD-036)', async () => {
+        const gone = '00000000-0000-4000-8000-000000000000';
+        for (const kind of ['lines', 'installments', 'payments']) {
+            assert.equal((await planner.post(`/invoices/${invoiceId}/${kind}/${gone}/delete`, {})).status, 404, kind);
+        }
+    });
+
     it('an invoice with payments is voided, not deleted; one without can be deleted', async () => {
         const blocked = await planner.post(`/invoices/${invoiceId}/delete`, {});
         assert.equal(blocked.location, `/invoices/${invoiceId}`);
@@ -265,5 +323,35 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
 
         const missing = await planner.get('/invoices/00000000-0000-4000-8000-000000000000');
         assert.equal(missing.status, 404);
+    });
+
+    it('a refund recorded by mistake on a void invoice can be deleted; nothing else can (CLD-036)', async () => {
+        const base = `/invoices/${invoiceId}`;
+        await planner.get(base);
+        await planner.post(`${base}/payments`, {
+            kind: 'refund',
+            amount: '50',
+            received_on: '2027-02-01',
+            method: 'bank',
+            note: 'Typo'
+        });
+        const mistake = (
+            await q(`SELECT id FROM invoice_payments WHERE invoice_id = $1 AND note = 'Typo';`, [invoiceId])
+        ).rows[0].id;
+        const page = (await planner.get(base)).body;
+        assert.match(page, new RegExp(`action="${base}/payments/${mistake}/delete"`));
+        const payment = (
+            await q(`SELECT id FROM invoice_payments WHERE invoice_id = $1 AND receipt_no = 1;`, [invoiceId])
+        ).rows[0].id;
+        assert.doesNotMatch(page, new RegExp(`action="${base}/payments/${payment}/delete"`), 'payments stay on record');
+
+        assert.equal((await planner.post(`${base}/payments/${mistake}/delete`, {})).location, base);
+        assert.equal(await count('invoice_payments', 'id = $1', [mistake]), 0);
+        await planner.post(`${base}/payments/${payment}/delete`, {});
+        assert.equal(await count('invoice_payments', 'id = $1', [payment]), 1);
+        assert.match(textOf((await planner.get(base)).body), /This invoice is void, so it can’t be changed\./);
+        const line = (await q(`SELECT id FROM invoice_lines WHERE invoice_id = $1 LIMIT 1;`, [invoiceId])).rows[0].id;
+        await planner.post(`${base}/lines/${line}/delete`, {});
+        assert.equal(await count('invoice_lines', 'id = $1', [line]), 1);
     });
 });

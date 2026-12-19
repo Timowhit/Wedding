@@ -1,5 +1,6 @@
 import { MAX_INVOICE_INSTALLMENTS, MAX_INVOICE_LINES, MAX_INVOICE_PAYMENTS } from '../constants.js';
 import db, { withTransaction } from './db.js';
+import { refundTooLarge } from '../utils/invoices.js';
 
 /**
  * Invoices a planner sends a wedding's clients. Every query is scoped by wedding_id; lines,
@@ -136,40 +137,56 @@ const updateInvoice = async (id, weddingId, { title, issuedOn, notes }) => {
     return result.rowCount > 0;
 };
 
-// An item is added only to an open invoice of this wedding, and only below its limit.
-const OPEN_INVOICE = `EXISTS (SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL)`;
+/**
+ * Adds one row to an open invoice of this wedding, below its limit. The invoice row is locked
+ * first, so two adds at once cannot pass the limit and an add cannot race a delete of the invoice.
+ */
+const addToOpenInvoice = (table, invoiceId, weddingId, limit, insert, values) =>
+    withTransaction(async (client) => {
+        const invoice = await client.query(
+            `SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL FOR UPDATE;`,
+            [invoiceId, weddingId]
+        );
+        if (invoice.rowCount === 0) return false;
+        const count = await client.query(`SELECT COUNT(*)::int AS n FROM ${table} WHERE invoice_id = $1;`, [invoiceId]);
+        if (count.rows[0].n >= limit) return false;
+        await client.query(insert, [invoiceId, ...values]);
+        return true;
+    });
 
 /**
+ * Adds a line (what is charged) to an open invoice.
  * @param {string} invoiceId
  * @param {string} weddingId
  * @param {{description: string, quantity: number, unitPrice: number}} line
  * @returns {Promise<boolean>} False when the invoice is missing, void or full.
  */
-const addInvoiceLine = async (invoiceId, weddingId, { description, quantity, unitPrice }) => {
-    const result = await db.query(
-        `INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price)
-         SELECT $1, $3, $4, $5
-         WHERE ${OPEN_INVOICE} AND (SELECT COUNT(*) FROM invoice_lines WHERE invoice_id = $1) < $6;`,
-        [invoiceId, weddingId, description, quantity, unitPrice, MAX_INVOICE_LINES]
+const addInvoiceLine = (invoiceId, weddingId, { description, quantity, unitPrice }) =>
+    addToOpenInvoice(
+        'invoice_lines',
+        invoiceId,
+        weddingId,
+        MAX_INVOICE_LINES,
+        'INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES ($1, $2, $3, $4);',
+        [description, quantity, unitPrice]
     );
-    return result.rowCount > 0;
-};
 
 /**
+ * Adds an installment (an amount due on a date) to an open invoice's payment schedule.
  * @param {string} invoiceId
  * @param {string} weddingId
  * @param {{label: string, amount: number, dueOn: string}} installment
  * @returns {Promise<boolean>} False when the invoice is missing, void or full.
  */
-const addInstallment = async (invoiceId, weddingId, { label, amount, dueOn }) => {
-    const result = await db.query(
-        `INSERT INTO invoice_installments (invoice_id, label, amount, due_on)
-         SELECT $1, $3, $4, $5
-         WHERE ${OPEN_INVOICE} AND (SELECT COUNT(*) FROM invoice_installments WHERE invoice_id = $1) < $6;`,
-        [invoiceId, weddingId, label, amount, dueOn, MAX_INVOICE_INSTALLMENTS]
+const addInstallment = (invoiceId, weddingId, { label, amount, dueOn }) =>
+    addToOpenInvoice(
+        'invoice_installments',
+        invoiceId,
+        weddingId,
+        MAX_INVOICE_INSTALLMENTS,
+        'INSERT INTO invoice_installments (invoice_id, label, amount, due_on) VALUES ($1, $2, $3, $4);',
+        [label, amount, dueOn]
     );
-    return result.rowCount > 0;
-};
 
 /**
  * Records a payment received (or a refund given), numbered for its receipt. Refunds are also
@@ -177,8 +194,9 @@ const addInstallment = async (invoiceId, weddingId, { label, amount, dueOn }) =>
  * @param {string} invoiceId
  * @param {string} weddingId
  * @param {{kind: 'payment'|'refund', amount: number, receivedOn: string, method: string, note: string|null}} payment
- * @returns {Promise<{id: string, receiptNo: number}|null>} Null when the invoice is missing,
- *   full, or void (for a payment).
+ * @returns {Promise<{id: string, receiptNo: number}|{refused: 'refundTooLarge'}|null>} Null when
+ *   the invoice is missing, full, or void (for a payment); refused when a refund is more than what
+ *   was paid and not yet refunded.
  */
 const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, method, note }) =>
     withTransaction(async (client) => {
@@ -188,10 +206,11 @@ const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, met
         );
         const row = invoice.rows[0];
         if (!row || (row.voided_at && kind === 'payment')) return null;
-        const existing = await client.query(`SELECT COUNT(*)::int AS n FROM invoice_payments WHERE invoice_id = $1;`, [
+        const existing = await client.query(`SELECT kind, amount FROM invoice_payments WHERE invoice_id = $1;`, [
             invoiceId
         ]);
-        if (existing.rows[0].n >= MAX_INVOICE_PAYMENTS) return null;
+        if (existing.rowCount >= MAX_INVOICE_PAYMENTS) return null;
+        if (kind === 'refund' && refundTooLarge(existing.rows, amount)) return { refused: 'refundTooLarge' };
         // The invoice's own counter, so a deleted payment's receipt number is never given out again.
         const counter = await client.query(
             `UPDATE invoices SET next_receipt_no = next_receipt_no + 1 WHERE id = $1
@@ -207,25 +226,37 @@ const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, met
         return { id: created.rows[0].id, receiptNo };
     });
 
-/** Builds a delete for one kind of item, reached through an invoice of the wedding. */
-const deleteItem = (table) => async (itemId, invoiceId, weddingId) => {
-    const result = await db.query(
-        `DELETE FROM ${table} t USING invoices i
-         WHERE t.id = $1 AND t.invoice_id = $2 AND i.id = t.invoice_id AND i.wedding_id = $3
-           AND i.voided_at IS NULL;`,
-        [itemId, invoiceId, weddingId]
-    );
-    return result.rowCount > 0;
-};
+/**
+ * Builds a delete for one kind of item, reached through an invoice of the wedding. The invoice
+ * row is locked, like adds. Only an open invoice changes, except that a refund recorded by
+ * mistake on a void invoice can be removed (refunds are what a void invoice still takes).
+ */
+const deleteItem = (table) => (itemId, invoiceId, weddingId) =>
+    withTransaction(async (client) => {
+        const kind = table === 'invoice_payments' ? 't.kind' : 'NULL';
+        const found = await client.query(
+            `SELECT i.voided_at IS NOT NULL AS voided, ${kind} AS kind
+             FROM ${table} t JOIN invoices i ON i.id = t.invoice_id
+             WHERE t.id = $1 AND t.invoice_id = $2 AND i.wedding_id = $3
+             FOR UPDATE OF i;`,
+            [itemId, invoiceId, weddingId]
+        );
+        const row = found.rows[0];
+        if (!row) return 'missing';
+        if (row.voided && row.kind !== 'refund') return 'void';
+        await client.query(`DELETE FROM ${table} WHERE id = $1;`, [itemId]);
+        return 'deleted';
+    });
 
 /**
- * Removes a line, an installment or a recorded payment (a mistake), on an open invoice only.
- * @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<boolean>}
+ * Removes a line, an installment or a recorded payment (a mistake), on an open invoice; a
+ * refund also on a void one.
+ * @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<'deleted'|'void'|'missing'>}
  */
 const deleteInvoiceLine = deleteItem('invoice_lines');
-/** @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<boolean>} */
+/** @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<'deleted'|'void'|'missing'>} */
 const deleteInstallment = deleteItem('invoice_installments');
-/** @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<boolean>} */
+/** @type {(itemId: string, invoiceId: string, weddingId: string) => Promise<'deleted'|'void'|'missing'>} */
 const deleteInvoicePayment = deleteItem('invoice_payments');
 
 /**
