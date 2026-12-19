@@ -516,7 +516,6 @@ const processRemoveMember = async (req, res) => {
     res.redirect('/settings');
 };
 
-/** A non-owner leaves the active wedding. Owners cannot leave (removeMember skips the owner). */
 /**
  * POST /settings/wedding/delete: the owner deletes the wedding for everyone, after typing its name
  * (a confirmation that works without JavaScript). A wedding with invoices is kept.
@@ -534,7 +533,9 @@ const processDeleteWedding = async (req, res) => {
         return res.redirect('/settings');
     }
     if (req.session.activeWeddingId === id) delete req.session.activeWeddingId;
-    setFlash(req, 'success', 'settings.weddingDeleted', { name });
+    // A second submit that waited behind the first finds it gone: say so rather than claim a second deletion.
+    if (outcome === 'missing') setFlash(req, 'info', 'settings.weddingAlreadyDeleted', { name });
+    else setFlash(req, 'success', 'settings.weddingDeleted', { name });
     res.redirect('/');
 };
 
@@ -565,6 +566,7 @@ const processResetSettingsLayout = async (req, res) => {
     res.redirect('/settings');
 };
 
+/** A non-owner leaves the active wedding. Owners cannot leave (removeMember skips the owner). */
 const processLeaveWedding = async (req, res) => {
     const left = await removeMember(req.wedding.id, req.session.user.id);
     if (!left) {
