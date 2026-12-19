@@ -1,6 +1,14 @@
 import { isSupportedLanguage, languageFromHeader, translate } from '../i18n/index.js';
 import { placeText } from '../utils/view-helpers.js';
-import { formatCurrency, formatDate, formatMonth, formatShortDate, formatTime, toIsoDate } from '../utils/format.js';
+import {
+    formatCurrency,
+    formatNumber,
+    formatDate,
+    formatMonth,
+    formatShortDate,
+    formatTime,
+    toIsoDate
+} from '../utils/format.js';
 
 /**
  * Chooses the page language and exposes translation/format helpers to every view:
@@ -23,6 +31,7 @@ const setLanguage = (req, res, next) => {
     // Read at render time, so the signed-in person decides which places become links.
     res.locals.placeText = (key, vars) => placeText(lang, key, vars, res.locals);
     res.locals.formatCurrency = (amount) => formatCurrency(amount, lang);
+    res.locals.formatNumber = (value) => formatNumber(value, lang);
     res.locals.formatDate = (value) => formatDate(value, lang);
     res.locals.formatShortDate = (value) => formatShortDate(value, lang);
     res.locals.formatTime = (value) => formatTime(value, lang);

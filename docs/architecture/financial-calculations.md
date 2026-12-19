@@ -89,12 +89,12 @@ Budget page, vendor page and compare page, dashboard, planner dashboard cards (`
 ## 7. Failure scenarios and recovery
 
 - Overpayment and refunds above what was paid are not refused today (CLD-036); receipts show today's balance, not the balance after that payment.
-- What-if with huge inputs can lose cents (CLD-014).
+- What-if keeps every total exact: a cost per guest is capped at `MAX_WHAT_IF_PER_GUEST` (100,000) and guests at `MAX_WHAT_IF_GUESTS` (10,000), so guests × cost in cents stays far below `Number.MAX_SAFE_INTEGER`; a cost per guest without a guest count is refused rather than ignored (CLD-014).
 - Concurrent line/installment adds against delete-invoice can race (CLD-036).
 
 ## 8. Tests and verification
 
-`tests/unit/invoices.test.js` (cents, ordering, void, numbering), `tests/integration/payments.test.js` (status rules, cross-wedding forgery, budget figures), `tests/integration/invoices.test.js` (permissions, void, refunds, numbering per planner), `tests/integration/budget-categories.test.js`, `tests/integration/budget-what-if.test.js`, `tests/integration/reminders.test.js`, `tests/unit/business.test.js` and `tests/integration/business.test.js` (business view totals, voids, refunds, month boundaries). Cover zero, one-cent, `MONEY_MAX`, refunds, voids, partial payments and consistency between budget, vendor page and dashboards.
+`tests/unit/invoices.test.js` (cents, ordering, void, numbering), `tests/integration/payments.test.js` (status rules, cross-wedding forgery, budget figures), `tests/integration/invoices.test.js` (permissions, void, refunds, numbering per planner), `tests/integration/budget-categories.test.js`, `tests/integration/budget-what-if.test.js`, `tests/unit/what-if.test.js`, `tests/integration/reminders.test.js`, `tests/unit/business.test.js` and `tests/integration/business.test.js` (business view totals, voids, refunds, month boundaries). Cover zero, one-cent, `MONEY_MAX`, refunds, voids, partial payments and consistency between budget, vendor page and dashboards.
 
 ## 9. Related documentation
 

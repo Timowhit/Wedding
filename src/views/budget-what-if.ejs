@@ -12,7 +12,7 @@
             <dl class="what-if__totals">
                 <div><dt><%= t('whatIf.plannedNow') %></dt><dd><%= formatCurrency(totals.plannedNow) %></dd></div>
                 <% if (totals.perGuestTotal > 0) { %>
-                    <div><dt><%= t('whatIf.perGuestLine', { guests: tried.guests, amount: formatCurrency(tried.perGuest) }) %></dt><dd><%= formatCurrency(totals.perGuestTotal) %></dd></div>
+                    <div><dt><%= t(tried.guests === 1 ? 'whatIf.perGuestLineOne' : 'whatIf.perGuestLine', { guests: formatNumber(tried.guests), amount: formatCurrency(tried.perGuest) }) %></dt><dd><%= formatCurrency(totals.perGuestTotal) %></dd></div>
                 <% } %>
                 <div class="what-if__total"><dt><%= t('whatIf.total') %></dt><dd><%= formatCurrency(totals.total) %></dd></div>
                 <div><dt><%= t('whatIf.committed') %></dt><dd><%= formatCurrency(committed) %></dd></div>

@@ -5270,10 +5270,16 @@ input[type='file'] {
     margin: 0 0 var(--space-3);
 }
 
+/* Label and amount side by side, wrapping onto two lines when there is no room (200% zoom, phones). */
 .what-if__totals > div {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-1) var(--space-3);
+}
+
+.what-if__totals dt {
+    flex: 1 1 min(100%, 12rem);
 }
 
 .what-if__totals dd {
