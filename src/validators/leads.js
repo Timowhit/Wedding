@@ -1,4 +1,4 @@
-import { LEAD_PICKABLE_STAGES } from '../constants.js';
+import { LEAD_PICKABLE_STAGES, WEDDING_NAME_MAX } from '../constants.js';
 import {
     EMAIL_MAX,
     checkText,
@@ -12,7 +12,7 @@ import {
 
 const WHOLE_NUMBER = /^\d+$/;
 const MAX_LEAD_GUESTS = 10_000;
-const LEAD_LIMITS = Object.freeze({ name: 200, phone: 50, source: 200, notes: 2000 });
+const LEAD_LIMITS = Object.freeze({ name: WEDDING_NAME_MAX, email: EMAIL_MAX, phone: 50, source: 200, notes: 2000 });
 const FIELDS = [
     'name',
     'email',
