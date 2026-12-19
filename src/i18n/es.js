@@ -620,6 +620,7 @@ export default {
     'proposals.hint': 'Presupuestos para comparar. No cuentan en el presupuesto hasta que añadas un contrato o pagos.',
     'proposals.empty': 'Aún no hay propuestas.',
     'proposals.validUntil': 'Válida hasta el {date}',
+    'proposals.expiredOn': 'Caducó el {date}',
     'proposalStatus.received': 'Recibida',
     'proposalStatus.accepted': 'Aceptada',
     'proposalStatus.declined': 'Rechazada',

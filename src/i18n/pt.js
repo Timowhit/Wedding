@@ -594,6 +594,7 @@ export default {
         'Orçamentos para comparar. Eles não contam no orçamento até você adicionar um contrato ou pagamentos.',
     'proposals.empty': 'Nenhuma proposta ainda.',
     'proposals.validUntil': 'Válida até {date}',
+    'proposals.expiredOn': 'Expirou em {date}',
     'proposalStatus.received': 'Recebida',
     'proposalStatus.accepted': 'Aceita',
     'proposalStatus.declined': 'Recusada',
