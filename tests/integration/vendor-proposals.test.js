@@ -136,6 +136,34 @@ describe('vendor availability and proposals', { skip: skipWithoutDb }, () => {
         }
     });
 
+    it('a file deleted while the form is sent gives a message, not an error page (CLD-005)', async () => {
+        const file = (
+            await q(
+                `INSERT INTO wedding_files (wedding_id, vendor_id, kind, name, content_type, size, data)
+                 VALUES ($1, $2, 'other', 'gone.pdf', 'application/pdf', 4, '\\x25504446') RETURNING id;`,
+                [weddingId, florist]
+            )
+        ).rows[0].id;
+        // Deletes the file between the controller's check and the insert, as another tab would.
+        await q(`CREATE FUNCTION test_delete_file() RETURNS trigger AS $$
+                 BEGIN DELETE FROM wedding_files WHERE id = NEW.file_id; RETURN NEW; END $$ LANGUAGE plpgsql;
+                 CREATE TRIGGER test_delete_file BEFORE INSERT ON vendor_proposals
+                 FOR EACH ROW EXECUTE FUNCTION test_delete_file();`);
+        try {
+            const raced = await owner.post(`/vendors/${florist}/proposals`, {
+                title: 'Raced quote',
+                amount: '900',
+                file_id: file
+            });
+            assert.equal(raced.status, 400);
+            assert.match(textOf(raced.body), /That file was just deleted\. Choose another file, or none\./);
+            assert.match(raced.body, /value="Raced quote"/, 'what was typed is kept');
+            assert.equal(await proposalId('Raced quote'), undefined);
+        } finally {
+            await q('DROP TRIGGER test_delete_file ON vendor_proposals; DROP FUNCTION test_delete_file();');
+        }
+    });
+
     it('accepts or declines a proposal; proposal amounts never count as money spent', async () => {
         const before = (await owner.get('/budget')).body;
         const id = await proposalId('Full package');

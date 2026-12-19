@@ -645,6 +645,7 @@ export default {
     'field.proposalFile': 'Archivo',
     'proposals.noFile': 'Sin archivo',
     'proposals.addSubmit': 'Añadir propuesta',
+    'proposals.fileGone': 'Ese archivo se acaba de eliminar. Elige otro archivo o ninguno.',
     'proposals.limit': 'Un proveedor puede tener hasta {max} propuestas. Elimina una para añadir otra.',
     'proposals.added': '{title} añadida.',
     'proposals.removed': 'Propuesta eliminada.',
