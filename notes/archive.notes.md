@@ -416,6 +416,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Objective:** a hotel block with more guests placed in it than rooms held gave no sign.
 - **Implementation:** `src/views/hotels.ejs` shows a notice under "guests staying" when a block has a room count and more guests than rooms ("More guests (3) than rooms held (2). Check who is sharing, or ask the hotel for more rooms."; new key `hotels.overRooms`, all four languages). It is a hint, not a limit: guests often share rooms, so placing them is never refused.
 - **Verification evidence:** `tests/integration/hotels.test.js` checks the notice with 2 guests in 1 room, and none with 2 rooms or no room count. `npm run check` results are in the pull request.
+
+#### CLD-005: A proposal's file deleted mid-send gives a message
+
+- **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** when a vendor's file is deleted after the proposal form's file check but before the proposal is saved, show a message on the form instead of an error page.
+- **Implementation:** `processNewProposal` in `src/controllers/proposals.js` catches the foreign key violation (`PG_ERRORS.FOREIGN_KEY_VIOLATION`) from `createProposal` when a file was chosen and re-renders the form with status 400, the typed values kept and the file choice cleared, under the new key `proposals.fileGone` (all four languages).
+- **Verification evidence:** `tests/integration/vendor-proposals.test.js` reproduces the race with a test-only trigger that deletes the file during the insert, and checks the 400, the message, the kept title and that nothing was saved. `npm run check` results are in the pull request.
 - **Not verified:** in a browser.
 
 #### REQ-038: Role-based collaboration for planners, assistants, couples and vendors

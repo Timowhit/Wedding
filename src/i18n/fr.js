@@ -623,6 +623,7 @@ export default {
     'field.proposalFile': 'Fichier',
     'proposals.noFile': 'Aucun fichier',
     'proposals.addSubmit': 'Ajouter le devis',
+    'proposals.fileGone': 'Ce fichier vient d’être supprimé. Choisissez un autre fichier, ou aucun.',
     'proposals.limit': 'Un prestataire peut avoir jusqu’à {max} devis. Supprimez-en un pour en ajouter un autre.',
     'proposals.added': '{title} ajouté.',
     'proposals.removed': 'Devis supprimé.',

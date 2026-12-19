@@ -646,6 +646,7 @@ export default {
     'field.proposalFile': 'File',
     'proposals.noFile': 'No file',
     'proposals.addSubmit': 'Add proposal',
+    'proposals.fileGone': 'That file was just deleted. Choose another file, or none.',
     'proposals.limit': 'A vendor can have up to {max} proposals. Delete one to add another.',
     'proposals.added': '{title} added.',
     'proposals.removed': 'Proposal deleted.',
