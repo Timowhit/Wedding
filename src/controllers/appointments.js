@@ -9,7 +9,7 @@ import { findVendors } from '../models/vendors.js';
 import { cleanFileName, contentDisposition } from '../utils/file-types.js';
 import { buildIcs } from '../utils/ics.js';
 import { setFlash } from '../utils/flash.js';
-import { weddingTimeZone, weddingToday } from '../utils/today.js';
+import { weddingNow, weddingTimeZone } from '../utils/today.js';
 import { validateAppointment } from '../validators/appointments.js';
 import { isUuid } from '../validators/common.js';
 
@@ -41,7 +41,7 @@ const validateForWedding = async (req) =>
 const renderAppointments = async (req, res, { status = 200, form } = {}) => {
     const vendorId = ownVendor(req);
     const [{ upcoming, past }, vendors] = await Promise.all([
-        findAppointments(req.wedding.id, weddingToday(req.wedding), vendorId),
+        findAppointments(req.wedding.id, weddingNow(req.wedding), vendorId),
         vendorId ? [] : findVendors(req.wedding.id)
     ]);
     res.status(status).render('appointments', {
