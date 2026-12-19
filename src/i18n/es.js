@@ -1434,7 +1434,7 @@ export default {
         'Usamos una cookie para mantener tu sesión iniciada y proteger los formularios, y no usamos cookies de publicidad ni analítica de terceros. Los reproductores de Spotify de la página de música pueden usar cookies propias de Spotify.',
     'legal.privacy.keep.heading': 'Cuánto tiempo la guardamos',
     'legal.privacy.keep.body':
-        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, salvo lo que la ley nos obligue a conservar, como los registros de facturación.',
+        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, salvo lo que la ley nos obligue a conservar, como los registros de facturación. Los registros de los correos que enviamos (a quién se enviaron y si se entregaron, nunca su contenido) se eliminan a los 12 meses.',
     'legal.privacy.rights.heading': 'Tus derechos',
     'legal.privacy.rights.body':
         'Puedes ver y corregir la mayor parte de tu información en Configuración. Para obtener una copia o pedir que la eliminemos, escribe a {email}. Según dónde vivas, puedes tener más derechos, como oponerte a cómo usamos tu información o reclamar ante una autoridad de protección de datos.',

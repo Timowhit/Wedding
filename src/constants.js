@@ -350,6 +350,8 @@ const LAYOUT_FIXTURES = Object.freeze({
 /** Per template; more than any real checklist or timeline. */
 const MAX_TEMPLATE_ITEMS = 300;
 
+/** email_log rows are deleted after this many months (CLD-057): long enough to cover a booking's invoices. */
+const EMAIL_LOG_RETENTION_MONTHS = 12;
 /** The summary lists what is overdue or due within this many days, unless the person picks another choice. */
 const REMINDER_WINDOW_DAYS = 7;
 const REMINDER_DAY_CHOICES = Object.freeze([1, 3, 7, 14, 30]);
@@ -731,6 +733,7 @@ export {
     LAYOUT_SHAPES,
     LAYOUT_FIXTURES,
     MAX_TEMPLATE_ITEMS,
+    EMAIL_LOG_RETENTION_MONTHS,
     REMINDER_WINDOW_DAYS,
     REMINDER_DAY_CHOICES,
     REMINDER_FREQUENCIES,

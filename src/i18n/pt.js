@@ -1374,7 +1374,7 @@ export default {
         'Usamos um único cookie, para manter você conectado e proteger os formulários, sem cookies de publicidade nem análise de terceiros. Os players do Spotify na página de música podem usar cookies do próprio Spotify.',
     'legal.privacy.keep.heading': 'Por quanto tempo guardamos',
     'legal.privacy.keep.body':
-        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, exceto o que a lei nos obriga a manter, como registros de cobrança.',
+        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, exceto o que a lei nos obriga a manter, como registros de cobrança. Os registros dos e-mails que enviamos (para quem foram e se foram entregues, nunca o conteúdo) são excluídos após 12 meses.',
     'legal.privacy.rights.heading': 'Seus direitos',
     'legal.privacy.rights.body':
         'Você pode ver e corrigir a maior parte das suas informações em Configurações. Para receber uma cópia ou pedir a exclusão, escreva para {email}. Dependendo de onde você mora, pode ter outros direitos, como se opor ao uso das suas informações ou reclamar a uma autoridade de proteção de dados.',

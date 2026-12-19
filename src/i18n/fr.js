@@ -1391,7 +1391,7 @@ export default {
         'Nous déposons un seul cookie, pour vous garder connecté et protéger les formulaires, sans cookie publicitaire ni outil d’analyse tiers. Les lecteurs Spotify de la page musique peuvent déposer les cookies de Spotify.',
     'legal.privacy.keep.heading': 'Durée de conservation',
     'legal.privacy.keep.body':
-        'Nous conservons vos informations tant que votre compte est ouvert. Quand vous nous demandez de supprimer votre compte, nous le supprimons, ainsi que les mariages dont vous êtes le seul membre, sauf ce que la loi nous oblige à garder, comme les justificatifs de facturation.',
+        'Nous conservons vos informations tant que votre compte est ouvert. Quand vous nous demandez de supprimer votre compte, nous le supprimons, ainsi que les mariages dont vous êtes le seul membre, sauf ce que la loi nous oblige à garder, comme les justificatifs de facturation. Les traces des e-mails que nous envoyons (destinataire et remise, jamais leur contenu) sont supprimées au bout de 12 mois.',
     'legal.privacy.rights.heading': 'Vos droits',
     'legal.privacy.rights.body':
         'Vous pouvez consulter et corriger la plupart de vos informations dans Paramètres. Pour en obtenir une copie ou les faire supprimer, écrivez à {email}. Selon votre lieu de résidence, vous pouvez avoir d’autres droits, comme vous opposer à l’usage de vos informations ou saisir une autorité de protection des données.',
