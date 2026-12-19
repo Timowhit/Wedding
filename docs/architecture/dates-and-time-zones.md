@@ -17,6 +17,7 @@ Which calendar day "today" is, and which moment a wedding's times mean, for ever
 
 - Two zones exist. The **app zone** is `APP_TIME_ZONE` (UTC when unset or unknown). A **wedding's zone** is its `time_zone` (an IANA name such as `Europe/Lisbon`), or the app zone when that is NULL (CLD-082, 2026-12-09). Every wedding that existed before migration 058 has NULL, so nothing moved.
 - On a wedding's own pages, day rules use `weddingToday(req.wedding)`: overdue payments and invoices, payments due, "Mark paid" and "thanked" dates, the checklist, schedule, appointments, hotels, decisions and proposals pages, the dashboard and vendor home countdown, the wrap-up page, automations' "wedding day has passed" check and message templates' days left. `daysUntil` takes that `YYYY-MM-DD`.
+- Appointments leave "Coming up" (the appointments page, the dashboard and the vendor home) when they end, not at midnight: `weddingNow(wedding)` gives the wedding's date and `HH:MM`, and `models/appointments.js` compares it with the end time, the next day's for one that runs past midnight, an hour after a start with no end (`APPOINTMENT_DEFAULT_MINUTES`, also the `.ics` length), and the whole day for one with no time (CLD-003).
 - Public RSVP links close after `rsvp_closes_on` in the wedding's zone (`findRsvpGuest` returns `time_zone`); the answered day is shown in that zone too.
 - Calendar exports: an appointment's `.ics` and the wedding's appointments in the personal feed are sent as UTC from the wedding's wall-clock times in its zone (`buildCalendarFeed` takes a `timeZone` per event). A person's own calendar events stay in the app zone.
 - The activity log and day-of "last-minute changes" give each entry's day and time in the wedding's zone, worked out in Node (`withLocalTimes` in `models/activity.js`), not with PostgreSQL's `AT TIME ZONE`, because the zone list comes from Node and PostgreSQL's may differ.
@@ -44,7 +45,7 @@ Which calendar day "today" is, and which moment a wedding's times mean, for ever
 
 ## Tests and verification
 
-`tests/integration/wedding-time-zone.test.js` (setting, refusal, roles, DST in Lisbon, midnight and the date line in Auckland, the feed with two zones, the activity log, RSVP closing), `tests/unit/utils.test.js` ("wedding time zones"), `tests/unit/validators.test.js`, `tests/unit/ics.test.js`, `tests/integration/rsvp.test.js`, `tests/integration/planner.test.js` (app zone across weddings).
+`tests/integration/wedding-time-zone.test.js` (setting, refusal, roles, DST in Lisbon, midnight and the date line in Auckland, the feed with two zones, the activity log, RSVP closing), `tests/unit/utils.test.js` ("wedding time zones"), `tests/unit/validators.test.js`, `tests/unit/ics.test.js`, `tests/integration/rsvp.test.js`, `tests/integration/planner.test.js` (app zone across weddings), `tests/integration/appointments.test.js` (when an appointment leaves "Coming up").
 
 ## Related documentation
 

@@ -621,6 +621,7 @@ export default {
     'field.proposalFile': 'Fichier',
     'proposals.noFile': 'Aucun fichier',
     'proposals.addSubmit': 'Ajouter le devis',
+    'proposals.fileGone': 'Ce fichier vient d’être supprimé. Choisissez un autre fichier, ou aucun.',
     'proposals.limit': 'Un prestataire peut avoir jusqu’à {max} devis. Supprimez-en un pour en ajouter un autre.',
     'proposals.added': '{title} ajouté.',
     'proposals.removed': 'Devis supprimé.',
@@ -2871,6 +2872,7 @@ export default {
     'field.trigger': 'Quand',
     'field.title_contains': 'Le titre contient',
     'field.template_id': 'Modèle',
+    'billing.needsBusiness': 'La vue Activité fait partie de Professional et Agency.',
     'billing.needsAutomations': 'Les automatisations font partie de Professional et Agency.',
     'billing.compare.row.automations':
         'Automatisations : vos propres règles qui ajoutent un modèle de tâches quand un prestataire est réservé ou une décision approuvée',

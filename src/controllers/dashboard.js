@@ -11,7 +11,7 @@ import { countTracks } from '../models/music.js';
 import { countPhotos } from '../models/inspiration.js';
 import { findUnratedBookedVendors, findVendorStats } from '../models/vendors.js';
 import { COUNTED_STATUS } from '../constants.js';
-import { weddingToday } from '../utils/today.js';
+import { weddingNow, weddingToday } from '../utils/today.js';
 import { countMembers, createWedding, updateWeddingDate } from '../models/weddings.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import { daysUntil, formatCurrency, toIsoDate } from '../utils/format.js';
@@ -91,7 +91,7 @@ const showDashboard = async (req, res, next) => {
         findPendingInvitesForEmail(req.session.user.email),
         countMembers(weddingId),
         countOpenDecisions(weddingId),
-        findUpcomingAppointments(weddingId, today, DASHBOARD_APPOINTMENTS),
+        findUpcomingAppointments(weddingId, weddingNow(req.wedding), DASHBOARD_APPOINTMENTS),
         findNextTasks(weddingId, DASHBOARD_TASKS)
     ]);
     const stats = {
