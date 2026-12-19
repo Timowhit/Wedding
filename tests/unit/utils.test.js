@@ -12,6 +12,7 @@ import {
     timeOfDay,
     timeZoneNames,
     todayIso,
+    weddingNow,
     weddingTimeZone,
     weddingToday
 } from '../../src/utils/today.js';
@@ -112,6 +113,14 @@ describe('timeOfDay', () => {
         assert.equal(timeOfDay(new Date('2027-06-12T04:00:00Z'), 'UTC'), '04:00');
         assert.equal(timeOfDay('2027-06-13T04:00:00Z', 'America/New_York'), '00:00', 'midnight is 00, not 24');
         assert.equal(timeOfDay(moment, 'Not/AZone'), '23:05', 'an unknown zone falls back to UTC');
+    });
+});
+
+describe('weddingNow', () => {
+    it('gives the date and time of day where the wedding is (CLD-003)', (t) => {
+        t.mock.timers.enable({ apis: ['Date'], now: new Date('2027-03-01T03:30:00Z') });
+        assert.deepEqual(weddingNow({ time_zone: 'America/New_York' }), { today: '2027-02-28', time: '22:30' });
+        assert.deepEqual(weddingNow({ time_zone: 'Asia/Kolkata' }), { today: '2027-03-01', time: '09:00' });
     });
 });
 

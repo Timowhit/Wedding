@@ -1,4 +1,5 @@
 import { MAX_PROPOSALS_PER_VENDOR, VENDOR_CATEGORIES } from '../constants.js';
+import { PG_ERRORS } from '../models/db.js';
 import { findFiles } from '../models/files.js';
 import {
     acceptProposal,
@@ -54,7 +55,18 @@ const processNewProposal = async (req, res, next) => {
         files.map((file) => file.id)
     );
     if (errors.length > 0) return renderVendorPage(req, res, vendor, { status: 400, proposalForm: { values, errors } });
-    const proposal = await createProposal(vendor.id, req.wedding.id, data);
+    let proposal;
+    try {
+        proposal = await createProposal(vendor.id, req.wedding.id, data);
+    } catch (error) {
+        // The file was deleted after the check above: say so rather than show an error page.
+        if (error.code !== PG_ERRORS.FOREIGN_KEY_VIOLATION || !data.fileId) throw error;
+        const gone = [{ field: 'file_id', key: 'proposals.fileGone' }];
+        return renderVendorPage(req, res, vendor, {
+            status: 400,
+            proposalForm: { values: { ...values, file_id: '' }, errors: gone }
+        });
+    }
     if (!proposal) {
         const limit = [{ field: 'title', key: 'proposals.limit', vars: { max: MAX_PROPOSALS_PER_VENDOR } }];
         return renderVendorPage(req, res, vendor, { status: 400, proposalForm: { values, errors: limit } });

@@ -361,7 +361,7 @@ const account = [requireLogin, loadOptionalWedding];
 const planner = [requireLogin, requirePlanner, requirePlannerWrite, loadOptionalWedding];
 // Billing itself must work for a planner whose trial or plan has ended.
 const leadsPlan = requireFeature('leads');
-const businessPlan = requireFeature('business');
+const businessPlan = requireFeature('business', 'billing.needsBusiness');
 const teamPlan = requireFeature('team');
 const automationsPlan = requireFeature('automations', 'billing.needsAutomations');
 const billingPage = [requireLogin, requirePlanner, loadOptionalWedding];

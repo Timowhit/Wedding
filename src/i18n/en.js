@@ -644,6 +644,7 @@ export default {
     'field.proposalFile': 'File',
     'proposals.noFile': 'No file',
     'proposals.addSubmit': 'Add proposal',
+    'proposals.fileGone': 'That file was just deleted. Choose another file, or none.',
     'proposals.limit': 'A vendor can have up to {max} proposals. Delete one to add another.',
     'proposals.added': '{title} added.',
     'proposals.removed': 'Proposal deleted.',
@@ -2847,6 +2848,7 @@ export default {
     'field.trigger': 'When',
     'field.title_contains': 'Title contains',
     'field.template_id': 'Template',
+    'billing.needsBusiness': 'The business view is part of Professional and Agency.',
     'billing.needsAutomations': 'Automations are part of Professional and Agency.',
     'billing.compare.row.automations':
         'Automations: your own rules that add a checklist template when a vendor is booked or a decision is approved',
