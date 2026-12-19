@@ -39,11 +39,12 @@ const invoiceItems = (invoices, today, days) => {
  * none sent since this week's REMINDER_WEEKLY_DAY), and owner, editor or client of at least one wedding. Whether
  * there is anything to report is decided per person.
  * @param {string} today - YYYY-MM-DD in APP_TIME_ZONE.
- * @returns {Promise<Array<{id: string, email: string, display_name: string, language: string, account_type: string, reminder_days: number, reminder_kinds: string[]}>>}
+ * @returns {Promise<Array<{id: string, email: string, display_name: string, language: string, account_type: string, reminder_days: number, reminder_kinds: string[], reminder_frequency: string}>>}
  */
 const findReminderCandidates = async (today) => {
     const result = await db.query(
-        `SELECT u.id, u.email, u.display_name, u.language, u.account_type, u.reminder_days, u.reminder_kinds
+        `SELECT u.id, u.email, u.display_name, u.language, u.account_type, u.reminder_days, u.reminder_kinds,
+                u.reminder_frequency
          FROM users u
          WHERE u.reminder_emails AND NOT u.is_trial
            AND (u.reminders_sent_on IS NULL OR u.reminders_sent_on <> $1::date)

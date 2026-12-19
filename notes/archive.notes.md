@@ -155,6 +155,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-004: Weekly reminder emails no longer repeat next Monday's items
+
+- **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a weekly summary looking 7 days ahead listed next Monday's items, which next Monday's summary lists again.
+- **Implementation:** `windowDays` in `src/services/reminders.js`: a weekly summary looks `reminder_days - 1` days past this week's `REMINDER_WEEKLY_DAY`, so with 7 days it covers Monday to Sunday, including when a missed Monday is caught up later in the week; daily summaries are unchanged. `findReminderCandidates` now returns `reminder_frequency`. Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md).
+- **Verification evidence:** `tests/unit/reminder-message.test.js` ("reminder window") and `tests/integration/reminder-choices.test.js` (a task on Sunday is in Monday's email, one on next Monday is not, nor in a Tuesday catch-up, and is in next Monday's). `npm run check` results are in the pull request.
+- **Outcome:** a weekly summary set to 14 or 30 days still overlaps the following weeks on purpose; only the repeated first day is gone. The intro still says "the next 7 days", counting today.
+
 #### CLD-003: Appointments leave "Coming up" when they end
 
 - **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.

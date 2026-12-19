@@ -157,4 +157,28 @@ describe('reminder choices: how far ahead, how often, and what', { skip: skipWit
         assert.equal((await rae.post('/settings/reminders', {})).location, '/settings');
         assert.equal((await prefs()).reminder_emails, false);
     });
+
+    it('a weekly email leaves next Monday to next week’s email (CLD-004)', async () => {
+        await q(
+            `UPDATE users SET reminder_emails = TRUE, reminder_frequency = 'weekly', reminder_days = 7,
+                              reminder_kinds = ARRAY['tasks'] WHERE id = $1;`,
+            [raeId]
+        );
+        await q(
+            `INSERT INTO checklist_tasks (wedding_id, text, due_date)
+             VALUES ($1, 'Sunday task', '2027-03-21'), ($1, 'Next Monday task', '2027-03-22');`,
+            [weddingId]
+        );
+        try {
+            const [monday] = await runFor(MONDAY);
+            assert.match(monday.text, /Sunday task/);
+            assert.doesNotMatch(monday.text, /Next Monday task/, 'next week’s email lists it');
+            const [caughtUp] = await runFor(TUESDAY);
+            assert.doesNotMatch(caughtUp.text, /Next Monday task/, 'a Monday caught up on Tuesday stops on Sunday too');
+            const [nextMonday] = await runFor('2027-03-22', MONDAY);
+            assert.match(nextMonday.text, /Next Monday task/);
+        } finally {
+            await q(`DELETE FROM checklist_tasks WHERE text IN ('Sunday task', 'Next Monday task');`);
+        }
+    });
 });
