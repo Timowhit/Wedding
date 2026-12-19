@@ -423,6 +423,8 @@ export default {
     'hotels.bookingLink': 'Booking page',
     'hotels.guestsStaying': '{count} guests staying',
     'hotels.guestsStayingOne': '1 guest staying',
+    'hotels.overRooms':
+        'More guests ({guests}) than rooms held ({rooms}). Check who is sharing, or ask the hotel for more rooms.',
     'hotels.removeGuestNamed': 'Take {name} out of {hotel}',
     'hotels.addGuestTo': 'Add a guest to {hotel}',
     'hotels.addGuest': 'Add guest',
