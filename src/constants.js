@@ -290,6 +290,8 @@ const PIECE_SIZE_MAX = 200;
 // Trials (the playground): deleted after this long without a visit; last_seen_at is written at most this often.
 const TRIAL_IDLE_HOURS = 24;
 const TRIAL_TOUCH_MINUTES = 5;
+/** How long an appointment with a start time but no end time lasts (calendar files, "Coming up"). */
+const APPOINTMENT_DEFAULT_MINUTES = 60;
 
 /** A lead's stages, in pipeline order. Must match the CHECK constraint on leads.stage (migration 034). */
 const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract', 'booked', 'lost']);
@@ -704,6 +706,7 @@ export {
     PIECE_SIZE_MAX,
     TRIAL_IDLE_HOURS,
     TRIAL_TOUCH_MINUTES,
+    APPOINTMENT_DEFAULT_MINUTES,
     LEAD_STAGES,
     LEAD_PICKABLE_STAGES,
     LEAD_OPEN_STAGES,
