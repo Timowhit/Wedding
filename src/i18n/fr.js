@@ -1148,6 +1148,7 @@ export default {
     'emergency.edit': 'Modifier les informations d’urgence',
     'emergency.add': 'Ajoutez le contact du lieu et l’hôpital le plus proche',
     'emergency.saved': 'Informations d’urgence enregistrées.',
+    'schedule.endHint': 'Une heure de fin plus tôt que le début signifie le lendemain.',
     'schedule.endTooLate':
         'Une heure de fin avant le début compte pour le lendemain, jusqu’à 12 heures après le début.',
     'schedule.nextDay': 'le lendemain',

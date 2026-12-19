@@ -252,7 +252,7 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
             const setup = await ana.post('/schedule', { phase: 'setup', starts_at: '12:00', title: 'Set out chairs' });
             assert.equal(setup.location, '/schedule');
             await ana.post('/schedule', { phase: 'teardown', starts_at: '23:30', title: 'Load the van' });
-            // After midnight, but still teardown: it stays after the event (within a part, items keep clock order).
+            // After midnight, so it comes after the evening's teardown too (CLD-016: the day starts at 5 AM).
             await ana.post('/schedule', { phase: 'teardown', starts_at: '00:30', title: 'Lock the barn' });
             const tampered = await ana.post('/schedule', { phase: 'backstage', starts_at: '13:00', title: 'Bad part' });
             assert.equal(tampered.status, 400);
@@ -271,8 +271,8 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
                 'Ceremony',
                 'Dinner',
                 'Teardown',
-                'Lock the barn',
-                'Load the van'
+                'Load the van',
+                'Lock the barn'
             ];
             const positions = order.map((word) => text.indexOf(word));
             assert.ok(
@@ -300,10 +300,10 @@ describe('day-of checklist: the schedule as big buttons on the day', { skip: ski
                 `/schedule/day?updated=1#item-${ceremony}`
             );
             for (const id of [ceremony, photos]) await ana.post(`/schedule/${id}/done`, { done: '1' });
-            const barn = await idOf('Lock the barn');
+            const van = await idOf('Load the van');
             assert.equal(
                 (await ana.post(`/schedule/${dinner}/done`, { done: '1' })).location,
-                `/schedule/day?updated=1#item-${barn}`
+                `/schedule/day?updated=1#item-${van}`
             );
         });
 

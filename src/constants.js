@@ -272,6 +272,12 @@ const PLANNER_PAYMENT_FILTERS = Object.freeze(['month', 'next30', 'overdue']);
  */
 const SCHEDULE_PHASES = Object.freeze(['setup', 'event', 'teardown']);
 
+/**
+ * When the event day starts, as "HH:MM". Items starting earlier belong to the night after the
+ * wedding (a 1 AM shuttle), so the timeline lists them after the evening, not before the morning.
+ */
+const SCHEDULE_DAY_STARTS_AT = '05:00';
+
 /** What can be saved as a template. */
 const TEMPLATE_KINDS = Object.freeze(['checklist', 'schedule', 'wedding']);
 /** Per account, so one person can't fill the database with templates. */
@@ -693,6 +699,7 @@ export {
     PAID_ONLY_STATUS,
     PAYMENT_DUE_WINDOW_DAYS,
     PLANNER_PAYMENT_FILTERS,
+    SCHEDULE_DAY_STARTS_AT,
     SCHEDULE_PHASES,
     TEMPLATE_KINDS,
     MAX_TEMPLATES_PER_USER,

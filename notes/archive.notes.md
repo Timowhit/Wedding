@@ -155,6 +155,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-016: Schedule items after midnight come after the evening
+
+- **Source:** PR #44 review, QA-001. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19.
+- **Objective:** a 1 AM shuttle sorted before the morning; End time had no hint that an earlier time means the next day; "(next day)" could wrap in the narrow time column; copying an overnight item through a template was untested.
+- **Implementation:** a fixed day start instead of a per-wedding setting (no schema change): `SCHEDULE_DAY_STARTS_AT` = 05:00 in `src/constants.js`, and `afterMidnight` in `src/models/schedule.js` sorts earlier starts after the rest of their part of the day in `findScheduleItems` (timeline, print view, day-of mode and its "next up") and `findPublicSchedule` (guest website). This replaces the clock order within a part that REQ-005's teardown test described. End time has the hint `schedule.endHint` (all four languages, linked by `aria-describedby`). On the timeline "(next day)" is wrapped in `.timeline__next-day` (`white-space: nowrap`). `docs/architecture/dates-and-time-zones.md` and `offline-and-caching.md` updated.
+- **Verification evidence:** new tests in `tests/integration/schedule.test.js` (order on the timeline, print and day-of with the 04:59/05:00 edge, "next up" after the evening; the hint and the nowrap span), `website.test.js` (the guest website lists a 00:30 item after dinner) and `templates.test.js` (an overnight item copied through a schedule template keeps 22:00 to 01:30 and shows "next day"). Updated: the CLD-047 midnight test (midnight now after 23:59) and the REQ-005 teardown order in `day-of.test.js`. `npm run check` results are in the pull request.
+- **Not verified:** in a browser at narrow widths.
+
 #### CLD-004: Weekly reminder emails no longer repeat next Monday's items
 
 - **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
