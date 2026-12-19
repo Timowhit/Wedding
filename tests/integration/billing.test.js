@@ -307,6 +307,9 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.deepEqual([(await billingRow()).plan, (await billingRow()).billing_interval], ['solo', 'month']);
         assert.equal((await pia.get('/leads')).location, '/billing', 'Solo has no lead pipeline');
         assert.equal((await pia.get('/business')).location, '/billing', 'Solo has no business view');
+        const upgrade = textOf((await pia.get('/billing')).body);
+        assert.match(upgrade, /The business view is part of Professional and Agency\./, 'names the business view');
+        assert.doesNotMatch(upgrade, /lead pipeline is part/, 'not the lead pipeline message');
 
         // An older event that arrives late is ignored; a replayed event is applied only once.
         const older = { ...solo, id: 'evt_old', created: created - 3600 };

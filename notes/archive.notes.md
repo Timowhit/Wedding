@@ -483,6 +483,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Planner business, billing and legal
 
+#### CLD-081: Business view upgrade message names the business view
+
+- **Source:** PR #101 (REQ-090) review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a Solo planner sent to `/billing` from the business view is told the business view needs Professional or Agency, not that the lead pipeline does.
+- **Implementation:** `requireFeature('business', 'billing.needsBusiness')` in `src/routes/index.js`; the new key `billing.needsBusiness` in all four languages. Noted in [billing-and-entitlements.md](../docs/architecture/billing-and-entitlements.md).
+- **Verification evidence:** `tests/integration/billing.test.js` checks that a Solo planner sent from `/business` sees "The business view is part of Professional and Agency." and not the lead pipeline message; `tests/unit/i18n.test.js` checks the key in every language. `npm run check` results are in the pull request.
+- **Not verified:** the Spanish, French and Portuguese wording by a native speaker.
+
 #### REQ-062: Leads pipeline
 
 - **Source:** `notes.txt` gap analysis 1. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #45).

@@ -2835,6 +2835,7 @@ export default {
     'field.trigger': 'Quando',
     'field.title_contains': 'O título contém',
     'field.template_id': 'Modelo',
+    'billing.needsBusiness': 'A visão do negócio faz parte do Professional e do Agency.',
     'billing.needsAutomations': 'As automações fazem parte do Professional e do Agency.',
     'billing.compare.row.automations':
         'Automações: suas próprias regras que adicionam um modelo de tarefas quando um fornecedor é contratado ou uma decisão é aprovada',
