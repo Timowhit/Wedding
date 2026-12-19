@@ -163,6 +163,22 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/ics.test.js` checks the line in a file (UTC and Europe/Lisbon, with the UTC start unchanged) and in the feed. `npm run check` results are in the pull request.
 - **Outcome:** UIDs keep `@forever-planner` (Claude's engineering call, 2026-12-17): RFC 5545 only needs a UID to be unique and stable, and a host-based UID would change when the app moves to its own domain (SHR-001), duplicating every event already imported or subscribed. Not verified on a phone or desktop calendar app in this change.
 
+#### CLD-004: Weekly reminder emails no longer repeat next Monday's items
+
+- **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a weekly summary looking 7 days ahead listed next Monday's items, which next Monday's summary lists again.
+- **Implementation:** `windowDays` in `src/services/reminders.js`: a weekly summary looks `reminder_days - 1` days past this week's `REMINDER_WEEKLY_DAY`, so with 7 days it covers Monday to Sunday, including when a missed Monday is caught up later in the week; daily summaries are unchanged. `findReminderCandidates` now returns `reminder_frequency`. Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md).
+- **Verification evidence:** `tests/unit/reminder-message.test.js` ("reminder window") and `tests/integration/reminder-choices.test.js` (a task on Sunday is in Monday's email, one on next Monday is not, nor in a Tuesday catch-up, and is in next Monday's). `npm run check` results are in the pull request.
+- **Outcome:** a weekly summary set to 14 or 30 days still overlaps the following weeks on purpose; only the repeated first day is gone. The intro still says "the next 7 days", counting today.
+
+#### CLD-003: Appointments leave "Coming up" when they end
+
+- **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** an appointment that has ended moves to past appointments straight away instead of staying under "Coming up" until midnight.
+- **Implementation:** `findAppointments` and `findUpcomingAppointments` in `src/models/appointments.js` take the wedding's date and time (`weddingNow` in `src/utils/today.js`) and compare it with the appointment's end in SQL: the end time, the next day's end for one that runs past midnight (so it stays listed after midnight until it ends), an hour after a start with no end (`APPOINTMENT_DEFAULT_MINUTES` in `src/constants.js`, now also used by `src/utils/ics.js`), and the whole day for one with no time. Used by the appointments page, the dashboard and the vendor home. Recorded in [dates-and-time-zones.md](../docs/architecture/dates-and-time-zones.md).
+- **Verification evidence:** `tests/integration/appointments.test.js` ("leaves Coming up when it ends") checks each kind at 00:30, 11:30, the exact end time and 23:59, and the dashboard limit; `tests/unit/utils.test.js` checks `weddingNow` in two zones. `npm run check` results are in the pull request.
+- **Not verified:** in a browser.
+
 #### CLD-053: Day-of ticks made offline keep the time they were tapped
 
 - **Source:** `actions.md` 2.2 (follow-up of CLD-015); owner decision 2026-12-07: keep the tap time within limits and say on screen that it is the tap time. Picked up when the owner asked to work on the next items, 2026-12-16. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-16.
@@ -402,6 +418,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Guests, vendors and collaboration
 
+#### CLD-005: A proposal's file deleted mid-send gives a message
+
+- **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** when a vendor's file is deleted after the proposal form's file check but before the proposal is saved, show a message on the form instead of an error page.
+- **Implementation:** `processNewProposal` in `src/controllers/proposals.js` catches the foreign key violation (`PG_ERRORS.FOREIGN_KEY_VIOLATION`) from `createProposal` when a file was chosen and re-renders the form with status 400, the typed values kept and the file choice cleared, under the new key `proposals.fileGone` (all four languages).
+- **Verification evidence:** `tests/integration/vendor-proposals.test.js` reproduces the race with a test-only trigger that deletes the file during the insert, and checks the 400, the message, the kept title and that nothing was saved. `npm run check` results are in the pull request.
+- **Not verified:** in a browser.
+
 #### REQ-038: Role-based collaboration for planners, assistants, couples and vendors
 
 - **Source:** `notes.txt` "Partly done" (marked done). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #26).
@@ -482,6 +506,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **REQ-046:** Library: names unique without regard to capitals, at most 30 questionnaires per wedding, a chosen answer can be cleared, a warning instead of overwriting a partner's answers, long messages suggest Copy (`tests/integration/library.test.js`).
 
 ### Planner business, billing and legal
+
+#### CLD-081: Business view upgrade message names the business view
+
+- **Source:** PR #101 (REQ-090) review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a Solo planner sent to `/billing` from the business view is told the business view needs Professional or Agency, not that the lead pipeline does.
+- **Implementation:** `requireFeature('business', 'billing.needsBusiness')` in `src/routes/index.js`; the new key `billing.needsBusiness` in all four languages. Noted in [billing-and-entitlements.md](../docs/architecture/billing-and-entitlements.md).
+- **Verification evidence:** `tests/integration/billing.test.js` checks that a Solo planner sent from `/business` sees "The business view is part of Professional and Agency." and not the lead pipeline message; `tests/unit/i18n.test.js` checks the key in every language. `npm run check` results are in the pull request.
+- **Not verified:** the Spanish, French and Portuguese wording by a native speaker.
 
 #### REQ-062: Leads pipeline
 

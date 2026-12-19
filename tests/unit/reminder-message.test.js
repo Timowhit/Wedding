@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReminderMessage } from '../../src/services/reminders.js';
+import { buildReminderMessage, windowDays } from '../../src/services/reminders.js';
 
 describe('reminder email: appointments', () => {
     const user = {
@@ -71,5 +71,32 @@ describe('reminder email: invoices', () => {
         );
         assert.match(text, /Invoices/);
         assert.match(text, /- INV-0001: Deposit, \$600\.00, due Friday, January 15, 2027 \(overdue\)/);
+    });
+});
+
+describe('reminder window (CLD-004)', () => {
+    it('daily looks the chosen number of days ahead', () => {
+        assert.equal(windowDays({ reminder_days: 7, reminder_frequency: 'daily' }, '2027-03-15'), 7);
+        assert.equal(windowDays({ reminder_days: 1, reminder_frequency: 'daily' }, '2027-03-15'), 1);
+        assert.equal(windowDays({}, '2027-03-15'), 7, 'the default');
+    });
+
+    it('weekly stops the day before the next weekly email starts', () => {
+        assert.equal(
+            windowDays({ reminder_days: 7, reminder_frequency: 'weekly' }, '2027-03-15'),
+            6,
+            'Monday to Sunday'
+        );
+        assert.equal(
+            windowDays({ reminder_days: 7, reminder_frequency: 'weekly' }, '2027-03-16'),
+            5,
+            'caught up Tuesday'
+        );
+        assert.equal(
+            windowDays({ reminder_days: 7, reminder_frequency: 'weekly' }, '2027-03-21'),
+            0,
+            'caught up Sunday'
+        );
+        assert.equal(windowDays({ reminder_days: 14, reminder_frequency: 'weekly' }, '2027-03-15'), 13);
     });
 });

@@ -110,7 +110,20 @@ const timeOfDay = (moment, timeZone = process.env.APP_TIME_ZONE) => {
     return `${parts.hour}:${parts.minute}`;
 };
 
+/**
+ * The wedding's date and wall-clock time right now, for rules that need the time of day as well
+ * as the day (an appointment that ended an hour ago is no longer "coming up").
+ * @param {{time_zone?: string|null}|null|undefined} wedding
+ * @returns {{today: string, time: string}} YYYY-MM-DD and "HH:MM" (24-hour).
+ */
+const weddingNow = (wedding) => {
+    const moment = Date.now();
+    const zone = weddingTimeZone(wedding);
+    return { today: dayIso(moment, zone), time: timeOfDay(moment, zone) };
+};
+
 export {
+    weddingNow,
     isValidTimeZone,
     timeOfDay,
     todayIso,

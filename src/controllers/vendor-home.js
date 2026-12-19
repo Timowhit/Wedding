@@ -2,7 +2,7 @@ import { findUpcomingAppointments } from '../models/appointments.js';
 import { findVendor } from '../models/vendors.js';
 import { findMembers } from '../models/weddings.js';
 import { daysUntil } from '../utils/format.js';
-import { weddingToday } from '../utils/today.js';
+import { weddingNow, weddingToday } from '../utils/today.js';
 
 // The next few appointments the vendor is part of; /appointments has the rest.
 const HOME_APPOINTMENTS = 3;
@@ -16,7 +16,7 @@ const showVendorHome = async (req, res, next) => {
     const [vendor, members, appointments] = await Promise.all([
         findVendor(vendorId, req.wedding.id),
         findMembers(req.wedding.id),
-        findUpcomingAppointments(req.wedding.id, weddingToday(req.wedding), HOME_APPOINTMENTS, vendorId)
+        findUpcomingAppointments(req.wedding.id, weddingNow(req.wedding), HOME_APPOINTMENTS, vendorId)
     ]);
     if (!vendor) return next();
     res.render('vendor-home', {
