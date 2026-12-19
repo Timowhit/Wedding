@@ -1,4 +1,4 @@
-import { LEAD_OPEN_STAGES, LEAD_STAGES } from '../constants.js';
+import { INQUIRY_REPEAT_SECONDS, LEAD_OPEN_STAGES, LEAD_STAGES } from '../constants.js';
 import db, { withTransaction } from './db.js';
 import { createClientWedding } from './planner.js';
 import { isValidTimeZone } from '../utils/today.js';
@@ -198,35 +198,48 @@ const bookLead = async (id, userId) =>
 /**
  * Adds a lead sent through the planner's public inquiry form: a new inquiry, due for follow-up
  * today. Refused once the planner has had `dailyLimit` form leads in the last day, so a flood
- * of submissions can't fill their pipeline (or the database).
+ * of submissions can't fill their pipeline (or the database). The planner's row is locked while
+ * counting, so inquiries sent at the same moment cannot overshoot the limit. The same inquiry
+ * sent again within `INQUIRY_REPEAT_SECONDS` (a double click on Send) returns the first lead.
  * @param {string} userId
  * @param {{name: string, email: string, phone: string|null, weddingDate: string|null, guests: number|null, budget: number|null, notes: string|null}} data - From validateInquiry.
  * @param {string} today - YYYY-MM-DD (todayIso()).
  * @param {number} dailyLimit
- * @returns {Promise<string|null>} The new lead's id, or null when the daily limit is reached.
+ * @returns {Promise<{id: string, repeat: boolean}|null>} The lead (repeat: it was already saved),
+ *   or null when the daily limit is reached.
  */
-const createFormLead = async (userId, data, today, dailyLimit) => {
-    const result = await db.query(
-        `INSERT INTO leads (user_id, name, email, phone, wedding_date, guests, budget, notes, stage, follow_up_on, via_form)
-         SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'inquiry', $9, true
-         WHERE (SELECT COUNT(*) FROM leads
-                WHERE user_id = $1 AND via_form AND created_at > NOW() - INTERVAL '1 day') < $10
-         RETURNING id;`,
-        [
-            userId,
-            data.name,
-            data.email,
-            data.phone,
-            data.weddingDate,
-            data.guests,
-            data.budget,
-            data.notes,
-            today,
-            dailyLimit
-        ]
-    );
-    return result.rows[0]?.id ?? null;
-};
+const createFormLead = (userId, data, today, dailyLimit) =>
+    withTransaction(async (client) => {
+        await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE;', [userId]);
+        const repeat = await client.query(
+            `SELECT id FROM leads
+             WHERE user_id = $1 AND via_form AND name = $2 AND email IS NOT DISTINCT FROM $3
+               AND notes IS NOT DISTINCT FROM $4 AND created_at > NOW() - make_interval(secs => $5)
+             ORDER BY created_at DESC LIMIT 1;`,
+            [userId, data.name, data.email, data.notes, INQUIRY_REPEAT_SECONDS]
+        );
+        if (repeat.rows[0]) return { id: repeat.rows[0].id, repeat: true };
+        const result = await client.query(
+            `INSERT INTO leads (user_id, name, email, phone, wedding_date, guests, budget, notes, stage, follow_up_on, via_form)
+             SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'inquiry', $9, true
+             WHERE (SELECT COUNT(*) FROM leads
+                    WHERE user_id = $1 AND via_form AND created_at > NOW() - INTERVAL '1 day') < $10
+             RETURNING id;`,
+            [
+                userId,
+                data.name,
+                data.email,
+                data.phone,
+                data.weddingDate,
+                data.guests,
+                data.budget,
+                data.notes,
+                today,
+                dailyLimit
+            ]
+        );
+        return result.rows[0] ? { id: result.rows[0].id, repeat: false } : null;
+    });
 
 /**
  * The planner whose inquiry form is on with this key, or null.

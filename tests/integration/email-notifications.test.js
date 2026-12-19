@@ -99,7 +99,7 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
             guests: '120',
             budget: '',
             message: 'Private message',
-            website: '',
+            fp_extra: '',
             ...fields
         });
         const formPath = async () =>
@@ -140,7 +140,7 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
             const path = await formPath();
             const visitor = new TestClient(app.baseUrl);
             await visitor.get(path);
-            await visitor.post(path, inquiry({ name: 'Bot', website: 'http://spam.example' }));
+            await visitor.post(path, inquiry({ name: 'Bot', fp_extra: 'http://spam.example' }));
             assert.equal((await sent()).length, 0);
 
             await pat.get('/settings');

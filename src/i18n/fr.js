@@ -2511,6 +2511,10 @@ export default {
         'Votre formulaire a atteint la limite du jour ({count} demandes) : les nouvelles sont refusées pour l’instant. Supprimer les demandes indésirables libère de la place.',
     'inquiry.expired':
         'Cette page est restée ouverte longtemps, votre demande n’a donc pas été envoyée. Vérifiez vos informations et envoyez-la à nouveau.',
+    'inquiry.goneTitle': 'Ce formulaire de demande a changé',
+    'inquiry.goneHeading': 'Votre demande n’a pas été envoyée',
+    'inquiry.gone':
+        'L’organisateur a changé ou désactivé ce formulaire pendant que vous écriviez, donc rien n’a été envoyé. Voici ce que vous avez écrit : copiez-le et envoyez-le autrement, par exemple par e-mail.',
     'inquiry.yourPlanner': 'votre organisateur',
     'inquiryForm.heading': 'Votre formulaire de contact',
     'inquiryForm.offHint':
@@ -2528,6 +2532,8 @@ export default {
         'Votre formulaire de contact est désactivé. Réactivez-le et le même lien fonctionnera à nouveau.',
     'leads.fromForm': 'Via votre formulaire de contact',
     'errors.tooManyInquiries': 'Trop de demandes depuis cette adresse. Réessayez dans une heure.',
+    'errors.tooManyInquiryViews':
+        'Trop de formulaires de demande ouverts depuis cette adresse. Réessayez dans quelques minutes.',
     'leads.alreadyBooked': 'Ce prospect est déjà réservé : « {name} » est ouvert.',
     'leads.weddingGoneHint':
         'Le mariage créé à partir de ce prospect a été supprimé. Vous pouvez modifier le prospect et le réserver à nouveau.',

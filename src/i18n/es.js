@@ -2533,6 +2533,10 @@ export default {
         'Tu formulario llegó al límite de hoy ({count} consultas), así que las nuevas se rechazan por ahora. Eliminar las consultas basura libera espacio.',
     'inquiry.expired':
         'Esta página estuvo abierta mucho tiempo, así que tu consulta no se envió. Revisa tus datos y envíala de nuevo.',
+    'inquiry.goneTitle': 'Este formulario de consulta ya no está',
+    'inquiry.goneHeading': 'Tu consulta no se envió',
+    'inquiry.gone':
+        'El organizador cambió o desactivó este formulario mientras escribías, así que no se envió nada. Aquí está lo que escribiste: cópialo y envíalo de otra forma, por ejemplo por correo.',
     'inquiry.yourPlanner': 'tu organizador de bodas',
     'inquiryForm.heading': 'Tu formulario de consultas',
     'inquiryForm.offHint':
@@ -2550,6 +2554,8 @@ export default {
         'Tu formulario de consultas está desactivado. Si lo vuelves a activar, el mismo enlace funcionará de nuevo.',
     'leads.fromForm': 'Desde tu formulario de consultas',
     'errors.tooManyInquiries': 'Demasiadas consultas desde esta dirección. Vuelve a intentarlo en una hora.',
+    'errors.tooManyInquiryViews':
+        'Se abrieron demasiados formularios de consulta desde esta dirección. Vuelve a intentarlo en unos minutos.',
     'leads.alreadyBooked': 'Este cliente potencial ya está contratado: “{name}” está abierta.',
     'leads.weddingGoneHint':
         'Se eliminó la boda creada a partir de este cliente potencial. Puedes editarlo y contratarlo de nuevo.',

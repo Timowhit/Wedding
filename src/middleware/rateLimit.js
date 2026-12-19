@@ -1,4 +1,4 @@
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 // Counters live in this process's memory, which is fine for a single server instance: they
 // reset on restart and are not shared between instances. Behind a proxy (production), the
@@ -12,7 +12,7 @@ const tooManyRequests = (messageKey) => (req, res) => {
 };
 
 /**
- * @param {{ windowMs: number, limit: number, messageKey: string, skipSuccessfulRequests?: boolean }} options
+ * @param {{ windowMs: number, limit: number, messageKey: string, skipSuccessfulRequests?: boolean, skipFailedRequests?: boolean, keyGenerator?: Function }} options
  * @returns {import('express').RequestHandler}
  */
 const createLimiter = ({ messageKey, ...options }) =>
@@ -57,10 +57,25 @@ const rsvpLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 30, messageKey
 /** Opening RSVP links: looser, but stops link scanners piling up sessions. */
 const rsvpViewLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60, messageKey: 'errors.tooManyRsvps' });
 
-/** Inquiries sent through planners' public forms: a few per address per hour (each is a new lead). */
-const inquiryLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 10, messageKey: 'errors.tooManyInquiries' });
+/**
+ * Inquiries sent through planners' public forms (each is a new lead): counted per address and
+ * form, and only those that went through, so couples on a wedding fair's shared Wi-Fi, or one
+ * correcting a typo, are not turned away. The planner's daily limit (INQUIRY_DAILY_LIMIT) still
+ * caps a flood.
+ */
+const inquiryLimiter = createLimiter({
+    windowMs: 60 * MINUTE,
+    limit: 30,
+    skipFailedRequests: true,
+    keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:inquire:${req.params.key}`,
+    messageKey: 'errors.tooManyInquiries'
+});
 /** Opening inquiry forms: looser, but stops link scanners piling up sessions. */
-const inquiryViewLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 60, messageKey: 'errors.tooManyInquiries' });
+const inquiryViewLimiter = createLimiter({
+    windowMs: 15 * MINUTE,
+    limit: 60,
+    messageKey: 'errors.tooManyInquiryViews'
+});
 
 /**
  * Calendar feeds: counted per link, not per address, because calendar apps fetch every feed

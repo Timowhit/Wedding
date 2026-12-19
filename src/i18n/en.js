@@ -2503,6 +2503,10 @@ export default {
         'Your form reached today’s limit of {count} inquiries, so new ones are turned away for now. Deleting junk inquiries makes room again.',
     'inquiry.expired':
         'This page was open for a long time, so your inquiry wasn’t sent. Check your details below and send it again.',
+    'inquiry.goneTitle': 'This inquiry form has moved',
+    'inquiry.goneHeading': 'Your inquiry wasn’t sent',
+    'inquiry.gone':
+        'The planner changed or turned off this form while you were writing, so nothing was sent. Here is what you wrote: copy it and send it another way, such as by email.',
     'inquiry.yourPlanner': 'your planner',
     'inquiryForm.heading': 'Your inquiry form',
     'inquiryForm.offHint':
@@ -2519,6 +2523,7 @@ export default {
     'inquiryForm.turnedOff': 'Your inquiry form is off. Turn it back on and the same link works again.',
     'leads.fromForm': 'From your inquiry form',
     'errors.tooManyInquiries': 'Too many inquiries from this address. Please try again in an hour.',
+    'errors.tooManyInquiryViews': 'Too many inquiry forms opened from this address. Please try again in a few minutes.',
     'leads.alreadyBooked': 'This lead is already booked: “{name}” is open.',
     'leads.weddingGoneHint': 'The wedding booked from this lead was deleted. You can edit the lead and book it again.',
     'leads.bookHeading': 'Book this couple',
