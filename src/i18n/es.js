@@ -807,10 +807,11 @@ export default {
     'settingsLayout.moveCard': 'Mover {name}',
     'settingsLayout.moveSection': 'Mover la sección {name}',
     'settingsLayout.dragHelp':
-        'Arrastra una tarjeta por el asa de su esquina para moverla a cualquier sitio, o una sección por su asa para subirla o bajarla. Con el teclado, enfoca un asa y usa las flechas. Arrastra hacia los lados el agarre de la esquina inferior de una tarjeta para hacerla más ancha o más estrecha; se ajusta a la columna más cercana. Con el teclado, enfoca el agarre y usa las flechas izquierda y derecha.',
+        'Arrastra una tarjeta por el tirador de su esquina para moverla a cualquier sitio, o una sección por su tirador para subirla o bajarla. Con el teclado, enfoca un tirador y usa las flechas. Arrastra hacia los lados el agarre de la esquina inferior de una tarjeta para hacerla más ancha o más estrecha; se ajusta a la columna más cercana. Con el teclado, enfoca el agarre y usa las flechas izquierda y derecha.',
     'settingsLayout.savedLive': 'Orden guardado.',
     'settingsLayout.failedLive': 'No se pudo guardar el orden. Se mantiene en esta página hasta que la recargues.',
-    'settingsLayout.movedLive': 'Movido.',
+    'settingsLayout.movedLive': 'Tarjeta {name} movida a {section}, posición {position} de {total}.',
+    'settingsLayout.movedSectionLive': 'Sección {name} movida a la posición {position} de {total}.',
     'settingsLayout.arrange': 'Ordenar esta página',
     'settingsLayout.arrangeHelp':
         'Elige una sección para cada tarjeta y numera las posiciones; el número más bajo va primero. Los anchos son columnas de 12.',

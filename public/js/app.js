@@ -1350,10 +1350,14 @@
         const status = document.querySelector('[data-layout-status]');
         const SAVE_DELAY_MS = 400;
         let saveTimer = null;
-        const announce = function (key, name) {
+        const failure = document.querySelector('[data-layout-failed]');
+        const announce = function (key, vars) {
             if (!status) return;
             status.textContent = '';
-            const text = (status.getAttribute(key) || '').replace('{name}', name || '');
+            let text = status.getAttribute(key) || '';
+            Object.keys(vars || {}).forEach(function (name) {
+                text = text.split('{' + name + '}').join(String(vars[name]));
+            });
             // A fresh text node each time, so screen readers repeat the same message.
             setTimeout(function () {
                 status.textContent = text;
@@ -1376,23 +1380,59 @@
                 });
             });
         };
+        // A newer arrangement replaces one still on its way, so an older save can't land last.
+        let inFlight = null;
+        const showFailure = function (failed) {
+            if (failure) failure.hidden = !failed;
+        };
         const save = function () {
             fillForm();
             clearTimeout(saveTimer);
             saveTimer = setTimeout(function () {
+                if (inFlight) inFlight.abort();
+                const controller = window.AbortController ? new AbortController() : null;
+                inFlight = controller;
                 fetch(layoutForm.action, {
                     method: 'POST',
                     headers: { Accept: 'application/json' },
                     credentials: 'same-origin',
-                    body: new URLSearchParams(new FormData(layoutForm))
+                    body: new URLSearchParams(new FormData(layoutForm)),
+                    signal: controller ? controller.signal : undefined
                 })
                     .then(function (response) {
+                        if (inFlight === controller) inFlight = null;
+                        showFailure(!response.ok);
                         announce(response.ok ? 'data-saved' : 'data-failed');
                     })
-                    .catch(function () {
+                    .catch(function (error) {
+                        if (error && error.name === 'AbortError') return;
+                        if (inFlight === controller) inFlight = null;
+                        showFailure(true);
                         announce('data-failed');
                     });
             }, SAVE_DELAY_MS);
+        };
+        // "Moved Profile to Account, place 2 of 3." or "Moved the Wedding section to place 1 of 4."
+        const announceMove = function (item) {
+            if (item.matches('[data-settings-section]')) {
+                const all = sections();
+                announce('data-moved-section', {
+                    name: nameOf(item),
+                    position: all.indexOf(item) + 1,
+                    total: all.length
+                });
+                return;
+            }
+            const section = item.closest('[data-settings-section]');
+            const cards = Array.prototype.slice.call(
+                cardsOf(section).querySelectorAll(':scope > [data-settings-card]')
+            );
+            announce('data-moved', {
+                name: nameOf(item),
+                section: nameOf(section),
+                position: cards.indexOf(item) + 1,
+                total: cards.length
+            });
         };
         const itemOf = function (handle) {
             return handle.getAttribute('data-drag-handle') === 'section'
@@ -1408,9 +1448,13 @@
         const cardsOf = function (section) {
             return section.querySelector('[data-section-cards]');
         };
+        // Sections a pointer drag opened on its way, folded again if the drag is cancelled.
+        let openedByDrag = [];
         const openSection = function (section) {
             const fold = section.querySelector('details');
-            if (fold) fold.open = true;
+            if (!fold || fold.open) return;
+            fold.open = true;
+            if (drag) openedByDrag.push(fold);
         };
 
         // Keyboard: sections go up and down; cards go back and forth within a section with any
@@ -1582,11 +1626,18 @@
             document.querySelectorAll('.is-drop-target').forEach(function (element) {
                 element.classList.remove('is-drop-target');
             });
-            if (!done.placeholder) return;
+            const opened = openedByDrag;
+            if (!done.placeholder) {
+                openedByDrag = [];
+                return;
+            }
             const from = done.item.getBoundingClientRect();
             if (cancelled) {
                 done.placeholder.remove();
                 done.home.parent.insertBefore(done.item, done.home.next);
+                opened.forEach(function (fold) {
+                    if (!fold.contains(done.item)) fold.open = false;
+                });
             } else {
                 done.placeholder.replaceWith(done.item);
             }
@@ -1594,9 +1645,10 @@
             done.item.style.width = '';
             done.item.style.left = '';
             done.item.style.top = '';
+            openedByDrag = [];
             glideFrom(done.item, from);
             if (cancelled) return;
-            announce('data-moved', nameOf(done.item));
+            announceMove(done.item);
             save();
             done.handle.focus({ preventScroll: true });
         };
@@ -1617,7 +1669,7 @@
                 if (!handled) return;
                 handle.focus();
                 if (item.parentNode !== parent || item.previousElementSibling !== before) {
-                    announce('data-moved', nameOf(item));
+                    announceMove(item);
                     save();
                 }
             });
@@ -1813,8 +1865,9 @@
         });
     }
 
-    // A link to a card inside a folded section (#delete-wedding, an error summary) opens it first, and
-    // a link to a folded section itself (#checklist-save-template) opens that section.
+    // A link to a card inside a folded section (#card-delete, an error summary, the page after a
+    // card's form is saved) opens it first, along with any folded part of that card holding the
+    // target; a link to a folded section itself (#checklist-save-template) opens that section.
     const openTargetFold = function () {
         if (!location.hash || location.hash.length < 2) return;
         let target = null;
@@ -1823,9 +1876,20 @@
         } catch {
             return;
         }
-        const fold = target && target.closest('details:not([open])');
-        if (fold && (fold === target || fold.classList.contains('settings-section__fold'))) {
-            fold.open = true;
+        const folds = [];
+        for (let fold = target && target.closest('details:not([open])'); fold;) {
+            folds.push(fold);
+            fold = fold.parentElement && fold.parentElement.closest('details:not([open])');
+        }
+        const opens =
+            folds[0] === target ||
+            folds.some(function (fold) {
+                return fold.classList.contains('settings-section__fold');
+            });
+        if (folds.length > 0 && opens) {
+            folds.forEach(function (fold) {
+                fold.open = true;
+            });
             target.scrollIntoView();
         }
     };

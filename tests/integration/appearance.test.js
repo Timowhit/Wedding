@@ -66,7 +66,7 @@ describe('appearance', { skip: skipWithoutDb }, () => {
                 accent: '#ABCDEF',
                 background: 's'
             });
-            assert.equal(saved.location, '/settings');
+            assert.equal(saved.location, '/settings#card-appearance');
             const page = await couple.get('/settings');
             assert.deepEqual(themeOf(page.body), ['custom', 'light']);
             assert.match(

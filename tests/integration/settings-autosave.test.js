@@ -198,7 +198,7 @@ describe('settings auto-save', { skip: skipWithoutDb }, () => {
             await ana.get('/settings');
             const saved = await ana.post('/settings/notifications', { notify_rsvps: 'on' });
             assert.equal(saved.status, 302);
-            assert.equal(saved.location, '/settings');
+            assert.equal(saved.location, '/settings#card-notifications');
         });
 
         it('a signed-out session gets the sign-in redirect, never a "saved" answer', async () => {

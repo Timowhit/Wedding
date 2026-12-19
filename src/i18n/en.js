@@ -807,7 +807,8 @@ export default {
         "Drag a card by the handle in its corner to move it anywhere, or a section by its handle to move it up or down. With the keyboard, focus a handle and use the arrow keys. Drag the grip in a card's bottom corner sideways to make it wider or narrower; it settles on the nearest column. With the keyboard, focus the grip and use the left and right arrows.",
     'settingsLayout.savedLive': 'Arrangement saved.',
     'settingsLayout.failedLive': 'The arrangement could not be saved. It holds on this page until you reload.',
-    'settingsLayout.movedLive': 'Moved.',
+    'settingsLayout.movedLive': 'Moved {name} to {section}, place {position} of {total}.',
+    'settingsLayout.movedSectionLive': 'Moved the {name} section to place {position} of {total}.',
     'settingsLayout.arrange': 'Arrange this page',
     'settingsLayout.arrangeHelp':
         'Choose a section for each card and number the positions; the lowest number comes first. Widths are columns out of 12.',

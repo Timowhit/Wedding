@@ -67,7 +67,7 @@ describe('deleting or leaving a wedding', { skip: skipWithoutDb }, () => {
         );
         const response = await owner.post('/settings/wedding/delete', { confirm_name: 'Ana & Luis' });
         assert.equal(response.status, 302);
-        assert.equal(response.location, '/settings');
+        assert.equal(response.location, '/settings#card-delete');
         assert.ok(await exists(id));
         assert.match((await owner.get('/settings')).body, /invoices/i);
         await q('DELETE FROM invoices WHERE id = $1;', [invoice.rows[0].id]);
@@ -81,7 +81,7 @@ describe('deleting or leaving a wedding', { skip: skipWithoutDb }, () => {
             [id]
         );
         const response = await owner.post('/settings/wedding/delete', { confirm_name: 'Ana & Luis' });
-        assert.equal(response.location, '/settings');
+        assert.equal(response.location, '/settings#card-delete');
         assert.ok(await exists(id));
         assert.match((await owner.get('/settings')).body, /logged time/i);
         await q('DELETE FROM time_entries WHERE id = $1;', [entry.rows[0].id]);
