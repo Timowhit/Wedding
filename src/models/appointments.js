@@ -1,4 +1,33 @@
 import db from './db.js';
+import { APPOINTMENT_DEFAULT_MINUTES } from '../constants.js';
+
+const MINUTES_PER_DAY = 24 * 60;
+const minuteOf = (column) => `(EXTRACT(HOUR FROM ${column})::int * 60 + EXTRACT(MINUTE FROM ${column})::int)`;
+// The minute after its day's midnight at which an appointment is over: its end time (the next
+// day's when the end is earlier than the start, CLD-002), an hour after a start with no end, and
+// the end of the day for one with no time.
+const ENDS_AT_MINUTE = `CASE WHEN a.starts_at IS NULL THEN ${MINUTES_PER_DAY}
+                             WHEN a.ends_at IS NULL THEN ${minuteOf('a.starts_at')} + ${APPOINTMENT_DEFAULT_MINUTES}
+                             WHEN a.ends_at < a.starts_at THEN ${minuteOf('a.ends_at')} + ${MINUTES_PER_DAY}
+                             ELSE ${minuteOf('a.ends_at')} END`;
+/**
+ * True while an appointment is still to come or under way at `today` + `minute` (SQL parameters),
+ * so one that ended an hour ago leaves "Coming up" without waiting for midnight, and one that
+ * runs past midnight stays until it ends.
+ */
+const stillOn = (today, minute) => `(a.starts_on > ${today}::date
+     OR (a.starts_on = ${today}::date AND ${ENDS_AT_MINUTE} > ${minute}::int)
+     OR (a.starts_on = ${today}::date - 1 AND ${ENDS_AT_MINUTE} - ${MINUTES_PER_DAY} > ${minute}::int))`;
+
+/**
+ * "HH:MM" as minutes after midnight.
+ * @param {string} time
+ * @returns {number}
+ */
+const minutesOf = (time) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+};
 
 // The vendor join is scoped to the wedding, so a link never names another wedding's vendor.
 const APPOINTMENT_SELECT = `SELECT a.id, a.title, to_char(a.starts_on, 'YYYY-MM-DD') AS starts_on,
@@ -11,39 +40,40 @@ const APPOINTMENT_SELECT = `SELECT a.id, a.title, to_char(a.starts_on, 'YYYY-MM-
 const APPOINTMENT_ORDER = 'ORDER BY a.starts_on, a.starts_at NULLS LAST, a.created_at, a.id';
 
 /**
- * A wedding's appointments, split into those still to come (from `today`) and past ones.
+ * A wedding's appointments, split into those still to come or under way at `now` and past ones.
  * Dates come back as "YYYY-MM-DD" and times as "HH:MM".
  * @param {string} weddingId
- * @param {string} today - YYYY-MM-DD, from todayIso().
+ * @param {{today: string, time: string}} now - The wedding's date and wall-clock time (weddingNow()).
  * @param {string|null} [vendorId] - Only those linked to this vendor (what a vendor member sees).
  * @returns {Promise<{upcoming: Array<Object>, past: Array<Object>}>}
  */
-const findAppointments = async (weddingId, today, vendorId = null) => {
+const findAppointments = async (weddingId, now, vendorId = null) => {
     const result = await db.query(
-        `${APPOINTMENT_SELECT} WHERE a.wedding_id = $1 AND ($2::uuid IS NULL OR a.vendor_id = $2) ${APPOINTMENT_ORDER};`,
-        [weddingId, vendorId]
+        `${APPOINTMENT_SELECT.replace(' FROM appointments a', `, ${stillOn('$3', '$4')} AS still_on FROM appointments a`)}
+         WHERE a.wedding_id = $1 AND ($2::uuid IS NULL OR a.vendor_id = $2) ${APPOINTMENT_ORDER};`,
+        [weddingId, vendorId, now.today, minutesOf(now.time)]
     );
-    return {
-        upcoming: result.rows.filter((row) => row.starts_on >= today),
-        // Most recent first: the meeting you just had is the one you look back at.
-        past: result.rows.filter((row) => row.starts_on < today).reverse()
-    };
+    const upcoming = [];
+    const past = [];
+    for (const { still_on: stillOnNow, ...row } of result.rows) (stillOnNow ? upcoming : past).push(row);
+    // Most recent first: the meeting you just had is the one you look back at.
+    return { upcoming, past: past.reverse() };
 };
 
 /**
- * The next few appointments from today on, for the dashboard.
+ * The next few appointments not yet over at `now`, for the dashboard.
  * @param {string} weddingId
- * @param {string} today - YYYY-MM-DD.
+ * @param {{today: string, time: string}} now - The wedding's date and wall-clock time (weddingNow()).
  * @param {number} limit
  * @param {string|null} [vendorId] - Only those linked to this vendor.
  * @returns {Promise<Array<Object>>}
  */
-const findUpcomingAppointments = async (weddingId, today, limit, vendorId = null) => {
+const findUpcomingAppointments = async (weddingId, now, limit, vendorId = null) => {
     const result = await db.query(
         `${APPOINTMENT_SELECT}
-         WHERE a.wedding_id = $1 AND a.starts_on >= $2::date AND ($4::uuid IS NULL OR a.vendor_id = $4)
+         WHERE a.wedding_id = $1 AND ${stillOn('$2', '$5')} AND ($4::uuid IS NULL OR a.vendor_id = $4)
          ${APPOINTMENT_ORDER} LIMIT $3;`,
-        [weddingId, today, limit, vendorId]
+        [weddingId, now.today, limit, vendorId, minutesOf(now.time)]
     );
     return result.rows;
 };

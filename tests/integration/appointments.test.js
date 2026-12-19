@@ -156,4 +156,54 @@ describe('appointments', { skip: skipWithoutDb }, () => {
             'the database still needs a start time for an end time'
         );
     });
+
+    it('leaves "Coming up" when it ends, not at midnight (CLD-003)', async () => {
+        const { findAppointments, findUpcomingAppointments } = await import('../../src/models/appointments.js');
+        const add = (title, day, start = null, end = null) =>
+            q(
+                `INSERT INTO appointments (wedding_id, title, starts_on, starts_at, ends_at)
+                 VALUES ($1, $2, $3::date, $4::time, $5::time);`,
+                [weddingId, title, day, start, end]
+            );
+        await q('DELETE FROM appointments WHERE wedding_id = $1;', [weddingId]);
+        await add('Morning fitting', '2027-03-10', '09:00', '10:00');
+        await add('Florist call', '2027-03-10', '11:00');
+        await add('Untimed errand', '2027-03-10');
+        await add('Late tasting', '2027-03-10', '18:00', '19:30');
+        await add('Night shuttle', '2027-03-09', '23:00', '01:00');
+        await add('Yesterday lunch', '2027-03-09', '12:00', '13:00');
+
+        const titles = (rows) => rows.map((row) => row.title);
+        const at = async (time) => findAppointments(weddingId, { today: '2027-03-10', time });
+
+        const early = await at('00:30');
+        assert.deepEqual(titles(early.upcoming), [
+            'Night shuttle',
+            'Morning fitting',
+            'Florist call',
+            'Late tasting',
+            'Untimed errand'
+        ]);
+        assert.deepEqual(titles(early.past), ['Yesterday lunch']);
+
+        const midday = await at('11:30');
+        assert.deepEqual(
+            titles(midday.upcoming),
+            ['Florist call', 'Late tasting', 'Untimed errand'],
+            'a start with no end lasts an hour; the shuttle and the fitting are over'
+        );
+        assert.deepEqual(titles(midday.past), ['Morning fitting', 'Night shuttle', 'Yesterday lunch']);
+
+        const ending = await at('19:30');
+        assert.deepEqual(titles(ending.upcoming), ['Untimed errand'], 'over at its end time exactly');
+        const late = await at('23:59');
+        assert.deepEqual(titles(late.upcoming), ['Untimed errand'], 'an untimed one stays for the whole day');
+
+        assert.deepEqual(
+            titles(await findUpcomingAppointments(weddingId, { today: '2027-03-10', time: '10:00' }, 2)),
+            ['Florist call', 'Late tasting'],
+            'the dashboard list leaves out what ended, before the limit'
+        );
+        await q('DELETE FROM appointments WHERE wedding_id = $1;', [weddingId]);
+    });
 });

@@ -1,5 +1,5 @@
 import { findReminderCandidates, findReminderDigest, markReminded } from '../models/reminders.js';
-import { REMINDER_WINDOW_DAYS } from '../constants.js';
+import { REMINDER_WEEKLY_DAY, REMINDER_WINDOW_DAYS } from '../constants.js';
 import { translate } from '../i18n/index.js';
 import { formatCurrency, formatDate, formatTime } from '../utils/format.js';
 import { todayIso } from '../utils/today.js';
@@ -141,6 +141,25 @@ ${htmlSections}
     return { to: user.email, userId: user.id, lang, subject, text, html, unsubscribeUrl };
 };
 
+const DAYS_PER_WEEK = 7;
+
+/**
+ * How many days after `today` a summary looks. A weekly one stops the day before the same
+ * weekday one window later (for 7 days: Monday to Sunday), counted from this week's
+ * REMINDER_WEEKLY_DAY even when a missed Monday is caught up later in the week, so next week's
+ * email doesn't repeat what this one listed for its own first day (CLD-004).
+ * @param {{reminder_days?: number, reminder_frequency?: string}} user
+ * @param {string} today - YYYY-MM-DD.
+ * @returns {number}
+ */
+const windowDays = (user, today) => {
+    const days = user.reminder_days ?? REMINDER_WINDOW_DAYS;
+    if (user.reminder_frequency !== 'weekly') return days;
+    const isoWeekday = new Date(`${today}T00:00:00Z`).getUTCDay() || DAYS_PER_WEEK;
+    const sinceWeeklyDay = (isoWeekday - REMINDER_WEEKLY_DAY + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+    return Math.max(0, days - 1 - sinceWeeklyDay);
+};
+
 /**
  * Sends today's summaries. Each person is handled on their own: a failure is logged and that
  * person is not marked, so tomorrow's run tries again, and everyone else still gets theirs.
@@ -158,7 +177,7 @@ const runReminders = async ({ today = todayIso(), send, log = console } = {}) =>
     for (const user of await findReminderCandidates(today)) {
         try {
             const digest = await findReminderDigest(user.id, today, {
-                days: user.reminder_days,
+                days: windowDays(user, today),
                 kinds: user.reminder_kinds
             });
             if (digest.length === 0) {
@@ -176,4 +195,4 @@ const runReminders = async ({ today = todayIso(), send, log = console } = {}) =>
     return result;
 };
 
-export { buildReminderMessage, runReminders };
+export { buildReminderMessage, runReminders, windowDays };
