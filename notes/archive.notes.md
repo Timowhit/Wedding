@@ -657,6 +657,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** route `/settings/navigation/groups`; `NAV_LIMITS.customGroups`; `tests/integration/nav-settings.test.js`.
 - **Open follow-ups:** CLD-044.
 
+#### CLD-044: Menu-groups minors
+
+- **Source:** review follow-up from PR #60 (REQ-073). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-044-menu-groups`).
+- **Objective:** Fix the small problems left in adding and removing menu groups.
+- **Implementation:** the Remove tick is kept when a save is refused (`settings-navigation.ejs`); the remove choice shows on every group whose only pages are ones the person can move (`removable` in `navFormRows`), so moving pages out and removing is one save; "Move its pages first" is checked from what was sent, with the form's other mistakes (`validateNavPrefs`); the error summary names the group ("Guests & venue: Move its pages to another group first."); new groups of one's own take the number after `lastCustom` (a new field in `nav_prefs`, no migration), so a removed group's id is not reused until c99 and an old tab can't rename a newer group; the add card's name field and buttons belong to the menu form (`form`/`formaction`), so Add and Bring back save the menu's unsaved changes too (`processAddNavGroup` validates both and saves both, or neither), and `public/js/app.js` lets such a submit through without also sending the waiting auto-save. Spanish says "Mueve" throughout; French "groupes personnels". Docs: [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) "Navigation".
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,189 of 1,189 passed. New and updated cases in `tests/integration/nav-settings.test.js` (tick kept, summary wording, both mistakes at once, add saves menu changes and a refused menu adds nothing, no id reuse against a stale post) and `tests/unit/nav.test.js` (`lastCustom` counter, wrap after c99, older stored choices, removable rules). Headless Chromium with Playwright: renaming a page and pressing Add group at once saved both the rename and the new group; afterwards the menu form still auto-saved with the new-group name empty.
+- **Not verified:** screen readers, phones, and native-speaker review of the es and fr wording.
+
 #### REQ-074: Settings grouped into foldable sections, arranged by drag and drop
 
 - **Source:** `notes.txt` and REQ-075. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #59).

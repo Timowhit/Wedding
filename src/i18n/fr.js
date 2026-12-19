@@ -2052,7 +2052,7 @@ export default {
     'navSettings.addGroupSubmit': 'Ajouter le groupe',
     'navSettings.groupAdded': 'Groupe ajouté. Déplacez-y des pages avec leur menu Groupe.',
     'navSettings.tooManyGroups':
-        'Vous pouvez avoir jusqu’à {max} groupes à vous. Retirez-en un pour en ajouter un autre.',
+        'Vous pouvez avoir jusqu’à {max} groupes personnels. Retirez-en un pour en ajouter un autre.',
     'navSettings.removedGroups': 'Groupes retirés',
     'navSettings.restoreGroup': 'Rétablir {name}',
     'navSettings.groupRestored':
