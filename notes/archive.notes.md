@@ -155,6 +155,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-003: Appointments leave "Coming up" when they end
+
+- **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** an appointment that has ended moves to past appointments straight away instead of staying under "Coming up" until midnight.
+- **Implementation:** `findAppointments` and `findUpcomingAppointments` in `src/models/appointments.js` take the wedding's date and time (`weddingNow` in `src/utils/today.js`) and compare it with the appointment's end in SQL: the end time, the next day's end for one that runs past midnight (so it stays listed after midnight until it ends), an hour after a start with no end (`APPOINTMENT_DEFAULT_MINUTES` in `src/constants.js`, now also used by `src/utils/ics.js`), and the whole day for one with no time. Used by the appointments page, the dashboard and the vendor home. Recorded in [dates-and-time-zones.md](../docs/architecture/dates-and-time-zones.md).
+- **Verification evidence:** `tests/integration/appointments.test.js` ("leaves Coming up when it ends") checks each kind at 00:30, 11:30, the exact end time and 23:59, and the dashboard limit; `tests/unit/utils.test.js` checks `weddingNow` in two zones. `npm run check` results are in the pull request.
+- **Not verified:** in a browser.
+
 #### CLD-053: Day-of ticks made offline keep the time they were tapped
 
 - **Source:** `actions.md` 2.2 (follow-up of CLD-015); owner decision 2026-12-07: keep the tap time within limits and say on screen that it is the tap time. Picked up when the owner asked to work on the next items, 2026-12-16. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-16.
