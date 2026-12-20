@@ -4742,7 +4742,7 @@ input[type='file'] {
     .disclosure summary,
     .add-panel__summary,
     .contact-list a,
-    .track__preview summary,
+    .playlist__export summary,
     .brand,
     .category-total__name,
     .step a,
@@ -4763,7 +4763,7 @@ input[type='file'] {
     .due__vendor,
     .link-button,
     .disclosure summary,
-    .track__preview summary,
+    .playlist__export summary,
     .footer-links a {
         display: inline-flex;
         align-items: center;
