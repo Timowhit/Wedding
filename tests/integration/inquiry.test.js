@@ -1,6 +1,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { TestClient, realFetch, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { formToken } from '../../src/utils/form-token.js';
 import { todayIso } from '../../src/utils/today.js';
 
 const PASSWORD = 'correct horse battery';
@@ -303,6 +304,70 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         const other = await formPathOf(quin);
         await visitor.get(other);
         assert.equal((await visitor.post(other, inquiry({ name: 'Elsewhere' }))).location, `${other}?sent=1`);
+    });
+
+    it('the form can sit in the planner’s own website: only its embed page may be framed, and it works without cookies (CLD-026)', async () => {
+        // A new link, so the earlier tests' sends from this address don't count against it.
+        await pia.post('/leads/form', { action: 'new' });
+        const path = await formPathOf(pia);
+        const embed = `${path}/embed`;
+        const leads = (await pia.get('/leads')).body;
+        assert.match(leads, new RegExp(`&lt;iframe src=&#34;https?://[^&]+${embed}&#34;`));
+
+        // Framing: the embed page may be framed by any site; the full page and the rest of the app may not.
+        const framed = await realFetch(`${app.baseUrl}${embed}`);
+        assert.equal(framed.status, 200);
+        assert.equal(framed.headers.get('x-frame-options'), null);
+        assert.match(framed.headers.get('content-security-policy'), /frame-ancestors \*/);
+        const html = await framed.text();
+        assert.doesNotMatch(html, /class="site-footer"|action="\/language"/, 'no site footer or language form');
+        for (const other of [path, '/login', '/']) {
+            const response = await realFetch(`${app.baseUrl}${other}`, { redirect: 'manual' });
+            assert.equal(response.headers.get('x-frame-options'), 'SAMEORIGIN', other);
+            assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'self'/, other);
+        }
+
+        // A browser inside another site's page sends no cookie: the signed token is enough.
+        const token = html.match(/name="_form_token" value="([^"]+)"/)[1];
+        const send = (fields) =>
+            realFetch(`${app.baseUrl}${embed}`, {
+                method: 'POST',
+                redirect: 'manual',
+                headers: { 'content-type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(fields)
+            });
+        const sent = await send({
+            ...inquiry({ name: 'Framed pair', email: 'framed@example.com' }),
+            _form_token: token
+        });
+        assert.equal(sent.status, 302);
+        assert.equal(sent.headers.get('location'), `${embed}?sent=1`);
+        assert.ok((await leadNamed('Framed pair')).via_form);
+        assert.match(textOf(await (await realFetch(`${app.baseUrl}${embed}?sent=1`)).text()), /Thank you/i);
+
+        // No token, a made-up one, an old one, or one for another planner's form: nothing is saved,
+        // and the couple gets the form back with what they wrote.
+        const other = formToken('inquiry-embed:someone-else');
+        const old = formToken(`inquiry-embed:${path.split('/').pop()}`, Date.now() - 7 * 60 * 60 * 1000);
+        for (const [label, bad] of [
+            ['none', null],
+            ['made up', '123.abc'],
+            ['old', old],
+            ['other form', other]
+        ]) {
+            const fields = inquiry({ name: `Refused ${label}` });
+            if (bad) fields._form_token = bad;
+            const refused = await send(fields);
+            assert.equal(refused.status, 403, label);
+            assert.match(await refused.text(), new RegExp(`value="Refused ${label}"`));
+            assert.equal(await leadNamed(`Refused ${label}`), undefined, label);
+        }
+        // The session's CSRF token does not stand in for the signed one.
+        const visitor = new TestClient(app.baseUrl);
+        await visitor.get(path);
+        assert.equal((await visitor.post(embed, inquiry({ name: 'Session only' }))).status, 403);
+        assert.equal(await leadNamed('Session only'), undefined);
+        await q(`DELETE FROM leads WHERE name = 'Framed pair';`);
     });
 
     it('only planners have an inquiry form', async () => {

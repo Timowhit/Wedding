@@ -81,6 +81,8 @@ const TOKEN_ROUTES = new Set([
     'POST /invite/:token/decline',
     'GET /inquire/:key',
     'POST /inquire/:key',
+    'GET /inquire/:key/embed',
+    'POST /inquire/:key/embed',
     'GET /calendar/feed/:token.ics',
     // A company invite shows the company's name to whoever holds the link; only the invited
     // planner can accept it (tests/integration/agency.test.js).

@@ -150,6 +150,16 @@ button {
 }
 
 /* The inquiry form's bot trap: off screen and out of the tab order, so only bots fill it in. */
+.embed-view main.narrow {
+    margin-block: 0;
+}
+
+.inquiry-embed-code {
+    font-family: monospace;
+    font-size: 0.85rem;
+    resize: vertical;
+}
+
 .trap-field {
     position: absolute;
     left: -10000px;

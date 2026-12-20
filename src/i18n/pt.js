@@ -2578,6 +2578,10 @@ export default {
     'inquiryForm.onHint':
         'Compartilhe este link no seu site ou nas redes sociais. Cada contato entra aqui como um novo lead, com retorno para o mesmo dia.',
     'inquiryForm.link': 'Link do seu formulário',
+    'inquiryForm.embedLabel': 'Código para colocar o formulário no seu próprio site',
+    'inquiryForm.embedHint':
+        'Cole isto em uma página do seu site (um bloco "incorporar" ou "HTML"). Os casais preenchem o formulário lá, e as consultas chegam aqui como antes.',
+    'inquiryForm.embedFrameTitle': 'Formulário de consulta',
     'inquiryForm.turnOn': 'Ativar o formulário',
     'inquiryForm.newLink': 'Criar um link novo',
     'inquiryForm.newLinkConfirm': 'Criar um link novo? O link atual vai parar de funcionar.',

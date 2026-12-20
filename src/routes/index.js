@@ -212,7 +212,13 @@ import {
     processRsvpSettings,
     showRsvp
 } from '../controllers/rsvp.js';
-import { processInquiry, processInquiryForm, showInquiry } from '../controllers/inquiry.js';
+import {
+    processInquiry,
+    processInquiryEmbed,
+    processInquiryForm,
+    showInquiry,
+    showInquiryEmbed
+} from '../controllers/inquiry.js';
 import { processDeleteGift, processNewGift, processThanked, showGifts } from '../controllers/gifts.js';
 import {
     processAddGuest,
@@ -403,6 +409,9 @@ router.get('/w/:slug', showPublicSite);
 // A planner's public inquiry form: the link's key is the only way in. Each inquiry becomes a lead.
 router.get('/inquire/:key', inquiryViewLimiter, showInquiry);
 router.post('/inquire/:key', inquiryLimiter, processInquiry);
+// The same form framed on the planner's own website (CLD-026): the only page other sites may frame.
+router.get('/inquire/:key/embed', inquiryViewLimiter, showInquiryEmbed);
+router.post('/inquire/:key/embed', inquiryLimiter, processInquiryEmbed);
 // A person's calendar for calendar apps: the link's token is the only way in (no session).
 router.get('/calendar/feed/:token.ics', calendarFeedLimiter, showCalendarFeed);
 

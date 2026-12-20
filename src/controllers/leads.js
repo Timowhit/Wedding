@@ -1,5 +1,11 @@
 import { foundingDiscountPct } from '../utils/billing.js';
-import { INQUIRY_DAILY_LIMIT, LEAD_BULK_DELETE_MAX, LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
+import {
+    INQUIRY_DAILY_LIMIT,
+    INQUIRY_EMBED_HEIGHT,
+    LEAD_BULK_DELETE_MAX,
+    LEAD_PICKABLE_STAGES,
+    LEAD_STAGES
+} from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import {
@@ -71,6 +77,10 @@ const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
         // Junk inquiries can be ticked and deleted together; typed-in and booked leads cannot.
         canBulkDelete: leads.some(isBulkDeletable),
         inquiryUrl: inquiryForm.key ? `${appUrl(req)}/inquire/${inquiryForm.key}` : null,
+        // HTML for the planner to paste into their own website (CLD-026); shown as text, escaped.
+        inquiryEmbedCode: inquiryForm.key
+            ? `<iframe src="${appUrl(req)}/inquire/${inquiryForm.key}/embed" title="${req.t('inquiryForm.embedFrameTitle')}" width="100%" height="${INQUIRY_EMBED_HEIGHT}" style="border:0" loading="lazy"></iframe>`
+            : null,
         inquiryFull: inquiryForm.todayCount >= INQUIRY_DAILY_LIMIT,
         inquiryLimit: INQUIRY_DAILY_LIMIT,
         leadForm: leadForm ?? { values: EMPTY_LEAD, errors: [] }
