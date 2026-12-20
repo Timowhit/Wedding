@@ -3059,6 +3059,12 @@ export default {
     'emails.state.sent': 'Sent',
     'emails.state.failed': 'Not sent',
     'emails.state.pending': 'Sending',
+    'field.assistants_void_invoices': 'Let my assistants void and delete invoices',
+    'settings.assistantsVoidHint':
+        'Assistants are the editors on your weddings. When this is off, only you can void or delete an invoice; they can still write and send them.',
+    'invoices.cannotRemove': 'Only the planner voids or deletes invoices.',
+    'invoices.removeByPlanner': 'Only the planner can void or delete this invoice.',
+    'billing.needsInvoices': 'Invoices are part of Professional and Agency.',
     'inquiryForm.fieldsLegend': 'Ask couples for',
     'inquiryForm.fieldsHint':
         'Name and email are always asked. Untick what you don’t need; the form and its embedded version change at once.',

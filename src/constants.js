@@ -32,7 +32,9 @@ const PLAN_FEATURES = Object.freeze({
     // the administrator's Agency subscription (planAccess).
     team: Object.freeze(['agency']),
     // A planner's own workflow rules (REQ-090, owner decision W-A of 2026-12-09).
-    automations: Object.freeze(['professional', 'agency'])
+    automations: Object.freeze(['professional', 'agency']),
+    // Invoices and client payments (CLD-056, owner decision 2026-12-07), like leads.
+    invoices: Object.freeze(['professional', 'agency'])
 });
 /** Planners one Agency subscription covers, the administrator included (owner decision 2026-12-08). */
 const AGENCY_SEATS = 5;
@@ -607,7 +609,7 @@ const PLAN_COMPARISON = Object.freeze([
             Object.freeze({ key: 'dashboard' }),
             Object.freeze({ key: 'calendar' }),
             Object.freeze({ key: 'time' }),
-            Object.freeze({ key: 'invoices' }),
+            Object.freeze({ key: 'invoices', feature: 'invoices' }),
             Object.freeze({ key: 'library' }),
             Object.freeze({ key: 'leads', feature: 'leads' }),
             Object.freeze({ key: 'inquiryForm', feature: 'leads' }),

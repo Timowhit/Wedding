@@ -227,7 +227,9 @@ describe('plan comparison on the pricing pages', () => {
         assert.deepEqual(row('sharedWeddings').plans, { solo: 'no', professional: 'no', agency: 'soon' });
         assert.deepEqual(row('teamAccounts').plans, { solo: 'no', professional: 'no', agency: 'yes' });
         assert.deepEqual(row('teamAccounts').vars, { seats: AGENCY_SEATS });
-        assert.deepEqual(row('invoices').plans, { solo: 'yes', professional: 'yes', agency: 'yes' });
+        assert.deepEqual(row('library').plans, { solo: 'yes', professional: 'yes', agency: 'yes' });
+        // Invoices are Professional and Agency (CLD-056, owner decision 2026-12-07).
+        assert.deepEqual(row('invoices').plans, { solo: 'no', professional: 'yes', agency: 'yes' });
         assert.ok(rows.every((r) => PLANS.every((plan) => ['yes', 'no', 'soon'].includes(r.plans[plan]))));
     });
 

@@ -142,18 +142,18 @@ Still shape future work. Most recent first within each group.
 
 The advisor's development priorities, with where each stands:
 
-| Priority | Item                                   | Status and task                                                                         |
-| -------- | -------------------------------------- | --------------------------------------------------------------------------------------- |
-| P0       | Verify timeline time calculations      | Needs Verification (not reproduced; waits on the tester's answer): CLD-047, QA-001      |
-| P0       | Test organization and role permissions | Done: CLD-046, QA-003 (archived 2026-12-07)                                             |
-| P0       | Subscription and billing               | Built: REQ-064 (archived); leftovers CLD-021                                            |
-| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063 (archived); leftovers CLD-026 to CLD-028                        |
-| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067 (archived); open CLD-056 (plan gate), CLD-033, CLD-035, CLD-036 |
-| P1       | Google Calendar integration            | One-way built (REQ-065); two-way Blocked on SHR-006: CLD-022                            |
-| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005, CLD-053 (archived)                           |
-| P2       | Email integration                      | Not Started: REQ-002 (still right: email is send-only)                                  |
-| P2       | Floor plan exports                     | Built: REQ-001 (archived 2026-12-16): print and PDF of every room, large venues scroll  |
-| P2       | Advanced automation                    | Partly built (REQ-077, CLD-073, REQ-090); the rest Deferred: REQ-003                    |
+| Priority | Item                                   | Status and task                                                                        |
+| -------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
+| P0       | Verify timeline time calculations      | Needs Verification (not reproduced; waits on the tester's answer): CLD-047, QA-001     |
+| P0       | Test organization and role permissions | Done: CLD-046, QA-003 (archived 2026-12-07)                                            |
+| P0       | Subscription and billing               | Built: REQ-064 (archived); leftovers CLD-021                                           |
+| P1       | Lead and inquiry CRM                   | Built: REQ-062, REQ-063 (archived); leftovers CLD-026 to CLD-028                       |
+| P1       | Client proposals and invoices          | Built: REQ-036, REQ-067, CLD-056 (archived); open CLD-033, CLD-035, CLD-036            |
+| P1       | Google Calendar integration            | One-way built (REQ-065); two-way Blocked on SHR-006: CLD-022                           |
+| P1       | Offline event-day improvements         | Built: REQ-056, CLD-015, CLD-052, REQ-005, CLD-053 (archived)                          |
+| P2       | Email integration                      | Not Started: REQ-002 (still right: email is send-only)                                 |
+| P2       | Floor plan exports                     | Built: REQ-001 (archived 2026-12-16): print and PDF of every room, large venues scroll |
+| P2       | Advanced automation                    | Partly built (REQ-077, CLD-073, REQ-090); the rest Deferred: REQ-003                   |
 
 ## 6. Outstanding questions and follow-ups
 

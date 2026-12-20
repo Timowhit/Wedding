@@ -29,14 +29,16 @@ const decisionPermissions = (wedding) => {
  * Who sees and who changes a wedding's invoices. Only planner weddings have them: the planner
  * side (owner and editors, not the clients) manages them, the couple (clients) read them, and a
  * planner whose plan ended (demoted to viewer, `planLapsed`) still reads them. Other viewers and
- * vendors never see them.
- * @param {{role: string, planner_managed: boolean, planLapsed?: boolean}} wedding
- * @returns {{canView: boolean, canManage: boolean}}
+ * vendors never see them. Voiding and deleting (`canRemove`) is the owner's, and the assistants'
+ * (editors) too unless the planner turned that off (`assistants_void_invoices`, CLD-056).
+ * @param {{role: string, planner_managed: boolean, planLapsed?: boolean, assistants_void_invoices?: boolean}} wedding
+ * @returns {{canView: boolean, canManage: boolean, canRemove: boolean}}
  */
 const invoicePermissions = (wedding) => {
-    if (!wedding?.planner_managed) return { canView: false, canManage: false };
+    if (!wedding?.planner_managed) return { canView: false, canManage: false, canRemove: false };
     const canManage = (ROLE_RANK[wedding.role] ?? 0) >= ROLE_RANK.editor && wedding.role !== 'client';
-    return { canView: canManage || wedding.role === 'client' || wedding.planLapsed === true, canManage };
+    const canRemove = canManage && (wedding.role === 'owner' || wedding.assistants_void_invoices !== false);
+    return { canView: canManage || wedding.role === 'client' || wedding.planLapsed === true, canManage, canRemove };
 };
 
 /**
@@ -97,9 +99,10 @@ const exposeWedding = (req, res, foundWedding, weddings) => {
     res.locals.isPlannerWedding = wedding?.planner_managed === true;
     res.locals.canAskDecisions = decisions.canAsk;
     res.locals.canAnswerDecisions = decisions.canAnswer;
-    const invoices = wedding ? invoicePermissions(wedding) : { canView: false, canManage: false };
+    const invoices = wedding ? invoicePermissions(wedding) : { canView: false, canManage: false, canRemove: false };
     res.locals.canViewInvoices = invoices.canView;
     res.locals.canManageInvoices = invoices.canManage;
+    res.locals.canRemoveInvoices = invoices.canRemove;
 };
 
 /**
@@ -178,17 +181,23 @@ const requireDecisionRight = (action) => {
 /**
  * Builds middleware for invoices (see invoicePermissions). Someone who may not see them gets a 404,
  * as if the page did not exist; someone who may see but not manage them is sent back to the
- * invoice with a message (a lapsed planner is told why).
- * @param {'view'|'manage'} action
+ * invoice with a message (a lapsed planner is told why). 'remove' is voiding and deleting.
+ * @param {'view'|'manage'|'remove'} action
  * @returns {import('express').RequestHandler}
  */
 const requireInvoiceRight = (action) => {
-    if (action !== 'view' && action !== 'manage') throw new Error('requireInvoiceRight needs "view" or "manage"');
+    if (!['view', 'manage', 'remove'].includes(action))
+        throw new Error('requireInvoiceRight needs "view", "manage" or "remove"');
     return named(`requireInvoiceRight:${action}`, (req, res, next) => {
         const rights = invoicePermissions(req.wedding);
         if (!rights.canView) return next('router');
-        if (action === 'view' || rights.canManage) return next();
-        setFlash(req, 'error', req.wedding.planLapsed ? 'billing.readOnlyWedding' : 'invoices.cannotManage');
+        if (action === 'view' || (action === 'manage' ? rights.canManage : rights.canRemove)) return next();
+        const message = req.wedding.planLapsed
+            ? 'billing.readOnlyWedding'
+            : rights.canManage
+              ? 'invoices.cannotRemove'
+              : 'invoices.cannotManage';
+        setFlash(req, 'error', message);
         res.redirect(req.params.id ? `/invoices/${req.params.id}` : '/invoices');
     });
 };
