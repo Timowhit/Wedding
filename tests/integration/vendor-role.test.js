@@ -337,6 +337,8 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /library/questionnaires/:id/edit',
             'POST /planner/weddings',
             'POST /planner/weddings/:id/open',
+            // An email link: checks membership itself and only asks; a vendor is sent to the wedding's home.
+            'GET /wedding/:id/go',
             'POST /settings/appearance',
             'POST /settings/become-planner',
             'POST /settings/business',

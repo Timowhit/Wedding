@@ -151,6 +151,12 @@ export default {
     'wedding.created': '« {name} » est prêt à être organisé.',
     'wedding.switched': 'Vous organisez maintenant « {name} ».',
     'wedding.notMember': 'Vous n’êtes pas membre de ce mariage.',
+    'weddingLink.title': 'Ouvrir un autre mariage',
+    'weddingLink.heading': 'Ouvrir un autre mariage',
+    'weddingLink.body': 'Ce lien concerne « {name} », qui n’est pas le mariage ouvert.',
+    'weddingLink.current': 'Vous avez « {name} » ouvert en ce moment.',
+    'weddingLink.open': 'Ouvrir « {name} »',
+    'weddingLink.stay': 'Rester ici',
     'wedding.viewOnly':
         'Vous avez un accès en lecture seule à ce mariage. Demandez au propriétaire de vous nommer éditeur.',
     'wedding.ownerOnly': 'Seul le propriétaire du mariage peut faire cela.',
@@ -2866,6 +2872,8 @@ export default {
         'Votre abonnement a pris fin : les mariages de vos clients sont en lecture seule pour l’instant. Rien n’a été supprimé et vous pouvez vous réabonner à tout moment.',
     'notify.choosePlan': 'Choisir une formule',
     'notify.updatePayment': 'Mettre à jour le paiement',
+    'notify.billingFooter':
+        'Vous recevez cet e-mail parce qu’il concerne votre propre compte Forever Planner ; il ne peut donc pas être désactivé. Votre formule et votre facturation se trouvent sur',
     'invoices.emailHeading': 'Envoyer aux clients',
     'invoices.emailHint':
         'Envoie le total, le solde et le prochain paiement de cette facture à chaque client de ce mariage, avec un lien pour la consulter. Les réponses vous parviennent.',
