@@ -84,6 +84,7 @@ import {
     processInvite,
     processLeaveWedding,
     processDeleteWedding,
+    processDeleteAccount,
     processSettingsLayout,
     processResetSettingsLayout,
     processMemberRole,
@@ -758,6 +759,8 @@ router.post('/reminders/unsubscribe', processUnsubscribe);
 router.post('/settings/business', account, processBusiness);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
+// Deleting one's own account (models/accounts.js): password-checked, so the same limiter.
+router.post('/settings/account/delete', account, requireRealAccount, passwordLimiter, processDeleteAccount);
 router.post('/settings/leave', team, processLeaveWedding);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);

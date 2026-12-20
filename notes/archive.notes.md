@@ -845,6 +845,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,187 of 1,187 passed. New cases in `tests/integration/wedding-delete.test.js`: a wedding with vendors, payments, guests on tables and in a hotel block, linked tasks, budget, schedule, appointments, gifts, decisions, colours, emergency info and activity is deleted, and every table with a foreign key to weddings is checked for leftovers; a second submit held behind the first one's lock says "already deleted" and not "You deleted" (this test fails without the fix).
 - **Not verified:** native-speaker review of the new es, fr and pt text.
 
+#### CLD-029: Delete your own account from Settings, or by a script
+
+- **Source:** REQ-066; the advisor rated account deletion High ([notes.md](notes.md) "SaaS readiness"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-029-delete-account`, pending merge).
+- **Objective:** let people delete their own account and the weddings only they belong to, as the privacy policy describes, instead of by hand.
+- **Implementation:** `deleteAccount` (`src/models/accounts.js`), `validateDeleteAccount` (`src/validators/auth.js`), `processDeleteAccount` (`src/controllers/settings.js`), `POST /settings/account/delete`, a new Settings card `deleteAccount` (account section; hidden for trials), `scripts/delete-account.js` (`npm run delete-account -- <email> --yes`). Rules: email typed plus current password when there is one; refused while the plan still charges, while the only owner of a wedding others belong to, or while administering a company with other planners; weddings only they belong to are deleted except ones holding invoices (kept, memberless, as billing records); the session is regenerated. New keys in all four languages. Docs: authorization-and-tenancy.md ("Deleting your own account").
+- **Verification evidence:** `tests/integration/delete-account.test.js` (8 tests: the card; wrong email, wrong password, no CSRF, signed out refused with nothing deleted; deletion of the account, own wedding, guests and templates, then signed out and unable to sign in; sole owner refused, then allowed once another member owns the wedding; a wedding with invoices kept memberless; active plan refused, plan set to end allowed; company administrator refused; a Google-only account confirms with the email alone). `settings-layout.test.js` and `vendor-role.test.js` updated for the new card and route. The script was run against the disposable test database (usage message, unknown email, a deletion). `npm run check` with a disposable test database.
+- **Not verified:** the card in a browser; the script against production (owner-run only).
+- **Outcome:** account deletion is self-service and follows the privacy policy; the policy's "ask us by email" route still works through the script.
+
 ### Engineering process and tooling
 
 #### CLD-054: Engineering contract, architecture documentation, skills and guardrails

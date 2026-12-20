@@ -1625,6 +1625,21 @@ export default {
     'settings.liveHint': 'Les changements s’affichent tout de suite et s’enregistrent seuls.',
     'settings.liveSaving': 'Enregistrement…',
     'settings.liveSaved': 'Enregistré.',
+    'settings.deleteAccount': 'Supprimer votre compte',
+    'settings.deleteAccountHelp':
+        'Cela supprime votre compte, vos modèles, votre bibliothèque, vos prospects et vos préférences, ainsi que les mariages dont vous êtes le seul membre. Dans les mariages partagés, vous en êtes retiré et les autres gardent le mariage. Un mariage avec des factures est conservé, sans vous, comme justificatif de facturation. Action irréversible.',
+    'settings.deleteAccountConfirmLabel': 'Saisissez votre e-mail ({email}) pour confirmer',
+    'settings.deleteAccountSubmit': 'Supprimer mon compte',
+    'settings.deleteAccountMismatch': 'Saisissez votre e-mail, {email}, pour confirmer.',
+    'settings.deleteAccountSubscription':
+        'Votre abonnement est toujours actif. Résiliez-le d’abord dans Facturation pour ne plus être prélevé.',
+    'settings.deleteAccountSoleOwner':
+        'Vous êtes le seul propriétaire de {names}, dont d’autres personnes sont membres. Transférez ou supprimez chacun d’abord.',
+    'settings.deleteAccountCompany':
+        'D’autres organisateurs font partie de votre entreprise {name}. Retirez-les d’abord, sinon ils la perdraient.',
+    'settings.accountDeleted': 'Votre compte a été supprimé.',
+    'settings.accountDeletedKept':
+        'Votre compte a été supprimé. Les mariages avec des factures ont été conservés comme justificatifs de facturation, sans vous.',
     'autosave.hint': 'Les changements ici s’enregistrent seuls.',
     'autosave.failed':
         'Impossible d’enregistrer. Vérifiez votre connexion, puis appuyez sur Enregistrer pour réessayer.',
