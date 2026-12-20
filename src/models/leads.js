@@ -1,6 +1,7 @@
 import { INQUIRY_REPEAT_SECONDS, LEAD_OPEN_STAGES, LEAD_STAGES } from '../constants.js';
 import db, { withTransaction } from './db.js';
 import { createClientWedding } from './planner.js';
+import { AGENCY_OF_USER } from './users.js';
 import { isValidTimeZone } from '../utils/today.js';
 
 const FALLBACK_TIME_ZONE = 'UTC';
@@ -246,16 +247,30 @@ const createFormLead = (userId, data, today, dailyLimit) =>
 /**
  * The planner whose inquiry form is on with this key, or null.
  * @param {string} key - Already checked with isInquiryKey.
- * @returns {Promise<{id: string, name: string|null}|null>} name: their business name, else their
- *   own; null when neither is set (never their email: this is a public page).
+ * @returns {Promise<{id: string, name: string|null, owner: {isPlanner: boolean, trialEndsAt: Date|null, plan: string|null, subscriptionStatus: string|null, agency: object|null}}|null>}
+ *   name: their business name, else their own; null when neither is set (never their email: this
+ *   is a public page). owner: their billing columns, for planAccess (the form needs their plan).
  */
 const findInquiryPlanner = async (key) => {
     const result = await db.query(
-        `SELECT id, COALESCE(NULLIF(business_name, ''), NULLIF(display_name, '')) AS name
+        `SELECT id, COALESCE(NULLIF(business_name, ''), NULLIF(display_name, '')) AS name,
+                trial_ends_at, plan, subscription_status, ${AGENCY_OF_USER} AS agency
          FROM users WHERE inquiry_key = $1 AND inquiry_on AND account_type = 'planner';`,
         [key]
     );
-    return result.rows[0] ?? null;
+    const row = result.rows[0];
+    if (!row) return null;
+    return {
+        id: row.id,
+        name: row.name,
+        owner: {
+            isPlanner: true,
+            trialEndsAt: row.trial_ends_at,
+            plan: row.plan,
+            subscriptionStatus: row.subscription_status,
+            agency: row.agency
+        }
+    };
 };
 
 /**

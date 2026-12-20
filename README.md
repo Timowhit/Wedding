@@ -504,23 +504,11 @@ Deleting a wedding cascades to its members, invites and (since migration 007) al
 
 ## Offline event day
 
-- `public/sw.js` is a service worker, registered by `public/js/app.js` on signed-in pages only. It caches static files, and the event-day pages network-first: `/schedule` (with any query), `/layout`, `/vendors`, `/vendors/<id>` and `/offline`. Other pages are network-only and fall back to `/offline`. It only stores successful same-origin GETs, never a redirect to `/login`.
-- The schedule page asks the worker to save the event-day pages on every online visit, and when someone taps "Save for offline".
-- Each page carries `data-wedding`. When the active wedding changes, `app.js` asks the worker to drop the saved pages, so an offline copy is never another couple's day.
-- After sign-out, the sign-in page removes the saved pages and the worker (`data-signed-out`, handled in `app.js`). Not with `Clear-Site-Data`: browsers can hold the redirect while they clear their cache. Signed-in responses (a member's preview of the wedding website included) are `Cache-Control: private, no-store`, so Back after sign-out shows nothing private. The cleanup runs when the sign-in page loads online with JavaScript on; a device that signs out offline, or with JavaScript off, keeps its saved pages until the worker sees a different wedding (for example the next sign-in as someone else) or the browser's site data is cleared.
-- Bump `VERSION` in `sw.js` when what is cached changes meaning; old caches are deleted on activation.
-- Day-of ticks made offline (or on a saved copy) are kept in `localStorage`, one queue per wedding (`public/js/tick-queue.js`), shown as "Waiting to send", and posted to `/schedule/:id/done` from any signed-in page of that wedding once there is a connection, with a fresh form token. The route sets a state, so a repeated tick is harmless. Sign-out clears unsent ticks. Without JavaScript, ticking still needs a connection.
+Signed-in browsers keep the event-day pages (schedule, layout, vendors) for use without a connection, through the service worker in `public/sw.js`. Saved copies never cross weddings or people, and day-of ticks made offline are sent once the connection is back. How caching, privacy and the tick queue work, and when to bump the worker's `VERSION`: [docs/architecture/offline-and-caching.md](docs/architecture/offline-and-caching.md).
 
 ## Money rules (contracts and payments)
 
-All money figures come from `src/models/payments.js`, so the vendor page, budget, dashboards and planner cards always agree:
-
-- **Booked** vendors count in full: committed = the larger of the contract total and the sum of its payments.
-- **Researching / Contacted** vendors count nothing; a contract total is shown as a quote.
-- **Declined** vendors count only payments already paid (as both committed and paid).
-- Each vendor is worked out on its own, then summed: still owed = committed − paid, never below zero per vendor, so overpaying one vendor never hides money owed to another. Ordinary budget expenses count as committed and paid.
-- Contracts count in the budget category mapped from the vendor's category (`VENDOR_BUDGET_CATEGORY` in `constants.js`).
-- "Today" (overdue, due within 30 days, the date "Mark paid" records) is `weddingToday()` in the wedding's own zone on its pages, and `todayIso()` in `APP_TIME_ZONE` across weddings.
+All money figures come from `src/models/payments.js` (and `summarizeInvoice` for invoices), so the vendor page, budget, dashboards and planner cards always agree. Booked vendors count in full, Researching and Contacted ones count nothing, and Declined ones count only what was already paid. The full rules: [docs/architecture/financial-calculations.md](docs/architecture/financial-calculations.md).
 
 ## Planners and the founding offer
 

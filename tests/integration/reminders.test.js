@@ -138,6 +138,39 @@ describe('reminders', { skip: skipWithoutDb }, () => {
         });
     });
 
+    describe('vendor holds (CLD-006)', () => {
+        it('a hold ending within the window, or already ended, is listed with the tasks; booked and far ones are not', async () => {
+            const held = await newWedding('Held Wedding');
+            await join(held, planner, 'owner');
+            const hold = (name, until, status = 'Contacted') =>
+                q(
+                    `INSERT INTO vendors (wedding_id, name, status, availability, hold_until) VALUES ($1, $2, $3, 'hold', $4);`,
+                    [held, name, status, until]
+                );
+            try {
+                await hold('Soon Band', '2027-03-18');
+                await hold('Late Cakes', '2027-03-01');
+                await hold('Far Florist', '2027-05-01');
+                await hold('Booked Band', '2027-03-16', 'Booked');
+                await hold('Declined DJ', '2027-03-16', 'Declined');
+                const wedding = (await m.findReminderDigest(planner, TODAY)).find((w) => w.id === held);
+                assert.deepEqual(
+                    wedding.holds.map((h) => [h.name, h.ended]),
+                    [
+                        ['Late Cakes', true],
+                        ['Soon Band', false]
+                    ]
+                );
+                const without = (await m.findReminderDigest(planner, TODAY, { kinds: ['payments'] })).find(
+                    (w) => w.id === held
+                );
+                assert.equal(without, undefined, 'holds come with the tasks choice');
+            } finally {
+                await q('DELETE FROM weddings WHERE id = $1;', [held]);
+            }
+        });
+    });
+
     describe('daily run', () => {
         let run;
         const capture = () => {

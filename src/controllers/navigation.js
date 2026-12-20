@@ -22,6 +22,7 @@ const COLUMN_KEYS = {
     label: 'navSettings.colName',
     group: 'navSettings.colGroup',
     order: 'navSettings.colPosition',
+    pin: 'navSettings.colPin',
     key: 'navSettings.colShortcut'
 };
 const GROUP_COLUMN_KEYS = {
@@ -35,14 +36,25 @@ const MENU_LIVE_STATES = new Map([
     [false, 'reload']
 ]);
 const GROUP_ICON_KEY = 'navSettings.groupIcon';
-const FIELD_PATTERN = /^(group_label|group_order|remove_group|icon|label|group|order|key)_(.+)$/;
+const FIELD_PATTERN = /^(group_label|group_order|remove_group|icon|label|group|order|pin|key)_(.+)$/;
 
 /**
  * Names each error's control for the summary ("Shortcut for Vendors"), as the form's fields have no
  * field.* key. `groups` are the form's groups, for the names of the person's own groups.
  */
 const labelErrors = (req, errors, groups) =>
-    errors.map((error) => {
+    errors.map((rawError) => {
+        // "The page “Budget” already uses this shortcut": the page by the name the person gave it.
+        const pageId = rawError.vars?.pageId;
+        const error = pageId
+            ? {
+                  ...rawError,
+                  vars: {
+                      ...rawError.vars,
+                      page: req.session.user.navPrefs?.labels?.[pageId] ?? req.t(`nav.${pageId}`)
+                  }
+              }
+            : rawError;
         const [, column, id] = error.field.match(FIELD_PATTERN) ?? [];
         const groupColumn = column === 'icon' ? GROUP_ICON_KEY : GROUP_COLUMN_KEYS[column];
         if (groupColumn) {
