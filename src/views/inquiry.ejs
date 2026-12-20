@@ -54,8 +54,8 @@
                 </div>
                 <%# A trap for bots: hidden from people and screen readers, so only a bot fills it in. %>
                 <div class="trap-field" aria-hidden="true">
-                    <label for="inquiry-website"><%= t('inquiry.trap') %></label>
-                    <input type="text" id="inquiry-website" name="website" tabindex="-1" autocomplete="off" value="">
+                    <label for="inquiry-extra"><%= t('inquiry.trap') %></label>
+                    <input type="text" id="inquiry-extra" name="<%= trapField %>" tabindex="-1" autocomplete="off" value="">
                 </div>
                 <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('inquiry.send') %></button></div>
             </form>

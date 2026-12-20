@@ -322,6 +322,8 @@ const BANDWIDTH_ROOM_PCT = 75;
 const BANDWIDTH_AUTOMATE_PCT = 120;
 /** Form inquiries one planner takes in a rolling day: plenty for a business, a ceiling for a flood. */
 const INQUIRY_DAILY_LIMIT = 50;
+/** The same inquiry sent again within this many seconds (a double click on Send) is not a new lead. */
+const INQUIRY_REPEAT_SECONDS = 60;
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
 const TRIAL_WEDDING_DAYS_AHEAD = 180;
 // Custom fields: what they belong to, their types, and limits.
@@ -609,6 +611,7 @@ export {
     AUTOMATION_LIMIT,
     AUTOMATION_TEXT_MAX,
     INQUIRY_DAILY_LIMIT,
+    INQUIRY_REPEAT_SECONDS,
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,
     ACTIVITY_PAGE_SIZE,

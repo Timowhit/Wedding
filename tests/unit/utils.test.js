@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import { hashPassword, needsRehash, verifyPassword } from '../../src/utils/password.js';
 import { isLocalPath, isSafeReturnPath } from '../../src/utils/session.js';
 import { daysUntil, formatCurrency, formatDate, formatShortDate, toIsoDate } from '../../src/utils/format.js';
-import { emphasize, fieldState } from '../../src/utils/view-helpers.js';
+import { emphasize, fieldState, mailtoHref } from '../../src/utils/view-helpers.js';
 import { escapeHtml } from '../../src/services/email.js';
 import {
     canonicalTimeZone,
@@ -102,6 +102,12 @@ describe('view helpers', () => {
 
     it('email escaping covers attribute-breaking characters', () => {
         assert.equal(escapeHtml(`"><img src=x onerror='a'>&`), '&quot;&gt;&lt;img src=x onerror=&#39;a&#39;&gt;&amp;');
+    });
+
+    it('mailtoHref keeps an address from adding recipients, text or escapes (CLD-027)', () => {
+        assert.equal(mailtoHref('sam@example.com'), 'mailto:sam@example.com');
+        assert.equal(mailtoHref('a@b.co?bcc=x@y.z&body=hi'), 'mailto:a@b.co%3Fbcc=x@y.z%26body=hi');
+        assert.equal(mailtoHref('a%3F@b.co#x'), 'mailto:a%253F@b.co%23x', 'a % is encoded once, never decoded');
     });
 });
 

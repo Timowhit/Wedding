@@ -422,6 +422,8 @@ export default {
     'hotels.bookingLink': 'Página de reserva',
     'hotels.guestsStaying': '{count} invitados alojados',
     'hotels.guestsStayingOne': '1 invitado alojado',
+    'hotels.overRooms':
+        'Hay más invitados ({guests}) que habitaciones reservadas ({rooms}). Revisa quién comparte habitación o pide más habitaciones al hotel.',
     'hotels.removeGuestNamed': 'Quitar a {name} de {hotel}',
     'hotels.addGuestTo': 'Añadir un invitado a {hotel}',
     'hotels.addGuest': 'Añadir invitado',
@@ -2083,11 +2085,11 @@ export default {
     'navSettings.cardText': 'Elige qué páginas aparecen en el menú, cómo se llaman, dónde van y sus atajos de teclado.',
     'navSettings.link': 'Personalizar el menú',
     'navSettings.removeGroup': 'Quitar este grupo',
-    'navSettings.groupNotEmpty': 'Primero pasa sus páginas a otro grupo.',
+    'navSettings.groupNotEmpty': 'Primero mueve sus páginas a otro grupo.',
     'navSettings.addGroup': 'Añadir un grupo',
-    'navSettings.addGroupHelp': 'Empieza vacío. Pasa páginas a él con su menú Grupo de arriba y guarda.',
+    'navSettings.addGroupHelp': 'Empieza vacío. Mueve páginas a él con su menú Grupo de arriba y guarda.',
     'navSettings.addGroupSubmit': 'Añadir grupo',
-    'navSettings.groupAdded': 'Grupo añadido. Pasa páginas a él con su menú Grupo.',
+    'navSettings.groupAdded': 'Grupo añadido. Mueve páginas a él con su menú Grupo.',
     'navSettings.tooManyGroups': 'Puedes tener hasta {max} grupos propios. Quita uno para añadir otro.',
     'navSettings.removedGroups': 'Grupos quitados',
     'navSettings.restoreGroup': 'Recuperar {name}',
@@ -2540,6 +2542,10 @@ export default {
         'Tu formulario llegó al límite de hoy ({count} consultas), así que las nuevas se rechazan por ahora. Eliminar las consultas basura libera espacio.',
     'inquiry.expired':
         'Esta página estuvo abierta mucho tiempo, así que tu consulta no se envió. Revisa tus datos y envíala de nuevo.',
+    'inquiry.goneTitle': 'Este formulario de consulta ya no está',
+    'inquiry.goneHeading': 'Tu consulta no se envió',
+    'inquiry.gone':
+        'El organizador cambió o desactivó este formulario mientras escribías, así que no se envió nada. Aquí está lo que escribiste: cópialo y envíalo de otra forma, por ejemplo por correo.',
     'inquiry.yourPlanner': 'tu organizador de bodas',
     'inquiryForm.heading': 'Tu formulario de consultas',
     'inquiryForm.offHint':
@@ -2557,6 +2563,8 @@ export default {
         'Tu formulario de consultas está desactivado. Si lo vuelves a activar, el mismo enlace funcionará de nuevo.',
     'leads.fromForm': 'Desde tu formulario de consultas',
     'errors.tooManyInquiries': 'Demasiadas consultas desde esta dirección. Vuelve a intentarlo en una hora.',
+    'errors.tooManyInquiryViews':
+        'Se abrieron demasiados formularios de consulta desde esta dirección. Vuelve a intentarlo en unos minutos.',
     'leads.alreadyBooked': 'Este cliente potencial ya está contratado: “{name}” está abierta.',
     'leads.weddingGoneHint':
         'Se eliminó la boda creada a partir de este cliente potencial. Puedes editarlo y contratarlo de nuevo.',

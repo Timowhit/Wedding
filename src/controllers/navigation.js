@@ -48,6 +48,8 @@ const labelErrors = (req, errors, groups) =>
         if (groupColumn) {
             const group = groups.find((candidate) => candidate.id === id);
             const page = group?.label ?? req.t(`nav.group.${id}`);
+            // "Day-of: Move its pages to another group first." (the tick's own words read oddly here).
+            if (column === 'remove_group') return { ...error, label: page };
             return { ...error, label: req.t('navSettings.fieldOf', { field: req.t(groupColumn), page }) };
         }
         return {
@@ -133,8 +135,24 @@ const processNavigation = async (req, res) => {
  * `restore`, a removed built-in group back on the form.
  */
 const processAddNavGroup = async (req, res) => {
-    const { values, data, errors, id } = addNavGroup(req.body, { current: req.session.user.navPrefs });
-    if (errors.length > 0) return renderNavigation(req, res, { status: 400, newGroup: { values, errors } });
+    // The add button belongs to the menu form, so what was changed there is saved with the new
+    // group rather than lost. A post without the menu's fields (an older page) adds the group alone.
+    let current = req.session.user.navPrefs;
+    let menu = null;
+    if ('shortcuts_on_form' in req.body) {
+        const items = navItemsFor(navContext(res.locals));
+        const uploads = (await findNavIcons(req.session.user.id)).map((icon) => icon.id);
+        menu = validateNavPrefs(req.body, { items, current, uploads });
+        current = menu.data;
+    }
+    const { values, data, errors, id } = addNavGroup(req.body, { current });
+    if (errors.length > 0 || menu?.errors.length > 0)
+        return renderNavigation(req, res, {
+            status: 400,
+            values: menu?.values,
+            errors: menu?.errors ?? [],
+            newGroup: { values, errors }
+        });
     const flashKey = req.body.restore === undefined ? 'navSettings.groupAdded' : 'navSettings.groupRestored';
     return saveAndReturn(req, res, data, flashKey, `/settings/navigation#nav-group-${id}`);
 };

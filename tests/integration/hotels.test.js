@@ -146,6 +146,22 @@ describe('hotel room blocks', { skip: skipWithoutDb }, () => {
         await q(`UPDATE hotel_blocks SET book_by = $2 WHERE id = $1;`, [inn.id, INN.book_by]);
     });
 
+    it('says when more guests are placed than rooms are held (CLD-009)', async () => {
+        const inn = await block('Orchard Inn');
+        const { rooms } = inn;
+        try {
+            await q(`UPDATE hotel_blocks SET rooms = 1 WHERE id = $1;`, [inn.id]);
+            await q(`UPDATE guests SET hotel_block_id = $2 WHERE id = ANY($1);`, [[maria, tom], inn.id]);
+            assert.match(textOf((await ana.get('/hotels')).body), /More guests \(2\) than rooms held \(1\)\./);
+            await q(`UPDATE hotel_blocks SET rooms = 2 WHERE id = $1;`, [inn.id]);
+            assert.doesNotMatch(textOf((await ana.get('/hotels')).body), /More guests/, 'enough rooms');
+            await q(`UPDATE hotel_blocks SET rooms = NULL WHERE id = $1;`, [inn.id]);
+            assert.doesNotMatch(textOf((await ana.get('/hotels')).body), /More guests/, 'no room count, no warning');
+        } finally {
+            await q(`UPDATE hotel_blocks SET rooms = $2 WHERE id = $1;`, [inn.id, rooms]);
+        }
+    });
+
     it('the reminder email has a hotel line', async () => {
         const { buildReminderMessage } = await import('../../src/services/reminders.js');
         const message = buildReminderMessage(

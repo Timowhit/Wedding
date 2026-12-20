@@ -397,6 +397,8 @@ export default {
     'hotels.bookingLink': 'Página de reserva',
     'hotels.guestsStaying': '{count} convidados hospedados',
     'hotels.guestsStayingOne': '1 convidado hospedado',
+    'hotels.overRooms':
+        'Mais convidados ({guests}) do que quartos reservados ({rooms}). Confira quem vai dividir quarto ou peça mais quartos ao hotel.',
     'hotels.removeGuestNamed': 'Tirar {name} de {hotel}',
     'hotels.addGuestTo': 'Adicionar um convidado a {hotel}',
     'hotels.addGuest': 'Adicionar convidado',
@@ -2485,6 +2487,10 @@ export default {
         'Seu formulário atingiu o limite de hoje ({count} contatos), então os novos estão sendo recusados por enquanto. Excluir os contatos indesejados libera espaço.',
     'inquiry.expired':
         'Esta página ficou aberta por muito tempo, então seu contato não foi enviado. Confira os dados abaixo e envie de novo.',
+    'inquiry.goneTitle': 'Este formulário de contato mudou',
+    'inquiry.goneHeading': 'Seu contato não foi enviado',
+    'inquiry.gone':
+        'A assessoria mudou ou desativou este formulário enquanto você escrevia, então nada foi enviado. Aqui está o que você escreveu: copie e envie de outro jeito, por exemplo por e-mail.',
     'inquiry.yourPlanner': 'sua assessoria',
     'inquiryForm.heading': 'Seu formulário de contato',
     'inquiryForm.offHint':
@@ -2502,6 +2508,8 @@ export default {
         'Seu formulário de contato está desativado. Ative de novo e o mesmo link volta a funcionar.',
     'leads.fromForm': 'Pelo seu formulário de contato',
     'errors.tooManyInquiries': 'Muitos contatos deste endereço. Tente de novo em uma hora.',
+    'errors.tooManyInquiryViews':
+        'Muitos formulários de contato abertos deste endereço. Tente de novo em alguns minutos.',
     'leads.alreadyBooked': 'Este lead já foi contratado: “{name}” está aberto.',
     'leads.weddingGoneHint':
         'O casamento criado a partir deste lead foi excluído. Você pode editar o lead e contratá-lo de novo.',

@@ -141,6 +141,8 @@ const buildIcs = (appointment, { now = new Date(), description = null, timeZone 
         'PRODID:-//Forever Planner//Appointments//EN',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
+        // Times are sent in UTC; this only tells calendar apps which zone the wedding is in.
+        `X-WR-TIMEZONE:${timeZone}`,
         ...eventLines({ ...appointment, uid: appointment.id }, { now, description, timeZone }),
         'END:VCALENDAR'
     ]);
@@ -165,6 +167,7 @@ const buildCalendarFeed = (events, { name, now = new Date(), timeZone = 'UTC' })
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
         `X-WR-CALNAME:${escapeText(name)}`,
+        `X-WR-TIMEZONE:${timeZone}`,
         `REFRESH-INTERVAL;VALUE=DURATION:${REFRESH_INTERVAL}`,
         `X-PUBLISHED-TTL:${REFRESH_INTERVAL}`,
         ...events.flatMap((event) =>

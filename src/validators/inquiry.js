@@ -30,10 +30,16 @@ const validateInquiry = (body = {}) => {
 };
 
 /**
+ * The hidden trap field's name. It means nothing to browsers, so autofill leaves it empty (a
+ * field named "website" could be filled in for a real couple).
+ */
+const TRAP_FIELD = 'fp_extra';
+
+/**
  * Whether a bot filled the form's hidden trap field (people never see it).
  * @param {object} [body] - req.body
  * @returns {boolean}
  */
-const isTrapped = (body = {}) => readText(body.website) !== '';
+const isTrapped = (body = {}) => readText(body[TRAP_FIELD]) !== '';
 
-export { INQUIRY_KEY_BYTES, LEAD_LIMITS as INQUIRY_LIMITS, isInquiryKey, isTrapped, validateInquiry };
+export { INQUIRY_KEY_BYTES, TRAP_FIELD, LEAD_LIMITS as INQUIRY_LIMITS, isInquiryKey, isTrapped, validateInquiry };

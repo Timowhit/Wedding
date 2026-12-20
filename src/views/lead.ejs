@@ -55,7 +55,7 @@
         <section class="card" aria-labelledby="details-heading">
             <h2 class="card-title" id="details-heading"><%= t('leads.details') %></h2>
             <dl class="details-list">
-                <% if (lead.email) { %><div><dt><%= t('field.email') %></dt><dd><a href="mailto:<%= lead.email %>"><%= lead.email %></a></dd></div><% } %>
+                <% if (lead.email) { %><div><dt><%= t('field.email') %></dt><dd><a href="<%= mailtoHref(lead.email) %>"><%= lead.email %></a></dd></div><% } %>
                 <% if (lead.phone) { %><div><dt><%= t('field.phone') %></dt><dd><%= lead.phone %></dd></div><% } %>
                 <% if (lead.wedding_date) { %><div><dt><%= t('field.wedding_date') %></dt><dd><%= formatDate(lead.wedding_date) %></dd></div><% } %>
                 <% if (lead.guests) { %><div><dt><%= t('field.lead_guests') %></dt><dd><%= lead.guests %></dd></div><% } %>

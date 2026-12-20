@@ -163,6 +163,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Planning tools
 
+#### CLD-012: Appointment `.ics` follow-ups
+
+- **Source:** PR #36 review. **Owner:** Claude. **Final status:** Completed (one part declined, see Outcome). **Completed:** 2026-12-17.
+- **Objective:** add an `X-WR-TIMEZONE` hint, and consider a real host in UIDs.
+- **Implementation:** `buildIcs` and `buildCalendarFeed` in `src/utils/ics.js` add `X-WR-TIMEZONE` (an appointment file names its wedding's zone, the feed the app zone). Times stay in UTC. Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md).
+- **Verification evidence:** `tests/unit/ics.test.js` checks the line in a file (UTC and Europe/Lisbon, with the UTC start unchanged) and in the feed. `npm run check` results are in the pull request.
+- **Outcome:** UIDs keep `@forever-planner` (Claude's engineering call, 2026-12-17): RFC 5545 only needs a UID to be unique and stable, and a host-based UID would change when the app moves to its own domain (SHR-001), duplicating every event already imported or subscribed. Not verified on a phone or desktop calendar app in this change.
+
 #### CLD-025: Calendar review leftovers
 
 - **Source:** PR #48 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
@@ -442,6 +450,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Guests, vendors and collaboration
 
+#### CLD-009: Hotels say when more guests are placed than rooms held
+
+- **Source:** PR #32 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a hotel block with more guests placed in it than rooms held gave no sign.
+- **Implementation:** `src/views/hotels.ejs` shows a notice under "guests staying" when a block has a room count and more guests than rooms ("More guests (3) than rooms held (2). Check who is sharing, or ask the hotel for more rooms."; new key `hotels.overRooms`, all four languages). It is a hint, not a limit: guests often share rooms, so placing them is never refused.
+- **Verification evidence:** `tests/integration/hotels.test.js` checks the notice with 2 guests in 1 room, and none with 2 rooms or no room count. `npm run check` results are in the pull request.
+
 #### CLD-013: Expired proposals say so in words
 
 - **Source:** PR #35 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
@@ -711,6 +726,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Objective:** Groups of your own (up to 10) and removal of groups with none of your pages, built-in ones included.
 - **Evidence:** route `/settings/navigation/groups`; `NAV_LIMITS.customGroups`; `tests/integration/nav-settings.test.js`.
 - **Open follow-ups:** CLD-044.
+
+#### CLD-044: Menu-groups minors
+
+- **Source:** review follow-up from PR #60 (REQ-073). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-044-menu-groups`).
+- **Objective:** Fix the small problems left in adding and removing menu groups.
+- **Implementation:** the Remove tick is kept when a save is refused (`settings-navigation.ejs`); the remove choice shows on every group whose only pages are ones the person can move (`removable` in `navFormRows`), so moving pages out and removing is one save; "Move its pages first" is checked from what was sent, with the form's other mistakes (`validateNavPrefs`); the error summary names the group ("Guests & venue: Move its pages to another group first."); new groups of one's own take the number after `lastCustom` (a new field in `nav_prefs`, no migration), so a removed group's id is not reused until c99 and an old tab can't rename a newer group; the add card's name field and buttons belong to the menu form (`form`/`formaction`), so Add and Bring back save the menu's unsaved changes too (`processAddNavGroup` validates both and saves both, or neither), and `public/js/app.js` lets such a submit through without also sending the waiting auto-save. Spanish says "Mueve" throughout; French "groupes personnels". Docs: [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) "Navigation".
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,189 of 1,189 passed. New and updated cases in `tests/integration/nav-settings.test.js` (tick kept, summary wording, both mistakes at once, add saves menu changes and a refused menu adds nothing, no id reuse against a stale post) and `tests/unit/nav.test.js` (`lastCustom` counter, wrap after c99, older stored choices, removable rules). Headless Chromium with Playwright: renaming a page and pressing Add group at once saved both the rename and the new group; afterwards the menu form still auto-saved with the new-group name empty.
+- **Not verified:** screen readers, phones, and native-speaker review of the es and fr wording.
 
 #### CLD-045: Settings-sections minors
 
