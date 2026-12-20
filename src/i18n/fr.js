@@ -2636,6 +2636,13 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Jour du mariage : {name}',
     'calendar.feedEntry': '{kind} : {title} ({wedding})',
+    'calendar.feedOptions': 'Choisir ce que contient ce lien',
+    'calendar.feedOptionsHint':
+        'Créez autant de liens que vous voulez, par exemple un avec seulement les rendez-vous, ou un par mariage. Chacun ne montre que ce que vous choisissez ; tous cessent de fonctionner si vous créez un nouveau lien.',
+    'calendar.feedKindsLabel': 'Inclure',
+    'calendar.feedWeddingLabel': 'Mariage',
+    'calendar.feedWeddingAll': 'Tous mes mariages',
+    'calendar.feedUpdate': 'Mettre à jour le lien',
     'errors.tooManyFeedRequests': 'Ce lien d’agenda a été consulté trop souvent. Réessayez plus tard.',
     'nav.billing': 'Facturation',
     'billing.title': 'Facturation',

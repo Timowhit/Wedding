@@ -70,7 +70,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 - [ ] **CLD-022** — Two-way Google Calendar sync (OAuth): changes made in Google come back. | Owner: Claude | Status: Blocked (SHR-006: no Google Cloud project yet, confirmed 2026-12-07) | Priority: P1 | Depends on: SHR-006 | Refs: REQ-065 (archived)
 - [ ] **CLD-023** — Outlook and Microsoft 365 two-way sync the same way (Graph API). | Owner: Claude | Status: Not Started | Priority: P1 | Depends on: CLD-022
-- [ ] **CLD-024** — Calendar feed options: choose what the feed includes (for example only appointments), and one feed per wedding for couples. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: `/calendar/feed/:token.ics`
 
 ### 2.5 Accounts, legal text and the homepage
 

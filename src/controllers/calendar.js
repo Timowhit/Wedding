@@ -4,6 +4,7 @@ import { appUrl } from '../utils/app-url.js';
 import { monthGrid, readMonth, shiftMonth } from '../utils/calendar.js';
 import { todayIso } from '../utils/today.js';
 import { isUuid, readText } from '../validators/common.js';
+import { FEED_KINDS, feedQuery, readFeedOptions } from '../validators/calendar.js';
 
 // Where each kind of entry opens, inside its wedding.
 const ENTRY_PAGES = Object.freeze({
@@ -48,11 +49,15 @@ const EMPTY_EVENT = Object.freeze({
     wedding_id: ''
 });
 
-/** The calendar link a person subscribes to, as https (to copy) and webcal (to open a calendar app). */
+/**
+ * The calendar link a person subscribes to, as https (to copy) and webcal (to open a calendar app),
+ * narrowed by the options form (`feed_kinds`, `feed_wedding` in the page's query, CLD-024).
+ */
 const feedLinks = (req, token) => {
     if (!token) return null;
-    const https = `${appUrl(req)}/calendar/feed/${token}.ics`;
-    return { https, webcal: https.replace(/^https?:/, 'webcal:') };
+    const options = readFeedOptions({ kinds: req.query.feed_kinds, wedding: req.query.feed_wedding });
+    const https = `${appUrl(req)}/calendar/feed/${token}.ics${feedQuery(options)}`;
+    return { https, webcal: https.replace(/^https?:/, 'webcal:'), options };
 };
 
 /**
@@ -96,7 +101,10 @@ const renderCalendar = async (req, res, { status = 200, month: shownMonth, event
         weddingFilter,
         editableWeddings,
         eventForm: eventForm ?? { values: EMPTY_EVENT, errors: [] },
-        feed: feedLinks(req, token)
+        feed: feedLinks(req, token),
+        feedKinds: FEED_KINDS,
+        // Vendors see no calendar of a wedding, so their memberships are not offered.
+        feedWeddings: (res.locals.weddings ?? []).filter((wedding) => wedding.role !== 'vendor')
     });
 };
 
