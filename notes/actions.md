@@ -77,7 +77,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 - [ ] **CLD-022** — Two-way Google Calendar sync (OAuth): changes made in Google come back. | Owner: Claude | Status: Blocked (SHR-006: no Google Cloud project yet, confirmed 2026-12-07) | Priority: P1 | Depends on: SHR-006 | Refs: REQ-065 (archived)
 - [ ] **CLD-023** — Outlook and Microsoft 365 two-way sync the same way (Graph API). | Owner: Claude | Status: Not Started | Priority: P1 | Depends on: CLD-022
 - [ ] **CLD-024** — Calendar feed options: choose what the feed includes (for example only appointments), and one feed per wedding for couples. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: `/calendar/feed/:token.ics`
-- [ ] **CLD-025** — Calendar review leftovers: the "For" select repeats `aria-describedby` when it has an error (pass the hint as `fieldState`'s 4th argument); the feed limiter is keyed by any token string, so junk tokens each add a key (check `isCalendarToken` first or key junk by address); after a title error the edit page's delete confirm reads “” (use the stored title); feed events lack `SEQUENCE` and `LAST-MODIFIED` for strict clients. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: PR #48 review. The last point may be partly done: `src/utils/ics.js` emits both lines when `created_at` and `updated_at` are supplied, and personal events supply them; other feed sources were not checked
 
 ### 2.5 Accounts, legal text and the homepage
 

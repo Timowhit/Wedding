@@ -59,7 +59,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 ### Calendar exports
 
 - `.ics` files come from `utils/ics.js`. Appointment downloads are member-scoped (`team` chain, so vendors get their own appointments) and `private, no-store`.
-- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only (each wedding's appointments in that wedding's time zone, own events in `APP_TIME_ZONE`; see [dates-and-time-zones.md](dates-and-time-zones.md)): never notes, amounts or anything a viewer of the person's calendar page could not see. Follow-ups: CLD-012, CLD-024, CLD-025.
+- The personal feed `/calendar/feed/:token.ics` (token only, rate-limited, `noindex`) carries titles, dates, times and places only (each wedding's appointments in that wedding's time zone, own events in `APP_TIME_ZONE`; see [dates-and-time-zones.md](dates-and-time-zones.md)): never notes, amounts or anything a viewer of the person's calendar page could not see. It is rate-limited per token, and a string that cannot be a token per address. Entries carry `SEQUENCE` and `LAST-MODIFIED` from their row's `created_at`/`updated_at` where the row keeps both (not the wedding day or hotel deadlines). Follow-ups: CLD-012, CLD-024.
 
 ### Activity log
 
