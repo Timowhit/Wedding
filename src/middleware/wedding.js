@@ -40,6 +40,16 @@ const invoicePermissions = (wedding) => {
 };
 
 /**
+ * Who may browse the emails the app sent about a wedding (CLD-050, owner decision 2026-12-20):
+ * its owner, and in a planner wedding the planner's team (editors). Not the couple's clients,
+ * viewers or vendors.
+ * @param {{role: string, planner_managed: boolean}|null} wedding
+ * @returns {boolean}
+ */
+const canBrowseEmailLog = (wedding) =>
+    wedding?.role === 'owner' || (wedding?.role === 'editor' && wedding.planner_managed === true);
+
+/**
  * Finds the user's active wedding: the one remembered in the session if they are still a member,
  * otherwise their first. Re-checked against wedding_members on every request, so removing
  * someone takes effect immediately.
@@ -185,6 +195,15 @@ const requireInvoiceRight = (action) => {
 };
 
 const requireEditor = requireWeddingRole('editor');
+
+/**
+ * Lets through only those who may browse the wedding's sent emails (canBrowseEmailLog); anyone
+ * else gets a 404, as if the page did not exist.
+ * @type {import('express').RequestHandler}
+ */
+const requireEmailLogReader = named('requireEmailLogReader', (req, res, next) =>
+    canBrowseEmailLog(req.wedding) ? next() : next('router')
+);
 const requireOwner = requireWeddingRole('owner');
 
 /**
@@ -222,6 +241,7 @@ export {
     ROLE_RANK,
     decisionPermissions,
     invoicePermissions,
+    canBrowseEmailLog,
     requireInvoiceRight,
     loadActiveWedding,
     loadOptionalWedding,
@@ -229,6 +249,7 @@ export {
     requireDecisionRight,
     requireEditor,
     requireEditorOrVendor,
+    requireEmailLogReader,
     requireOwner,
     refuseVendor,
     ownVendorOnly,

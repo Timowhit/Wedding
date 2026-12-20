@@ -5,6 +5,7 @@
     <%- include('partials/page-header', { heading: 'activity.heading', subtitle: 'activity.subtitle' }) %>
     <%- include('partials/flash') %>
 
+    <% if (canBrowseEmails) { %><p class="hint"><a href="/emails"><%= t('emails.link') %></a></p><% } %>
     <% if (isOlderPage) { %><p class="back-link"><a href="/activity"><%= t('activity.newest') %></a></p><% } %>
 
     <% if (days.length === 0) { %>

@@ -61,6 +61,22 @@ const findEmailsAbout = async (refId, weddingId) => {
 };
 
 /**
+ * The emails sent about a wedding, newest first, for its Sent emails page (CLD-050). No subject or
+ * body is kept, so this is what kind of email went to which address, when, and whether it went.
+ * @param {string} weddingId
+ * @param {number} limit
+ * @returns {Promise<Array<{kind: string, to_email: string, status: string, created_at: Date}>>}
+ */
+const findWeddingEmails = async (weddingId, limit) => {
+    const result = await db.query(
+        `SELECT kind, to_email, status, created_at FROM email_log
+         WHERE wedding_id = $1 ORDER BY created_at DESC, id DESC LIMIT $2;`,
+        [weddingId, limit]
+    );
+    return result.rows;
+};
+
+/**
  * Deletes log rows older than EMAIL_LOG_RETENTION_MONTHS, so addresses are not kept for ever
  * (CLD-057). Run from the daily reminders job. Dedupe keys belong to one event (a billing period,
  * a trial's last day) whose retries come within days, so removing year-old keys sends nothing twice.
@@ -75,4 +91,4 @@ const purgeOldEmailLogs = async (today) => {
     return result.rowCount;
 };
 
-export { startEmailLog, finishEmailLog, findEmailsAbout, purgeOldEmailLogs };
+export { startEmailLog, finishEmailLog, findEmailsAbout, findWeddingEmails, purgeOldEmailLogs };

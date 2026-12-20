@@ -18,7 +18,8 @@ const GUARD_ROLES = {
     'requireDecisionRight:answer': ['client'],
     'requireInvoiceRight:view': ['owner', 'editor', 'client'],
     'requireInvoiceRight:manage': ['owner', 'editor'],
-    requireEditorOrVendor: ['owner', 'editor', 'client', 'vendor']
+    requireEditorOrVendor: ['owner', 'editor', 'client', 'vendor'],
+    requireEmailLogReader: ['owner', 'editor']
 };
 
 // The rule on every wedding route that is not the plain `editor` chain, written out by hand so a
@@ -38,6 +39,7 @@ const PINNED_RULES = {
         'POST /settings/members/:userId/role',
         'POST /settings/members/:userId/delete'
     ],
+    requireEmailLogReader: ['GET /emails'],
     'requireDecisionRight:ask': [
         'POST /decisions',
         'GET /decisions/:id/edit',

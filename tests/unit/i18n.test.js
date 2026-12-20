@@ -20,6 +20,8 @@ import {
     PLANNER_PAYMENT_FILTERS,
     LEAD_STAGES,
     NOTIFY_KINDS,
+    SENT_EMAIL_KINDS,
+    EMAIL_LOG_STATUSES,
     TEMPLATE_KINDS,
     SCHEDULE_PHASES,
     THEME_MODES,
@@ -185,6 +187,8 @@ const dynamicKeys = () => [
     ...PLANNER_PAYMENT_FILTERS.map((f) => `paymentsDue.filter.${f}`),
     ...LEAD_STAGES.map((stage) => `leads.stage.${stage}`),
     ...NOTIFY_KINDS.map((kind) => `notify.kind.${kind}`),
+    ...SENT_EMAIL_KINDS.map((kind) => `emails.kind.${kind}`),
+    ...EMAIL_LOG_STATUSES.map((status) => `emails.state.${status}`),
     ...TEMPLATE_KINDS.flatMap((k) =>
         ['kind', 'empty', 'count', 'countOne', 'namePlaceholder', 'saveHint', 'option', 'optionOne', 'addHint'].map(
             (part) => `templates.${part}.${k}`
