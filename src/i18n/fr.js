@@ -1349,6 +1349,33 @@ export default {
     'landing.outcome.clients.title': 'Des clients qui se sentent accompagnés',
     'landing.outcome.clients.body':
         'Les couples ont un espace partagé et serein, et voient leur avancement sans avoir à vous le demander.',
+    'landing.compareHeading': 'Tableurs ou Forever Planner',
+    'landing.compareLead':
+        'La plupart des organisateurs commencent avec un tableur. Voici ce qui change quand le mariage tient en un seul endroit.',
+    'landing.compareTopic': 'Tâche',
+    'landing.compareSheets': 'Avec des tableurs',
+    'landing.compareApp': 'Avec Forever Planner',
+    'landing.compare.rsvps.topic': 'Réponses des invités',
+    'landing.compare.rsvps.sheets': 'Vous relancez par message et saisissez chaque réponse à la main.',
+    'landing.compare.rsvps.app':
+        'Les invités répondent depuis leur propre lien de réponse, et la liste se met à jour toute seule.',
+    'landing.compare.money.topic': 'Paiements et échéances',
+    'landing.compare.money.sheets':
+        'Vous surveillez vous-même les échéances, et une ligne déplacée peut fausser les totaux.',
+    'landing.compare.money.app':
+        'Les totaux se calculent seuls, les paiements en retard sont signalés, et un e-mail du matin, que vous pouvez désactiver, liste ce qui arrive à échéance.',
+    'landing.compare.weddings.topic': 'Plusieurs mariages',
+    'landing.compare.weddings.sheets': 'Un fichier par mariage, et rien ne montre ce qui est dû sur l’ensemble.',
+    'landing.compare.weddings.app': 'Tous les mariages sur un seul tableau de bord et un seul calendrier.',
+    'landing.compare.sharing.topic': 'Clients et prestataires',
+    'landing.compare.sharing.sheets':
+        'Le partage, c’est tout ou rien : qui peut modifier peut changer ou supprimer n’importe quelle ligne.',
+    'landing.compare.sharing.app': 'Chacun voit ce que son rôle permet, et un prestataire ne voit que sa propre page.',
+    'landing.compare.dayOf.topic': 'Le jour du mariage',
+    'landing.compare.dayOf.sheets':
+        'Un tableau large se lit mal sur un téléphone, et un fichier partagé peut ne pas s’ouvrir sans réseau sur le lieu.',
+    'landing.compare.dayOf.app':
+        'Un déroulé du jour pensé pour le téléphone, dont la dernière copie enregistrée reste lisible hors ligne.',
     'landing.pricingHeading': 'Des tarifs simples pour les wedding planners',
     'landing.pricingLead':
         'Chaque formule commence par un essai gratuit de {days} jours avec les fonctions Professional. Aucune carte n’est demandée pour commencer.',

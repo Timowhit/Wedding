@@ -673,6 +673,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** the pages in a browser.
 - **Outcome:** the sign-up page makes the founding offer and its scope clear and stops promising it once it has ended.
 
+#### CLD-032: Landing page compares spreadsheets with Forever Planner
+
+- **Source:** REQ-066 follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-032-landing-comparison`, pending merge).
+- **Objective:** a comparison on the landing page of managing weddings with spreadsheets versus Forever Planner.
+- **Implementation:** a "Spreadsheets or Forever Planner" section between the features and pricing in `src/views/landing.ejs`: a table with five rows (guest replies, payments and deadlines, several weddings, clients and vendors, the wedding day), each claim limited to features that exist (RSVP links, payment totals and overdue flags, the morning email that can be turned off, the planner dashboard and calendar, roles and vendor pages, day-of mode with its offline copy). Rows from `SPREADSHEET_COMPARISON` in `src/controllers/home.js`; `landing.compare*` keys in all four languages; `.landing-compare` styles in `public/css/main.css`, which stack each row with labelled answers on screens under 40rem instead of scrolling sideways.
+- **Verification evidence:** new test in `tests/integration/landing.test.js` (heading, column and row headers, five rows, Spanish heading); `tests/unit/i18n.test.js` checks the keys in every language; `npm run check` with a disposable test database. In Chromium at 1280 px and 390 px wide: the table, and the stacked layout on the phone.
+- **Not verified:** dark theme, 200% zoom, a screen reader on the stacked phone layout, and the French, Spanish and Portuguese text by eye.
+- **Outcome:** visitors see what changes when they move from spreadsheets, in their language.
+
 ### Menu, settings and account
 
 #### CLD-094: Settings > Menu fits a phone screen

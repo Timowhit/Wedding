@@ -1392,6 +1392,32 @@ export default {
     'landing.outcome.clients.title': 'Clientes que se sienten cuidados',
     'landing.outcome.clients.body':
         'Las parejas tienen un espacio compartido y tranquilo, y ven su progreso sin tener que preguntarte.',
+    'landing.compareHeading': 'Hojas de cálculo o Forever Planner',
+    'landing.compareLead':
+        'La mayoría de los organizadores empiezan con una hoja de cálculo. Esto es lo que cambia cuando la boda está en un solo lugar.',
+    'landing.compareTopic': 'Tarea',
+    'landing.compareSheets': 'Con hojas de cálculo',
+    'landing.compareApp': 'Con Forever Planner',
+    'landing.compare.rsvps.topic': 'Respuestas de invitados',
+    'landing.compare.rsvps.sheets': 'Persigues las respuestas por mensaje y las escribes una a una.',
+    'landing.compare.rsvps.app':
+        'Los invitados responden desde su propio enlace de confirmación y la lista se actualiza sola.',
+    'landing.compare.money.topic': 'Pagos y plazos',
+    'landing.compare.money.sheets': 'Revisas tú las fechas de vencimiento, y una fila movida puede romper los totales.',
+    'landing.compare.money.app':
+        'Los totales se calculan solos, los pagos vencidos se marcan y un correo por la mañana, que puedes desactivar, lista lo que vence pronto.',
+    'landing.compare.weddings.topic': 'Varias bodas',
+    'landing.compare.weddings.sheets': 'Un archivo por boda, y nada muestra lo que vence en todas ellas.',
+    'landing.compare.weddings.app': 'Todas las bodas en un solo panel y un solo calendario.',
+    'landing.compare.sharing.topic': 'Clientes y proveedores',
+    'landing.compare.sharing.sheets':
+        'Compartir es todo o nada: quien puede editar puede cambiar o borrar cualquier fila.',
+    'landing.compare.sharing.app': 'Cada persona ve lo que su rol permite, y un proveedor solo ve su propia página.',
+    'landing.compare.dayOf.topic': 'El día de la boda',
+    'landing.compare.dayOf.sheets':
+        'Una hoja ancha cuesta leerla en el móvil, y un archivo compartido puede no abrirse sin señal en el lugar.',
+    'landing.compare.dayOf.app':
+        'Un cronograma del día pensado para el móvil, con la última copia guardada legible sin conexión.',
     'landing.pricingHeading': 'Precios sencillos para organizadores',
     'landing.pricingLead':
         'Todos los planes empiezan con una prueba gratuita de {days} días con las funciones de Professional. No hace falta tarjeta para empezar.',

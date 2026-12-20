@@ -1375,6 +1375,29 @@ export default {
     'landing.outcome.clients.title': 'Clients who feel looked after',
     'landing.outcome.clients.body':
         'Couples get a calm, shared space and see their progress without having to ask you.',
+    'landing.compareHeading': 'Spreadsheets or Forever Planner',
+    'landing.compareLead':
+        'Most planners start with a spreadsheet. Here is what changes when the wedding lives in one place.',
+    'landing.compareTopic': 'Task',
+    'landing.compareSheets': 'With spreadsheets',
+    'landing.compareApp': 'With Forever Planner',
+    'landing.compare.rsvps.topic': 'Guest replies',
+    'landing.compare.rsvps.sheets': 'You chase answers by text and type each one in.',
+    'landing.compare.rsvps.app': 'Guests answer from their own RSVP link, and the guest list updates itself.',
+    'landing.compare.money.topic': 'Payments and deadlines',
+    'landing.compare.money.sheets': 'You check due dates yourself, and one moved row can break the totals.',
+    'landing.compare.money.app':
+        'Totals add up for you, overdue payments are flagged, and a morning email you can turn off lists what is coming due.',
+    'landing.compare.weddings.topic': 'Several weddings',
+    'landing.compare.weddings.sheets': 'One file per wedding, and nothing shows what is due across all of them.',
+    'landing.compare.weddings.app': 'Every wedding on one dashboard and one calendar.',
+    'landing.compare.sharing.topic': 'Clients and vendors',
+    'landing.compare.sharing.sheets': 'Sharing is all or nothing: anyone who can edit can change or delete any row.',
+    'landing.compare.sharing.app': 'Each person sees what their role allows, and a vendor sees only their own page.',
+    'landing.compare.dayOf.topic': 'On the wedding day',
+    'landing.compare.dayOf.sheets':
+        'A wide sheet is hard to read on a phone, and a shared file may not open without signal at the venue.',
+    'landing.compare.dayOf.app': 'A day-of timeline made for phones, with the last saved copy still readable offline.',
     'landing.pricingHeading': 'Simple pricing for planners',
     'landing.pricingLead':
         'Every plan starts with a {days}-day free trial with Professional features. No card needed to start.',
