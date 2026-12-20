@@ -144,8 +144,14 @@ const navFormRows = ({ prefs, context }) => {
                 // Its own name for a group of the person's own (built-in groups show their usual name).
                 label: custom ? p.groupLabels[groupId] : null,
                 custom,
-                // Removing it loses nothing (see isRemovable).
-                removable: isRemovable(groupId, full[groupId], formIds, p),
+                // It can go in the same save that moves the person's pages out of it (see isRemovable):
+                // only pages they cannot arrange here would keep it.
+                removable: isRemovable(
+                    groupId,
+                    full[groupId].filter((id) => !formIds.has(id)),
+                    formIds,
+                    p
+                ),
                 items: members.get(groupId).map((id) => ({ id, key: `nav.${id}` }))
             };
         }),

@@ -48,7 +48,7 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         guests: '',
         budget: '',
         message: '',
-        website: '',
+        fp_extra: '',
         ...fields
     });
 
@@ -128,7 +128,14 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         const visitor = new TestClient(app.baseUrl);
         const path = await formPathOf(pia);
         await visitor.get(path);
-        const response = await visitor.post(path, inquiry({ name: 'Spam bot', website: 'http://spam.example' }));
+        const form = (await visitor.get(path)).body;
+        // A name that autofill has no reason to fill in for a real couple (it was "website").
+        assert.match(
+            form,
+            /<input type="text" id="inquiry-extra" name="fp_extra" tabindex="-1" autocomplete="off" value="">/
+        );
+        assert.doesNotMatch(form, /name="website"/);
+        const response = await visitor.post(path, inquiry({ name: 'Spam bot', fp_extra: 'http://spam.example' }));
         assert.equal(response.location, `${path}?sent=1`);
         assert.equal(await leadNamed('Spam bot'), undefined);
     });
@@ -148,6 +155,50 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         // The planner can see that the form is full for today.
         assert.match(textOf((await pia.get('/leads')).body), /reached today’s limit/);
         await q(`DELETE FROM leads WHERE name LIKE 'Flood %';`);
+    });
+
+    it('a double click on Send makes one lead and one email-worthy inquiry, not two (CLD-027)', async () => {
+        const path = await formPathOf(pia);
+        const visitor = new TestClient(app.baseUrl);
+        await visitor.get(path);
+        const fields = inquiry({ name: 'Double clickers', message: 'Hello twice' });
+        const [first, second] = await Promise.all([visitor.post(path, fields), visitor.post(path, fields)]);
+        assert.equal(first.location, `${path}?sent=1`);
+        assert.equal(second.location, `${path}?sent=1`);
+        assert.equal((await one(`SELECT COUNT(*)::int AS n FROM leads WHERE name = 'Double clickers';`)).n, 1);
+        // A different message from the same couple is a new inquiry.
+        await visitor.post(path, inquiry({ name: 'Double clickers', message: 'One more thing' }));
+        assert.equal((await one(`SELECT COUNT(*)::int AS n FROM leads WHERE name = 'Double clickers';`)).n, 2);
+        await q(`DELETE FROM leads WHERE name = 'Double clickers';`);
+    });
+
+    it('inquiries sent at the same moment cannot pass the daily limit (CLD-027)', async () => {
+        const path = await formPathOf(pia);
+        const { id: userId } = await one(`SELECT id FROM users WHERE email = 'pia@example.com';`);
+        const { n: already } = await one(
+            `SELECT COUNT(*)::int AS n FROM leads WHERE user_id = $1 AND via_form AND created_at > NOW() - INTERVAL '1 day';`,
+            [userId]
+        );
+        await q(
+            `INSERT INTO leads (user_id, name, via_form) SELECT $1, 'Flood ' || n, true FROM generate_series(1, $2::int) n;`,
+            [userId, 49 - already]
+        );
+        const visitors = await Promise.all(
+            Array.from({ length: 5 }, async () => {
+                const visitor = new TestClient(app.baseUrl);
+                await visitor.get(path);
+                return visitor;
+            })
+        );
+        const responses = await Promise.all(
+            visitors.map((visitor, i) =>
+                visitor.post(path, inquiry({ name: `Racer ${i}`, email: `racer${i}@example.com` }))
+            )
+        );
+        assert.equal(responses.filter((response) => response.status === 302).length, 1, 'one gets the last place');
+        assert.equal(responses.filter((response) => response.status === 429).length, 4);
+        assert.equal((await one(`SELECT COUNT(*)::int AS n FROM leads WHERE name LIKE 'Racer %';`)).n, 1);
+        await q(`DELETE FROM leads WHERE name LIKE 'Flood %' OR name LIKE 'Racer %';`);
     });
 
     it('a couple whose session expired gets the form back with what they wrote', async () => {
@@ -202,6 +253,56 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         assert.equal(await formPathOf(pia), null);
         assert.equal((await visitor.get(fresh)).status, 404);
         assert.equal((await visitor.get('/inquire/not a key')).status, 404);
+    });
+
+    it('an inquiry sent to a link replaced while typing is shown back, not lost (CLD-027)', async () => {
+        await pia.post('/leads/form', { action: 'on' });
+        const old = await formPathOf(pia);
+        const visitor = new TestClient(app.baseUrl);
+        await visitor.get(old);
+        await pia.post('/leads/form', { action: 'new' });
+        const response = await visitor.post(old, inquiry({ name: 'Slow typists', message: 'We love barns' }));
+        assert.equal(response.status, 404);
+        assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/);
+        assert.match(textOf(response.body), /Your inquiry wasn’t sent/);
+        assert.match(response.body, /Slow typists/);
+        assert.match(response.body, /<textarea id="inquiry-gone-message" rows="6" readonly>We love barns<\/textarea>/);
+        assert.doesNotMatch(response.body, /Pia Plans Weddings/, 'says nothing about whose form it was');
+        assert.equal(await leadNamed('Slow typists'), undefined);
+        // Nothing typed, a bot's post, or a key of the wrong shape: the plain not-found page.
+        assert.doesNotMatch((await visitor.post(old, {})).body, /inquiry-gone/);
+        assert.doesNotMatch((await visitor.post(old, inquiry({ fp_extra: 'x' }))).body, /inquiry-gone/);
+        assert.equal((await visitor.post('/inquire/short', inquiry())).status, 404);
+    });
+
+    it("a signed-in couple can open and send a planner's form like anyone else", async () => {
+        const path = await formPathOf(pia);
+        assert.equal((await cora.get(path)).status, 200);
+        assert.equal((await cora.post(path, inquiry({ name: 'Cora asks' }))).location, `${path}?sent=1`);
+        assert.ok(await leadNamed('Cora asks'));
+    });
+
+    it('per address, only inquiries that went through count, and each form counts on its own (CLD-027)', async () => {
+        const path = await formPathOf(pia);
+        const visitor = new TestClient(app.baseUrl);
+        await visitor.get(path);
+        // Wrong entries are not counted: a couple fixing typos is never locked out.
+        for (let i = 0; i < 35; i += 1) {
+            assert.equal((await visitor.post(path, inquiry({ email: 'nope' }))).status, 400);
+        }
+        const { id: userId } = await one(`SELECT id FROM users WHERE email = 'pia@example.com';`);
+        await q(`DELETE FROM leads WHERE user_id = $1;`, [userId]);
+        let last;
+        for (let i = 0; i < 31; i += 1) last = await visitor.post(path, inquiry({ name: `Fair couple ${i}` }));
+        assert.equal(last.status, 429);
+        assert.match(textOf(last.body), /Too many inquiries from this address/);
+        // Another planner's form on the same Wi-Fi still takes inquiries.
+        const quin = await registerPlanner(app.baseUrl, 'Quin', 'quin@example.com', 'Quin Events');
+        await quin.get('/leads');
+        await quin.post('/leads/form', { action: 'on' });
+        const other = await formPathOf(quin);
+        await visitor.get(other);
+        assert.equal((await visitor.post(other, inquiry({ name: 'Elsewhere' }))).location, `${other}?sent=1`);
     });
 
     it('only planners have an inquiry form', async () => {

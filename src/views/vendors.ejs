@@ -50,7 +50,7 @@
                             <% if (vendor.phone || vendor.email || website) { %>
                                 <ul class="contact-list">
                                     <% if (vendor.phone) { %><li><a href="tel:<%= vendor.phone.replace(/[^\d+]/g, '') %>"><%= vendor.phone %></a></li><% } %>
-                                    <% if (vendor.email) { %><li><a href="mailto:<%= vendor.email %>"><%= vendor.email %></a></li><% } %>
+                                    <% if (vendor.email) { %><li><a href="<%= mailtoHref(vendor.email) %>"><%= vendor.email %></a></li><% } %>
                                     <% if (website) { %><li><a href="<%= website %>" rel="noopener noreferrer" target="_blank"><%= t('vendors.visitWebsite') %><span class="visually-hidden"> (<%= t('action.opensNewTab') %>)</span></a></li><% } %>
                                 </ul>
                             <% } %>

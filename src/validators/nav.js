@@ -8,6 +8,7 @@ const NAV_LIMITS = { label: 30, order: 99, customGroups: 10 };
 
 /** A group of the person's own: "c" and a number (ids are stored in their choices). */
 const CUSTOM_GROUP_PATTERN = /^c[1-9]\d?$/;
+const MAX_CUSTOM_NUMBER = 99;
 
 /**
  * A shortcut is two keys pressed one after the other, each a letter or digit, stored as both
@@ -64,7 +65,7 @@ const toShortcut = (key) => {
  * @param {unknown} raw - The stored JSON.
  * Icons keep only known groups and a library name or an uploaded icon's id (lower case); whether
  * that upload still exists is checked when the form is saved and when an icon is deleted.
- * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>, icons: Object<string, string>, shortcutsOff: boolean}}
+ * @returns {{groups: string[], custom: string[], removed: string[], layout: Object<string, string[]>, hidden: string[], pinned: string[], labels: Object<string, string>, groupLabels: Object<string, string>, keys: Object<string, string>, icons: Object<string, string>, shortcutsOff: boolean, lastCustom: number}}
  */
 const normaliseNavPrefs = (raw) => {
     const prefs = isObject(raw) ? raw : {};
@@ -112,7 +113,14 @@ const normaliseNavPrefs = (raw) => {
         keys,
         icons,
         // Shortcuts are on unless the person turned them off (screen-reader and voice users may).
-        shortcutsOff: prefs.shortcutsOff === true
+        shortcutsOff: prefs.shortcutsOff === true,
+        // The number of the last group of their own that was added, so a new one gets a fresh id.
+        lastCustom: Math.max(
+            Number.isInteger(prefs.lastCustom) && prefs.lastCustom > 0 && prefs.lastCustom <= MAX_CUSTOM_NUMBER
+                ? prefs.lastCustom
+                : 0,
+            ...custom.map((id) => Number(id.slice(1)))
+        )
     };
 };
 
@@ -268,6 +276,20 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
         else taken.set(key, id);
     }
 
+    // A group is removed only once none of the person's pages is in it after this save. A removed
+    // built-in group keeps pages they cannot open right now (and comes back if they can open one
+    // later); a group of their own is deleted, so it must hold no page at all, or those pages would
+    // silently go back to their usual group. Checked with the other mistakes, from what was sent.
+    const fullBefore = fullLayoutOf(before);
+    const removing = groupIds.filter((id) => groups[id].remove);
+    for (const id of removing) {
+        const after = [
+            ...fullBefore[id].filter((page) => !formIds.has(page)),
+            ...items.filter((item) => values[item.id].group === id).map((item) => item.id)
+        ];
+        if (!isRemovable(id, after, formIds, before)) fail(`remove_group_${id}`, 'navSettings.groupNotEmpty');
+    }
+
     const shownValues = {
         shortcuts: body.shortcuts === 'on',
         items: Object.fromEntries(Object.entries(values).map(([id, { position: _position, ...rest }]) => [id, rest])),
@@ -278,7 +300,6 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
     const allGroups = [...GROUP_IDS, ...before.custom];
     const kept = (list) => list.filter((id) => !formIds.has(id));
     const keptMap = (map) => Object.fromEntries(Object.entries(map).filter(([id]) => !formIds.has(id)));
-    const fullBefore = fullLayoutOf(before);
     const layout = Object.fromEntries(
         allGroups.map((groupId) => [
             groupId,
@@ -296,16 +317,6 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
     const pickIds = (test) => items.filter((item) => test(values[item.id])).map((item) => item.id);
     const pickMap = (read) =>
         Object.fromEntries(items.map((item) => [item.id, read(values[item.id])]).filter(([, value]) => value !== ''));
-
-    // A group is removed only once none of the person's pages is in it after this save. A removed
-    // built-in group keeps pages they cannot open right now (and comes back if they can open one
-    // later); a group of their own is deleted, so it must hold no page at all, or those pages would
-    // silently go back to their usual group.
-    const removing = groupIds.filter((id) => groups[id].remove);
-    for (const id of removing) {
-        if (!isRemovable(id, layout[id], formIds, before)) fail(`remove_group_${id}`, 'navSettings.groupNotEmpty');
-    }
-    if (errors.length > 0) return { values: shownValues, data: before, errors };
 
     const data = normaliseNavPrefs({
         custom: before.custom.filter((id) => !removing.includes(id)),
@@ -336,7 +347,8 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
             )
         },
         // A form without the shortcuts box (an older page still open) leaves them as they were.
-        shortcutsOff: 'shortcuts_on_form' in body ? body.shortcuts !== 'on' : before.shortcutsOff
+        shortcutsOff: 'shortcuts_on_form' in body ? body.shortcuts !== 'on' : before.shortcutsOff,
+        lastCustom: before.lastCustom
     });
     return { values: shownValues, data, errors };
 };
@@ -370,12 +382,15 @@ const addNavGroup = (body = {}, { current }) => {
         fail('label', 'navSettings.tooManyGroups', { max: NAV_LIMITS.customGroups });
     if (errors.length > 0) return { values: { label }, data: before, errors, id: null };
 
-    // The lowest free number, so ids stay short however many groups come and go.
-    let number = 1;
-    while (before.custom.includes(`c${number}`)) number += 1;
+    // The next number after the last one given out (round again after c99), so a page still open
+    // from before a group was removed can't rename a newer group that reused its id.
+    let number = before.lastCustom;
+    do number = (number % MAX_CUSTOM_NUMBER) + 1;
+    while (before.custom.includes(`c${number}`));
     const id = `c${number}`;
     const data = normaliseNavPrefs({
         ...before,
+        lastCustom: number,
         groups: [...groupOrderOf(before), id],
         custom: [...before.custom, id],
         groupLabels: { ...before.groupLabels, [id]: label }

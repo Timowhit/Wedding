@@ -398,6 +398,8 @@ export default {
     'hotels.bookingLink': 'Page de réservation',
     'hotels.guestsStaying': '{count} invités hébergés',
     'hotels.guestsStayingOne': '1 invité hébergé',
+    'hotels.overRooms':
+        'Plus d’invités ({guests}) que de chambres réservées ({rooms}). Vérifiez qui partage une chambre, ou demandez plus de chambres à l’hôtel.',
     'hotels.removeGuestNamed': 'Retirer {name} de {hotel}',
     'hotels.addGuestTo': 'Ajouter un invité à {hotel}',
     'hotels.addGuest': 'Ajouter l’invité',
@@ -2056,7 +2058,7 @@ export default {
     'navSettings.addGroupSubmit': 'Ajouter le groupe',
     'navSettings.groupAdded': 'Groupe ajouté. Déplacez-y des pages avec leur menu Groupe.',
     'navSettings.tooManyGroups':
-        'Vous pouvez avoir jusqu’à {max} groupes à vous. Retirez-en un pour en ajouter un autre.',
+        'Vous pouvez avoir jusqu’à {max} groupes personnels. Retirez-en un pour en ajouter un autre.',
     'navSettings.removedGroups': 'Groupes retirés',
     'navSettings.restoreGroup': 'Rétablir {name}',
     'navSettings.groupRestored':
@@ -2515,6 +2517,10 @@ export default {
         'Votre formulaire a atteint la limite du jour ({count} demandes) : les nouvelles sont refusées pour l’instant. Supprimer les demandes indésirables libère de la place.',
     'inquiry.expired':
         'Cette page est restée ouverte longtemps, votre demande n’a donc pas été envoyée. Vérifiez vos informations et envoyez-la à nouveau.',
+    'inquiry.goneTitle': 'Ce formulaire de demande a changé',
+    'inquiry.goneHeading': 'Votre demande n’a pas été envoyée',
+    'inquiry.gone':
+        'L’organisateur a changé ou désactivé ce formulaire pendant que vous écriviez, donc rien n’a été envoyé. Voici ce que vous avez écrit : copiez-le et envoyez-le autrement, par exemple par e-mail.',
     'inquiry.yourPlanner': 'votre organisateur',
     'inquiryForm.heading': 'Votre formulaire de contact',
     'inquiryForm.offHint':
@@ -2532,6 +2538,8 @@ export default {
         'Votre formulaire de contact est désactivé. Réactivez-le et le même lien fonctionnera à nouveau.',
     'leads.fromForm': 'Via votre formulaire de contact',
     'errors.tooManyInquiries': 'Trop de demandes depuis cette adresse. Réessayez dans une heure.',
+    'errors.tooManyInquiryViews':
+        'Trop de formulaires de demande ouverts depuis cette adresse. Réessayez dans quelques minutes.',
     'leads.alreadyBooked': 'Ce prospect est déjà réservé : « {name} » est ouvert.',
     'leads.weddingGoneHint':
         'Le mariage créé à partir de ce prospect a été supprimé. Vous pouvez modifier le prospect et le réserver à nouveau.',

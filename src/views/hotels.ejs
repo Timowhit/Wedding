@@ -39,6 +39,9 @@
                 <% if (block.notes) { %><p class="item-notes preserve-lines"><%= block.notes %></p><% } %>
 
                 <h4 class="subheading"><%= t(block.guests.length === 1 ? 'hotels.guestsStayingOne' : 'hotels.guestsStaying', { count: block.guests.length }) %></h4>
+                <% if (block.rooms !== null && block.guests.length > block.rooms) { %>
+                    <p class="notice notice--action"><%= t('hotels.overRooms', { guests: block.guests.length, rooms: block.rooms }) %></p>
+                <% } %>
                 <% if (block.guests.length > 0) { %>
                     <ul class="hotel-block__guests">
                         <% block.guests.forEach((guest) => { %>
