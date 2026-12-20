@@ -1,5 +1,5 @@
 <%- include('partials/head') %>
-<%- include('partials/header') %>
+<% if (!embed) { %><%- include('partials/header') %><% } %>
 
 <main id="main-content" class="narrow">
     <header class="page-header">
@@ -16,8 +16,12 @@
             <% if (full) { %><p class="notice" role="alert"><%= t('inquiry.full') %></p><% } %>
             <% if (expired) { %><p class="notice" role="alert"><%= t('inquiry.expired') %></p><% } %>
             <%- include('partials/form-errors', { errors, id: 'inquiry-errors' }) %>
-            <form method="post" action="/inquire/<%= key %>" class="form-grid">
-                <%- include('partials/csrf-field') %>
+            <form method="post" action="<%= formAction %>" class="form-grid">
+                <% if (embed) { %>
+                    <input type="hidden" name="<%= formTokenField %>" value="<%= formToken %>">
+                <% } else { %>
+                    <%- include('partials/csrf-field') %>
+                <% } %>
                 <div class="field field--wide">
                     <label for="inquiry-name"><%= t('field.inquiry_name') %></label>
                     <input type="text" id="inquiry-name" name="name" required maxlength="<%= limits.name %>" autocomplete="name" value="<%= values.name %>"
@@ -64,4 +68,9 @@
     </section>
 </main>
 
+<% if (embed) { %>
+</body>
+</html>
+<% } else { %>
 <%- include('partials/footer') %>
+<% } %>

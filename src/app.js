@@ -30,6 +30,9 @@ import { SUPPORTED_LANGUAGES } from './i18n/index.js';
 import { isLocalPath } from './utils/session.js';
 import { readText } from './validators/common.js';
 
+// The one page other sites may frame: a planner's inquiry form for their own website (CLD-026).
+const FRAMEABLE_PATH = /^\/inquire\/[^/]+\/embed$/;
+
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // a login lasts 8 hours of inactivity
 const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far below this
 // Library forms hold long text: a 10,000-character message or a 30-question builder, and accented
@@ -95,11 +98,20 @@ const createApp = (env = process.env) => {
                     'script-src': ["'self'", 'https://open.spotify.com/embed/'],
                     'frame-src': ['https://open.spotify.com'],
                     'form-action': ["'self'", 'https://accounts.google.com'],
+                    // Only the embeddable inquiry form may sit in another site's page (CLD-026,
+                    // owner decision 2026-12-20); every other page keeps to this site.
+                    'frame-ancestors': [(req) => (FRAMEABLE_PATH.test(req.path) ? '*' : "'self'")],
                     'upgrade-insecure-requests': isProduction ? [] : null
                 }
             }
         })
     );
+
+    // Helmet's X-Frame-Options (SAMEORIGIN) would override frame-ancestors in older browsers.
+    app.use((req, res, next) => {
+        if (FRAMEABLE_PATH.test(req.path)) res.removeHeader('X-Frame-Options');
+        next();
+    });
 
     app.set('view engine', 'ejs');
     app.set('views', path.join(rootDir, 'src/views'));

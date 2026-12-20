@@ -3,6 +3,7 @@
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.deleteAccount) }) }) %>
     <h3 class="card-title" id="delete-account-heading"><%= t('settings.deleteAccount') %></h3>
     <p><%= t('settings.deleteAccountHelp') %></p>
+    <p class="hint"><%= t('settings.exportFirst') %> <a href="/settings/export/account.zip" download><%= t('settings.exportAccount') %></a></p>
     <%- include('../partials/form-errors', { errors: deleteAccountForm.errors, id: 'delete-account-errors' }) %>
     <form method="post" action="/settings/account/delete" class="form-stack">
         <%- include('../partials/csrf-field') %>

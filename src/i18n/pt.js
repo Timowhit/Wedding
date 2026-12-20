@@ -843,6 +843,7 @@ export default {
     'errors.tooManyPasswordChanges': 'Muitas senhas erradas. Aguarde 15 minutos e tente novamente.',
     'errors.tooManyInvites': 'Muitos convites. Aguarde uma hora e tente novamente.',
     'errors.tooManySearches': 'Muitas buscas. Aguarde alguns minutos e tente novamente.',
+    'errors.tooManyExports': 'Muitos downloads. Aguarde um pouco e tente novamente.',
     'errors.backHome': 'Ir para o painel',
     'action.saveShort': 'Salvar',
     'action.opensNewTab': 'abre em uma nova aba',
@@ -1664,6 +1665,13 @@ export default {
     'settings.emailNeedsPassword': 'Para alterar seu e-mail, crie uma senha primeiro.',
     'settings.emailSame': 'Esse já é o seu e-mail.',
     'settings.emailSaved': 'E-mail alterado. A partir de agora, entre com o novo endereço.',
+    'settings.exportWedding': 'Baixar os dados deste casamento',
+    'settings.exportWeddingHint':
+        'Um zip de planilhas (CSV): convidados, fornecedores, orçamento, cronograma, faturas e o resto, mais todos os arquivos enviados.',
+    'settings.exportAccount': 'Baixar seus dados',
+    'settings.exportAccountHint':
+        'Um zip de planilhas (CSV): seu perfil e o que sua conta guarda, como contatos, horas, modelos, pacotes e eventos da agenda.',
+    'settings.exportFirst': 'Quer uma cópia antes?',
     'settings.deleteAccount': 'Excluir sua conta',
     'settings.deleteAccountHelp':
         'Isso exclui sua conta, seus modelos, biblioteca, leads e preferências, e os casamentos dos quais só você participa. Nos casamentos compartilhados, você é removido e os demais ficam com o casamento. Um casamento com faturas é mantido, sem você, como registro de cobrança. Não é possível desfazer.',
@@ -2579,6 +2587,10 @@ export default {
     'inquiryForm.onHint':
         'Compartilhe este link no seu site ou nas redes sociais. Cada contato entra aqui como um novo lead, com retorno para o mesmo dia.',
     'inquiryForm.link': 'Link do seu formulário',
+    'inquiryForm.embedLabel': 'Código para colocar o formulário no seu próprio site',
+    'inquiryForm.embedHint':
+        'Cole isto em uma página do seu site (um bloco "incorporar" ou "HTML"). Os casais preenchem o formulário lá, e as consultas chegam aqui como antes.',
+    'inquiryForm.embedFrameTitle': 'Formulário de consulta',
     'inquiryForm.turnOn': 'Ativar o formulário',
     'inquiryForm.newLink': 'Criar um link novo',
     'inquiryForm.newLinkConfirm': 'Criar um link novo? O link atual vai parar de funcionar.',

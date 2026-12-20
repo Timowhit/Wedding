@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
-import { INQUIRY_DAILY_LIMIT } from '../constants.js';
+import { FORM_TOKEN_FIELD, INQUIRY_DAILY_LIMIT, INQUIRY_EMBED_TOKEN_MS } from '../constants.js';
 import { createFormLead, findInquiryPlanner, setInquiryForm } from '../models/leads.js';
 import { isStripeConfigured } from '../services/stripe.js';
 import { sendInBackground } from '../services/email.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
 import { notifyInquiry } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
+import { formToken, isFormToken } from '../utils/form-token.js';
 import { todayIso } from '../utils/today.js';
 import { readChoice, readText } from '../validators/common.js';
 import { MAX_LEAD_GUESTS } from '../validators/leads.js';
@@ -48,7 +49,7 @@ const renderInquiry = (
     req,
     res,
     planner,
-    { status = 200, values = EMPTY_INQUIRY, errors = [], full = false, expired = false } = {}
+    { status = 200, values = EMPTY_INQUIRY, errors = [], full = false, expired = false, embed = false } = {}
 ) => {
     const name = planner.name ?? req.t('inquiry.yourPlanner');
     // Reached only through the planner's link: kept out of search results and shared caches.
@@ -66,9 +67,19 @@ const renderInquiry = (
         errors: errors.map((error) => ({ ...error, label: req.t(FIELD_LABELS[error.field]) })),
         limits: INQUIRY_LIMITS,
         maxGuests: MAX_LEAD_GUESTS,
-        trapField: TRAP_FIELD
+        trapField: TRAP_FIELD,
+        // Framed on the planner's own site (CLD-026): no site header or footer, and a signed token
+        // in place of the session's CSRF token, which the browser does not send there.
+        embed,
+        formAction: `/inquire/${req.params.key}${embed ? '/embed' : ''}`,
+        formTokenField: FORM_TOKEN_FIELD,
+        formToken: embed ? formToken(embedPurpose(req.params.key)) : null,
+        ...(embed ? { bodyClass: 'embed-view' } : {})
     });
 };
+
+/** The signed token's purpose: good only for this key's embedded form. */
+const embedPurpose = (key) => `inquiry-embed:${key}`;
 
 /**
  * An inquiry sent to a link that was replaced or turned off while the couple was typing: nothing
@@ -99,21 +110,31 @@ const showInquiry = async (req, res, next) => {
     renderInquiry(req, res, planner);
 };
 
-/** POST /inquire/:key (public): adds the inquiry to the planner's leads. */
-const processInquiry = async (req, res, next) => {
+/** GET /inquire/:key/embed (public): the same form, made to sit in the planner's own website. */
+const showInquiryEmbed = async (req, res, next) => {
+    const planner = await routePlanner(req);
+    if (!planner) return next();
+    renderInquiry(req, res, planner, { embed: true });
+};
+
+/** Adds an inquiry to the planner's leads, from the full page or the embedded form. */
+const saveInquiry = async (req, res, next, { embed }) => {
     const planner = await routePlanner(req);
     if (!planner) {
         const { values } = validateInquiry(req.body);
         const typed = Object.values(values).some((value) => value !== '');
         return typed && isInquiryKey(req.params.key) && !isTrapped(req.body) ? renderGone(req, res, values) : next();
     }
-    // The page sat open past the session (or cookies are blocked): nothing is saved without a
-    // valid token, but the couple gets their form back, with a fresh token, instead of a dead end.
-    if (req.csrfFailed) {
+    // The page sat open too long (or cookies are blocked on the full page): nothing is saved without
+    // a valid token, but the couple gets their form back, with a fresh token, instead of a dead end.
+    const tokenFailed = embed
+        ? !isFormToken(embedPurpose(req.params.key), req.body?.[FORM_TOKEN_FIELD], INQUIRY_EMBED_TOKEN_MS)
+        : req.csrfFailed;
+    if (tokenFailed) {
         const { values } = validateInquiry(req.body);
-        return renderInquiry(req, res, planner, { status: HTTP_FORBIDDEN, values, expired: true });
+        return renderInquiry(req, res, planner, { status: HTTP_FORBIDDEN, values, expired: true, embed });
     }
-    const thanks = `/inquire/${req.params.key}?sent=1`;
+    const thanks = `/inquire/${req.params.key}${embed ? '/embed' : ''}?sent=1`;
     // A bot filled the hidden field: thank it as usual so it learns nothing, and save nothing.
     if (isTrapped(req.body)) {
         // Counted in the logs (never what was sent), to see how much the trap catches.
@@ -121,9 +142,9 @@ const processInquiry = async (req, res, next) => {
         return res.redirect(thanks);
     }
     const { values, data, errors } = validateInquiry(req.body);
-    if (errors.length > 0) return renderInquiry(req, res, planner, { status: 400, values, errors });
+    if (errors.length > 0) return renderInquiry(req, res, planner, { status: 400, values, errors, embed });
     const lead = await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT);
-    if (!lead) return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true });
+    if (!lead) return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true, embed });
     // The couple is thanked at once; the planner's email goes out after, once per inquiry.
     if (!lead.repeat) {
         sendInBackground(() =>
@@ -138,6 +159,12 @@ const processInquiry = async (req, res, next) => {
     res.redirect(thanks);
 };
 
+/** POST /inquire/:key (public): adds the inquiry to the planner's leads. */
+const processInquiry = (req, res, next) => saveInquiry(req, res, next, { embed: false });
+
+/** POST /inquire/:key/embed (public): the same, from the form framed on the planner's website. */
+const processInquiryEmbed = (req, res, next) => saveInquiry(req, res, next, { embed: true });
+
 /** POST /leads/form (planner): turns the inquiry form on, gives it a new link, or turns it off (keeping its link). */
 const processInquiryForm = async (req, res, next) => {
     const action = readChoice(readText(req.body?.action), FORM_ACTIONS);
@@ -147,4 +174,4 @@ const processInquiryForm = async (req, res, next) => {
     res.redirect('/leads');
 };
 
-export { showInquiry, processInquiry, processInquiryForm };
+export { showInquiry, showInquiryEmbed, processInquiry, processInquiryEmbed, processInquiryForm };

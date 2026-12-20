@@ -877,6 +877,7 @@ export default {
     'errors.tooManyPasswordChanges': 'Too many wrong passwords. Please wait 15 minutes and try again.',
     'errors.tooManyInvites': 'Too many invites. Please wait an hour and try again.',
     'errors.tooManySearches': 'Too many searches. Please wait a few minutes and try again.',
+    'errors.tooManyExports': 'Too many downloads. Please wait a while and try again.',
     'errors.backHome': 'Go to the dashboard',
 
     // Onboarding steps, row status pickers, budget breakdown and invite roles
@@ -1700,6 +1701,13 @@ export default {
     'settings.emailNeedsPassword': 'To change your email, set a password first.',
     'settings.emailSame': 'That is already your email.',
     'settings.emailSaved': 'Email changed. Sign in with the new address from now on.',
+    'settings.exportWedding': 'Download this wedding’s data',
+    'settings.exportWeddingHint':
+        'A zip of spreadsheet (CSV) files: guests, vendors, budget, schedule, invoices and the rest, plus every uploaded file.',
+    'settings.exportAccount': 'Download your data',
+    'settings.exportAccountHint':
+        'A zip of spreadsheet (CSV) files: your profile and what your account keeps, such as leads, time, templates, packages and calendar events.',
+    'settings.exportFirst': 'Want a copy first?',
     'settings.deleteAccount': 'Delete your account',
     'settings.deleteAccountHelp':
         'This deletes your account, your own templates, library, leads and preferences, and the weddings only you belong to. In weddings you share, you are removed and the others keep the wedding. A wedding with invoices is kept, without you, as a billing record. This cannot be undone.',
@@ -2603,6 +2611,10 @@ export default {
     'inquiryForm.onHint':
         'Share this link on your website or social profiles. Each inquiry is added here as a new lead, due for follow-up the same day.',
     'inquiryForm.link': 'Your form’s link',
+    'inquiryForm.embedLabel': 'Code to put the form on your own website',
+    'inquiryForm.embedHint':
+        'Paste this into a page of your website (an "embed" or "HTML" block). Couples fill in the form there, and their inquiries arrive here as before.',
+    'inquiryForm.embedFrameTitle': 'Inquiry form',
     'inquiryForm.turnOn': 'Turn on the form',
     'inquiryForm.newLink': 'Make a new link',
     'inquiryForm.newLinkConfirm': 'Make a new link? The current link will stop working.',
