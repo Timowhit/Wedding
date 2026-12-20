@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify no conoce esa canción. Revisa el enlace e inténtalo de nuevo.',
     'music.linkFailed': 'Spotify no responde ahora mismo. Inténtalo de nuevo en un momento.',
     'music.nowPlaying': 'Sonando: {name} ({n} de {total})',
+    'music.copyForSpotify': 'Copiar canciones para Spotify',
+    'music.copyForSpotifyNamed': 'Copiar los enlaces de las canciones de {section}',
+    'music.exportLabel': 'Enlaces de las canciones de {section}, uno por línea',
+    'music.exportHint':
+        'En la aplicación de escritorio de Spotify, abre una lista vacía, haz clic en su lista de canciones y pega (Ctrl+V, o Cmd+V en un Mac). Las canciones se añaden en este orden. Pegar no funciona en la aplicación móvil de Spotify.',
+    'music.exportText': 'Abrir como texto sin formato',
+    'music.exportAll': 'Todos los enlaces de canciones como texto sin formato, para una lista de Spotify',
     'music.playerHint':
         'Cada sección suena en orden en el reproductor de Spotify, sin anuncios. Con Spotify Premium iniciado en este navegador oyes las canciones enteras; si no, avances de 30 segundos.',
     'music.heading': 'DJ y *música*',

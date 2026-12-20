@@ -2223,6 +2223,22 @@ select.status-select {
     gap: var(--space-2);
 }
 
+.playlist__export {
+    margin-top: var(--space-3);
+}
+
+.playlist__export summary {
+    color: var(--primary);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.playlist__export textarea {
+    width: 100%;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8125rem;
+}
+
 .track__preview {
     flex: 1 1 100%;
     order: 1;

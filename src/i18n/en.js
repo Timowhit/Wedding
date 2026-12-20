@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify doesn’t know that song. Check the link and try again.',
     'music.linkFailed': 'Spotify isn’t answering right now. Try again in a moment.',
     'music.nowPlaying': 'Now playing: {name} ({n} of {total})',
+    'music.copyForSpotify': 'Copy songs for Spotify',
+    'music.copyForSpotifyNamed': 'Copy the song links of {section}',
+    'music.exportLabel': 'Song links for {section}, one per line',
+    'music.exportHint':
+        'In the Spotify desktop app, open an empty playlist, click in its song list and paste (Ctrl+V, or Cmd+V on a Mac). The songs are added in this order. Pasting does not work in the Spotify phone app.',
+    'music.exportText': 'Open as plain text',
+    'music.exportAll': 'All song links as plain text, for a Spotify playlist',
     'music.playerHint':
         'Each section plays in order in Spotify’s player, without ads. Signed in to Spotify Premium in this browser, you hear whole songs; otherwise 30-second previews.',
     'music.heading': 'DJ & *music*',
