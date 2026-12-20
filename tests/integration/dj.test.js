@@ -256,8 +256,11 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
     it('migration 064 moves songs saved before sections into them, keeping odd names (REQ-086)', async () => {
         const other = (await q(`INSERT INTO weddings (name) VALUES ('Old songs') RETURNING id;`)).rows[0].id;
         await q(
-            `INSERT INTO music_tracks (wedding_id, section, track_id, track_name, sort_order) VALUES
-             ($1, 'First Dance', 'a', 'Old first dance', 0), ($1, 'Encore', 'b', 'Old encore', 0), ($1, 'encore', 'c', 'Old encore 2', 1);`,
+            // Two spellings of one name: the section is spelled as on the earliest song.
+            `INSERT INTO music_tracks (wedding_id, section, track_id, track_name, sort_order, created_at) VALUES
+             ($1, 'First Dance', 'a', 'Old first dance', 0, now()),
+             ($1, 'Encore', 'b', 'Old encore', 0, now() - interval '1 minute'),
+             ($1, 'encore', 'c', 'Old encore 2', 1, now());`,
             [other]
         );
         const sql = await readFile(new URL('../../src/db/migrations/064_music_sections.sql', import.meta.url), 'utf8');

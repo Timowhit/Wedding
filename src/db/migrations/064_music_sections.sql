@@ -41,11 +41,13 @@ FROM (VALUES ('Processional', 'processional'), ('Ceremony', 'ceremony'), ('Cockt
      music_sections s
 WHERE t.section_id IS NULL AND t.section = m.name AND s.wedding_id = t.wedding_id AND s.preset = m.slug;
 
--- Anything saved under another name keeps it, as a section of its own after the defaults.
+-- Anything saved under another name keeps it, as a section of its own after the defaults. Names
+-- that differ only in case become one section, spelled as on its earliest song.
 INSERT INTO music_sections (wedding_id, name, sort_order)
-SELECT DISTINCT t.wedding_id, left(btrim(t.section), 60), 100
+SELECT DISTINCT ON (t.wedding_id, lower(left(btrim(t.section), 60))) t.wedding_id, left(btrim(t.section), 60), 100
 FROM music_tracks t
 WHERE t.section_id IS NULL AND t.wedding_id IS NOT NULL AND btrim(COALESCE(t.section, '')) <> ''
+ORDER BY t.wedding_id, lower(left(btrim(t.section), 60)), t.created_at, t.id
 ON CONFLICT DO NOTHING;
 UPDATE music_tracks t SET section_id = s.id
 FROM music_sections s
