@@ -65,6 +65,10 @@ const processWhatIf = async (req, res) => {
     if (errors.length > 0) return renderWhatIf(req, res, { status: 400, input: req.body, categories });
     // Only the plans the form sent: a category added since the page was opened keeps its plan.
     const sent = data.plans.filter((plan) => req.body?.[planField(plan.id)] !== undefined);
+    if (sent.length === 0) {
+        setFlash(req, 'info', 'whatIf.nothingSaved');
+        return res.redirect('/budget');
+    }
     await setCategoryPlans(req.wedding.id, sent);
     setFlash(req, 'success', 'whatIf.saved');
     res.redirect('/budget');

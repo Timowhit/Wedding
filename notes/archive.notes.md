@@ -317,6 +317,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Evidence:** route `/budget/what-if`; `src/validators/what-if.js`; `src/controllers/what-if.js`; `tests/integration/budget-what-if.test.js`.
 - **Open follow-up:** CLD-014.
 
+#### CLD-014: Budget "what if" follow-ups
+
+- **Source:** review follow-up from PR #38 (REQ-057). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-014-budget-what-if`).
+- **Objective:** Close the "what if" review leftovers: refuse numbers that were ignored or could lose cents, read better in every language, and add unit tests.
+- **Implementation:** `validateWhatIf` (`src/validators/what-if.js`) refuses a cost per guest without a guest count (`whatIf.guestsNeeded`) and above `MAX_WHAT_IF_PER_GUEST` = 100,000 (`whatIf.perGuestMax`); new `formatNumber` (`src/utils/format.js`, exposed to views in `middleware/i18n.js`) writes the guest count for the language, always grouped ("1,200", "1.200"), and one guest is singular (`whatIf.perGuestLineOne`); the total reads "Total with these numbers"; totals rows wrap with `min(100%, 12rem)` labels (`public/css/main.css`); keeping with nothing changed says "Nothing to save" instead of "saved" (`processWhatIf`); es and pt say "lo previsto"/"o previsto" and fr "prévu" throughout instead of "planes"/"planos"/"prévisions". [financial-calculations.md](../docs/architecture/financial-calculations.md) updated.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,199 of 1,199 passed. New `tests/unit/what-if.test.js` (reading, defaults and forged categories, wrong numbers, limits and caps, cost per guest without guests, totals on top and standing in, whole cents, exact at the largest inputs, nothing to add) and new cases in `tests/integration/budget-what-if.test.js` (guests needed, huge cost refused, grouped and singular guest counts in English and Spanish, nothing to save).
+- **Not verified:** the 200% zoom layout in a real browser, and native-speaker review of the es, fr and pt changes.
+
 #### REQ-023: Editable event-day schedules
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
