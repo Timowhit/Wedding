@@ -1,7 +1,7 @@
 import { countProposalsByVendor, findComparableCategories } from '../models/proposals.js';
 import { weddingToday } from '../utils/today.js';
 import { COUNTED_STATUS, VENDOR_CATEGORIES, VENDOR_STATUSES, RATING_MAX } from '../constants.js';
-import { addTasksIfMissing } from '../models/checklist.js';
+import { addTasksIfMissing, renameVendorTasks } from '../models/checklist.js';
 import { findVendorMoney } from '../models/payments.js';
 import {
     countVendorPayments,
@@ -166,7 +166,9 @@ const processEditVendor = async (req, res, next) => {
 
     const result = await withTransaction(async (client) => {
         const vendor = await updateVendor(req.params.id, req.wedding.id, data, client);
-        return vendor && { updated: vendor, booked: await addBookedVendorTasks(req, vendor, client) };
+        if (!vendor) return null;
+        await renameVendorTasks(req.wedding.id, vendor.id, vendor.previous_name, vendor.name, client);
+        return { updated: vendor, booked: await addBookedVendorTasks(req, vendor, client) };
     });
     if (!result) return next();
     const { updated, booked } = result;
