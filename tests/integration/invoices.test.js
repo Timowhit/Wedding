@@ -428,4 +428,77 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
             );
         }
     });
+    it('the planner decides whether assistants may void and delete invoices (CLD-056)', async () => {
+        const assistantToken = await invite('editor');
+        const assistant = await registeredClient(app.baseUrl, 'Ada', 'ada@example.com');
+        await join(assistant, assistantToken);
+        await assistant.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+        await planner.post('/invoices', { title: 'Rights check', package_id: '', issued_on: '2027-04-01' });
+        const id = (await q(`SELECT id FROM invoices WHERE title = 'Rights check';`)).rows[0].id;
+
+        // On by default: the assistant sees the void and delete controls.
+        assert.match((await assistant.get(`/invoices/${id}`)).body, new RegExp(`/invoices/${id}/void`));
+
+        const settings = (await planner.get('/settings')).body;
+        assert.match(settings, /name="assistants_void_invoices" value="on"[^>]*checked/);
+        await planner.post('/settings/business', { business_name: 'Pat Plans', monthly_hours: '' });
+        assert.doesNotMatch(
+            (await planner.get('/settings')).body,
+            /name="assistants_void_invoices" value="on"[^>]*checked/
+        );
+
+        const page = await assistant.get(`/invoices/${id}`);
+        assert.doesNotMatch(page.body, new RegExp(`/invoices/${id}/(void|delete)`));
+        assert.match(textOf(page.body), /Only the planner can void or delete this invoice/);
+        const refused = await assistant.post(`/invoices/${id}/void`, { reason: 'Nope' });
+        assert.equal(refused.location, `/invoices/${id}`);
+        await assistant.post(`/invoices/${id}/delete`, {});
+        const row = (await q(`SELECT voided_at FROM invoices WHERE id = $1;`, [id])).rows[0];
+        assert.ok(row, 'not deleted');
+        assert.equal(row.voided_at, null, 'not voided');
+        // The assistant still writes invoices, and the planner still voids and deletes.
+        await assistant.post(`/invoices/${id}/lines`, { description: 'Extra hour', quantity: '1', unit_price: '50' });
+        assert.equal(await count('invoice_lines', 'invoice_id = $1', [id]), 1);
+        assert.equal((await planner.post(`/invoices/${id}/delete`, {})).location, '/invoices');
+        assert.equal(await count('invoices', 'id = $1', [id]), 0);
+
+        await planner.post('/settings/business', {
+            business_name: 'Pat Plans',
+            monthly_hours: '',
+            assistants_void_invoices: 'on'
+        });
+        await planner.post('/invoices', { title: 'Rights again', package_id: '', issued_on: '2027-04-01' });
+        const again = (await q(`SELECT id FROM invoices WHERE title = 'Rights again';`)).rows[0].id;
+        assert.equal((await assistant.post(`/invoices/${again}/delete`, {})).location, '/invoices');
+    });
+
+    it('invoices need Professional or Agency; on Solo the couple still reads them (CLD-056)', async () => {
+        process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+        process.env.STRIPE_WEBHOOK_SECRET = 'whsec_x';
+        for (const plan of ['SOLO', 'PROFESSIONAL', 'AGENCY']) {
+            for (const interval of ['MONTH', 'YEAR']) process.env[`STRIPE_PRICE_${plan}_${interval}`] = 'price_x';
+        }
+        await q(
+            `UPDATE users SET plan = 'solo', subscription_status = 'active', trial_ends_at = now() - interval '1 day'
+             WHERE email = 'pat@example.com';`
+        );
+        try {
+            const list = await planner.get('/invoices');
+            assert.equal(list.location, '/billing');
+            assert.match((await planner.get('/billing')).body, /Invoices are part of Professional and Agency/);
+            const before = await count('invoices');
+            await planner.post('/invoices', { title: 'On Solo', package_id: '', issued_on: '2027-04-01' });
+            assert.equal(await count('invoices'), before);
+            assert.equal((await client.get(`/invoices/${invoiceId}`)).status, 200);
+
+            await q(`UPDATE users SET plan = 'professional' WHERE email = 'pat@example.com';`);
+            assert.equal((await planner.get('/invoices')).status, 200);
+        } finally {
+            for (const key of Object.keys(process.env).filter((k) => k.startsWith('STRIPE_'))) delete process.env[key];
+            await q(
+                `UPDATE users SET plan = NULL, subscription_status = NULL, trial_ends_at = now() + interval '14 days'
+                 WHERE email = 'pat@example.com';`
+            );
+        }
+    });
 });

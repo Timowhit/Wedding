@@ -383,6 +383,7 @@ const leadsPlan = requireFeature('leads');
 const businessPlan = requireFeature('business', 'billing.needsBusiness');
 const teamPlan = requireFeature('team');
 const automationsPlan = requireFeature('automations', 'billing.needsAutomations');
+const invoicesPlan = requireFeature('invoices', 'billing.needsInvoices');
 const billingPage = [requireLogin, requirePlanner, loadOptionalWedding];
 
 /* Public ------------------------------------------------------------------------------------- */
@@ -713,8 +714,12 @@ router.post('/templates/:id/delete', account, processDeleteTemplate);
 
 /* Invoices (planner weddings only): the planner side manages them, the couple reads them, and
    anyone else gets a 404 (see invoicePermissions). ------------------------------------------- */
-const invoiceReader = [...member, requireInvoiceRight('view')];
-const invoiceManager = [...member, requireInvoiceRight('manage')];
+// Invoices are a Professional and Agency feature (CLD-056): the planner side needs that plan (the
+// couple, and a planner whose plan ended, still read them), checked after the role so a refused
+// role keeps its own message.
+const invoiceReader = [...member, requireInvoiceRight('view'), invoicesPlan];
+const invoiceManager = [...member, requireInvoiceRight('manage'), invoicesPlan];
+const invoiceRemover = [...member, requireInvoiceRight('remove'), invoicesPlan];
 router.get('/invoices', invoiceReader, showInvoices);
 router.post('/invoices', invoiceManager, processNewInvoice);
 router.get('/invoices/:id', invoiceReader, showInvoice);
@@ -727,9 +732,9 @@ router.post('/invoices/:id/installments', invoiceManager, processNewInstallment)
 router.post('/invoices/:id/installments/:iid/delete', invoiceManager, processDeleteInstallment);
 router.post('/invoices/:id/payments', invoiceManager, processNewInvoicePayment);
 router.post('/invoices/:id/payments/:pid/delete', invoiceManager, processDeleteInvoicePayment);
-router.post('/invoices/:id/void', invoiceManager, processVoid);
+router.post('/invoices/:id/void', invoiceRemover, processVoid);
 router.post('/invoices/:id/send', invoiceManager, invoiceEmailLimiter, processSendInvoice);
-router.post('/invoices/:id/delete', invoiceManager, processDeleteInvoice);
+router.post('/invoices/:id/delete', invoiceRemover, processDeleteInvoice);
 
 /* Vendor payments --------------------------------------------------------------------------------- */
 router.get('/payments/:id/edit', editor, showEditPayment);

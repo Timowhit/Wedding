@@ -180,10 +180,15 @@ const validateAppearance = (body = {}) => {
 /**
  * A planner's business details.
  * @param {object} [body] - req.body
- * @returns {{values: {business_name: string}, data: {businessName: string|null}, errors: Array}}
+ * @returns {{values: {business_name: string, monthly_hours: string, assistants_void_invoices: boolean}, data: {businessName: string|null, monthlyHours: number|null, assistantsVoidInvoices: boolean}, errors: Array}}
  */
 const validateBusiness = (body = {}) => {
-    const values = { business_name: readText(body.business_name), monthly_hours: readText(body.monthly_hours) };
+    const values = {
+        business_name: readText(body.business_name),
+        monthly_hours: readText(body.monthly_hours),
+        // A checkbox: present when ticked, absent otherwise.
+        assistants_void_invoices: body.assistants_void_invoices === 'on'
+    };
     const { errors, fail } = collectErrors();
     checkText(fail, 'business_name', values.business_name, { max: BUSINESS_NAME_MAX });
     const monthlyHours = values.monthly_hours === '' ? null : Number(values.monthly_hours);
@@ -192,7 +197,15 @@ const validateBusiness = (body = {}) => {
         (!WHOLE_NUMBER.test(values.monthly_hours) || monthlyHours < 1 || monthlyHours > MONTHLY_HOURS_MAX)
     )
         fail('monthly_hours', 'settings.monthlyHoursFormat', { max: MONTHLY_HOURS_MAX });
-    return { values, data: { businessName: values.business_name || null, monthlyHours }, errors };
+    return {
+        values,
+        data: {
+            businessName: values.business_name || null,
+            monthlyHours,
+            assistantsVoidInvoices: values.assistants_void_invoices
+        },
+        errors
+    };
 };
 
 export {

@@ -3050,5 +3050,11 @@ export default {
     'emails.kind.other': 'Outro e-mail',
     'emails.state.sent': 'Enviado',
     'emails.state.failed': 'Não enviado',
-    'emails.state.pending': 'Enviando'
+    'emails.state.pending': 'Enviando',
+    'field.assistants_void_invoices': 'Permitir que meus assistentes anulem e excluam faturas',
+    'settings.assistantsVoidHint':
+        'Seus assistentes são os editores dos seus casamentos. Desativado, só você pode anular ou excluir uma fatura; eles ainda podem criá-las e enviá-las.',
+    'invoices.cannotRemove': 'Só o planejador anula ou exclui faturas.',
+    'invoices.removeByPlanner': 'Só o planejador pode anular ou excluir esta fatura.',
+    'billing.needsInvoices': 'As faturas fazem parte dos planos Professional e Agency.'
 };

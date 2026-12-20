@@ -15,6 +15,11 @@
                    value="<%= businessForm.values.monthly_hours %>" <%- fieldState(businessForm.errors, 'monthly_hours', 'business-errors', 'monthly_hours-hint') %>>
             <p class="hint" id="monthly_hours-hint"><%= t('settings.monthlyHoursHint', { hours: defaultMonthlyHours }) %></p>
         </div>
+        <label class="choice">
+            <input type="checkbox" name="assistants_void_invoices" value="on" aria-describedby="assistants_void_invoices-hint" <%= businessForm.values.assistants_void_invoices ? 'checked' : '' %>>
+            <%= t('field.assistants_void_invoices') %>
+        </label>
+        <p class="hint" id="assistants_void_invoices-hint"><%= t('settings.assistantsVoidHint') %></p>
         <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %></p><% } %>
         <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
     </form>
