@@ -3094,6 +3094,12 @@ export default {
     'emails.state.sent': 'Envoyé',
     'emails.state.failed': 'Non envoyé',
     'emails.state.pending': "En cours d'envoi",
+    'field.assistants_void_invoices': 'Autoriser mes assistants à annuler et supprimer des factures',
+    'settings.assistantsVoidHint':
+        'Vos assistants sont les éditeurs de vos mariages. Si cette option est désactivée, vous seul pouvez annuler ou supprimer une facture ; ils peuvent toujours en rédiger et en envoyer.',
+    'invoices.cannotRemove': 'Seul l’organisateur annule ou supprime les factures.',
+    'invoices.removeByPlanner': 'Seul l’organisateur peut annuler ou supprimer cette facture.',
+    'billing.needsInvoices': 'Les factures font partie des offres Professional et Agency.',
     'music.sectionsHeading': 'Sections',
     'music.sectionsHint':
         'Ajoutez, renommez, réordonnez ou supprimez les moments de la journée pour lesquels vous choisissez des chansons (jusqu’à {max}).',

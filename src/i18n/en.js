@@ -3059,6 +3059,12 @@ export default {
     'emails.state.sent': 'Sent',
     'emails.state.failed': 'Not sent',
     'emails.state.pending': 'Sending',
+    'field.assistants_void_invoices': 'Let my assistants void and delete invoices',
+    'settings.assistantsVoidHint':
+        'Assistants are the editors on your weddings. When this is off, only you can void or delete an invoice; they can still write and send them.',
+    'invoices.cannotRemove': 'Only the planner voids or deletes invoices.',
+    'invoices.removeByPlanner': 'Only the planner can void or delete this invoice.',
+    'billing.needsInvoices': 'Invoices are part of Professional and Agency.',
     'music.sectionsHeading': 'Sections',
     'music.sectionsHint': 'Add, rename, reorder or delete the parts of the day you choose songs for (up to {max}).',
     'music.sectionNameFor': 'Name of {section}',

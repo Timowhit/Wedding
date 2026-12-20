@@ -6,7 +6,7 @@ const PUBLIC_COLUMNS = `id, email, display_name, avatar_url, language, created_a
                         reminder_days, reminder_frequency, reminder_kinds, is_trial, trial_ends_at, plan,
                         billing_interval, subscription_status, current_period_end, cancel_at_period_end,
                         stripe_customer_id, subscription_id, nav_prefs, notify_kinds, sidebar_open,
-                        menu_live, monthly_hours`;
+                        menu_live, monthly_hours, assistants_void_invoices`;
 
 // The planning company a person is in (at most one), with whether its administrator's
 // subscription covers them (planAccess). Read on every request, so leaving or a lapsed plan applies at once.
@@ -236,18 +236,19 @@ const updateNavPrefs = async (id, prefs) => {
 };
 
 /**
- * Saves a planner's business name. Only planner accounts are updated. (Company colours are the
+ * Saves a planner's business details: name, hours a month, and whether their assistants may void
+ * and delete invoices (CLD-056). Only planner accounts are updated. (Company colours are the
  * planner's own palette, saved by updateAppearance.)
  * @param {string} id
- * @param {{businessName: string|null}} values - Already validated.
+ * @param {{businessName: string|null, monthlyHours?: number|null, assistantsVoidInvoices?: boolean}} values - Already validated.
  * @returns {Promise<Object|null>} The updated user, or null when the account is not a planner.
  */
-const updateBusiness = async (id, { businessName, monthlyHours = null }) => {
+const updateBusiness = async (id, { businessName, monthlyHours = null, assistantsVoidInvoices = true }) => {
     const result = await db.query(
-        `UPDATE users SET business_name = $2, monthly_hours = $3
+        `UPDATE users SET business_name = $2, monthly_hours = $3, assistants_void_invoices = $4
          WHERE id = $1 AND account_type = 'planner'
          RETURNING ${PUBLIC_COLUMNS};`,
-        [id, businessName, monthlyHours]
+        [id, businessName, monthlyHours, assistantsVoidInvoices]
     );
     return result.rows[0] ?? null;
 };

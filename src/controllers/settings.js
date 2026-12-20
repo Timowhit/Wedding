@@ -245,7 +245,8 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         businessForm: forms.business ?? {
             values: {
                 business_name: req.session.user.businessName ?? '',
-                monthly_hours: req.session.user.monthlyHours === null ? '' : String(req.session.user.monthlyHours)
+                monthly_hours: req.session.user.monthlyHours === null ? '' : String(req.session.user.monthlyHours),
+                assistants_void_invoices: req.session.user.assistantsVoidInvoices
             },
             errors: []
         },

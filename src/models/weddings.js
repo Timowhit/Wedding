@@ -25,7 +25,9 @@ const DEFAULT_WEDDING_NAME = 'Our Wedding';
 const findWeddingsForUser = async (userId) => {
     const result = await db.query(
         `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.time_zone
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.time_zone,
+                COALESCE((SELECT o.assistants_void_invoices FROM wedding_members om JOIN users o ON o.id = om.user_id
+                          WHERE om.wedding_id = w.id AND om.role = 'owner' LIMIT 1), true) AS assistants_void_invoices
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE wm.user_id = $1
@@ -40,12 +42,14 @@ const findWeddingsForUser = async (userId) => {
  * This is the access check every wedding page relies on.
  * @param {string} weddingId
  * @param {string} userId
- * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null, time_zone: string|null}|null>}
+ * @returns {Promise<{id: string, name: string, wedding_date: Date|null, planner_managed: boolean, theme_colors: string|null, archived_at: Date|null, role: string, vendor_id: string|null, rsvp_closes_on: string|null, time_zone: string|null, assistants_void_invoices: boolean}|null>}
  */
 const findWeddingForMember = async (weddingId, userId) => {
     const result = await db.query(
         `SELECT w.id, w.name, w.wedding_date, w.planner_managed, w.theme_colors, w.archived_at, wm.role, wm.vendor_id,
-                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.time_zone
+                to_char(w.rsvp_closes_on, 'YYYY-MM-DD') AS rsvp_closes_on, w.time_zone,
+                COALESCE((SELECT o.assistants_void_invoices FROM wedding_members om JOIN users o ON o.id = om.user_id
+                          WHERE om.wedding_id = w.id AND om.role = 'owner' LIMIT 1), true) AS assistants_void_invoices
          FROM weddings w
          JOIN wedding_members wm ON wm.wedding_id = w.id
          WHERE w.id = $1 AND wm.user_id = $2;`,

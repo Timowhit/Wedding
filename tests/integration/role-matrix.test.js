@@ -19,6 +19,7 @@ const GUARD_ROLES = {
     'requireDecisionRight:answer': ['client'],
     'requireInvoiceRight:view': ['owner', 'editor', 'client'],
     'requireInvoiceRight:manage': ['owner', 'editor'],
+    'requireInvoiceRight:remove': ['owner', 'editor'],
     requireEditorOrVendor: ['owner', 'editor', 'client', 'vendor'],
     requireEmailLogReader: ['owner', 'editor']
 };
@@ -67,10 +68,9 @@ const PINNED_RULES = {
         'POST /invoices/:id/installments/:iid/delete',
         'POST /invoices/:id/payments',
         'POST /invoices/:id/payments/:pid/delete',
-        'POST /invoices/:id/void',
-        'POST /invoices/:id/send',
-        'POST /invoices/:id/delete'
+        'POST /invoices/:id/send'
     ],
+    'requireInvoiceRight:remove': ['POST /invoices/:id/void', 'POST /invoices/:id/delete'],
     requireEditorOrVendor: ['POST /files', 'POST /vendors/:id/proposals'],
     none: ['POST /settings/leave']
 };
