@@ -45,19 +45,21 @@ const recordActivity = async (weddingId, { userId, actorName, key, vars = {} }) 
 /**
  * A page of a wedding's log, newest first, with each day and time in `timeZone` (the wedding's).
  * @param {string} weddingId
- * @param {{before?: string|null, limit: number, timeZone?: string}} options - before: an ISO
- *   timestamp; only older entries are returned.
+ * @param {{before?: string|null, limit: number, timeZone?: string, hiddenSections?: string[]}} options -
+ *   before: an ISO timestamp; only older entries are returned. hiddenSections: key prefixes (such as
+ *   "invoices") left out in the query, so a page is full even for someone who cannot see them.
  * @returns {Promise<{entries: Array<{actor_name: string, key: string, vars: object, day: string, time: string}>, nextBefore: string|null}>}
  *   nextBefore: the cursor for the next (older) page, or null when this is the last.
  */
-const findActivity = async (weddingId, { before = null, limit, timeZone = appTimeZone() }) => {
+const findActivity = async (weddingId, { before = null, limit, timeZone = appTimeZone(), hiddenSections = [] }) => {
     const result = await db.query(
         `SELECT actor_name, key, vars, created_at, to_json(created_at) #>> '{}' AS at
          FROM activity_log
          WHERE wedding_id = $1 AND ($2::timestamptz IS NULL OR created_at < $2)
+           AND NOT (split_part(key, '.', 1) = ANY($4::text[]))
          ORDER BY created_at DESC
          LIMIT $3;`,
-        [weddingId, before, limit + 1]
+        [weddingId, before, limit + 1, hiddenSections]
     );
     const entries = withLocalTimes(result.rows.slice(0, limit), timeZone);
     return {

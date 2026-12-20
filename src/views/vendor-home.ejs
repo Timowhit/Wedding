@@ -36,7 +36,7 @@
                 <% appointments.forEach((a) => { %>
                     <li class="due">
                         <a class="due__vendor" href="/appointments"><%= a.title %></a>
-                        <span class="due__when"><%= formatDate(a.starts_on) %><% if (a.starts_at) { %>, <%= formatTime(a.starts_at) %><% } %></span>
+                        <span class="due__when"><%= formatDate(a.starts_on) %><% if (a.starts_at) { %>, <%= formatTime(a.starts_at) %><%- include('partials/zone-note', { day: a.starts_on }) %><% } %></span>
                         <% if (a.location) { %><span class="due__label"><%= a.location %></span><% } %>
                     </li>
                 <% }); %>

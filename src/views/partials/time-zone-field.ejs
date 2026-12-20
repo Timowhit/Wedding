@@ -1,0 +1,17 @@
+<%# The wedding's time zone (CLD-082), for the details form and the forms that create a wedding.
+    Needs `timeZones` and `appTimeZone` from the controller; blank means the app's zone. %>
+<% const zoneLabel = (zone) => zone.replace(/_/g, ' '); %>
+<% const zoneErrors = locals.errors || []; %>
+<% const chosenZone = locals.value || ''; %>
+<div class="field field--wide">
+    <label for="<%= id %>"><%= t('field.time_zone') %></label>
+    <select id="<%= id %>" name="time_zone"
+            <%- fieldState(zoneErrors, 'time_zone', locals.errorsId || 'wedding-errors', `${id}-hint`) %>>
+        <option value=""><%= t('settings.timeZoneApp', { zone: zoneLabel(appTimeZone) }) %></option>
+        <% if (chosenZone && !timeZones.includes(chosenZone)) { %><option value="<%= chosenZone %>" selected><%= zoneLabel(chosenZone) %></option><% } %>
+        <% timeZones.forEach((zone) => { %>
+            <option value="<%= zone %>"<%= zone === chosenZone ? ' selected' : '' %>><%= zoneLabel(zone) %></option>
+        <% }) %>
+    </select>
+    <p class="hint" id="<%= id %>-hint"><%= t('settings.timeZoneHint') %></p>
+</div>

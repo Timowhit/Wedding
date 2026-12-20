@@ -40,6 +40,7 @@
                 <input type="date" id="wedding_date" name="wedding_date" min="1900-01-01" max="2100-12-31" value="<%= values.wedding_date %>"
                        <%- fieldState(errors, 'wedding_date', 'wedding-errors') %>>
             </div>
+            <%- include('partials/time-zone-field', { id: 'time_zone', value: values.time_zone, errors }) %>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><%= t('welcome.createSubmit') %></button>
             </div>

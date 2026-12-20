@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify no conoce esa canción. Revisa el enlace e inténtalo de nuevo.',
     'music.linkFailed': 'Spotify no responde ahora mismo. Inténtalo de nuevo en un momento.',
     'music.nowPlaying': 'Sonando: {name} ({n} de {total})',
+    'music.copyForSpotify': 'Copiar canciones para Spotify',
+    'music.copyForSpotifyNamed': 'Copiar los enlaces de las canciones de {section}',
+    'music.exportLabel': 'Enlaces de las canciones de {section}, uno por línea',
+    'music.exportHint':
+        'En la aplicación de escritorio de Spotify, abre una lista vacía, haz clic en su lista de canciones y pega (Ctrl+V, o Cmd+V en un Mac). Las canciones se añaden en este orden. Pegar no funciona en la aplicación móvil de Spotify.',
+    'music.exportText': 'Abrir como texto sin formato',
+    'music.exportAll': 'Todos los enlaces de canciones como texto sin formato, para una lista de Spotify',
     'music.playerHint':
         'Cada sección suena en orden en el reproductor de Spotify, sin anuncios. Con Spotify Premium iniciado en este navegador oyes las canciones enteras; si no, avances de 30 segundos.',
     'music.heading': 'DJ y *música*',
@@ -754,6 +761,7 @@ export default {
     'settings.noDate': 'Sin fecha',
     'settings.timeZoneHint':
         'Donde se celebra la boda. Los archivos de calendario, la suscripción al calendario y fechas como «hoy», «vencido» y el cierre de las respuestas siguen esta zona.',
+    'time.zoneNote': 'hora de {zone}',
     'settings.timeZoneApp': 'La misma que la app ({zone})',
     'settings.yourRole': 'Tu rol',
     'settings.ownerEditsDetails': 'Solo el propietario puede cambiar estos detalles.',
@@ -2586,6 +2594,15 @@ export default {
     'leads.moved': 'Movido a “{stage}”.',
     'leads.booked': '¡Contratado! “{name}” ya es una de las bodas de tus clientes.',
     'leads.deleted': 'Cliente potencial eliminado.',
+    'leads.selectNamed': 'Seleccionar {name} para eliminar',
+    'leads.deleteSelected': 'Eliminar las consultas seleccionadas',
+    'leads.deleteSelectedHint':
+        'Marca las consultas basura de tu formulario y elimínalas juntas. Los contactos que añadiste tú y los reservados no se pueden marcar.',
+    'leads.deleteSelectedConfirm': '¿Eliminar las consultas seleccionadas? No se puede deshacer.',
+    'leads.noneSelected': 'Marca al menos una consulta para eliminar.',
+    'leads.tooManySelected': 'Marca como máximo {max} consultas a la vez.',
+    'leads.deletedOne': '1 consulta eliminada.',
+    'leads.deletedMany': '{count} consultas eliminadas.',
     'leads.back': '← Todos los clientes potenciales',
     'leads.bookedHeading': 'Contratado',
     'leads.bookedHint': 'Este cliente potencial ya es una boda. Sus datos están allí.',

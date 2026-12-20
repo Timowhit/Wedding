@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify doesn’t know that song. Check the link and try again.',
     'music.linkFailed': 'Spotify isn’t answering right now. Try again in a moment.',
     'music.nowPlaying': 'Now playing: {name} ({n} of {total})',
+    'music.copyForSpotify': 'Copy songs for Spotify',
+    'music.copyForSpotifyNamed': 'Copy the song links of {section}',
+    'music.exportLabel': 'Song links for {section}, one per line',
+    'music.exportHint':
+        'In the Spotify desktop app, open an empty playlist, click in its song list and paste (Ctrl+V, or Cmd+V on a Mac). The songs are added in this order. Pasting does not work in the Spotify phone app.',
+    'music.exportText': 'Open as plain text',
+    'music.exportAll': 'All song links as plain text, for a Spotify playlist',
     'music.playerHint':
         'Each section plays in order in Spotify’s player, without ads. Signed in to Spotify Premium in this browser, you hear whole songs; otherwise 30-second previews.',
     'music.heading': 'DJ & *music*',
@@ -752,6 +759,7 @@ export default {
     'settings.noDate': 'Not set',
     'settings.timeZoneHint':
         'Where the wedding takes place. Calendar files, the calendar feed and dates such as "today", "overdue" and the RSVP closing day follow this zone.',
+    'time.zoneNote': '{zone} time',
     'settings.timeZoneApp': 'Same as the app ({zone})',
     'settings.yourRole': 'Your role',
     'settings.ownerEditsDetails': 'Only the owner can change these details.',
@@ -2555,6 +2563,15 @@ export default {
     'leads.moved': 'Moved to “{stage}”.',
     'leads.booked': 'Booked! “{name}” is now one of your client weddings.',
     'leads.deleted': 'Lead deleted.',
+    'leads.selectNamed': 'Select {name} to delete',
+    'leads.deleteSelected': 'Delete selected inquiries',
+    'leads.deleteSelectedHint':
+        'Tick junk inquiries from your form, then delete them together. Leads you added yourself and booked leads cannot be ticked.',
+    'leads.deleteSelectedConfirm': 'Delete the selected inquiries? This cannot be undone.',
+    'leads.noneSelected': 'Tick at least one inquiry to delete.',
+    'leads.tooManySelected': 'Tick at most {max} inquiries at a time.',
+    'leads.deletedOne': '1 inquiry deleted.',
+    'leads.deletedMany': '{count} inquiries deleted.',
     'leads.back': '← All leads',
     'leads.bookedHeading': 'Booked',
     'leads.bookedHint': 'This lead is now a client wedding. Its details live there.',

@@ -60,6 +60,12 @@
                         <ul class="lead-list">
                             <% leads.forEach((lead) => { %>
                                 <li class="lead-card<%= lead.due ? ' lead--due' : '' %>">
+                                    <% if (isBulkDeletable(lead)) { %>
+                                        <label class="lead-card__pick">
+                                            <input type="checkbox" name="lead_ids" value="<%= lead.id %>" form="delete-selected-leads">
+                                            <span class="visually-hidden"><%= t('leads.selectNamed', { name: lead.name }) %></span>
+                                        </label>
+                                    <% } %>
                                     <p class="item-name"><a href="/leads/<%= lead.id %>"><%= lead.name %></a></p>
                                     <% if (lead.via_form) { %><p class="item-meta"><span class="tag"><%= t('leads.fromForm') %></span></p><% } %>
                                     <p class="item-meta">
@@ -94,6 +100,15 @@
                 </section>
             <% }); %>
         </div>
+        <% if (canBulkDelete) { %>
+            <%# The boxes on the cards belong to this form through their form attribute: no JavaScript needed. %>
+            <form method="post" action="/leads/delete-selected" id="delete-selected-leads" class="lead-bulk-delete" data-confirm="<%= t('leads.deleteSelectedConfirm') %>">
+                <%- include('partials/csrf-field') %>
+                <%- include('partials/return-to') %>
+                <p class="hint" id="delete-selected-hint"><%= t('leads.deleteSelectedHint') %></p>
+                <button type="submit" class="btn btn-danger btn-small" aria-describedby="delete-selected-hint"><%= t('leads.deleteSelected') %></button>
+            </form>
+        <% } %>
     <% } %>
 </main>
 
