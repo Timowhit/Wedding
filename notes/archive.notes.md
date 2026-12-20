@@ -16,6 +16,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-037: Side header review leftovers
+
+- **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
+- **Objective:** five leftovers from the side header review, each checked against the current code first.
+- **Implementation:** fixed: `.page-banners` (trial and plan notices) is hidden when printing (`@media print` in `public/css/main.css`); after a failed POST, `res.locals.currentUrl` (`src/app.js`) is the `return_to` that POST carried, when it is a local path, so the page's menu, language and return-to forms no longer send people to a POST-only address (for example `/settings/password`); the current-wedding menu shows the full wedding name as a tooltip (`title`) where the ellipsis cuts it. No longer applicable: "render groups open from the server" and "reopen them on resize": since the minimized-menu work (PRs #56, #57, REQ-081) nav groups start closed on every page and nothing in `app.js` opens them, so there is no flash or resize case; "the chevron transition ignores reduced motion": the global `prefers-reduced-motion: reduce` rule in `main.css` turns every transition off.
+- **Verification:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,220 of 1,220 passed. New: `tests/integration/return-after-error.test.js` (return-to fields after a failed password change point to the posted page, never the POST-only address or an outside address); `tests/unit/print-banners.test.js` (the print rule hides `.page-banners`).
+- **Not verified:** a printed page and the wedding-name tooltip in a real browser.
+- **Outcome:** closed. The "hide button" item had already moved to CLD-037a.
+
 #### CLD-040: Search engine minors
 
 - **Source:** PRs #54 and #55 reviews (REQ-070). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
@@ -162,6 +171,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
 
 ### Planning tools
+
+#### CLD-016: Schedule items after midnight come after the evening
+
+- **Source:** PR #44 review, QA-001. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19.
+- **Objective:** a 1 AM shuttle sorted before the morning; End time had no hint that an earlier time means the next day; "(next day)" could wrap in the narrow time column; copying an overnight item through a template was untested.
+- **Implementation:** a fixed day start instead of a per-wedding setting (no schema change): `SCHEDULE_DAY_STARTS_AT` = 05:00 in `src/constants.js`, and `afterMidnight` in `src/models/schedule.js` sorts earlier starts after the rest of their part of the day in `findScheduleItems` (timeline, print view, day-of mode and its "next up") and `findPublicSchedule` (guest website). This replaces the clock order within a part that REQ-005's teardown test described. End time has the hint `schedule.endHint` (all four languages, linked by `aria-describedby`). On the timeline "(next day)" is wrapped in `.timeline__next-day` (`white-space: nowrap`). `docs/architecture/dates-and-time-zones.md` and `offline-and-caching.md` updated.
+- **Verification evidence:** new tests in `tests/integration/schedule.test.js` (order on the timeline, print and day-of with the 04:59/05:00 edge, "next up" after the evening; the hint and the nowrap span), `website.test.js` (the guest website lists a 00:30 item after dinner) and `templates.test.js` (an overnight item copied through a schedule template keeps 22:00 to 01:30 and shows "next day"). Updated: the CLD-047 midnight test (midnight now after 23:59) and the REQ-005 teardown order in `day-of.test.js`. `npm run check` results are in the pull request.
+- **Not verified:** in a browser at narrow widths.
 
 #### CLD-012: Appointment `.ics` follow-ups
 
@@ -448,6 +465,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 857 tests, all pass. New: "quick successive ticks" and "confetti layout" (regression: the small burst reaches across the width; fails on the old CSS) in `tests/unit/celebrate.test.js`; "quick successive ticks stack the confetti and clear the notice sooner" in `tests/integration/celebrate.test.js` (bursts 1 to 5 then capped, notice 4 s to 1 s, a pause past the window starts again). Checked in Chromium at 1280 px and on an iPhone 13 profile: pieces span the width (9 to 54 visible), no horizontal overflow, no console errors; the notice was gone 1.6 s after the fourth quick tick; with reduced motion no confetti shows. Not checked: Safari or a real phone.
 - **Outcome:** Related, separate work in this batch: the notice no longer shifting the page, and the page keeping its scroll position after a tick, are other threads.
 
+#### CLD-024: Calendar feed options
+
+- **Source:** calendar feed follow-up (`/calendar/feed/:token.ics`). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-024-feed-options`, pending merge).
+- **Objective:** choose what the feed includes (for example only appointments), and one feed per wedding.
+- **Implementation:** `readFeedOptions` and `feedQuery` (`src/validators/calendar.js`, `FEED_KINDS`); `showCalendarFeed` (`src/controllers/calendar-events.js`) filters by `?kinds=` and passes `?wedding=` to `findCalendarEntries`, which already limits it to the owner's weddings; the Calendar page (`src/views/calendar.ejs`, `feedLinks` in `src/controllers/calendar.js`) has a GET form with a checkbox per kind and a wedding picker (shown with more than one wedding; vendor memberships left out) that rebuilds the link. No new token or schema: one secret serves every narrowed link, and making a new link ends them all. New keys in all four languages. Docs: integrations-and-notifications.md ("Calendar exports").
+- **Verification evidence:** two new tests in `tests/integration/calendar-feed.test.js` (kinds filter, unknown kinds, a wedding the owner is not in gives an empty feed, one wedding leaves out personal events, a malformed id is ignored; the form starts fully ticked, rebuilds the https and webcal links with the choices, keeps them selected, and a newly joined wedding's feed has its dates); `npm run check` with a disposable test database.
+- **Not verified:** subscribing to a narrowed link in Google, Apple or Outlook Calendar (owner device check).
+- **Outcome:** planners and couples can subscribe to only the part of their calendar they want, including one feed per wedding.
+
 ### Guests, vendors and collaboration
 
 #### CLD-009: Hotels say when more guests are placed than rooms held
@@ -538,6 +564,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Findings:** no leak, privilege escalation or server error was found. Every refused request answered 302 (role message), 400 or 404.
 - **Verification evidence:** **VERIFY** Each new check was also shown to fail on a planted fault: a gift delete without `wedding_id`, a hotel lookup without `wedding_id` (both caught by the cross-planner sweep), and the `owner` chain weakened to editors (caught by the pinned rules).
 - **Not covered:** a lapsed planner's read-only access (covered by `billing.test.js` and `invoices.test.js`), vendors (covered by `vendor-role.test.js`), public token links (the token is the authority; `route-access.test.js` and each feature's tests), and database-level constraints for same-wedding links (CLD-007, CLD-010).
+
+#### CLD-008: Per-vendor limits for uploads and proposals
+
+- **Source:** PR #26 review follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-008-vendor-limits`, pending merge).
+- **Objective:** stop one vendor from using up the wedding's shared limits.
+- **Implementation:** proposals were already capped at `MAX_PROPOSALS_PER_VENDOR` (20) per vendor under a row lock (`addProposal`, `src/models/proposals.js`); verified, no change. New `MAX_VENDOR_FILES_MB` (50, a fifth of the wedding's 250 MB) in `src/constants.js`: `addFile` (`src/models/files.js`) refuses an upload by a vendor member when what that vendor's members uploaded to the wedding would pass it, under an advisory lock per vendor; the planner's own files on the vendor page do not count, and planners are held only to the wedding and per-person limits. New message `files.vendorFull` in all four languages (vendors cannot delete files, so it asks the planner). Docs: authorization-and-tenancy.md ("Files").
+- **Verification evidence:** new test in `tests/integration/vendor-role.test.js` (a planner's 50 MB on the vendor page does not block the vendor; the vendor's own 50 MB does, with the message and no row stored; the planner can still upload), confirmed to fail with the check switched off; `npm run check` with a disposable test database.
+- **Not verified:** two vendor members uploading at the same moment (the lock follows the same pattern as the wedding and per-person limits, whose race test is in `files.test.js`).
+- **Outcome:** a vendor can no longer fill a wedding's file storage.
 
 #### CLD-006: Accepting a proposal declines the others; vendor holds in reminders
 
@@ -663,6 +698,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** unit tests in `tests/unit/billing.test.js` (a gated row is marked exactly where `hasFeature` allows an active subscriber; every `PLAN_FEATURES` key must have a row; Agency team rows are "coming soon"; the file row uses the real limits) and every new key checked in all languages by `tests/unit/i18n.test.js`; `tests/integration/landing.test.js` and `tests/integration/billing.test.js` check the table, the lead pipeline marks (no, yes, yes) and the Spanish heading. `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 (result in the pull request). In Chromium: landing page at 1280 px and iPhone 13, no console errors and no sideways scrolling.
 - **Not verified:** 200% zoom, dark theme, and the French and Portuguese tables by eye (the text is checked by tests only).
 - **Outcome:** Today Solo has everything except the lead pipeline and inquiry form; Agency equals Professional until CLD-018 is built, and its team rows say "Coming soon". When CLD-056 gates invoices, the invoices row needs `feature: 'invoices'` (a test fails until it has one).
+
+#### CLD-031: Legal text and landing wording leftovers
+
+- **Source:** REQ-066 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-031-legal-wording`, pending merge).
+- **Objective:** make the legal pages and landing say what the app does, in all four languages.
+- **Implementation:** privacy "How we use it" says reminder and notification emails are on by default and can be turned off; "What we collect" names the Google profile photo and the people planners add (guests, inquiry leads); the trial paragraph uses `{days}` (`TRIAL_DAYS`, passed as `legal.trialDays`); the landing's "every deadline ... in a morning email" is softened; French says "Informations juridiques" and "organisateur" in the legal and pricing text; the governing-law sentence names "the following jurisdiction" in French, Spanish and Portuguese instead of "le droit de / las leyes de / leis de {jurisdiction}"; `legalDetails` treats a `LEGAL_CONTACT_EMAIL` that is not an email as unset; `legalDraftWarning` is logged at startup in production while the pages are a draft (`server.js`); the contact email inside section text is a `mailto:` link (`src/views/legal.ejs`, split around the address so it stays escaped). `LEGAL_UPDATED_ON` moved to 2026-12-20. README updated.
+- **Verification evidence:** new tests in `tests/integration/legal.test.js` (email link inside a section, invalid email keeps the draft, trial days, reminder, photo and leads wording, no "morning email" on the landing, French wording, the startup warning); `tests/unit/i18n.test.js` lists `legal.privacy.use.body` with the legal text that names Settings in plain words; `npm run check` with a disposable test database.
+- **Not verified:** a native-speaker or legal review of the changed sentences (owner).
+- **Outcome:** the legal pages match the product, and production says when they are still a draft.
 
 #### REQ-006: Planner sign-up copy follows the founding offer
 
@@ -870,6 +914,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,187 of 1,187 passed. New cases in `tests/integration/wedding-delete.test.js`: a wedding with vendors, payments, guests on tables and in a hotel block, linked tasks, budget, schedule, appointments, gifts, decisions, colours, emergency info and activity is deleted, and every table with a foreign key to weddings is checked for leftovers; a second submit held behind the first one's lock says "already deleted" and not "You deleted" (this test fails without the fix).
 - **Not verified:** native-speaker review of the new es, fr and pt text.
 
+#### CLD-030: Change the account email in Settings
+
+- **Source:** REQ-066 (the privacy policy says people can correct their information in Settings). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-030-change-email`, pending merge).
+- **Objective:** let a person change the email they sign in with.
+- **Implementation:** `POST /settings/email` (`processEmail` in `src/controllers/settings.js`; `account`, `requireRealAccount`, `passwordLimiter`), `validateEmailChange` (`src/validators/auth.js`), `updateEmail` (`src/models/users.js`), `notifyEmailChanged` (`src/services/notifications.js`), a form in the Profile card (`src/views/settings/profile.ejs`). It needs the current password (accounts without one are asked to set one first), lowercases the address, treats the UNIQUE violation as "already used" (409), and emails the old address about the change when email is set up. New keys in all four languages. Docs: authorization-and-tenancy.md ("Changing the account email"), integrations-and-notifications.md.
+- **Verification evidence:** `tests/integration/change-email.test.js` (6 tests: the form; wrong password 401, bad, same and taken addresses refused with the value kept; CSRF and signed-out refused; success lowercased, sign-in with the new address only, notice to the old address logged; works without email set up; a Google-only account is asked to set a password). `tests/integration/vendor-role.test.js` lists the route as an account route. `npm run check` with a disposable test database.
+- **Not verified:** the form in a browser on a phone; the Stripe customer's email is not updated (billing uses the stored customer ID, so payment still works).
+- **Outcome:** people change their own email instead of asking by email.
+
 #### CLD-029: Delete your own account from Settings, or by a script
 
 - **Source:** REQ-066; the advisor rated account deletion High ([notes.md](notes.md) "SaaS readiness"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-029-delete-account`, pending merge).
@@ -1065,6 +1118,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Implementation:** `public/css/main.css`: `input[type='date']` and `input[type='time']` drop Safari's own appearance, so they size like any other input (Safari ignored `width: 100%` and added the padding on top); the value is aligned to the start. `tests/unit/field-widths.test.js`.
 - **Verification evidence:** the owner, project chat, 2026-12-09, asked "Did the date fields fit on your iPhone after the fix?": "yes". The full check for PR #103 is in the CLD-062 record.
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
+
+#### CLD-077: Records check for the task tracker (report only)
+
+- **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 4; owner decision A (2026-12-08): report only. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-077-records-check`, pending merge).
+- **Objective:** warn about ticked tasks still in actions.md, a tick that contradicts its Status, an ID in both actions.md and the archive, a reused ID, and a task naming an ID nothing defines, without editing or archiving anything.
+- **Implementation:** `scripts/check-notes.js` (`npm run check:notes`, part of `npm run check` and a CI step). It reads task lines in the legend's format from `notes/actions.md`, and the IDs that `##`–`####` headings define in `notes/archive.notes.md` and `notes/tester_findings.md` (the part before the heading's colon). A heading that archives part of a task does not close the IDs it names. It prints warnings and always exits 0. Recorded in `docs/architecture/quality-gates.md`.
+- **Verification evidence:** `tests/unit/notes-check.test.js` (7 tests: parsing, agreeing records, contradicting and left-open ticks, reuse, open and archived, archived twice, partial archives, undefined IDs). Run on `main`'s notes it reports three owner ticks: ENG-004 (ticked, Status Deferred), ENG-010 and ENG-011 (ticked, Status Not Started). Those are left for the owner to confirm; nothing was archived. `npm run check` results are in the pull request.
+- **Not verified:** the CI step on GitHub (it runs on this pull request).
+- **Outcome:** contradictions in the tracker show up on every check instead of when someone notices.
 
 #### CLD-076: Migration number clash check
 

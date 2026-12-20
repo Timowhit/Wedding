@@ -87,6 +87,16 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
         assert.match(site.headers.get('x-robots-tag') ?? '', /noindex/);
     });
 
+    it('an item after midnight comes after the evening on the public schedule (CLD-016)', async () => {
+        await app.pool.query(
+            `INSERT INTO schedule_items (wedding_id, starts_at, title) VALUES ($1, '00:30', 'Sparkler send-off');`,
+            [weddingId]
+        );
+        const text = textOf((await new TestClient(app.baseUrl).get('/w/ana-and-luis')).body);
+        assert.match(text, /Ceremony[\s\S]*Dinner[\s\S]*Sparkler send-off/);
+        await app.pool.query(`DELETE FROM schedule_items WHERE title = 'Sparkler send-off';`);
+    });
+
     it('the schedule can be left off', async () => {
         await ana.get('/website');
         await ana.post('/website', { ...SITE, show_schedule: '' });

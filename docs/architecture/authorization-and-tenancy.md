@@ -26,6 +26,10 @@ How Forever Planner decides who may read or change which data: sessions, route a
 
 `loadActiveWedding` reads the person's memberships (`findWeddingsForUser`), keeps the session's `activeWeddingId` only if they are still a member, and exposes `req.wedding` with the member's **current** role (after `applyPlanAccess`). Removing a member or deleting an account therefore takes effect on the next request. Settings pages use the `account` chain (`loadOptionalWedding`) so they work for a planner with no wedding yet.
 
+### Changing the account email
+
+`POST /settings/email` (`processEmail`, CLD-030; `account`, `requireRealAccount`, `passwordLimiter`) needs the current password, so an account that signs in only with Google sets a password first. The address is lowercased as at sign-up and `users.email` UNIQUE decides a clash (409, `auth.emailTaken`, as sign-up already says). The old address gets an `email-changed` notice (`notifyEmailChanged`) when email is set up. The new address is not verified by a link, the same as at sign-up; pending email invites follow the address, so ones sent to the old address no longer show on the dashboard.
+
 ### Roles
 
 `ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 }`. Compare ranks; never test role strings for "can edit". `client` (the couple in a planner wedding) ranks with `editor`. Offer roles through `assignableRoles(wedding)`, so `client` only appears in planner weddings. Who asks and answers decisions comes from `decisionPermissions(wedding)`, which depends on `weddings.planner_managed`; who sees and manages invoices from `invoicePermissions(wedding)`.
@@ -96,7 +100,7 @@ Private public pages send `X-Robots-Tag: noindex` (see [frontend-and-accessibili
 
 ### Files
 
-Files are stored in `wedding_files.data` (BYTEA); lists must never select `data` (`FILE_COLUMNS` in `models/files.js`). New upload routes go in `UPLOAD_PATHS` (`middleware/csrf.js`) and use `parseUpload` + `verifyUploadCsrf` **after** the role check. Accept types only through `detectFileType` (first bytes; no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox`, `private, no-store`, and `inline` only for images and PDFs. Limits: `MAX_FILE_MB`, `MAX_WEDDING_FILES_MB`, `MAX_USER_FILES_GB` in `constants.js`.
+Files are stored in `wedding_files.data` (BYTEA); lists must never select `data` (`FILE_COLUMNS` in `models/files.js`). New upload routes go in `UPLOAD_PATHS` (`middleware/csrf.js`) and use `parseUpload` + `verifyUploadCsrf` **after** the role check. Accept types only through `detectFileType` (first bytes; no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox`, `private, no-store`, and `inline` only for images and PDFs. Limits: `MAX_FILE_MB`, `MAX_WEDDING_FILES_MB`, `MAX_USER_FILES_GB` and, for uploads by a vendor member, `MAX_VENDOR_FILES_MB` (what that vendor's members uploaded to the wedding; the planner's files on the vendor page do not count) in `constants.js`, checked under advisory locks in `addFile`. Proposals are capped per vendor by `MAX_PROPOSALS_PER_VENDOR`.
 
 ### Menu icons
 
