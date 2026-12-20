@@ -183,4 +183,39 @@ describe('a booked vendor gets its standard checklist tasks', { skip: skipWithou
         assert.deepEqual(await tasksFor('Late Band'), []);
         await q(`UPDATE weddings SET wedding_date = $2 WHERE id = $1;`, [weddingId, weddingIso]);
     });
+
+    it('a vendor already paid gets no deposit task (CLD-051)', async () => {
+        await addVendor(owner, { name: 'Paid Cakes', category: 'Florist' });
+        const id = await vendorId('Paid Cakes');
+        await q(`INSERT INTO vendor_payments (wedding_id, vendor_id, amount, paid_on) VALUES ($1, $2, 200, $3);`, [
+            weddingId,
+            id,
+            today
+        ]);
+        await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+        assert.deepEqual(
+            (await tasksFor('Paid Cakes')).map((task) => task.text),
+            ['Make the final payment to Paid Cakes', 'Confirm arrival time with Paid Cakes']
+        );
+    });
+
+    it('when the tasks cannot be added, the vendor is not left booked without them (CLD-051)', async () => {
+        await addVendor(owner, { name: 'Broken Lights', category: 'Florist' });
+        const id = await vendorId('Broken Lights');
+        await q(`CREATE OR REPLACE FUNCTION refuse_task() RETURNS trigger AS $$
+                 BEGIN RAISE EXCEPTION 'no tasks today'; END; $$ LANGUAGE plpgsql;`);
+        await q(
+            `CREATE TRIGGER refuse_task BEFORE INSERT ON checklist_tasks FOR EACH ROW EXECUTE FUNCTION refuse_task();`
+        );
+        try {
+            const response = await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+            assert.equal(response.status, 500);
+        } finally {
+            await q(`DROP TRIGGER refuse_task ON checklist_tasks; DROP FUNCTION refuse_task();`);
+        }
+        assert.equal((await q(`SELECT status FROM vendors WHERE id = $1;`, [id])).rows[0].status, 'Researching');
+        await owner.get('/vendors');
+        await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+        assert.equal((await tasksFor('Broken Lights')).length, 3, 'booking again works once tasks can be added');
+    });
 });

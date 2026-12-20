@@ -71,7 +71,7 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
         );
         const text = textOf(page.body);
         assert.match(text, /Planned now \$14,000\.00/);
-        assert.match(text, /What if \$14,000\.00/);
+        assert.match(text, /Total with these numbers \$14,000\.00/);
         assert.match(text, /\$6,000\.00 under your \$20,000\.00 budget/);
         assert.match(text, /Already committed \$1,500\.00/);
     });
@@ -83,7 +83,7 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
         assert.equal(page.status, 200);
         const text = textOf(page.body);
         assert.match(text, /120 guests × \$85\.50 \$10,260\.00/);
-        assert.match(text, /What if \$25,760\.00/);
+        assert.match(text, /Total with these numbers \$25,760\.00/);
         assert.match(text, /\$11,760\.00 more than planned now/);
         assert.match(text, /\$5,760\.00 over your \$20,000\.00 budget/);
         assert.equal(await planned(venue), 8000);
@@ -94,6 +94,43 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
         assert.equal(page.status, 400);
         assert.match(page.body, new RegExp(`name="plan_${venue}"[^>]*value="lots"[^>]*aria-invalid="true"`));
         assert.match(page.body, /name="guests"[^>]*value="1.5"[^>]*aria-invalid="true"/);
+    });
+
+    it('a cost per guest without a number of guests is a mistake, not silently left out', async () => {
+        const page = await ana.get(`/budget/what-if?guests=&per_guest=85`);
+        assert.equal(page.status, 400);
+        assert.match(textOf(page.body), /Guests: Enter how many guests, so the cost per guest can be counted\./);
+        assert.match(page.body, /name="guests"[^>]*aria-invalid="true"/);
+    });
+
+    it('a huge cost per guest is refused, so the total never loses cents', async () => {
+        const page = await ana.get(`/budget/what-if?guests=10000&per_guest=9999999999.99`);
+        assert.equal(page.status, 400);
+        assert.match(textOf(page.body), /Enter a cost per guest up to 100000/);
+    });
+
+    it('the guest count is written for the language, and one guest is singular', async () => {
+        const many = textOf((await ana.get(`/budget/what-if?guests=1200&per_guest=10`)).body);
+        assert.match(many, /1,200 guests × \$10\.00/);
+        const one = textOf((await ana.get(`/budget/what-if?guests=1&per_guest=10`)).body);
+        assert.match(one, /1 guest × \$10\.00/);
+        await q(`UPDATE users SET language = 'es' WHERE email = 'ana@example.com';`);
+        try {
+            assert.match(
+                textOf((await ana.get(`/budget/what-if?guests=1200&per_guest=10`)).body),
+                /1\.200 invitados ×/
+            );
+        } finally {
+            await q(`UPDATE users SET language = 'en' WHERE email = 'ana@example.com';`);
+        }
+    });
+
+    it('keeping with nothing changed says so instead of "saved"', async () => {
+        const response = await ana.post('/budget/what-if', {});
+        assert.equal(response.location, '/budget');
+        const page = textOf((await ana.get('/budget')).body);
+        assert.match(page, /Nothing to save: the plans are the same as before\./);
+        assert.doesNotMatch(page, /Category plans saved/);
     });
 
     it('an editor can keep the tried plans; another wedding’s category is ignored', async () => {
@@ -138,7 +175,7 @@ describe('budget “what if”: try numbers before saving them', { skip: skipWit
         );
         assert.equal(page.status, 200);
         const text = textOf(page.body);
-        assert.match(text, /What if \$19,760\.00/, 'catering is 120 × 85.50, not 6,000 + 10,260');
+        assert.match(text, /Total with these numbers \$19,760\.00/, 'catering is 120 × 85.50, not 6,000 + 10,260');
         assert.match(text, /\$240\.00 under your \$20,000\.00 budget/);
         assert.match(page.body, new RegExp(`<option value="${catering}" selected>`));
         assert.equal(keepFields(page.body)[`plan_${catering}`], '10260.00', 'keeping saves it as the catering plan');

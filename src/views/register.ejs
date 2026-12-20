@@ -10,7 +10,7 @@
     <section class="card" aria-labelledby="register-heading">
         <h2 class="card-title" id="register-heading"><%= t(signupAs === 'planner' ? 'auth.startAsPlanner' : 'auth.startAsCouple') %></h2>
         <% if (signupAs === 'planner' && spotsLeft > 0) { %>
-            <p class="founding-note"><%= t('start.foundingNote', { left: spotsLeft }) %></p>
+            <p class="founding-note"><%= t('start.foundingNote', { left: spotsLeft }) %> <%= t('start.foundingApplies') %></p>
         <% } %>
         <%- include('partials/legal-agree') %>
         <% if (googleEnabled) { %>
@@ -50,7 +50,13 @@
                 <input type="password" id="confirm_password" name="confirm_password" required minlength="8" maxlength="200"
                        autocomplete="new-password" <%- fieldState(errors, 'confirm_password') %>>
             </div>
-            <button type="submit" class="btn btn-primary btn-full"><%= t('auth.createAccount') %></button>
+            <% if (signupAs === 'planner') { %>
+                <%# The label follows the same founding count as the note above: it switches by itself once the spots are gone. %>
+                <button type="submit" class="btn btn-primary btn-full"><%= t(spotsLeft > 0 ? 'auth.claimFounding' : 'auth.createPlannerAccount') %></button>
+                <p class="hint no-card-note"><%= t('auth.noCardRequired') %></p>
+            <% } else { %>
+                <button type="submit" class="btn btn-primary btn-full"><%= t('auth.createAccount') %></button>
+            <% } %>
         </form>
         <p class="form-footnote"><%= t('auth.haveAccount') %> <a href="/login"><%= t('auth.signIn') %></a></p>
         <p class="form-footnote"><a href="/register?as=<%= signupAs === 'planner' ? 'couple' : 'planner' %>"><%= t(signupAs === 'planner' ? 'start.switchToCouple' : 'start.switchToPlanner') %></a></p>

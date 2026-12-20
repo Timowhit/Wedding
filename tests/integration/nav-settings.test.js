@@ -187,6 +187,21 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.deepEqual(await prefsOf('ana@example.com'), before);
     });
 
+    it('a shared shortcut names the page that has it, and a hidden page cannot be pinned (CLD-038)', async () => {
+        const before = await prefsOf('ana@example.com');
+        const response = await couple.post('/settings/navigation', {
+            ...defaultForm(),
+            key_budget: 'qq',
+            key_vendors: 'qq',
+            show_guests: undefined,
+            pin_guests: 'on'
+        });
+        assert.equal(response.status, 400);
+        assert.match(response.body, /The page “Budget” already uses this shortcut\./);
+        assert.match(response.body, /A hidden page can’t be pinned: show it or unpin it\./);
+        assert.deepEqual(await prefsOf('ana@example.com'), before);
+    });
+
     it('the menu can be put back as it started', async () => {
         const reset = await couple.post('/settings/navigation/reset', {});
         assert.equal(reset.location, '/settings/navigation');

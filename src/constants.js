@@ -455,7 +455,7 @@ const ACTIVITY_PAGE_SIZE = 100;
  */
 const SETTINGS_SECTIONS = Object.freeze([
     Object.freeze({ id: 'wedding', cards: Object.freeze(['details', 'members', 'invite', 'delete', 'leave']) }),
-    Object.freeze({ id: 'account', cards: Object.freeze(['profile', 'password', 'becomePlanner']) }),
+    Object.freeze({ id: 'account', cards: Object.freeze(['profile', 'password', 'becomePlanner', 'deleteAccount']) }),
     Object.freeze({
         id: 'preferences',
         cards: Object.freeze(['reminders', 'notifications', 'appearance', 'menu', 'business'])
@@ -471,6 +471,7 @@ const SETTINGS_CARD_TITLES = Object.freeze({
     profile: 'settings.profile',
     password: 'settings.passwordTitle',
     becomePlanner: 'settings.areYouPlanner',
+    deleteAccount: 'settings.deleteAccount',
     reminders: 'settings.reminders',
     notifications: 'notify.cardTitle',
     appearance: 'settings.appearance',

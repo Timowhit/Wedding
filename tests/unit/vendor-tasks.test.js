@@ -67,4 +67,17 @@ describe('bookedVendorTasks', () => {
         const [deposit] = bookedVendorTasks(florist, { weddingIso: null, today: '2027-01-10', t: es });
         assert.equal(deposit.text, 'Pagar el depósito a Bloom');
     });
+
+    it('leaves out the deposit task once a payment to the vendor is marked paid (CLD-051)', () => {
+        const tasks = bookedVendorTasks(florist, {
+            weddingIso: '2027-06-12',
+            today: '2027-01-10',
+            t,
+            depositPaid: true
+        });
+        assert.deepEqual(
+            tasks.map((task) => task.text),
+            ['Make the final payment to Bloom', 'Confirm arrival time with Bloom']
+        );
+    });
 });

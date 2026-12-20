@@ -16,6 +16,7 @@ import { weddingToday } from '../utils/today.js';
 import { readProposalStatus, validateAvailability, validateProposal } from '../validators/proposals.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { addBookedVendorTasks } from './vendors.js';
+import { withTransaction } from '../models/db.js';
 
 /** The proposal named in the route, if it belongs to the active wedding. */
 const routeProposal = (req) => (isUuid(req.params.id) ? findProposal(req.params.id, req.wedding.id) : null);
@@ -87,11 +88,20 @@ const processProposalStatus = async (req, res, next) => {
     }
     // Booking only on accepting, and only when asked: a quote is not a contract until the couple says so.
     if (status === 'accepted') {
-        const accepted = await acceptProposal(proposal.id, req.wedding.id, { book: req.body?.use_amount === 'on' });
-        if (accepted?.booked) {
-            const booked = accepted.vendor
-                ? await addBookedVendorTasks(req, accepted.vendor)
+        // The proposal, the booking and the booked vendor's tasks commit together.
+        const { accepted, booked } = await withTransaction(async (client) => {
+            const done = await acceptProposal(
+                proposal.id,
+                req.wedding.id,
+                { book: req.body?.use_amount === 'on' },
+                client
+            );
+            const tasks = done?.vendor
+                ? await addBookedVendorTasks(req, done.vendor, client)
                 : { added: 0, automationFailed: false };
+            return { accepted: done, booked: tasks };
+        });
+        if (accepted?.booked) {
             const tasksAdded = booked.added;
             const vars = { title: proposal.title, amount: res.locals.formatCurrency(proposal.amount) };
             if (booked.automationFailed)
