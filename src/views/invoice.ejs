@@ -73,7 +73,8 @@
                             <p class="item-meta"><%= payment.receipt %> · <%= formatShortDate(payment.received_on) %> · <%= t(`invoices.method.${payment.method}`) %><% if (payment.note) { %> · <%= payment.note %><% } %></p>
                             <div class="row-actions">
                                 <a class="link-action" href="/invoices/<%= invoice.id %>/payments/<%= payment.id %>/receipt" aria-label="<%= t('invoices.receiptNamed', { number: payment.receipt }) %>"><%= t(payment.kind === 'refund' ? 'invoices.refundNote' : 'invoices.receipt') %></a>
-                                <% if (manage && open) { %>
+                                <%# A refund recorded by mistake can also go on a void invoice; nothing else changes there. %>
+                                <% if (manage && (open || payment.kind === 'refund')) { %>
                                     <form method="post" action="/invoices/<%= invoice.id %>/payments/<%= payment.id %>/delete" data-confirm="<%= t('invoices.confirmDeleteItem', { name: payment.receipt }) %>">
                                         <%- include('partials/csrf-field') %>
                                         <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: payment.receipt }) %>"><%= t('action.delete') %></button>

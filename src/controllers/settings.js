@@ -141,6 +141,17 @@ const layoutFormValues = (layout, widths) => ({
 });
 
 /**
+ * After a card's form is handled: back to Settings at that card (`#card-<id>`), its section open.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {string} card - A Settings card id (SETTINGS_CARD_TITLES).
+ */
+const backToCard = (req, res, card) => {
+    req.session.settingsCard = card;
+    res.redirect(`/settings#card-${card}`);
+};
+
+/**
  * Renders the settings page. Every form on the page can be re-rendered with its own errors;
  * `forms` holds the values/errors for each one.
  */
@@ -156,12 +167,16 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     ]);
     const layout = buildSettingsLayout({ prefs: storedLayout, available: availableCards(req, res) });
     const chosenWidths = normaliseSettingsLayout(storedLayout).widths;
-    // Every section starts folded, except one holding a form that needs fixing.
-    const cardsWithErrors = Object.entries(forms)
+    // Every section starts folded, except one holding a form that needs fixing, or the card just
+    // saved (read once), so the page comes back where the person was, with or without JavaScript.
+    const savedCard = req.session.settingsCard;
+    delete req.session.settingsCard;
+    const cardsToOpen = Object.entries(forms)
         .filter(([name, form]) => FORM_CARDS[name] && form.errors?.length > 0)
         .map(([name]) => FORM_CARDS[name]);
+    if (savedCard) cardsToOpen.push(savedCard);
     const openSections = layout
-        .filter((section) => section.cards.some((card) => cardsWithErrors.includes(card)))
+        .filter((section) => section.cards.some((card) => cardsToOpen.includes(card)))
         .map((section) => section.id);
 
     res.status(status).render('settings', {
@@ -236,7 +251,7 @@ const processWeddingDetails = async (req, res) => {
     const updated = await updateWedding(req.wedding.id, data);
     if (!updated) throw new Error('Active wedding disappeared during update');
     setFlash(req, 'success', 'settings.weddingSaved');
-    res.redirect('/settings');
+    backToCard(req, res, 'details');
 };
 
 /**
@@ -264,7 +279,7 @@ const processProfile = async (req, res) => {
     req.session.language = updated.language;
     if (wantsJson(req)) return res.json({ saved: true, reload: updated.language !== previousLanguage });
     setFlash(req, 'success', 'settings.profileSaved');
-    res.redirect('/settings');
+    backToCard(req, res, 'profile');
 };
 
 const processPassword = async (req, res) => {
@@ -281,7 +296,7 @@ const processPassword = async (req, res) => {
 
     await updatePasswordHash(req.session.user.id, await hashPassword(newPassword));
     setFlash(req, 'success', 'settings.passwordSaved');
-    res.redirect('/settings');
+    backToCard(req, res, 'password');
 };
 
 /** Reminder email choices (see services/reminders.js). An unticked checkbox sends nothing. */
@@ -301,7 +316,7 @@ const processReminders = async (req, res) => {
     req.session.user = toSessionUser(updated);
     if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', updated.reminder_emails ? 'settings.remindersOn' : 'settings.remindersOff');
-    res.redirect('/settings');
+    backToCard(req, res, 'reminders');
 };
 
 /** POST /settings/notifications: which event emails (new inquiry, RSVP, answered decision) arrive. */
@@ -313,7 +328,7 @@ const processNotifications = async (req, res) => {
     req.session.user = { ...user, notifyKinds: kinds };
     if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', 'notify.saved');
-    res.redirect('/settings');
+    backToCard(req, res, 'notifications');
 };
 
 /**
@@ -357,7 +372,9 @@ const processVendorInvite = async (req, res, next) => {
     setFlash(req, sent ? 'success' : 'info', sent ? 'settings.inviteSent' : 'settings.inviteCreatedCopyLink', {
         email: invite.invited_email
     });
-    res.redirect('/settings');
+    // A link to copy shows at the top of the page; a sent invite is listed in its card.
+    if (!sent) return res.redirect('/settings');
+    backToCard(req, res, 'invite');
 };
 
 /**
@@ -384,7 +401,7 @@ const processAppearance = async (req, res) => {
         });
     }
     setFlash(req, 'success', 'settings.appearanceSaved');
-    res.redirect('/settings');
+    backToCard(req, res, 'appearance');
 };
 
 /** "I'm a wedding planner": turns a couple account into a planner account. */
@@ -409,7 +426,7 @@ const processBusiness = async (req, res, next) => {
     if (!updated) return next();
     req.session.user = toSessionUser(updated);
     setFlash(req, 'success', 'settings.businessSaved');
-    res.redirect('/settings');
+    backToCard(req, res, 'business');
 };
 
 /** Owner only. With an email: an email invite (sent if SMTP is set up). Without: a share link. */
@@ -451,7 +468,9 @@ const processInvite = async (req, res) => {
     setFlash(req, sent ? 'success' : 'info', sent ? 'settings.inviteSent' : 'settings.inviteCreatedCopyLink', {
         email: invite.invited_email
     });
-    res.redirect('/settings');
+    // A link to copy shows at the top of the page; a sent invite is listed in its card.
+    if (!sent) return res.redirect('/settings');
+    backToCard(req, res, 'invite');
 };
 
 /**
@@ -461,7 +480,7 @@ const processInvite = async (req, res) => {
 const processHandover = async (req, res) => {
     if (req.wedding.planner_managed) {
         setFlash(req, 'error', 'settings.handoverAlreadyPlanner');
-        return res.redirect('/settings');
+        return backToCard(req, res, 'invite');
     }
     const { values, data, errors } = validateHandover(req.body);
     if (data.email && data.email === req.session.user.email.toLowerCase()) {
@@ -493,13 +512,15 @@ const processHandover = async (req, res) => {
     setFlash(req, 'success', sent ? 'settings.handoverSent' : 'settings.handoverCreated', {
         email: invite.invited_email ?? ''
     });
-    res.redirect('/settings');
+    // A link to copy shows at the top of the page, so go there instead.
+    if (!sent) return res.redirect('/settings');
+    backToCard(req, res, 'invite');
 };
 
 const processRevokeInvite = async (req, res) => {
     const deleted = isUuid(req.params.id) && (await deleteInvite(req.params.id, req.wedding.id));
     setFlash(req, deleted ? 'success' : 'error', deleted ? 'settings.inviteRevoked' : 'settings.inviteMissing');
-    res.redirect('/settings');
+    backToCard(req, res, 'invite');
 };
 
 const processMemberRole = async (req, res) => {
@@ -507,16 +528,15 @@ const processMemberRole = async (req, res) => {
     const changed =
         role !== null && isUuid(req.params.userId) && (await updateMemberRole(req.wedding.id, req.params.userId, role));
     setFlash(req, changed ? 'success' : 'error', changed ? 'settings.roleSaved' : 'settings.memberMissing');
-    res.redirect('/settings');
+    backToCard(req, res, 'members');
 };
 
 const processRemoveMember = async (req, res) => {
     const removed = isUuid(req.params.userId) && (await removeMember(req.wedding.id, req.params.userId));
     setFlash(req, removed ? 'success' : 'error', removed ? 'settings.memberRemoved' : 'settings.memberMissing');
-    res.redirect('/settings');
+    backToCard(req, res, 'members');
 };
 
-/** A non-owner leaves the active wedding. Owners cannot leave (removeMember skips the owner). */
 /**
  * POST /settings/wedding/delete: the owner deletes the wedding for everyone, after typing its name
  * (a confirmation that works without JavaScript). A wedding with invoices is kept.
@@ -531,10 +551,12 @@ const processDeleteWedding = async (req, res) => {
         setFlash(req, 'error', outcome === 'hasInvoices' ? 'settings.deleteHasInvoices' : 'settings.deleteHasTime', {
             name
         });
-        return res.redirect('/settings');
+        return backToCard(req, res, 'delete');
     }
     if (req.session.activeWeddingId === id) delete req.session.activeWeddingId;
-    setFlash(req, 'success', 'settings.weddingDeleted', { name });
+    // A second submit that waited behind the first finds it gone: say so rather than claim a second deletion.
+    if (outcome === 'missing') setFlash(req, 'info', 'settings.weddingAlreadyDeleted', { name });
+    else setFlash(req, 'success', 'settings.weddingDeleted', { name });
     res.redirect('/');
 };
 
@@ -565,11 +587,12 @@ const processResetSettingsLayout = async (req, res) => {
     res.redirect('/settings');
 };
 
+/** A non-owner leaves the active wedding. Owners cannot leave (removeMember skips the owner). */
 const processLeaveWedding = async (req, res) => {
     const left = await removeMember(req.wedding.id, req.session.user.id);
     if (!left) {
         setFlash(req, 'error', 'settings.ownerCannotLeave');
-        return res.redirect('/settings');
+        return backToCard(req, res, 'leave');
     }
     delete req.session.activeWeddingId;
     setFlash(req, 'info', 'settings.leftWedding', { name: req.wedding.name });

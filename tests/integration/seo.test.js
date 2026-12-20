@@ -96,6 +96,7 @@ describe('search engines: descriptions, noindex, robots.txt and the sitemap', { 
         const unsubscribe = await visitor.get(`/reminders/unsubscribe?u=${userId}&t=${unsubscribeToken(userId)}`);
         assert.equal(unsubscribe.status, 200);
         assert.match(unsubscribe.headers.get('x-robots-tag') ?? '', /noindex/);
+        assert.equal(unsubscribe.headers.get('cache-control'), 'private, no-store', 'never kept in a shared cache');
 
         await ana.post('/settings/invites', { email: '', role: 'viewer' });
         const token = (await ana.get('/settings')).body.match(/\/invite\/([0-9a-f-]{36})/)?.[1];
@@ -103,6 +104,7 @@ describe('search engines: descriptions, noindex, robots.txt and the sitemap', { 
         const invite = await visitor.get(`/invite/${token}`);
         assert.equal(invite.status, 200);
         assert.match(invite.headers.get('x-robots-tag') ?? '', /noindex/);
+        assert.equal(invite.headers.get('cache-control'), 'private, no-store', 'signed out too');
 
         assert.match((await visitor.get('/offline')).body, /<meta name="robots" content="noindex, follow">/);
     });

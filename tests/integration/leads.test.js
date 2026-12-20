@@ -2,6 +2,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
 import { todayIso } from '../../src/utils/today.js';
+import { EMAIL_MAX } from '../../src/validators/common.js';
+import { WEDDING_NAME_MAX } from '../../src/constants.js';
 
 const PASSWORD = 'correct horse battery';
 
@@ -132,6 +134,23 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
 
         await pia.post(`/leads/${id}/stage`, { stage: 'proposal' });
         assert.equal((await leadNamed('Sam & Alex')).stage, 'proposal');
+        assert.match(textOf((await pia.get('/leads')).body), /Moved to “Proposal sent”/);
+    });
+
+    it('"Move" on the stage a lead is already in changes nothing and announces nothing', async () => {
+        const { id, updated_at: before } = await leadNamed('Sam & Alex');
+        const response = await pia.post(`/leads/${id}/stage`, { stage: 'proposal' });
+        assert.equal(response.location, '/leads');
+        assert.doesNotMatch(textOf((await pia.get('/leads')).body), /Moved to/);
+        assert.deepEqual((await leadNamed('Sam & Alex')).updated_at, before);
+    });
+
+    it('the name and email fields are limited like a wedding name and an email', async () => {
+        const page = (await pia.get('/leads')).body;
+        assert.match(page, new RegExp(`id="lead-name" name="name" required maxlength="${WEDDING_NAME_MAX}"`));
+        assert.match(page, new RegExp(`name="email" maxlength="${EMAIL_MAX}"`));
+        const tooLong = await addLead(pia, { name: 'x'.repeat(WEDDING_NAME_MAX + 1) });
+        assert.equal(tooLong.status, 400);
     });
 
     it('"booked" is never picked as a stage: only booking makes a wedding', async () => {
@@ -149,7 +168,22 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
         assert.match(textOf(cardOf(page, 'Due today')), /Follow-up due:/);
         assert.doesNotMatch(textOf(cardOf(page, 'Later on')), /Follow-up due/);
         assert.doesNotMatch(cardOf(page, 'Later on'), /lead--due/);
+        const dashboard = (await pia.get('/planner')).body;
+        assert.match(textOf(dashboard), /1 lead to follow up/);
+        // The whole card is the link, like the couple dashboard's cards.
+        assert.match(
+            dashboard,
+            /<a class="stat-card stat-card--link" href="\/leads"><span class="stat-value">1<\/span>/
+        );
+    });
+
+    it('a lost lead is never due, whatever its follow-up date', async () => {
+        await addLead(pia, { name: 'Lost cause', follow_up_on: today, stage: 'lost' });
+        const card = cardOf((await pia.get('/leads')).body, 'Lost cause');
+        assert.doesNotMatch(card, /lead--due/);
+        assert.doesNotMatch(textOf(card), /Follow-up/);
         assert.match(textOf((await pia.get('/planner')).body), /1 lead to follow up/);
+        await pia.post(`/leads/${(await leadNamed('Lost cause')).id}/delete`);
     });
 
     it('a lead is edited on its own page', async () => {
@@ -181,6 +215,8 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
         const { id } = await leadNamed('Jo & Kim');
         const booked = await pia.post(`/leads/${id}/book`, { template_id: '' });
         assert.equal(booked.location, '/');
+        // Pia's first client wedding claims her founding planner number, and says so.
+        assert.match(textOf((await pia.get('/')).body), /You’re founding planner #\d+/);
 
         const lead = await one(`SELECT * FROM leads WHERE id = $1;`, [id]);
         assert.equal(lead.stage, 'booked');
@@ -200,6 +236,20 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
         const column = stageColumn((await pia.get('/leads')).body, 'booked');
         assert.match(column, /Jo & Kim/);
         assert.match((await pia.get('/leads')).body, new RegExp(`action="/planner/weddings/${lead.wedding_id}/open"`));
+    });
+
+    it('a booked lead shows its details read-only, with the date, budget and the notes’ line breaks', async () => {
+        const { id } = await leadNamed('Jo & Kim');
+        await q(`UPDATE leads SET notes = 'Wants a June date' || chr(10) || 'Barn or garden' WHERE id = $1;`, [id]);
+        const page = (await pia.get(`/leads/${id}`)).body;
+        const details = textOf(page.slice(page.indexOf('id="details-heading"')));
+        assert.match(details, /Wedding date Saturday, June 5, 2027/);
+        assert.match(details, /20,000/);
+        assert.match(page, /<dd class="preserve-lines">Wants a June date\nBarn or garden<\/dd>/);
+        assert.doesNotMatch(page, new RegExp(`action="/leads/${id}/edit"`));
+        const edit = await pia.post(`/leads/${id}/edit`, { name: 'Renamed', stage: 'contract' });
+        assert.equal(edit.status, 404);
+        assert.equal((await leadNamed('Jo & Kim')).stage, 'booked');
     });
 
     it('a lead is booked only once', async () => {
@@ -227,6 +277,38 @@ describe('planner leads: from inquiry to a booked client wedding', { skip: skipW
         const weddingId = (await leadNamed('Templated pair')).wedding_id;
         const task = await one(`SELECT text FROM checklist_tasks WHERE wedding_id = $1;`, [weddingId]);
         assert.equal(task?.text, 'Book the florist');
+        // No budget on the lead: no budget limit on the wedding.
+        assert.equal(await one(`SELECT total FROM budget_limits WHERE wedding_id = $1;`, [weddingId]), undefined);
+    });
+
+    it('another planner’s template is not used: the wedding starts empty and says so', async () => {
+        const template = await one(`SELECT id FROM templates WHERE name = 'Full service';`);
+        await pete.get('/leads');
+        // His first booking claims his founding number (that flash wins), so book one before.
+        await addLead(pete, { name: 'Pete first' });
+        await pete.post(`/leads/${(await leadNamed('Pete first')).id}/book`, { template_id: '' });
+        await addLead(pete, { name: 'Pete pair' });
+        const { id } = await leadNamed('Pete pair');
+        assert.equal((await pete.post(`/leads/${id}/book`, { template_id: template.id })).location, '/');
+        const weddingId = (await leadNamed('Pete pair')).wedding_id;
+        assert.ok(weddingId);
+        const tasks = await one(`SELECT COUNT(*)::int AS n FROM checklist_tasks WHERE wedding_id = $1;`, [weddingId]);
+        assert.equal(tasks.n, 0);
+        assert.match(textOf((await pete.get('/')).body), /template you chose could not be found/);
+    });
+
+    it('"Open wedding" is not offered once the planner is no longer a member of it', async () => {
+        const lead = await leadNamed('Templated pair');
+        await q(
+            `DELETE FROM wedding_members WHERE wedding_id = $1
+               AND user_id = (SELECT id FROM users WHERE email = 'pia@example.com');`,
+            [lead.wedding_id]
+        );
+        const open = new RegExp(`action="/planner/weddings/${lead.wedding_id}/open"`);
+        assert.doesNotMatch((await pia.get(`/leads/${lead.id}`)).body, open);
+        const card = cardOf((await pia.get('/leads')).body, 'Templated pair');
+        assert.doesNotMatch(card, open);
+        assert.doesNotMatch(card, /action="\/leads\/[^"]*\/stage"/, 'still booked, so not movable either');
     });
 
     it('a booked lead whose wedding was deleted can be edited and booked again', async () => {
