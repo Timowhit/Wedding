@@ -685,6 +685,8 @@ export default {
     'music.searchPlaceholder': 'Chanson ou artiste',
     'music.notConfigured':
         'La recherche de chansons est désactivée sur ce site ; il n’y a donc rien à rechercher pour l’instant.',
+    'music.searchBusy':
+        'La recherche de chansons est saturée pour le moment. Ajoutez les chansons avec leur lien Spotify en attendant, ou réessayez dans quelques minutes.',
     'music.searchFailed': 'La recherche de chansons ne répond pas pour le moment. Réessayez dans un instant.',
     'music.trackMissing': 'Cette chanson est introuvable. Relancez la recherche et choisissez-la dans les résultats.',
     'music.openInSpotify': 'Ouvrir dans Spotify',

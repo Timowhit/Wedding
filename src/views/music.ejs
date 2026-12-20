@@ -35,50 +35,17 @@
     <section class="card" aria-labelledby="search-heading">
         <h2 class="card-title" id="search-heading"><%= t('music.search') %></h2>
             <%- include('partials/form-errors', { errors, id: 'search-errors' }) %>
-            <form method="get" action="/music" class="search-row" role="search">
+            <form method="get" action="/music" class="search-row" role="search" data-live-search="/music/search" data-live-target="music-results">
                 <label class="visually-hidden" for="q"><%= t('music.search') %></label>
                 <input type="search" id="q" name="q" maxlength="100" value="<%= query %>"
                        placeholder="<%= t('music.searchPlaceholder') %>" <%- fieldState(errors, 'q', 'search-errors') %>>
                 <button type="submit" class="btn btn-primary"><%= t('action.search') %></button>
             </form>
 
-            <% if (searchError) { %>
-                <p class="notice notice--error" role="alert"><%= t(searchError) %></p>
-            <% } else if (query && results.length === 0) { %>
-                <p class="empty-state"><%= t('search.noResults', { q: query }) %></p>
-            <% } else if (results.length > 0) { %>
-                <h3 class="visually-hidden"><%= t('search.results', { q: query }) %></h3>
-                <ul class="music-results">
-                    <% results.forEach((track) => { %>
-                        <li class="music-card">
-                            <% if (track.artworkUrl) { %>
-                                <img class="music-artwork" src="<%= track.artworkUrl %>" alt="" width="64" height="64" loading="lazy">
-                            <% } else { %>
-                                <span class="music-artwork music-artwork--empty" aria-hidden="true">🎵</span>
-                            <% } %>
-                            <div class="music-info">
-                                <p class="music-title"><%= track.trackName %></p>
-                                <p class="music-artist"><%= track.artistName %><% if (track.albumName) { %> · <%= track.albumName %><% } %></p>
-                                <a class="music-link" href="https://open.spotify.com/track/<%= track.trackId %>" rel="noopener noreferrer" target="_blank"><%= t('music.openInSpotify') %></a>
-                            </div>
-                            <% if (canEdit) { %>
-                                <form method="post" action="/music/tracks" class="music-add">
-                                    <%- include('partials/csrf-field') %>
-                                    <%- include('partials/return-to') %>
-                                    <input type="hidden" name="track_id" value="<%= track.trackId %>">
-                                    <label class="visually-hidden" for="section-<%= track.trackId %>"><%= t('music.addTo', { name: track.trackName }) %></label>
-                                    <select id="section-<%= track.trackId %>" name="section">
-                                        <% sections.forEach((section) => { %>
-                                            <option value="<%= section.slug %>"><%= t(`music.section.${section.slug}`) %></option>
-                                        <% }); %>
-                                    </select>
-                                    <button type="submit" class="btn btn-secondary btn-small"><%= t('action.add') %></button>
-                                </form>
-                            <% } %>
-                        </li>
-                    <% }); %>
-                </ul>
-            <% } %>
+            <%# Replaced as the person types (REQ-085, public/js/app.js) with the same partial from GET /music/search. %>
+            <div id="music-results" data-live-results aria-live="polite">
+                <%- include('partials/music-results') %>
+            </div>
     </section>
     <% } else if (query) { %>
         <p class="notice"><%= t('music.notConfigured') %></p>

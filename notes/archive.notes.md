@@ -565,6 +565,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/music`, `/music/links`, `/music/tracks`; `tests/integration/dj.test.js`.
 
+#### REQ-085: Song search shows results while typing
+
+- **Source:** the owner's improvement list, 2026-12-08; [music spec](future/2026-12-08-music-playlists.md) M1. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-085-live-song-search`, pending merge).
+- **Objective:** the song search shows results while the person types (debounced, two or more characters), keeps the submit form for use without JavaScript, and a Spotify 429 points to "add by link".
+- **Implementation:** GET `/music/search?q=` (`member`, `searchLimiter`) renders only the new partial `src/views/partials/music-results.ejs`, the same list `/music` shows, with `return_to` set to `/music?q=…` so its add forms come back to the full page; `[data-live-search]` in `public/js/app.js` (350 ms pause, 2 characters, earlier requests aborted, results in an `aria-live` region, the address updated with `history.replaceState`); `searchTracks` in `src/services/spotify.js` answers the same search from memory for 5 minutes (200 searches at most, no personal data); a 429 from Spotify shows the new `music.searchBusy` message in all four languages. Docs: integrations-and-notifications.md.
+- **Verification evidence:** new test in `tests/integration/services.test.js` (the form's hooks, the fragment's results, CSRF field and `return_to`, the cache, empty and too-long searches, the 429 message on the fragment and the full page, signed-out refused); `npm run check` with a disposable test database. In Chromium with a faked Spotify: one character sends nothing, typing "perf" shows its results with one request, the address becomes `/music?q=perf`, and no console errors.
+- **Not verified:** a screen reader announcing the results, and the live search against the real Spotify API (quota behaviour is unpublished).
+- **Outcome:** songs can be found as they are typed without spending Spotify's quota on every keystroke, and the page still works without JavaScript.
+
 #### CLD-046: Role-by-role permission matrix and cross-planner isolation audit
 
 - **Source:** QA-003 (the AI reviewer's walkthrough) and the advisor's P0 "Test organization and role permissions". **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-07 (branch `claude/project-thread-va7f8m`, pending merge).

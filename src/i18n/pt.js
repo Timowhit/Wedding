@@ -681,6 +681,8 @@ export default {
     'music.search': 'Buscar músicas',
     'music.searchPlaceholder': 'Música ou artista',
     'music.notConfigured': 'A busca de músicas está desativada neste site, então ainda não há o que buscar.',
+    'music.searchBusy':
+        'A busca de músicas está sobrecarregada agora. Por enquanto, adicione as músicas pelo link do Spotify ou tente novamente em alguns minutos.',
     'music.searchFailed': 'A busca de músicas não está respondendo agora. Tente novamente em instantes.',
     'music.trackMissing': 'Não encontramos essa música. Busque de novo e escolha nos resultados.',
     'music.openInSpotify': 'Abrir no Spotify',
