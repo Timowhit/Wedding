@@ -720,6 +720,7 @@ export default {
     'settings.noDate': 'Não definida',
     'settings.timeZoneHint':
         'Onde o casamento acontece. Os arquivos de agenda, a assinatura da agenda e datas como "hoje", "atrasado" e o fim das respostas seguem este fuso.',
+    'time.zoneNote': 'horário de {zone}',
     'settings.timeZoneApp': 'O mesmo do app ({zone})',
     'settings.yourRole': 'Sua função',
     'settings.ownerEditsDetails': 'Só o dono pode alterar estes detalhes.',

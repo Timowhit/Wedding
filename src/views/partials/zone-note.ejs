@@ -1,0 +1,5 @@
+<%# After a wedding's time: "(Europe/Lisbon time)". Hidden; public/js/app.js shows it only when that
+    zone's clock differs from the device's on that day, so a planner abroad knows which "3 PM" it is
+    (CLD-098). Expects: day (YYYY-MM-DD); zone (optional, defaults to the page's wedding zone). -%>
+<% const noteZone = locals.zone || timeZone; -%>
+<span class="zone-note" data-zone-note data-zone="<%= noteZone %>" data-day="<%= day %>" hidden> (<%= t('time.zoneNote', { zone: noteZone.replace(/_/g, ' ') }) %>)</span>

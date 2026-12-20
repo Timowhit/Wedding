@@ -57,17 +57,18 @@ const findWeddingForMember = async (weddingId, userId) => {
 /**
  * Creates a wedding and makes the creator its owner, atomically.
  * @param {string} userId
- * @param {{name?: string, weddingDate?: string|null}} values - Already validated.
+ * @param {{name?: string, weddingDate?: string|null, timeZone?: string|null}} values - Already validated;
+ *   a null time zone means the app's zone (APP_TIME_ZONE).
  * @param {import('pg').PoolClient} [client] - Join an existing transaction instead of starting one.
- * @returns {Promise<{id: string, name: string, wedding_date: Date|null, role: 'owner'}>}
+ * @returns {Promise<{id: string, name: string, wedding_date: Date|null, time_zone: string|null, role: 'owner'}>}
  */
-const createWedding = async (userId, { name, weddingDate = null }, client) => {
+const createWedding = async (userId, { name, weddingDate = null, timeZone = null }, client) => {
     const insert = async (tx) => {
         const created = await tx.query(
-            `INSERT INTO weddings (name, wedding_date, created_by)
-             VALUES ($1, $2, $3)
-             RETURNING id, name, wedding_date;`,
-            [name || DEFAULT_WEDDING_NAME, weddingDate, userId]
+            `INSERT INTO weddings (name, wedding_date, time_zone, created_by)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id, name, wedding_date, time_zone;`,
+            [name || DEFAULT_WEDDING_NAME, weddingDate, timeZone, userId]
         );
         const wedding = created.rows[0];
         await tx.query(`INSERT INTO wedding_members (wedding_id, user_id, role) VALUES ($1, $2, 'owner');`, [

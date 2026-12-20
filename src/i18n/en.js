@@ -752,6 +752,7 @@ export default {
     'settings.noDate': 'Not set',
     'settings.timeZoneHint':
         'Where the wedding takes place. Calendar files, the calendar feed and dates such as "today", "overdue" and the RSVP closing day follow this zone.',
+    'time.zoneNote': '{zone} time',
     'settings.timeZoneApp': 'Same as the app ({zone})',
     'settings.yourRole': 'Your role',
     'settings.ownerEditsDetails': 'Only the owner can change these details.',
