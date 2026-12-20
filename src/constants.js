@@ -294,6 +294,9 @@ const TRIAL_TOUCH_MINUTES = 5;
 const APPOINTMENT_DEFAULT_MINUTES = 60;
 
 /** A lead's stages, in pipeline order. Must match the CHECK constraint on leads.stage (migration 034). */
+/** Longest wedding name; a lead's name has the same limit, since booking makes it the wedding's. */
+const WEDDING_NAME_MAX = 200;
+
 const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract', 'booked', 'lost']);
 /** Stages a planner picks; a lead becomes "booked" only by booking it, which creates its wedding. */
 const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
@@ -709,6 +712,7 @@ export {
     TRIAL_IDLE_HOURS,
     TRIAL_TOUCH_MINUTES,
     APPOINTMENT_DEFAULT_MINUTES,
+    WEDDING_NAME_MAX,
     LEAD_STAGES,
     LEAD_PICKABLE_STAGES,
     LEAD_OPEN_STAGES,

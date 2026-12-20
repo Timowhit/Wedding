@@ -6,7 +6,7 @@
 </div>
 <div class="field">
     <label for="lead-email"><%= t('field.email') %> <span class="optional"><%= t('form.optional') %></span></label>
-    <input type="email" id="lead-email" name="email" maxlength="255" value="<%= values.email %>" <%- fieldState(errors, 'email', errorsId) %>>
+    <input type="email" id="lead-email" name="email" maxlength="<%= limits.email %>" value="<%= values.email %>" <%- fieldState(errors, 'email', errorsId) %>>
 </div>
 <div class="field">
     <label for="lead-phone"><%= t('field.phone') %> <span class="optional"><%= t('form.optional') %></span></label>
