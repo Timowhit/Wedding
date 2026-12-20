@@ -1196,6 +1196,7 @@ export default {
     'emergency.edit': 'Edit emergency information',
     'emergency.add': 'Add the venue contact and nearest hospital',
     'emergency.saved': 'Emergency information saved.',
+    'schedule.endHint': 'An end time earlier than the start means the next day.',
     'schedule.endTooLate': 'An end time earlier than the start means the next day, up to 12 hours after the start.',
     'schedule.nextDay': 'next day',
     'field.phase': 'Part of the day',

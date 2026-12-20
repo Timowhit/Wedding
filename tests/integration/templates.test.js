@@ -244,6 +244,26 @@ describe('templates', { skip: skipWithoutDb }, () => {
             ]);
         });
 
+        it('a schedule template keeps an overnight item ending the next day (CLD-016)', async () => {
+            await open(ana);
+            await planner.get('/schedule');
+            await planner.post('/schedule', { starts_at: '22:00', ends_at: '01:30', title: 'Late party' });
+            await planner.post('/schedule/template', { name: 'Late night' });
+            await open(mia);
+            await planner.get('/schedule');
+            await planner.post('/schedule/from-template', { template_id: await templateId('Late night', 'schedule') });
+            const { rows } = await app.pool.query(
+                `SELECT to_char(starts_at, 'HH24:MI') AS starts, to_char(ends_at, 'HH24:MI') AS ends
+                 FROM schedule_items WHERE wedding_id = $1 AND title = 'Late party';`,
+                [mia]
+            );
+            assert.deepEqual(rows, [{ starts: '22:00', ends: '01:30' }]);
+            assert.match(
+                (await planner.get('/schedule')).body,
+                /10:00\s?PM[\s\S]*1:30\s?AM[\s\S]*next day[\s\S]*Late party/
+            );
+        });
+
         it('saving under an existing name replaces it', async () => {
             await open(ana);
             await planner.get('/checklist');
