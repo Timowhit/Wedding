@@ -21,6 +21,9 @@ const FEATURES = Object.freeze([
 /** What a planner gets out of it, shown right under the hero (landing.outcome.<key>.title/body). */
 const OUTCOMES = Object.freeze(['answers', 'deadlines', 'clients']);
 
+/** Rows of the landing page's "spreadsheets or Forever Planner" table (CLD-032), each a `landing.compare.<key>.*` set. */
+const SPREADSHEET_COMPARISON = Object.freeze(['rsvps', 'money', 'weddings', 'sharing', 'dayOf']);
+
 /**
  * Planned features the landing page lists under "Coming next" (none right now: custom fields and
  * templates shipped). Plans live in notes/notes.md and notes/actions.md; list one here only once it is approved.
@@ -43,6 +46,7 @@ const showLanding = async (req, res, next) => {
         features: FEATURES,
         comingNext: COMING_NEXT,
         outcomes: OUTCOMES,
+        spreadsheetComparison: SPREADSHEET_COMPARISON,
         plans: PLANS.map((plan) => ({ plan, prices: PLAN_PRICES_USD[plan] })),
         comparison: planComparison(),
         trialDays: TRIAL_DAYS,
@@ -50,4 +54,4 @@ const showLanding = async (req, res, next) => {
     });
 };
 
-export { showLanding, FEATURES, COMING_NEXT, OUTCOMES };
+export { showLanding, FEATURES, COMING_NEXT, OUTCOMES, SPREADSHEET_COMPARISON };

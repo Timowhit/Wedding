@@ -72,7 +72,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 ### 2.5 Accounts, legal text and the homepage
 
 - [ ] **CLD-060** — Data export before launch (owner decision 2026-12-07): let a person download their data, and a wedding's owner the wedding's data, in an open format (for example CSV files in a zip), scoped like every other read. What exactly is included (guests, budget, vendors, schedule, files, invoices, account-owned data) is part of the plan. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: [notes.md](notes.md) "SaaS readiness"; CLD-029 (account deletion); [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md)
-- [ ] **CLD-032** — Landing page: add a comparison of managing weddings with spreadsheets versus Forever Planner. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: REQ-066
 
 ### 2.6 Menu, settings and search engines
 

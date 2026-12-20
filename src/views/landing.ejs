@@ -57,6 +57,31 @@
         </ul>
     </section>
 
+    <section class="landing__compare" aria-labelledby="compare-heading">
+        <h2 id="compare-heading" class="landing__heading"><%= t('landing.compareHeading') %></h2>
+        <p class="landing__compare-lead"><%= t('landing.compareLead') %></p>
+        <div class="table-scroll">
+            <table class="landing-compare">
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="visually-hidden"><%= t('landing.compareTopic') %></span></th>
+                        <th scope="col"><%= t('landing.compareSheets') %></th>
+                        <th scope="col"><%= t('landing.compareApp') %></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% spreadsheetComparison.forEach((row) => { %>
+                        <tr>
+                            <th scope="row"><%= t(`landing.compare.${row}.topic`) %></th>
+                            <td class="landing-compare__sheets" data-label="<%= t('landing.compareSheets') %>"><%= t(`landing.compare.${row}.sheets`) %></td>
+                            <td class="landing-compare__app" data-label="<%= t('landing.compareApp') %>"><%= t(`landing.compare.${row}.app`) %></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section id="pricing" class="landing__pricing" aria-labelledby="pricing-heading">
         <h2 id="pricing-heading" class="landing__heading"><%= t('landing.pricingHeading') %></h2>
         <p class="landing__pricing-lead"><%= t('landing.pricingLead', { days: trialDays }) %></p>

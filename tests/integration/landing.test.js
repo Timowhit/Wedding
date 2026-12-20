@@ -26,6 +26,20 @@ describe('public landing page', { skip: skipWithoutDb }, () => {
         assert.doesNotMatch(page.body, /<script[^>]+src="https?:/, 'no third-party scripts');
     });
 
+    it('compares spreadsheets with Forever Planner in a table with row and column headers (CLD-032)', async () => {
+        const page = (await new TestClient(app.baseUrl).get('/')).body;
+        assert.match(page, /<h2 id="compare-heading"[^>]*>Spreadsheets or Forever Planner<\/h2>/);
+        assert.match(page, /<th scope="col">With spreadsheets<\/th>\s*<th scope="col">With Forever Planner<\/th>/);
+        assert.equal([...page.matchAll(/<table class="landing-compare">[\s\S]*?<\/table>/g)].length, 1);
+        const rows = [
+            ...page.match(/<table class="landing-compare">[\s\S]*?<\/table>/)[0].matchAll(/<th scope="row">/g)
+        ];
+        assert.equal(rows.length, 5);
+        assert.match(page, /Guests answer from their own RSVP link/);
+        const spanish = await new TestClient(app.baseUrl).request('/', { headers: { 'accept-language': 'es' } });
+        assert.match(spanish.body, /Hojas de cálculo o Forever Planner/);
+    });
+
     it('shows real screenshots that exist', async () => {
         const page = await new TestClient(app.baseUrl).get('/');
         const images = [...page.body.matchAll(/<img[^>]+src="(\/images\/[^"]+)"/g)].map((m) => m[1]);

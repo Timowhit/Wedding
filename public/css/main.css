@@ -5686,6 +5686,81 @@ input[type='file'] {
     color: var(--text-muted);
 }
 
+.landing__compare-lead {
+    max-width: 40rem;
+    color: var(--text-muted);
+}
+
+.landing-compare {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+}
+
+.landing-compare th,
+.landing-compare td {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.landing-compare tbody th {
+    width: 22%;
+}
+
+.landing-compare__sheets {
+    color: var(--text-muted);
+}
+
+.landing-compare thead th:last-child,
+.landing-compare__app {
+    color: var(--primary);
+}
+
+/* On a phone the two answers stack under each topic, each labelled, instead of scrolling sideways. */
+@media (max-width: 40rem) {
+    .landing-compare {
+        min-width: 0;
+    }
+
+    .landing-compare thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .landing-compare tr,
+    .landing-compare tbody th,
+    .landing-compare td {
+        display: block;
+        width: auto;
+    }
+
+    .landing-compare tbody th {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .landing-compare td {
+        padding-top: var(--space-1);
+        padding-bottom: var(--space-1);
+        border-bottom: 0;
+    }
+
+    .landing-compare tr {
+        padding-bottom: var(--space-2);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .landing-compare td::before {
+        content: attr(data-label) ': ';
+        font-weight: 600;
+    }
+}
+
 .landing__pricing-lead {
     max-width: 40rem;
 }

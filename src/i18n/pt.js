@@ -1341,6 +1341,31 @@ export default {
     'landing.outcome.clients.title': 'Clientes que se sentem bem cuidados',
     'landing.outcome.clients.body':
         'Os casais têm um espaço compartilhado e tranquilo, e acompanham o progresso sem precisar perguntar a você.',
+    'landing.compareHeading': 'Planilhas ou Forever Planner',
+    'landing.compareLead':
+        'A maioria dos cerimonialistas começa com uma planilha. Veja o que muda quando o casamento fica num só lugar.',
+    'landing.compareTopic': 'Tarefa',
+    'landing.compareSheets': 'Com planilhas',
+    'landing.compareApp': 'Com o Forever Planner',
+    'landing.compare.rsvps.topic': 'Respostas dos convidados',
+    'landing.compare.rsvps.sheets': 'Você corre atrás das respostas por mensagem e digita uma por uma.',
+    'landing.compare.rsvps.app':
+        'Os convidados respondem pelo próprio link de confirmação, e a lista se atualiza sozinha.',
+    'landing.compare.money.topic': 'Pagamentos e prazos',
+    'landing.compare.money.sheets': 'Você confere os vencimentos sozinho, e uma linha movida pode quebrar os totais.',
+    'landing.compare.money.app':
+        'Os totais se somam sozinhos, os pagamentos atrasados são sinalizados e um e-mail de lembrete, diário ou semanal e fácil de desativar, lista o que está para vencer.',
+    'landing.compare.weddings.topic': 'Vários casamentos',
+    'landing.compare.weddings.sheets': 'Um arquivo por casamento, e nada mostra o que vence em todos eles.',
+    'landing.compare.weddings.app': 'Todos os casamentos num só painel e num só calendário.',
+    'landing.compare.sharing.topic': 'Clientes e fornecedores',
+    'landing.compare.sharing.sheets':
+        'Compartilhar é tudo ou nada: quem pode editar pode mudar ou apagar qualquer linha.',
+    'landing.compare.sharing.app': 'Cada pessoa vê o que o seu papel permite, e um fornecedor vê só a própria página.',
+    'landing.compare.dayOf.topic': 'No dia do casamento',
+    'landing.compare.dayOf.sheets':
+        'Uma planilha larga é difícil de ler no celular, e um arquivo compartilhado pode não abrir sem sinal no local.',
+    'landing.compare.dayOf.app': 'Um cronograma do dia feito para o celular, com a última cópia salva legível offline.',
     'landing.pricingHeading': 'Preços simples para assessores',
     'landing.pricingLead':
         'Todos os planos começam com um teste grátis de {days} dias com os recursos do Professional. Não precisa de cartão para começar.',
