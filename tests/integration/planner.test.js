@@ -233,7 +233,7 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
                 .find((part) => part.includes(`<h3 class="card-title">${name}</h3>`)) ?? '';
         assert.match(
             card('Ana &amp; Luis'),
-            /<dt>Next appointment<\/dt><dd>Venue walkthrough · [^<]*2099[^<]*, 10:00 AM<\/dd>/,
+            /<dt>Next appointment<\/dt><dd>Venue walkthrough · [^<]*2099[^<]*, 10:00 AM<span class="zone-note" data-zone-note data-zone="[^"]+" data-day="2099-[^"]+" hidden> \([^<]+ time\)<\/span><\/dd>/,
             'the soonest from today, timed before untimed on the same day'
         );
         assert.doesNotMatch(body, /Old fitting|Untimed call|Cake tasting/, 'only the next one, never a past one');

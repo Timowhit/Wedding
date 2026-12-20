@@ -667,6 +667,13 @@ export default {
     'music.linkMissing': 'O Spotify não conhece essa música. Confira o link e tente novamente.',
     'music.linkFailed': 'O Spotify não está respondendo agora. Tente novamente em instantes.',
     'music.nowPlaying': 'Tocando: {name} ({n} de {total})',
+    'music.copyForSpotify': 'Copiar músicas para o Spotify',
+    'music.copyForSpotifyNamed': 'Copiar os links das músicas de {section}',
+    'music.exportLabel': 'Links das músicas de {section}, um por linha',
+    'music.exportHint':
+        'No aplicativo do Spotify para computador, abra uma playlist vazia, clique na lista de músicas e cole (Ctrl+V, ou Cmd+V no Mac). As músicas são adicionadas nesta ordem. Colar não funciona no aplicativo do Spotify para celular.',
+    'music.exportText': 'Abrir como texto simples',
+    'music.exportAll': 'Todos os links das músicas como texto simples, para uma playlist do Spotify',
     'music.playerHint':
         'Cada momento toca em ordem no player do Spotify, sem anúncios. Com o Spotify Premium conectado neste navegador, você ouve as músicas inteiras; caso contrário, prévias de 30 segundos.',
     'music.heading': 'DJ e *música*',
@@ -720,6 +727,7 @@ export default {
     'settings.noDate': 'Não definida',
     'settings.timeZoneHint':
         'Onde o casamento acontece. Os arquivos de agenda, a assinatura da agenda e datas como "hoje", "atrasado" e o fim das respostas seguem este fuso.',
+    'time.zoneNote': 'horário de {zone}',
     'settings.timeZoneApp': 'O mesmo do app ({zone})',
     'settings.yourRole': 'Sua função',
     'settings.ownerEditsDetails': 'Só o dono pode alterar estes detalhes.',
@@ -2506,6 +2514,15 @@ export default {
     'leads.moved': 'Movido para “{stage}”.',
     'leads.booked': 'Contratado! “{name}” agora é um dos casamentos dos seus clientes.',
     'leads.deleted': 'Lead excluído.',
+    'leads.selectNamed': 'Selecionar {name} para excluir',
+    'leads.deleteSelected': 'Excluir as consultas selecionadas',
+    'leads.deleteSelectedHint':
+        'Marque as consultas indesejadas do seu formulário e exclua todas juntas. Contatos que você mesmo adicionou e contatos fechados não podem ser marcados.',
+    'leads.deleteSelectedConfirm': 'Excluir as consultas selecionadas? Não é possível desfazer.',
+    'leads.noneSelected': 'Marque pelo menos uma consulta para excluir.',
+    'leads.tooManySelected': 'Marque no máximo {max} consultas por vez.',
+    'leads.deletedOne': '1 consulta excluída.',
+    'leads.deletedMany': '{count} consultas excluídas.',
     'leads.back': '← Todos os leads',
     'leads.bookedHeading': 'Contratado',
     'leads.bookedHint': 'Este lead agora é um casamento de cliente. Os dados dele estão lá.',

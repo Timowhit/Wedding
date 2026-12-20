@@ -32,6 +32,7 @@
                 <label for="new-wedding-date"><%= t('field.wedding_date') %> <span class="optional"><%= t('form.optional') %></span></label>
                 <input type="date" id="new-wedding-date" name="wedding_date" min="1900-01-01" max="2100-12-31">
             </div>
+            <%- include('../partials/time-zone-field', { id: 'new-wedding-time-zone' }) %>
             <div class="form-actions">
                 <button type="submit" class="btn btn-secondary"><%= t('welcome.createSubmit') %></button>
             </div>

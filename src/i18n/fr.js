@@ -670,6 +670,13 @@ export default {
     'music.linkMissing': 'Spotify ne connaît pas cette chanson. Vérifiez le lien et réessayez.',
     'music.linkFailed': 'Spotify ne répond pas pour le moment. Réessayez dans un instant.',
     'music.nowPlaying': 'En cours : {name} ({n} sur {total})',
+    'music.copyForSpotify': 'Copier les chansons pour Spotify',
+    'music.copyForSpotifyNamed': 'Copier les liens des chansons de {section}',
+    'music.exportLabel': 'Liens des chansons de {section}, un par ligne',
+    'music.exportHint':
+        'Dans l’application Spotify pour ordinateur, ouvrez une playlist vide, cliquez dans sa liste de titres et collez (Ctrl+V, ou Cmd+V sur Mac). Les chansons sont ajoutées dans cet ordre. Le collage ne fonctionne pas dans l’application mobile Spotify.',
+    'music.exportText': 'Ouvrir en texte brut',
+    'music.exportAll': 'Tous les liens des chansons en texte brut, pour une playlist Spotify',
     'music.playerHint':
         'Chaque moment se joue dans l’ordre dans le lecteur Spotify, sans publicité. Connecté à Spotify Premium dans ce navigateur, vous entendez les chansons en entier ; sinon des extraits de 30 secondes.',
     'music.heading': 'DJ et *musique*',
@@ -726,6 +733,7 @@ export default {
     'settings.noDate': 'Non définie',
     'settings.timeZoneHint':
         "Le lieu du mariage. Les fichiers d'agenda, l'abonnement à l'agenda et les dates comme « aujourd'hui », « en retard » et la clôture des réponses suivent ce fuseau.",
+    'time.zoneNote': 'heure de {zone}',
     'settings.timeZoneApp': "Le même que l'application ({zone})",
     'settings.yourRole': 'Votre rôle',
     'settings.ownerEditsDetails': 'Seul le propriétaire peut modifier ces détails.',
@@ -2540,6 +2548,15 @@ export default {
     'leads.moved': 'Déplacé vers « {stage} ».',
     'leads.booked': 'Réservé ! « {name} » fait maintenant partie de vos mariages clients.',
     'leads.deleted': 'Prospect supprimé.',
+    'leads.selectNamed': 'Sélectionner {name} pour le supprimer',
+    'leads.deleteSelected': 'Supprimer les demandes sélectionnées',
+    'leads.deleteSelectedHint':
+        'Cochez les demandes indésirables reçues par votre formulaire, puis supprimez-les ensemble. Les prospects ajoutés par vous et les prospects réservés ne peuvent pas être cochés.',
+    'leads.deleteSelectedConfirm': 'Supprimer les demandes sélectionnées ? Cette action est définitive.',
+    'leads.noneSelected': 'Cochez au moins une demande à supprimer.',
+    'leads.tooManySelected': 'Cochez au plus {max} demandes à la fois.',
+    'leads.deletedOne': '1 demande supprimée.',
+    'leads.deletedMany': '{count} demandes supprimées.',
     'leads.back': '← Tous les prospects',
     'leads.bookedHeading': 'Réservé',
     'leads.bookedHint': 'Ce prospect est maintenant un mariage client. Ses informations s’y trouvent.',
