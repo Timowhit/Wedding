@@ -1644,6 +1644,12 @@ export default {
     'settings.liveHint': 'Les changements s’affichent tout de suite et s’enregistrent seuls.',
     'settings.liveSaving': 'Enregistrement…',
     'settings.liveSaved': 'Enregistré.',
+    'settings.changeEmail': 'Changer d’e-mail',
+    'settings.changeEmailHint':
+        'Vous vous connecterez avec le nouvel e-mail. Nous prévenons votre adresse actuelle du changement.',
+    'settings.emailNeedsPassword': 'Pour changer d’e-mail, définissez d’abord un mot de passe.',
+    'settings.emailSame': 'C’est déjà votre e-mail.',
+    'settings.emailSaved': 'E-mail changé. Connectez-vous désormais avec la nouvelle adresse.',
     'settings.deleteAccount': 'Supprimer votre compte',
     'settings.deleteAccountHelp':
         'Cela supprime votre compte, vos modèles, votre bibliothèque, vos prospects et vos préférences, ainsi que les mariages dont vous êtes le seul membre. Dans les mariages partagés, vous en êtes retiré et les autres gardent le mariage. Un mariage avec des factures est conservé, sans vous, comme justificatif de facturation. Action irréversible.',
@@ -2903,6 +2909,12 @@ export default {
         'Votre abonnement a pris fin : les mariages de vos clients sont en lecture seule pour l’instant. Rien n’a été supprimé et vous pouvez vous réabonner à tout moment.',
     'notify.choosePlan': 'Choisir une formule',
     'notify.updatePayment': 'Mettre à jour le paiement',
+    'notify.emailChangedSubject': 'L’e-mail de votre compte Forever Planner a changé',
+    'notify.emailChangedBody':
+        'L’e-mail de votre compte Forever Planner a été changé pour {email}. Vous vous connecterez désormais avec cette adresse.',
+    'notify.emailChangedNotYou':
+        'Si vous n’êtes pas à l’origine de ce changement, répondez à cet e-mail ou connectez-vous et changez votre mot de passe sans attendre.',
+    'notify.openSettings': 'Ouvrir les réglages',
     'notify.billingFooter':
         'Vous recevez cet e-mail parce qu’il concerne votre propre compte Forever Planner ; il ne peut donc pas être désactivé. Votre formule et votre facturation se trouvent sur',
     'invoices.emailHeading': 'Envoyer aux clients',
@@ -2926,6 +2938,7 @@ export default {
     'field.trigger': 'Quand',
     'field.title_contains': 'Le titre contient',
     'field.template_id': 'Modèle',
+    'field.new_email': 'Nouvel e-mail',
     'billing.needsBusiness': 'La vue Activité fait partie de Professional et Agency.',
     'billing.needsAutomations': 'Les automatisations font partie de Professional et Agency.',
     'billing.compare.row.automations':

@@ -1625,6 +1625,11 @@ export default {
     'settings.liveHint': 'As alterações aparecem na hora e são salvas sozinhas.',
     'settings.liveSaving': 'Salvando…',
     'settings.liveSaved': 'Salvo.',
+    'settings.changeEmail': 'Alterar e-mail',
+    'settings.changeEmailHint': 'Você vai entrar com o novo e-mail. Avisamos o seu endereço atual sobre a alteração.',
+    'settings.emailNeedsPassword': 'Para alterar seu e-mail, crie uma senha primeiro.',
+    'settings.emailSame': 'Esse já é o seu e-mail.',
+    'settings.emailSaved': 'E-mail alterado. A partir de agora, entre com o novo endereço.',
     'settings.deleteAccount': 'Excluir sua conta',
     'settings.deleteAccountHelp':
         'Isso exclui sua conta, seus modelos, biblioteca, leads e preferências, e os casamentos dos quais só você participa. Nos casamentos compartilhados, você é removido e os demais ficam com o casamento. Um casamento com faturas é mantido, sem você, como registro de cobrança. Não é possível desfazer.',
@@ -2865,6 +2870,12 @@ export default {
         'Sua assinatura terminou, então os casamentos dos seus clientes ficam somente para leitura por enquanto. Nada foi apagado e você pode assinar de novo quando quiser.',
     'notify.choosePlan': 'Escolher um plano',
     'notify.updatePayment': 'Atualizar pagamento',
+    'notify.emailChangedSubject': 'O e-mail da sua conta Forever Planner foi alterado',
+    'notify.emailChangedBody':
+        'O e-mail da sua conta Forever Planner foi alterado para {email}. A partir de agora, você vai entrar com esse endereço.',
+    'notify.emailChangedNotYou':
+        'Se não foi você que fez essa alteração, responda a este e-mail ou entre e altere sua senha imediatamente.',
+    'notify.openSettings': 'Abrir Configurações',
     'notify.billingFooter':
         'Você recebe este e-mail porque ele é sobre a sua própria conta do Forever Planner, por isso não pode ser desativado. Seu plano e cobrança ficam em',
     'invoices.emailHeading': 'Enviar aos clientes',
@@ -2888,6 +2899,7 @@ export default {
     'field.trigger': 'Quando',
     'field.title_contains': 'O título contém',
     'field.template_id': 'Modelo',
+    'field.new_email': 'Novo e-mail',
     'billing.needsBusiness': 'A visão do negócio faz parte do Professional e do Agency.',
     'billing.needsAutomations': 'As automações fazem parte do Professional e do Agency.',
     'billing.compare.row.automations':

@@ -1684,6 +1684,11 @@ export default {
     'settings.liveHint': 'Los cambios se ven al momento y se guardan solos.',
     'settings.liveSaving': 'Guardando…',
     'settings.liveSaved': 'Guardado.',
+    'settings.changeEmail': 'Cambiar correo',
+    'settings.changeEmailHint': 'Iniciarás sesión con el nuevo correo. Avisaremos del cambio a tu dirección actual.',
+    'settings.emailNeedsPassword': 'Para cambiar tu correo, primero crea una contraseña.',
+    'settings.emailSame': 'Ese ya es tu correo.',
+    'settings.emailSaved': 'Correo cambiado. A partir de ahora inicia sesión con la nueva dirección.',
     'settings.deleteAccount': 'Eliminar tu cuenta',
     'settings.deleteAccountHelp':
         'Esto elimina tu cuenta, tus plantillas, biblioteca, contactos y preferencias, y las bodas a las que solo perteneces tú. En las bodas que compartes, se te quita y los demás conservan la boda. Una boda con facturas se conserva, sin ti, como registro de facturación. No se puede deshacer.',
@@ -2916,6 +2921,12 @@ export default {
         'Tu suscripción ha terminado, así que las bodas de tus clientes quedan en solo lectura por ahora. No se ha borrado nada y puedes volver a suscribirte cuando quieras.',
     'notify.choosePlan': 'Elegir un plan',
     'notify.updatePayment': 'Actualizar el pago',
+    'notify.emailChangedSubject': 'Se cambió tu correo de Forever Planner',
+    'notify.emailChangedBody':
+        'El correo de tu cuenta de Forever Planner se cambió a {email}. A partir de ahora iniciarás sesión con esa dirección.',
+    'notify.emailChangedNotYou':
+        'Si no hiciste este cambio, responde a este correo o inicia sesión y cambia tu contraseña de inmediato.',
+    'notify.openSettings': 'Abrir Ajustes',
     'notify.billingFooter':
         'Recibes este correo porque trata de tu propia cuenta de Forever Planner, así que no se puede desactivar. Tu plan y tu facturación están en',
     'invoices.emailHeading': 'Enviar a los clientes',
@@ -2939,6 +2950,7 @@ export default {
     'field.trigger': 'Cuándo',
     'field.title_contains': 'El título contiene',
     'field.template_id': 'Plantilla',
+    'field.new_email': 'Nuevo correo',
     'billing.needsBusiness': 'La vista de negocio forma parte de Professional y Agency.',
     'billing.needsAutomations': 'Las automatizaciones forman parte de Professional y Agency.',
     'billing.compare.row.automations':
