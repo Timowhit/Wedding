@@ -72,4 +72,23 @@ const saveSubscription = async (values, reportedAt) => {
     return row ? { userId: row.user_id, previousStatus: row.previous_status } : null;
 };
 
-export { stripeEventSeen, recordStripeEvent, saveSubscription };
+/**
+ * True when the planner's saved subscription came from a report made in the same second as this
+ * one. Stripe's event times are whole seconds, so two such events cannot be put in order by time
+ * (CLD-021); the caller then reads the subscription back from Stripe instead.
+ * @param {{userId: string|null, customerId: string|null}} values - Found the way saveSubscription finds them.
+ * @param {Date} reportedAt
+ * @returns {Promise<boolean>}
+ */
+const isSameSecondReport = async (values, reportedAt) => {
+    if (!values.userId && !values.customerId) return false;
+    const result = await db.query(
+        `SELECT 1 FROM users
+         WHERE account_type = 'planner' AND billing_synced_at = $3
+           AND (id = $1 OR ($1::uuid IS NULL AND stripe_customer_id = $2));`,
+        [values.userId, values.customerId, reportedAt]
+    );
+    return result.rowCount > 0;
+};
+
+export { stripeEventSeen, recordStripeEvent, saveSubscription, isSameSecondReport };
