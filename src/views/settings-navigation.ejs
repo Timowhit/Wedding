@@ -38,7 +38,7 @@
         </div>
     </form>
 
-    <form method="post" action="/settings/navigation" class="nav-settings" data-autosave data-nav-menu-form data-menu-live="<%= menuLive %>" data-redrawn-text="<%= t('navSettings.liveShown') %>">
+    <form method="post" action="/settings/navigation" class="nav-settings" id="nav-menu-form" data-autosave data-nav-menu-form data-menu-live="<%= menuLive %>" data-redrawn-text="<%= t('navSettings.liveShown') %>">
         <%- include('partials/csrf-field') %>
         <p class="hint" data-autosave-hint hidden><%= t('navSettings.autosaveHint') %></p>
         <% groups.forEach((group) => { const g = values.groups[group.id]; %>
@@ -76,10 +76,10 @@
                     </div>
                 </fieldset>
                 <% if (group.removable) { %>
-                    <%# Only a group with none of the person's pages in it can go, so no page is lost. The fieldset's
-                        legend names the group for screen readers. %>
+                    <%# A group can go in the save that moves the person's pages out of it, so no page is lost
+                        (the server checks). The fieldset's legend names the group for screen readers. %>
                     <div class="nav-settings__remove">
-                        <input type="checkbox" id="nav-remove-<%= group.id %>" name="remove_group_<%= group.id %>" data-autosave-hold <%- fieldState(errors, `remove_group_${group.id}`, 'nav-errors') %>>
+                        <input type="checkbox" id="nav-remove-<%= group.id %>" name="remove_group_<%= group.id %>" data-autosave-hold <%= g.remove ? 'checked' : '' %> <%- fieldState(errors, `remove_group_${group.id}`, 'nav-errors') %>>
                         <label for="nav-remove-<%= group.id %>"><%= t('navSettings.removeGroup') %></label>
                     </div>
                 <% } %>
@@ -205,29 +205,31 @@
         </form>
     </dialog>
 
-    <form method="post" action="/settings/navigation/groups" class="card nav-settings__add" aria-labelledby="nav-add-heading">
-        <%- include('partials/csrf-field') %>
+    <%# Part of the menu form (form="nav-menu-form"), so changes made there are saved with the new
+        group instead of being lost. Not required in the browser: the menu form auto-saves while it is
+        empty, and the server asks for a name when the button is pressed. %>
+    <section class="card nav-settings__add" aria-labelledby="nav-add-heading">
         <h2 class="card-title" id="nav-add-heading"><%= t('navSettings.addGroup') %></h2>
         <%- include('partials/form-errors', { errors: newGroup.errors, id: 'new-group-errors' }) %>
         <div class="field">
             <label for="nav-new-group"><%= t('navSettings.groupName') %></label>
-            <input type="text" id="nav-new-group" name="label" value="<%= newGroup.values.label %>" maxlength="<%= limits.label %>" required
+            <input type="text" id="nav-new-group" name="label" form="nav-menu-form" value="<%= newGroup.values.label %>" maxlength="<%= limits.label %>"
                    <%- fieldState(newGroup.errors, 'label', 'new-group-errors', 'nav-new-group-hint') %>>
             <p class="field-hint" id="nav-new-group-hint"><%= t('navSettings.addGroupHelp') %></p>
         </div>
         <div class="form-actions">
-            <button type="submit" class="btn btn-secondary"><%= t('navSettings.addGroupSubmit') %></button>
+            <button type="submit" form="nav-menu-form" formaction="/settings/navigation/groups" class="btn btn-secondary"><%= t('navSettings.addGroupSubmit') %></button>
         </div>
         <% if (removedGroups.length > 0) { %>
             <%# The form no longer offers a removed group to move pages into, so it is brought back here. %>
             <h3 class="nav-settings__removed-title"><%= t('navSettings.removedGroups') %></h3>
             <div class="nav-settings__restore">
                 <% removedGroups.forEach((group) => { %>
-                    <button type="submit" name="restore" value="<%= group.id %>" class="btn btn-ghost btn-small" formnovalidate><%= t('navSettings.restoreGroup', { name: group.name }) %></button>
+                    <button type="submit" form="nav-menu-form" formaction="/settings/navigation/groups" name="restore" value="<%= group.id %>" class="btn btn-ghost btn-small" formnovalidate><%= t('navSettings.restoreGroup', { name: group.name }) %></button>
                 <% }); %>
             </div>
         <% } %>
-    </form>
+    </section>
 
     <form method="post" action="/settings/navigation/reset" class="nav-settings__reset" data-confirm="<%= t('navSettings.confirmReset') %>">
         <%- include('partials/csrf-field') %>
