@@ -1083,6 +1083,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** the owner, project chat, 2026-12-09, asked "Did the date fields fit on your iPhone after the fix?": "yes". The full check for PR #103 is in the CLD-062 record.
 - **Follow-up:** the owner reported in the same message that after closing the app's date and time picker on iPhone the phone's own picker appears; that is a separate defect, handled in its own thread, not part of this record.
 
+#### CLD-077: Records check for the task tracker (report only)
+
+- **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 4; owner decision A (2026-12-08): report only. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-077-records-check`, pending merge).
+- **Objective:** warn about ticked tasks still in actions.md, a tick that contradicts its Status, an ID in both actions.md and the archive, a reused ID, and a task naming an ID nothing defines, without editing or archiving anything.
+- **Implementation:** `scripts/check-notes.js` (`npm run check:notes`, part of `npm run check` and a CI step). It reads task lines in the legend's format from `notes/actions.md`, and the IDs that `##`–`####` headings define in `notes/archive.notes.md` and `notes/tester_findings.md` (the part before the heading's colon). A heading that archives part of a task does not close the IDs it names. It prints warnings and always exits 0. Recorded in `docs/architecture/quality-gates.md`.
+- **Verification evidence:** `tests/unit/notes-check.test.js` (7 tests: parsing, agreeing records, contradicting and left-open ticks, reuse, open and archived, archived twice, partial archives, undefined IDs). Run on `main`'s notes it reports three owner ticks: ENG-004 (ticked, Status Deferred), ENG-010 and ENG-011 (ticked, Status Not Started). Those are left for the owner to confirm; nothing was archived. `npm run check` results are in the pull request.
+- **Not verified:** the CI step on GitHub (it runs on this pull request).
+- **Outcome:** contradictions in the tracker show up on every check instead of when someone notices.
+
 #### CLD-076: Migration number clash check
 
 - **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 3 (owner approved the clash check first, 2026-12-08); widened by the audit action plan of 2026-12-09 (AP-06) with the rule that a new number must be above `main`'s highest. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
