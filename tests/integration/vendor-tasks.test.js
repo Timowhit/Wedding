@@ -218,4 +218,72 @@ describe('a booked vendor gets its standard checklist tasks', { skip: skipWithou
         await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
         assert.equal((await tasksFor('Broken Lights')).length, 3, 'booking again works once tasks can be added');
     });
+
+    it('a renamed vendor keeps its tasks under the new name and booking again adds no second set (CLD-051)', async () => {
+        await addVendor(owner, { name: 'Rosebud', category: 'Florist' });
+        const id = await vendorId('Rosebud');
+        await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+        await q(
+            `UPDATE checklist_tasks SET text = 'Ring the florist' WHERE wedding_id = $1 AND text = 'Confirm arrival time with Rosebud';`,
+            [weddingId]
+        );
+
+        await owner.post(`/vendors/${id}/edit`, {
+            name: 'Rosebud Studio',
+            category: 'Florist',
+            phone: '',
+            email: '',
+            website: '',
+            notes: '',
+            status: 'Booked'
+        });
+        assert.deepEqual(
+            (await tasksFor('Rosebud Studio')).map((task) => task.text),
+            ['Pay the deposit to Rosebud Studio', 'Make the final payment to Rosebud Studio'],
+            'tasks still naming the vendor follow the rename'
+        );
+        assert.deepEqual(await tasksFor('Rosebud'), [], 'nothing is left under the old name');
+
+        await owner.post(`/vendors/${id}/status`, { status: 'Contacted' });
+        await owner.post(`/vendors/${id}/status`, { status: 'Booked' });
+        assert.match(textOf((await owner.get('/vendors')).body), /Status for Rosebud Studio updated\./);
+        const linked = await q(`SELECT text FROM checklist_tasks WHERE vendor_id = $1 ORDER BY text;`, [id]);
+        assert.deepEqual(
+            linked.rows.map((row) => row.text),
+            ['Make the final payment to Rosebud Studio', 'Pay the deposit to Rosebud Studio', 'Ring the florist'],
+            'a reworded task still counts as the arrival task'
+        );
+
+        await owner.post(`/vendors/${id}/delete`, {});
+        assert.equal((await q(`SELECT count(*)::int AS n FROM vendors WHERE id = $1;`, [id])).rows[0].n, 0);
+        assert.equal(
+            (await tasksFor('Rosebud Studio')).length,
+            2,
+            'deleting the vendor keeps its tasks, no longer linked'
+        );
+    });
+
+    it("a task linked to another wedding's vendor is never added (CLD-051)", async () => {
+        const { addTasksIfMissing } = await import('../../src/models/checklist.js');
+        await addVendor(owner, { name: 'Foreign Band', category: 'DJ / Band' });
+        await outsider.get('/vendors');
+        const otherWedding = (
+            await q(
+                `SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+                 WHERE u.email = 'otto@example.com';`
+            )
+        ).rows[0].wedding_id;
+        const added = await addTasksIfMissing(otherWedding, [
+            {
+                text: 'Pay the deposit to Foreign Band',
+                category: 'Music',
+                dueDate: null,
+                priority: 'high',
+                vendorId: await vendorId('Foreign Band'),
+                vendorTask: 'deposit'
+            }
+        ]);
+        assert.equal(added, 0);
+        assert.deepEqual(await tasksFor('Foreign Band', otherWedding), []);
+    });
 });

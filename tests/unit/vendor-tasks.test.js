@@ -80,4 +80,20 @@ describe('bookedVendorTasks', () => {
             ['Make the final payment to Bloom', 'Confirm arrival time with Bloom']
         );
     });
+
+    it('links each task to a saved vendor by its key, so a rename can follow it (CLD-051)', () => {
+        const tasks = bookedVendorTasks(
+            { ...florist, id: 'v-1' },
+            { weddingIso: '2027-06-12', today: '2027-01-10', t }
+        );
+        assert.deepEqual(
+            tasks.map(({ vendorId, vendorTask }) => [vendorId, vendorTask]),
+            [
+                ['v-1', 'deposit'],
+                ['v-1', 'finalPayment'],
+                ['v-1', 'confirmArrival']
+            ]
+        );
+        assert.equal(bookedVendorTasks(florist, { weddingIso: null, today: '2027-01-10', t })[0].vendorId, undefined);
+    });
 });
