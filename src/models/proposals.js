@@ -107,11 +107,13 @@ const setProposalStatus = async (id, weddingId, status) => {
  * @param {string} id
  * @param {string} weddingId
  * @param {{book: boolean}} options
+ * @param {import('pg').PoolClient} [outer] - The caller's transaction (it adds the booked vendor's
+ *   tasks in the same one); without it, the proposal gets a transaction of its own.
  * @returns {Promise<{id: string, vendor_id: string, title: string, booked: boolean, vendor: {id: string, name: string, category: string, status: string, previous_status: string}|null}|null>}
  *   Null when not in this wedding; `vendor` is the booked vendor, with its status before.
  */
-const acceptProposal = (id, weddingId, { book }) =>
-    withTransaction(async (client) => {
+const acceptProposal = (id, weddingId, { book }, outer = null) => {
+    const work = async (client) => {
         const result = await client.query(
             `UPDATE vendor_proposals SET status = 'accepted' WHERE id = $1 AND wedding_id = $2
              RETURNING id, vendor_id, title, amount::float AS amount;`,
@@ -129,7 +131,9 @@ const acceptProposal = (id, weddingId, { book }) =>
             [proposal.vendor_id, weddingId, proposal.amount, COUNTED_STATUS]
         );
         return { ...proposal, booked, vendor: vendor.rows[0] ?? null };
-    });
+    };
+    return outer ? work(outer) : withTransaction(work);
+};
 
 /**
  * Deletes a proposal, if it belongs to the wedding (its file stays).

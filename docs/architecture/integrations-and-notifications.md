@@ -41,7 +41,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 ### Automations (REQ-090)
 
-- A planner's rules (`/automations`) run from two existing moments: a vendor becoming Booked (`addBookedVendorTasks` in `controllers/vendors.js`, also used by accepting a proposal), after the vendor change and the standard booked-vendor tasks are saved, in a transaction of their own; and a decision approved (`processAnswer` in `controllers/decisions.js`), inside the answer's transaction, after the decision's own template (CLD-073).
+- A planner's rules (`/automations`) run from two existing moments: a vendor becoming Booked (`addBookedVendorTasks` in `controllers/vendors.js`, also used by accepting a proposal), in the same transaction as the vendor change and the standard booked-vendor tasks (each rule in a savepoint, so a failing rule undoes only itself; CLD-051); and a decision approved (`processAnswer` in `controllers/decisions.js`), inside the answer's transaction, after the decision's own template (CLD-073).
 - `runAutomations` (`controllers/automations.js`) skips couples' own weddings and weddings whose day has passed (`weddingToday()`, the wedding's zone). Each rule runs in a savepoint (`runRule` in `models/automations.js`): a `done` row in `automation_runs` is claimed first under a partial unique index, so a rule adds its template's tasks at most once per vendor or decision, also between two requests at once; a failing rule is rolled back alone, recorded as `failed` and logged with ids only, and the change that triggered it still saves. A failed run does not block a later one. Only the person whose own rule failed is told (an error flash); the history is on the Automations page.
 - Automations send no email in this version.
 
