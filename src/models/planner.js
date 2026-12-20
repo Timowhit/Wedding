@@ -21,12 +21,12 @@ const likePattern = (text) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
  * @param {string} userId
  * @param {{q?: string, when?: 'upcoming'|'past'|'all'}} [filters] - Already validated.
  * @param {string} [today] - YYYY-MM-DD in the app's time zone (see todayIso).
- * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, role: string, open_decisions: number, changes_requested: number, overdue_tasks: number, committed: number, budget_limit: number, guests_total: number, guests_confirmed: number, deadlines: Array<{kind: 'task'|'decision', title: string, due_date: Date, overdue: boolean}>, next_appointment: {title: string, starts_on: string, starts_at: string|null}|null}>>}
+ * @returns {Promise<Array<{id: string, name: string, wedding_date: Date|null, time_zone: string|null, role: string, open_decisions: number, changes_requested: number, overdue_tasks: number, committed: number, budget_limit: number, guests_total: number, guests_confirmed: number, deadlines: Array<{kind: 'task'|'decision', title: string, due_date: Date, overdue: boolean}>, next_appointment: {title: string, starts_on: string, starts_at: string|null}|null}>>}
  */
 const findPlannerOverview = async (userId, { q = '', when = 'upcoming' } = {}, today = todayIso()) => {
     const whenSql = WHEN_FILTERS[when] ?? WHEN_FILTERS.upcoming;
     const weddings = await db.query(
-        `SELECT w.id, w.name, w.wedding_date, wm.role,
+        `SELECT w.id, w.name, w.wedding_date, w.time_zone, wm.role,
                 (SELECT COUNT(*) FROM decisions d WHERE d.wedding_id = w.id AND d.status = 'open')::int AS open_decisions,
                 (SELECT COUNT(*) FROM decisions d WHERE d.wedding_id = w.id AND d.status = 'changes_requested')::int
                     AS changes_requested,

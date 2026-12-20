@@ -754,6 +754,7 @@ export default {
     'settings.noDate': 'Sin fecha',
     'settings.timeZoneHint':
         'Donde se celebra la boda. Los archivos de calendario, la suscripción al calendario y fechas como «hoy», «vencido» y el cierre de las respuestas siguen esta zona.',
+    'time.zoneNote': 'hora de {zone}',
     'settings.timeZoneApp': 'La misma que la app ({zone})',
     'settings.yourRole': 'Tu rol',
     'settings.ownerEditsDetails': 'Solo el propietario puede cambiar estos detalles.',

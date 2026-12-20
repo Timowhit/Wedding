@@ -127,6 +127,14 @@ describe('each wedding has its own time zone (CLD-082)', { skip: skipWithoutDb }
         );
     });
 
+    it('appointment times carry a note naming the wedding’s zone, for the browser to show (CLD-098)', async () => {
+        await appointment(weddingId, 'Cake tasting', '2027-04-10', '15:00');
+        const note =
+            /<span class="zone-note" data-zone-note data-zone="Europe\/Lisbon" data-day="2027-04-10" hidden> \(Europe\/Lisbon time\)<\/span>/;
+        assert.match((await ana.get('/appointments')).body, note);
+        assert.match((await ana.get('/')).body, note, 'and on the dashboard');
+    });
+
     it('calendar files follow the wedding’s daylight saving changes', async () => {
         const cases = [
             ['Before spring change', '2027-03-27', 'DTSTART:20270327T100000Z'],

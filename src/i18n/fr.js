@@ -726,6 +726,7 @@ export default {
     'settings.noDate': 'Non définie',
     'settings.timeZoneHint':
         "Le lieu du mariage. Les fichiers d'agenda, l'abonnement à l'agenda et les dates comme « aujourd'hui », « en retard » et la clôture des réponses suivent ce fuseau.",
+    'time.zoneNote': 'heure de {zone}',
     'settings.timeZoneApp': "Le même que l'application ({zone})",
     'settings.yourRole': 'Votre rôle',
     'settings.ownerEditsDetails': 'Seul le propriétaire peut modifier ces détails.',
