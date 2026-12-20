@@ -12,7 +12,7 @@ import { countPhotos } from '../models/inspiration.js';
 import { findUnratedBookedVendors, findVendorStats } from '../models/vendors.js';
 import { COUNTED_STATUS } from '../constants.js';
 import { weddingNow, weddingToday } from '../utils/today.js';
-import { countMembers, createWedding, updateWeddingDate } from '../models/weddings.js';
+import { countMembers, createWedding, findWeddingForMember, updateWeddingDate } from '../models/weddings.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import { daysUntil, formatCurrency, toIsoDate } from '../utils/format.js';
 import { weddingMilestones } from '../utils/milestones.js';
@@ -182,6 +182,24 @@ const processSwitchWedding = async (req, res) => {
     res.redirect(isLocalPath(returnTo) ? returnTo : '/');
 };
 
+/**
+ * A link from an email to a page of one wedding (CLD-050). When that wedding is already open it
+ * goes straight to the page. Otherwise it asks before switching, because a GET from any site
+ * could carry this link and must not change the open wedding by itself; the button posts to
+ * /wedding/switch with the CSRF token.
+ */
+const showWeddingLink = async (req, res) => {
+    const to = readText(req.query?.to);
+    const target = isLocalPath(to) ? to : '/';
+    const wedding = isUuid(req.params.id) ? await findWeddingForMember(req.params.id, req.session.user.id) : null;
+    if (!wedding) {
+        setFlash(req, 'error', 'wedding.notMember');
+        return res.redirect('/');
+    }
+    if (req.session.activeWeddingId === wedding.id) return res.redirect(wedding.role === 'vendor' ? '/' : target);
+    res.render('wedding-link', { title: req.t('weddingLink.title'), target: wedding, returnTo: target });
+};
+
 /** "Paste an invite link" form: sends the user to that invite's page. */
 const processJoinByLink = (req, res) => {
     const token = extractInviteToken(req.body?.invite_link);
@@ -193,4 +211,12 @@ const processJoinByLink = (req, res) => {
     res.redirect(`/invite/${token}`);
 };
 
-export { showDashboard, processWeddingDate, showWelcome, processNewWedding, processSwitchWedding, processJoinByLink };
+export {
+    showDashboard,
+    processWeddingDate,
+    showWelcome,
+    processNewWedding,
+    processSwitchWedding,
+    showWeddingLink,
+    processJoinByLink
+};

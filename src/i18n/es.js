@@ -164,6 +164,12 @@ export default {
     'wedding.created': '«{name}» está lista para planificar.',
     'wedding.switched': 'Ahora planificas «{name}».',
     'wedding.notMember': 'No eres miembro de esa boda.',
+    'weddingLink.title': 'Abrir otra boda',
+    'weddingLink.heading': 'Abrir otra boda',
+    'weddingLink.body': 'Este enlace es de «{name}», que no es la boda que tienes abierta.',
+    'weddingLink.current': 'Ahora tienes abierta «{name}».',
+    'weddingLink.open': 'Abrir «{name}»',
+    'weddingLink.stay': 'Quedarme donde estoy',
     'wedding.viewOnly': 'Solo puedes ver esta boda. Pide al propietario que te haga editor.',
     'wedding.ownerOnly': 'Solo el propietario de la boda puede hacer eso.',
     'wedding.readOnlyNotice': 'Solo puedes ver esta boda.',
@@ -2884,6 +2890,8 @@ export default {
         'Tu suscripción ha terminado, así que las bodas de tus clientes quedan en solo lectura por ahora. No se ha borrado nada y puedes volver a suscribirte cuando quieras.',
     'notify.choosePlan': 'Elegir un plan',
     'notify.updatePayment': 'Actualizar el pago',
+    'notify.billingFooter':
+        'Recibes este correo porque trata de tu propia cuenta de Forever Planner, así que no se puede desactivar. Tu plan y tu facturación están en',
     'invoices.emailHeading': 'Enviar a los clientes',
     'invoices.emailHint':
         'Envía el total, el saldo y el próximo pago de esta factura a cada cliente de esta boda, con un enlace para verla. Las respuestas te llegan a ti.',

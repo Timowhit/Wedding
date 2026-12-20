@@ -209,6 +209,10 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
             );
             assert.equal(messages[0].subject, 'Maria Lopez is coming to Cora & Ben');
             assert.match(messages[0].text, /Bringing: Jorge/);
+            assert.ok(
+                messages[0].text.includes(`http://planner.test/wedding/${weddingId}/go?to=/guests`),
+                'the button opens this wedding first (CLD-050)'
+            );
             const [row] = (await logRows('rsvp')).rows;
             assert.equal(row.wedding_id, weddingId);
         });
@@ -449,6 +453,7 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
             assert.equal(messages[0].to, 'pat@example.com');
             assert.equal(messages[0].subject, 'Your Forever Planner payment didn’t go through');
             assert.match(messages[0].text, /http:\/\/planner\.test\/billing/);
+            assert.match(messages[0].text, /about your own Forever Planner account, so it can’t be turned off/);
         });
 
         it('a paid subscription that ends sends one email', async () => {
@@ -502,6 +507,51 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
                 outbox.push(message);
             });
             assert.equal((await notifications.runTrialNotices({ now })).sent, 1);
+        });
+    });
+
+    describe('links that open one wedding (CLD-050)', () => {
+        const link = (to) => `/wedding/${weddingId}/go?to=${to}`;
+
+        it('asks before switching from another open wedding, then goes straight there', async () => {
+            await pat.get('/planner');
+            await pat.post('/planner/weddings', { name: 'Other Couple', wedding_date: '' });
+            const otherId = (await one(`SELECT id FROM weddings WHERE name = 'Other Couple';`)).id;
+            await pat.get('/planner');
+            await pat.post(`/planner/weddings/${otherId}/open`);
+
+            const ask = await pat.get(link('/guests'));
+            assert.equal(ask.status, 200, 'a link from anywhere does not switch by itself');
+            const page = textOf(ask.body);
+            assert.match(page, /This link is for “Cora & Ben”/);
+            assert.match(page, /You have “Other Couple” open now/);
+            assert.match(textOf((await pat.get('/')).body), /Other Couple/, 'still on the other wedding');
+
+            await pat.get(link('/guests'));
+            const switched = await pat.post('/wedding/switch', { wedding_id: weddingId, return_to: '/guests' });
+            assert.equal(switched.location, '/guests');
+            const again = await pat.get(link('/guests'));
+            assert.equal(again.status, 302);
+            assert.equal(again.location, '/guests');
+        });
+
+        it('another site cannot switch it with a POST, and an outside target goes home', async () => {
+            const forged = new TestClient(app.baseUrl);
+            forged.cookies = new Map(pat.cookies);
+            const refused = await forged.post('/wedding/switch', { wedding_id: weddingId, return_to: '/guests' });
+            assert.equal(refused.status, 403, 'no CSRF token, no switch');
+            assert.equal((await pat.get(link('//evil.example/x'))).location, '/');
+            assert.equal((await pat.get(link('https://evil.example/'))).location, '/');
+        });
+
+        it('someone who is not a member, or signed out, gets nothing', async () => {
+            const stranger = await registerPlanner(app.baseUrl, 'Stan', 'stan@example.com');
+            const refused = await stranger.get(link('/guests'));
+            assert.equal(refused.location, '/');
+            assert.doesNotMatch(textOf((await stranger.get('/')).body), /Cora & Ben/);
+            assert.equal((await stranger.get('/wedding/not-a-uuid/go?to=/guests')).location, '/');
+            const signedOut = await new TestClient(app.baseUrl).get(link('/guests'));
+            assert.equal(signedOut.location, '/login');
         });
     });
 

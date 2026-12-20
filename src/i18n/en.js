@@ -166,6 +166,12 @@ export default {
     'wedding.created': '“{name}” is ready to plan.',
     'wedding.switched': 'Now planning “{name}”.',
     'wedding.notMember': 'You are not a member of that wedding.',
+    'weddingLink.title': 'Open another wedding',
+    'weddingLink.heading': 'Open another wedding',
+    'weddingLink.body': 'This link is for “{name}”, which is not the wedding you have open.',
+    'weddingLink.current': 'You have “{name}” open now.',
+    'weddingLink.open': 'Open “{name}”',
+    'weddingLink.stay': 'Stay where I am',
     'wedding.viewOnly': 'You have view-only access to this wedding. Ask the owner to make you an editor.',
     'wedding.ownerOnly': 'Only the wedding owner can do that.',
     'wedding.readOnlyNotice': 'You have view-only access to this wedding.',
@@ -2844,6 +2850,8 @@ export default {
         'Your subscription has ended, so your clients’ weddings are read-only for now. Nothing has been deleted, and you can subscribe again at any time.',
     'notify.choosePlan': 'Choose a plan',
     'notify.updatePayment': 'Update payment',
+    'notify.billingFooter':
+        'You get this email because it is about your own Forever Planner account, so it can’t be turned off. Your plan and billing are at',
     'invoices.emailHeading': 'Email to clients',
     'invoices.emailHint':
         'Sends this invoice’s total, balance and next payment to every client of this wedding, with a link to view it. Replies come to you.',

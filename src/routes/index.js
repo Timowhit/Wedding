@@ -44,6 +44,7 @@ import {
     processJoinByLink,
     processNewWedding,
     processSwitchWedding,
+    showWeddingLink,
     processWeddingDate,
     showDashboard,
     showWelcome
@@ -406,6 +407,8 @@ router.get('/welcome', requireLogin, showWelcome);
 // requirePlannerWrite only limits planners: a planner whose plan ended starts no new weddings.
 router.post('/weddings', requireLogin, requirePlannerWrite, processNewWedding);
 router.post('/wedding/switch', requireLogin, processSwitchWedding);
+// Links in emails: open a page of one wedding, asking first when another wedding is open.
+router.get('/wedding/:id/go', requireLogin, loadOptionalWedding, showWeddingLink);
 router.post('/invites/join', requireLogin, requireRealAccount, processJoinByLink);
 router.post('/invite/:token/accept', requireLogin, requireRealAccount, processAcceptInvite);
 router.post('/invite/:token/decline', requireLogin, processDeclineInvite);
