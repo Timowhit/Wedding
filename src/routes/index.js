@@ -152,6 +152,7 @@ import {
 import {
     processBookLead,
     processDeleteLead,
+    processDeleteSelectedLeads,
     processEditLead,
     processLeadStage,
     processNewLead,
@@ -466,6 +467,7 @@ router.post('/agency/codes/:id/delete', planner, requireAgencyAdmin, processDele
 router.get('/leads', planner, leadsPlan, showLeads);
 router.post('/leads', planner, leadsPlan, processNewLead);
 router.post('/leads/form', planner, leadsPlan, processInquiryForm);
+router.post('/leads/delete-selected', planner, leadsPlan, processDeleteSelectedLeads);
 router.get('/leads/:id', planner, leadsPlan, showLead);
 router.post('/leads/:id/edit', planner, leadsPlan, processEditLead);
 router.post('/leads/:id/stage', planner, leadsPlan, processLeadStage);
