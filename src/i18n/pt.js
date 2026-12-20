@@ -2021,7 +2021,8 @@ export default {
     'navSettings.resetDone': 'O menu voltou ao que era no início.',
     'navSettings.badOrder': 'Use um número inteiro de 0 a {max}.',
     'navSettings.badKey': 'Use duas letras ou números, como GB.',
-    'navSettings.keyTaken': 'Outra página já usa este atalho.',
+    'navSettings.keyTaken': 'A página “{page}” já usa este atalho.',
+    'navSettings.hiddenPinned': 'Uma página oculta não pode ser fixada: mostre-a ou desafixe-a.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText':
         'Escolha quais páginas aparecem no menu, como se chamam, onde ficam e seus atalhos de teclado.',

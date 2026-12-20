@@ -1189,7 +1189,7 @@ export default {
     'website.slugTaken': 'Cette adresse est déjà prise. Choisissez-en une autre.',
     'website.savedPublished': 'Enregistré. Votre page est en ligne.',
     'website.savedHidden': 'Enregistré. Votre page n’est pas publiée.',
-    'site.previewNotice': 'Vous seul pouvez la voir : la page n’est pas encore publiée.',
+    'site.previewNotice': 'Vous seul·e pouvez la voir : la page n’est pas encore publiée.',
     'website.slugChangeHint':
         'Si vous la changez plus tard, l’ancienne adresse cesse de fonctionner et pourrait être prise par quelqu’un d’autre.',
     'website.archiveHint': 'Archiver le mariage retire la page.',
@@ -2020,7 +2020,7 @@ export default {
     'navSettings.title': 'Menu',
     'navSettings.heading': 'Votre *menu*',
     'navSettings.subtitle':
-        'Masquez, renommez, déplacez et épinglez des pages, et donnez-leur des raccourcis clavier. Vous seul voyez ces changements.',
+        'Masquez, renommez, déplacez et épinglez des pages, et donnez-leur des raccourcis clavier. Vous seul·e voyez ces changements.',
     'navSettings.back': 'Retour aux paramètres',
     'navSettings.groupName': 'Nom du groupe',
     'navSettings.groupPosition': 'Position du groupe',
@@ -2045,7 +2045,8 @@ export default {
     'navSettings.resetDone': 'Le menu est revenu comme au début.',
     'navSettings.badOrder': 'Utilisez un nombre entier de 0 à {max}.',
     'navSettings.badKey': 'Utilisez deux lettres ou chiffres, par exemple GB.',
-    'navSettings.keyTaken': 'Une autre page utilise déjà ce raccourci.',
+    'navSettings.keyTaken': 'La page « {page} » utilise déjà ce raccourci.',
+    'navSettings.hiddenPinned': 'Une page masquée ne peut pas être épinglée : affichez-la ou désépinglez-la.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText': 'Choisissez les pages du menu, leur nom, leur place et leurs raccourcis clavier.',
     'navSettings.link': 'Personnaliser le menu',
@@ -2068,7 +2069,7 @@ export default {
         'Pas encore d’icône à vous. Importez une petite image pour l’utiliser comme icône de groupe.',
     'navSettings.iconFile': 'Image de l’icône',
     'navSettings.iconFileHint':
-        'Une image carrée PNG, JPEG, GIF ou WebP de {kb} Ko au plus convient le mieux. Vous pouvez en garder {max}. Vous seul les voyez.',
+        'Une image carrée PNG, JPEG, GIF ou WebP de {kb} Ko au plus convient le mieux. Vous pouvez en garder {max}. Vous seul·e les voyez.',
     'navSettings.uploadIcon': 'Importer l’icône',
     'navSettings.iconUploaded': 'Icône « {name} » ajoutée. Choisissez-la pour un groupe ci-dessus, puis enregistrez.',
     'navSettings.iconDeleted': 'Icône supprimée. Les groupes qui l’utilisaient reprennent leur icône habituelle.',
@@ -2205,7 +2206,7 @@ export default {
     'field.rate': 'Taux horaire',
     'time.title': 'Temps',
     'time.heading': 'Votre *temps*',
-    'time.subtitle': 'Les heures passées sur chaque mariage de vos clients. Vous seul les voyez.',
+    'time.subtitle': 'Les heures passées sur chaque mariage de vos clients. Vous seul·e les voyez.',
     'time.noWeddings': 'Ajoutez d’abord le mariage d’un client, puis notez vos heures dessus.',
     'time.add': 'Noter du temps',
     'time.addSubmit': 'Noter du temps',
@@ -2336,7 +2337,7 @@ export default {
     'business.title': 'Activité',
     'business.heading': 'Votre *activité*',
     'business.subtitle':
-        'Argent, ventes, charge de travail et les mariages qui ont besoin de vous. Vous seul voyez ces chiffres.',
+        'Argent, ventes, charge de travail et les mariages qui ont besoin de vous. Vous seul·e voyez ces chiffres.',
     'business.subtitleTeam':
         'L’argent et la charge de travail des organisateurs de votre entreprise, avec vos propres ventes et les mariages qui ont besoin de vous. Chaque organisateur ne voit que ses propres chiffres.',
     'business.money': 'Argent',
@@ -2469,7 +2470,7 @@ export default {
     'leads.title': 'Prospects',
     'leads.heading': 'Vos *prospects*',
     'leads.subtitle':
-        'Les couples qui se sont renseignés sur vos services, du premier contact à la réservation. Vous seul les voyez.',
+        'Les couples qui se sont renseignés sur vos services, du premier contact à la réservation. Vous seul·e les voyez.',
     'leads.add': 'Ajouter un prospect',
     'leads.addSubmit': 'Ajouter',
     'leads.empty':

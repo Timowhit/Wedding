@@ -2054,7 +2054,8 @@ export default {
     'navSettings.resetDone': 'The menu is back as it started.',
     'navSettings.badOrder': 'Use a whole number from 0 to {max}.',
     'navSettings.badKey': 'Use two letters or numbers, such as GB.',
-    'navSettings.keyTaken': 'Another page already uses this shortcut.',
+    'navSettings.keyTaken': 'The page “{page}” already uses this shortcut.',
+    'navSettings.hiddenPinned': 'A hidden page can’t be pinned: show it or unpin it.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText':
         'Choose which pages show in the menu, what they are called, where they go, and keyboard shortcuts.',

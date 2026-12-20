@@ -126,7 +126,7 @@
                                         </td>
                                         <td>
                                             <label class="visually-hidden" for="<%= id('pin') %>"><%= fieldLabel('pin', name) %></label>
-                                            <input type="checkbox" id="<%= id('pin') %>" name="pin_<%= item.id %>" <%= v.pin ? 'checked' : '' %>>
+                                            <input type="checkbox" id="<%= id('pin') %>" name="pin_<%= item.id %>" <%= v.pin ? 'checked' : '' %> <%- fieldState(errors, `pin_${item.id}`, 'nav-errors') %>>
                                             <span class="nav-settings__cell-label" aria-hidden="true"><%= t(columnName.pin) %></span>
                                         </td>
                                         <td class="keyboard-only">
