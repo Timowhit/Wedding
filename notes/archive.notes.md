@@ -673,6 +673,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** the pages in a browser.
 - **Outcome:** the sign-up page makes the founding offer and its scope clear and stops promising it once it has ended.
 
+#### CLD-021: Billing review leftovers
+
+- **Source:** REQ-064 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (the last item on branch `claude/cld-021-webhook-ties`, pending merge; earlier items in the CLD-021 pull request and audit item AP-16).
+- **Objective:** close the billing review: no inquiries or library changes for a Solo or lapsed planner, no duplicate Stripe customers from two checkouts, and two webhook events in the same second applied in the right order.
+- **Implementation:** earlier: the public inquiry form answers 404 for a Solo or lapsed planner; a lapsed planner's library messages, questionnaires and business settings are read-only (`accountWrite`); identical checkouts share an idempotency key (AP-16). This pull request: `isSameSecondReport` (`src/models/billing.js`) spots a report made in the same second as the saved one; the webhook then reads the subscription back with `retrieveSubscription` (`src/services/stripe.js`) and saves Stripe's current state as of now (`subscriptionReport` in `src/controllers/billing.js`); if Stripe cannot be read the event is applied as before. Docs: billing-and-entitlements.md (Webhook).
+- **Verification evidence:** a new test in `tests/integration/billing.test.js`: two events in the same second arriving in reverse order end in Stripe's state, the first report asks Stripe nothing, and with Stripe unreachable a tied event is still applied. It fails without the change (13 of 14) and passes with it (14 of 14). `npm run check` with a disposable test database.
+- **Not verified:** against Stripe's test mode (no keys in this environment).
+- **Outcome:** the billing review is closed.
+
 ### Menu, settings and account
 
 #### CLD-094: Settings > Menu fits a phone screen
