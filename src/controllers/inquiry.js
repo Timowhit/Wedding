@@ -9,9 +9,17 @@ import { setFlash } from '../utils/flash.js';
 import { todayIso } from '../utils/today.js';
 import { readChoice, readText } from '../validators/common.js';
 import { MAX_LEAD_GUESTS } from '../validators/leads.js';
-import { INQUIRY_KEY_BYTES, INQUIRY_LIMITS, isInquiryKey, isTrapped, validateInquiry } from '../validators/inquiry.js';
+import {
+    INQUIRY_KEY_BYTES,
+    INQUIRY_LIMITS,
+    TRAP_FIELD,
+    isInquiryKey,
+    isTrapped,
+    validateInquiry
+} from '../validators/inquiry.js';
 
 const HTTP_FORBIDDEN = 403;
+const HTTP_NOT_FOUND = 404;
 const HTTP_TOO_MANY_REQUESTS = 429;
 /** Each field's label on the form, for the error summary. */
 const FIELD_LABELS = Object.freeze({
@@ -57,8 +65,19 @@ const renderInquiry = (
         values,
         errors: errors.map((error) => ({ ...error, label: req.t(FIELD_LABELS[error.field]) })),
         limits: INQUIRY_LIMITS,
-        maxGuests: MAX_LEAD_GUESTS
+        maxGuests: MAX_LEAD_GUESTS,
+        trapField: TRAP_FIELD
     });
+};
+
+/**
+ * An inquiry sent to a link that was replaced or turned off while the couple was typing: nothing
+ * is saved (there is no planner to send it to), but what they wrote is shown so it isn't lost.
+ */
+const renderGone = (req, res, values) => {
+    res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' });
+    res.locals.publicPage = true;
+    res.status(HTTP_NOT_FOUND).render('inquiry-gone', { title: req.t('inquiry.goneTitle'), values });
 };
 
 /**
@@ -83,7 +102,11 @@ const showInquiry = async (req, res, next) => {
 /** POST /inquire/:key (public): adds the inquiry to the planner's leads. */
 const processInquiry = async (req, res, next) => {
     const planner = await routePlanner(req);
-    if (!planner) return next();
+    if (!planner) {
+        const { values } = validateInquiry(req.body);
+        const typed = Object.values(values).some((value) => value !== '');
+        return typed && isInquiryKey(req.params.key) && !isTrapped(req.body) ? renderGone(req, res, values) : next();
+    }
     // The page sat open past the session (or cookies are blocked): nothing is saved without a
     // valid token, but the couple gets their form back, with a fresh token, instead of a dead end.
     if (req.csrfFailed) {
@@ -92,15 +115,26 @@ const processInquiry = async (req, res, next) => {
     }
     const thanks = `/inquire/${req.params.key}?sent=1`;
     // A bot filled the hidden field: thank it as usual so it learns nothing, and save nothing.
-    if (isTrapped(req.body)) return res.redirect(thanks);
+    if (isTrapped(req.body)) {
+        // Counted in the logs (never what was sent), to see how much the trap catches.
+        console.info('Inquiry form: a post that filled the trap field was dropped.');
+        return res.redirect(thanks);
+    }
     const { values, data, errors } = validateInquiry(req.body);
     if (errors.length > 0) return renderInquiry(req, res, planner, { status: 400, values, errors });
-    const leadId = await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT);
-    if (!leadId) return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true });
-    // The couple is thanked at once; the planner's email goes out after.
-    sendInBackground(() =>
-        notifyInquiry(planner.id, { id: leadId, name: data.name, weddingDate: data.weddingDate, guests: data.guests })
-    );
+    const lead = await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT);
+    if (!lead) return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true });
+    // The couple is thanked at once; the planner's email goes out after, once per inquiry.
+    if (!lead.repeat) {
+        sendInBackground(() =>
+            notifyInquiry(planner.id, {
+                id: lead.id,
+                name: data.name,
+                weddingDate: data.weddingDate,
+                guests: data.guests
+            })
+        );
+    }
     res.redirect(thanks);
 };
 

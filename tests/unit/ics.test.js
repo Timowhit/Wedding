@@ -14,12 +14,19 @@ describe('appointment .ics files', () => {
         assert.ok(all.includes('VERSION:2.0'));
         assert.ok(all.includes('BEGIN:VEVENT'));
         assert.ok(all.includes('UID:a1b2@forever-planner'));
+        assert.ok(all.includes('X-WR-TIMEZONE:UTC'), 'names the zone, as a hint (CLD-012)');
         assert.ok(all.includes('DTSTAMP:20261201T102030Z'));
         assert.ok(all.includes('SUMMARY:Cake tasting'));
         assert.ok(all.includes('DTSTART:20270612T150000Z'), 'with no time zone given, times are UTC');
         assert.ok(all.includes('DTEND:20270612T163000Z'));
         assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
         assert.doesNotMatch(ics.replaceAll('\r\n', ''), /\n/, 'no bare newlines');
+    });
+
+    it('names the wedding’s zone while sending times in UTC (CLD-012)', () => {
+        const all = lines(buildIcs({ ...base, starts_at: '15:00' }, { now: NOW, timeZone: 'Europe/Lisbon' }));
+        assert.ok(all.includes('X-WR-TIMEZONE:Europe/Lisbon'));
+        assert.ok(all.includes('DTSTART:20270612T140000Z'), 'still UTC: 15:00 in Lisbon summer time');
     });
 
     it('without an end time it lasts an hour, even past midnight', () => {
@@ -134,6 +141,7 @@ describe('calendar feeds', () => {
         const all = lines(ics);
         assert.equal(all[0], 'BEGIN:VCALENDAR');
         assert.ok(all.includes('X-WR-CALNAME:Forever Planner'));
+        assert.ok(all.includes('X-WR-TIMEZONE:UTC'));
         assert.equal(all.filter((line) => line === 'BEGIN:VEVENT').length, 2);
         assert.ok(all.includes('UID:wedding-w1@forever-planner'));
         assert.ok(all.includes('UID:appointment-a1@forever-planner'));

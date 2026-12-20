@@ -80,6 +80,7 @@
     const CHOICE_DELAY_MS = 300;
     const autosaveForms = [];
     const saverOf = new Map(); // each [data-autosave] form's saver, for Settings > Menu below
+    const leaving = new Set(); // savers whose form is being posted elsewhere, with its changes
     if (window.FPAutosave && window.fetch && window.URLSearchParams) {
         document.querySelectorAll('form[data-autosave]').forEach(function (form) {
             const status = form.querySelector('[data-save-status]');
@@ -142,6 +143,12 @@
             });
             form.addEventListener('submit', function (event) {
                 if (manual) return; // the usual post: the server shows the result or the mistakes
+                // A button with its own action (Settings > Menu's "Add group") posts the whole form
+                // there, which saves the waiting changes too: don't also send them from here.
+                if (event.submitter && event.submitter.hasAttribute('formaction')) {
+                    leaving.add(saver);
+                    return;
+                }
                 event.preventDefault();
                 saver.flush();
             });
@@ -152,6 +159,7 @@
         window.addEventListener('beforeunload', function (event) {
             let lost = false;
             autosaveForms.forEach(function (saver) {
+                if (leaving.has(saver)) return;
                 if (saver.isWaiting()) saver.flush();
                 else if (saver.hasUnsaved()) lost = true;
             });

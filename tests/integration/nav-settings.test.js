@@ -237,7 +237,12 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
 
         it('a group can be added by name, and shows on the form, empty, with a remove choice', async () => {
             const page = (await ana.get('/settings/navigation')).body;
-            assert.match(page, /<form method="post" action="\/settings\/navigation\/groups"/);
+            // The add button posts the menu form to the groups route, so the menu's changes come along.
+            assert.match(
+                page,
+                /<button type="submit" form="nav-menu-form" formaction="\/settings\/navigation\/groups"/
+            );
+            assert.match(page, /id="nav-new-group" name="label" form="nav-menu-form"/);
             assert.match(page, /<label for="nav-new-group">/);
 
             const added = await ana.post('/settings/navigation/groups', { label: 'Suppliers' });
@@ -253,7 +258,8 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
             );
             assert.match(form, /<option value="c1"\s*>Suppliers<\/option>/);
             assert.match(form, /id="nav-remove-c1" name="remove_group_c1"/);
-            assert.doesNotMatch(form, /name="remove_group_planning"/, 'a group with pages offers no remove');
+            // A built-in group with pages offers it too: moving them out and removing it is one save.
+            assert.match(form, /name="remove_group_planning"/);
         });
 
         it('a nameless group is refused with the form shown again', async () => {
@@ -275,7 +281,7 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
             assert.deepEqual(groupLinks(html, 'Suppliers'), ['/budget', '/vendors']);
             const form = (await ana.get('/settings/navigation')).body;
             assert.match(form, /name="remove_group_money"/, 'money is empty now');
-            assert.doesNotMatch(form, /name="remove_group_c1"/);
+            assert.match(form, /name="remove_group_c1"/, 'its pages can be moved out in the same save');
 
             const saved = await ana.post('/settings/navigation', {
                 ...defaultForm(),
@@ -296,7 +302,10 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
             assert.doesNotMatch(after, /name="group_label_money"|name="group_label_c1"/);
 
             // A removed built-in group can be brought back from the add form, keeping other choices.
-            assert.match(after, /<button type="submit" name="restore" value="money"[^>]*>Bring back Money<\/button>/);
+            assert.match(
+                after,
+                /<button type="submit" form="nav-menu-form" formaction="\/settings\/navigation\/groups" name="restore" value="money"[^>]*>Bring back Money<\/button>/
+            );
             const restored = await ana.post('/settings/navigation/groups', { restore: 'money' });
             assert.equal(restored.location, '/settings/navigation#nav-group-money');
             assert.deepEqual((await prefsOf()).removed, []);
@@ -313,7 +322,72 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
             });
             assert.equal(response.status, 400);
             assert.match(response.body, /Move its pages to another group first/);
+            // The summary names the group, not the tick ("Remove this group for Guests").
+            assert.match(response.body, /<li>Guests &amp; venue: Move its pages to another group first\.<\/li>/);
+            assert.doesNotMatch(response.body, /Remove this group for/);
+            // The tick stays ticked, so fixing the pages and saving again finishes the job.
+            assert.match(response.body, /id="nav-remove-guests" name="remove_group_guests" data-autosave-hold checked/);
             assert.deepEqual(await prefsOf(), before);
+        });
+
+        it('the "move its pages" mistake shows together with other mistakes, not after them', async () => {
+            const response = await ana.post('/settings/navigation', {
+                ...defaultForm(),
+                group_order_planning: 'first',
+                remove_group_guests: 'on'
+            });
+            assert.equal(response.status, 400);
+            assert.match(response.body, /Move its pages to another group first/);
+            assert.match(response.body, /id="nav-group-order-planning"[^>]*aria-invalid="true"/);
+        });
+
+        it('adding a group saves the menu changes made beside it, and a refused menu adds nothing', async () => {
+            const added = await ana.post('/settings/navigation/groups', {
+                ...defaultForm(),
+                label_guests: 'People',
+                label: 'Extras'
+            });
+            assert.equal(added.status, 302);
+            const prefs = await prefsOf();
+            assert.equal(prefs.labels.guests, 'People', 'the rename made before adding was kept');
+            assert.equal(Object.values(prefs.groupLabels).includes('Extras'), true);
+
+            const extras = prefs.custom[0];
+            const refused = await ana.post('/settings/navigation/groups', {
+                ...defaultForm(),
+                [`group_label_${extras}`]: 'Extras',
+                [`group_order_${extras}`]: '9',
+                group_order_planning: 'first',
+                label: 'More'
+            });
+            assert.equal(refused.status, 400);
+            assert.match(refused.body, /id="nav-group-order-planning"[^>]*aria-invalid="true"/);
+            assert.match(refused.body, /id="nav-new-group" name="label" form="nav-menu-form" value="More"/);
+            assert.equal(Object.values((await prefsOf()).groupLabels).includes('More'), false);
+        });
+
+        it('a removed group’s id is not given to the next new group, so an old page can’t rename it', async () => {
+            const start = await prefsOf();
+            const [extras] = start.custom;
+            const extrasFields = { [`group_label_${extras}`]: 'Extras', [`group_order_${extras}`]: '9' };
+            await ana.post('/settings/navigation', {
+                ...defaultForm(),
+                ...extrasFields,
+                [`remove_group_${extras}`]: 'on'
+            });
+            assert.equal((await prefsOf()).custom.includes(extras), false);
+            await ana.post('/settings/navigation/groups', { label: 'Newer' });
+            const after = await prefsOf();
+            assert.equal(after.custom.length, 1);
+            assert.notEqual(after.custom[0], extras);
+            // A tab still open from before posts a name for the old id: the newer group keeps its name.
+            await ana.post('/settings/navigation', {
+                ...defaultForm(),
+                [`group_label_${extras}`]: 'Stale',
+                [`group_label_${after.custom[0]}`]: 'Newer',
+                [`group_order_${after.custom[0]}`]: '9'
+            });
+            assert.equal((await prefsOf()).groupLabels[after.custom[0]], 'Newer');
         });
     });
 });

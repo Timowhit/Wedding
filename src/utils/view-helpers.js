@@ -56,4 +56,17 @@ const placeText = (lang, key, vars, locals) =>
         })
         .join('');
 
-export { escapeHtml, emphasize, fieldState, placeText };
+/** Characters with a meaning in a mailto: URL after the address: ? starts headers, & joins them, # a fragment, % an escape. */
+const MAILTO_SPECIAL = /[%?&#]/g;
+
+/**
+ * A mailto: link for one address. Its special characters are percent-encoded, so a stored
+ * address such as "a@b.co?bcc=x@y.z" opens a message to that one address, never with added
+ * recipients or text. Print it with <%= %>, which escapes it for the attribute.
+ * @param {string} email
+ * @returns {string}
+ */
+const mailtoHref = (email) =>
+    `mailto:${String(email).replace(MAILTO_SPECIAL, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)}`;
+
+export { escapeHtml, emphasize, fieldState, mailtoHref, placeText };

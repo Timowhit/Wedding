@@ -216,7 +216,8 @@ describe('stored menu choices are cleaned before use', () => {
                 groupLabels: {},
                 keys: {},
                 icons: {},
-                shortcutsOff: false
+                shortcutsOff: false,
+                lastCustom: 0
             });
         }
     });
@@ -465,8 +466,33 @@ describe('menu groups of your own, and removing empty groups', () => {
         assert.equal(byId.c1.custom, true);
         assert.equal(byId.c1.removable, true);
         assert.equal(byId.money.removable, true, 'its pages are all elsewhere');
-        assert.equal(byId.planning.removable, false);
+        // Its pages can be moved out in the same save, so the choice is offered (the save checks).
+        assert.equal(byId.planning.removable, true);
         assert.equal(form.values.groups.c1.label, 'Suppliers');
+        // A group of one's own holding a page the person can't arrange here can't go: it would be lost.
+        const holding = navFormRows({
+            prefs: { custom: ['c1'], groupLabels: { c1: 'Suppliers' }, layout: { c1: ['leads'] } },
+            context: couple
+        });
+        assert.equal(holding.groups.find((group) => group.id === 'c1').removable, false);
+    });
+
+    it("a new group of one's own never takes the id of one removed before, until the numbers run out", () => {
+        const first = addNavGroup({ label: 'A' }, { current: {} });
+        assert.equal(first.id, 'c1');
+        const removed = { ...first.data, custom: [], groupLabels: {} };
+        assert.equal(normaliseNavPrefs(removed).lastCustom, 1);
+        assert.equal(addNavGroup({ label: 'B' }, { current: removed }).id, 'c2');
+        // After c99 it goes round to the lowest free number.
+        const full = addNavGroup(
+            { label: 'C' },
+            { current: { lastCustom: 99, custom: ['c1'], groupLabels: { c1: 'A' } } }
+        );
+        assert.equal(full.id, 'c2');
+        // Stored before the counter existed: it starts after the highest group there is.
+        assert.equal(addNavGroup({ label: 'D' }, { current: { custom: ['c3'], groupLabels: { c3: 'X' } } }).id, 'c4');
+        assert.equal(normaliseNavPrefs({ lastCustom: 'x' }).lastCustom, 0);
+        assert.equal(normaliseNavPrefs({ lastCustom: 500 }).lastCustom, 0);
     });
 
     const items = navItemsFor(couple);
