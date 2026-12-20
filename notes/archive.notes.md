@@ -997,6 +997,16 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Engineering process and tooling
 
+#### ENG-010: Dependabot alerts and security updates
+
+- **Source:** CLD-075 and the automation proposals (section 7). **Owner:** Engineer. **Final status:** Completed (owner-confirmed). **Completed:** confirmed 2026-12-20; the owner ticked it in `actions.md` and said "ENG-010 and ENG-011 are done" (relayed via the project chat).
+- **Verification evidence:** the owner's confirmation. Claude cannot read the repository's security settings from this environment, so it did not check them.
+
+#### ENG-011: Migrations run on every deploy
+
+- **Source:** the owner, 2026-12-08 (automation proposals, section 6). **Owner:** Engineer. **Final status:** Completed (owner-confirmed). **Completed:** confirmed 2026-12-20, as for ENG-010.
+- **Verification evidence:** the owner's confirmation. Claude did not check the Render settings. CLD-078 later replaces the deploy command with `npm run predeploy`.
+
 #### CLD-054: Engineering contract, architecture documentation, skills and guardrails
 
 - **Source:** the owner's request in the project chat ("CLAUDE.md Engineering Architecture Modernization", 2026-12-05). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-4adfvu`, pending merge).
