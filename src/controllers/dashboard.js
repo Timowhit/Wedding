@@ -11,7 +11,7 @@ import { countTracks } from '../models/music.js';
 import { countPhotos } from '../models/inspiration.js';
 import { findUnratedBookedVendors, findVendorStats } from '../models/vendors.js';
 import { COUNTED_STATUS } from '../constants.js';
-import { weddingNow, weddingToday } from '../utils/today.js';
+import { appTimeZone, timeZoneNames, weddingNow, weddingToday } from '../utils/today.js';
 import { countMembers, createWedding, findWeddingForMember, updateWeddingDate } from '../models/weddings.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import { daysUntil, formatCurrency, toIsoDate } from '../utils/format.js';
@@ -21,7 +21,7 @@ import { isLocalPath } from '../utils/session.js';
 import { isUuid, readText } from '../validators/common.js';
 import { extractInviteToken, validateWedding, validateWeddingDate } from '../validators/weddings.js';
 
-const EMPTY_WEDDING = { name: '', wedding_date: '' };
+const EMPTY_WEDDING = { name: '', wedding_date: '', time_zone: '' };
 // The dashboard shows the next few; the appointments page has the rest.
 const DASHBOARD_APPOINTMENTS = 3;
 // Open tasks listed on the dashboard; the checklist has the rest.
@@ -152,7 +152,9 @@ const showWelcome = async (req, res) => {
         title: req.t('welcome.title'),
         pendingInvites,
         values: { ...EMPTY_WEDDING, name: req.t('wedding.defaultName', { name: req.session.user.name }) },
-        errors: []
+        errors: [],
+        appTimeZone: appTimeZone(),
+        timeZones: timeZoneNames()
     });
 };
 
@@ -161,7 +163,14 @@ const processNewWedding = async (req, res) => {
     const { values, data, errors } = validateWedding(req.body);
     if (errors.length > 0) {
         const pendingInvites = await findPendingInvitesForEmail(req.session.user.email);
-        return res.status(400).render('welcome', { title: req.t('welcome.title'), pendingInvites, values, errors });
+        return res.status(400).render('welcome', {
+            title: req.t('welcome.title'),
+            pendingInvites,
+            values,
+            errors,
+            appTimeZone: appTimeZone(),
+            timeZones: timeZoneNames()
+        });
     }
     const wedding = await createWedding(req.session.user.id, data);
     req.session.activeWeddingId = wedding.id;

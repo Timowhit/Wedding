@@ -160,13 +160,13 @@ const findWeddingRiskCounts = async (userId, today = todayIso()) => {
  * as owner, marked as a planner wedding, and the planner's founding number is claimed if this is
  * their first planner wedding and spots remain.
  * @param {string} plannerId
- * @param {{name: string, weddingDate: string|null}} values - Already validated.
+ * @param {{name: string, weddingDate: string|null, timeZone?: string|null}} values - Already validated.
  * @param {import('pg').PoolClient} [client] - Join an existing transaction (booking a lead) instead of starting one.
  * @returns {Promise<{wedding: {id: string, name: string}, foundingNumber: number|null}>}
  */
-const createClientWedding = async (plannerId, { name, weddingDate }, client) => {
+const createClientWedding = async (plannerId, { name, weddingDate, timeZone = null }, client) => {
     const create = async (tx) => {
-        const wedding = await createWedding(plannerId, { name, weddingDate }, tx);
+        const wedding = await createWedding(plannerId, { name, weddingDate, timeZone }, tx);
         await tx.query('UPDATE weddings SET planner_managed = TRUE WHERE id = $1;', [wedding.id]);
         const foundingNumber = await claimFoundingNumber(tx, plannerId);
         return { wedding, foundingNumber };

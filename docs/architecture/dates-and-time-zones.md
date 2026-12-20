@@ -6,16 +6,16 @@ Which calendar day "today" is, and which moment a wedding's times mean, for ever
 
 ## Components and files
 
-| Area             | Files                                                                                                                              |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Helpers          | `src/utils/today.js`: `todayIso`, `dayIso`, `appTimeZone`, `weddingTimeZone`, `weddingToday`, `canonicalTimeZone`, `timeZoneNames` |
-| A wedding's zone | `weddings.time_zone` (migration `058_wedding_time_zone.sql`), loaded by `findWeddingForMember`/`findWeddingsForUser`               |
-| Setting it       | Settings > Wedding details (owner only): `validateWedding`, `updateWedding`, `src/views/settings/details.ejs`                      |
-| Times on screen  | `formatTime`/`formatDate` in `src/utils/format.js` (wall-clock, never shifted); `<body data-time-zone>` for offline times          |
+| Area             | Files                                                                                                                                                                                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Helpers          | `src/utils/today.js`: `todayIso`, `dayIso`, `appTimeZone`, `weddingTimeZone`, `weddingToday`, `canonicalTimeZone`, `timeZoneNames`                                                                                                                                                            |
+| A wedding's zone | `weddings.time_zone` (migration `058_wedding_time_zone.sql`), loaded by `findWeddingForMember`/`findWeddingsForUser`                                                                                                                                                                          |
+| Setting it       | Settings > Wedding details (owner only): `validateWedding`, `updateWedding`, `src/views/settings/details.ejs`; when creating a wedding (welcome page, Settings > New wedding, planner dashboard): `createWedding`/`createClientWedding`; one select, `src/views/partials/time-zone-field.ejs` |
+| Times on screen  | `formatTime`/`formatDate` in `src/utils/format.js` (wall-clock, never shifted); `<body data-time-zone>` for offline times                                                                                                                                                                     |
 
 ## Current implementation
 
-- Two zones exist. The **app zone** is `APP_TIME_ZONE` (UTC when unset or unknown). A **wedding's zone** is its `time_zone` (an IANA name such as `Europe/Lisbon`), or the app zone when that is NULL (CLD-082, 2026-12-09). Every wedding that existed before migration 058 has NULL, so nothing moved.
+- Two zones exist. The **app zone** is `APP_TIME_ZONE` (UTC when unset or unknown). A **wedding's zone** is its `time_zone` (an IANA name such as `Europe/Lisbon`), or the app zone when that is NULL (CLD-082, 2026-12-09). Every wedding that existed before migration 058 has NULL, so nothing moved. A couple or planner can choose the zone when creating a wedding (CLD-098, 2026-12-20); left blank it is NULL, and a booked lead's wedding starts NULL too.
 - On a wedding's own pages, day rules use `weddingToday(req.wedding)`: overdue payments and invoices, payments due, "Mark paid" and "thanked" dates, the checklist, schedule, appointments, hotels, decisions and proposals pages, the dashboard and vendor home countdown, the wrap-up page, automations' "wedding day has passed" check and message templates' days left. `daysUntil` takes that `YYYY-MM-DD`.
 - Appointments leave "Coming up" (the appointments page, the dashboard and the vendor home) when they end, not at midnight: `weddingNow(wedding)` gives the wedding's date and `HH:MM`, and `models/appointments.js` compares it with the end time, the next day's for one that runs past midnight, an hour after a start with no end (`APPOINTMENT_DEFAULT_MINUTES`, also the `.ics` length), and the whole day for one with no time (CLD-003).
 - Public RSVP links close after `rsvp_closes_on` in the wedding's zone (`findRsvpGuest` returns `time_zone`); the answered day is shown in that zone too.

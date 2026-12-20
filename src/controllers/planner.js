@@ -12,14 +12,14 @@ import { toSessionUser } from '../middleware/auth.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import { setFlash } from '../utils/flash.js';
 import { isLocalPath } from '../utils/session.js';
-import { todayIso } from '../utils/today.js';
+import { appTimeZone, timeZoneNames, todayIso } from '../utils/today.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
 import { validateWedding } from '../validators/weddings.js';
 
 const WHEN_OPTIONS = Object.freeze(['upcoming', 'past', 'archived', 'all']);
 const SEARCH_MAX = 100;
 
-const EMPTY_WEDDING = { name: '', wedding_date: '' };
+const EMPTY_WEDDING = { name: '', wedding_date: '', time_zone: '' };
 
 const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => {
     const filters = {
@@ -52,7 +52,9 @@ const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => 
         whenOptions: WHEN_OPTIONS,
         spotsLeft,
         weddingTemplates,
-        weddingForm: weddingForm ?? { values: EMPTY_WEDDING, errors: [] }
+        weddingForm: weddingForm ?? { values: EMPTY_WEDDING, errors: [] },
+        appTimeZone: appTimeZone(),
+        timeZones: timeZoneNames()
     });
 };
 

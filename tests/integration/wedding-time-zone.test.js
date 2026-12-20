@@ -118,7 +118,7 @@ describe('each wedding has its own time zone (CLD-082)', { skip: skipWithoutDb }
     it('members who are not the owner see the zone but cannot change it', async () => {
         const page = await zoe.get('/settings');
         assert.match(page.body, /<dt>Time zone<\/dt><dd>Europe\/Lisbon<\/dd>/);
-        assert.doesNotMatch(page.body, /name="time_zone"/);
+        assert.doesNotMatch(page.body, /id="wedding-time-zone"/, 'no zone field in the details card');
         const tried = await zoe.post('/settings/wedding', { name: 'Hijack', wedding_date: '', time_zone: 'UTC' });
         assert.notEqual(tried.status, 200);
         assert.equal(
@@ -207,6 +207,55 @@ describe('each wedding has its own time zone (CLD-082)', { skip: skipWithoutDb }
         assert.equal((await visitor.post(`/rsvp/${token}`, { attending: 'yes' })).status, 400);
         assert.equal((await one(`SELECT rsvp FROM guests WHERE name = 'Cousin Rui';`)).rsvp, 'Pending');
         await setZone(weddingId, 'Europe/Lisbon');
+    });
+
+    it('a couple chooses the zone when creating another wedding (CLD-098)', async () => {
+        const welcome = await ana.get('/settings');
+        assert.match(welcome.body, /id="new-wedding-time-zone"/);
+        await ana.post('/weddings', { name: 'Lisbon party', wedding_date: '2027-08-01', time_zone: 'europe/lisbon' });
+        const made = await one(`SELECT time_zone FROM weddings WHERE name = 'Lisbon party';`);
+        assert.equal(made.time_zone, 'Europe/Lisbon', 'saved in its proper spelling');
+
+        const refused = await ana.post('/weddings', { name: 'Offset party', wedding_date: '', time_zone: '+05:00' });
+        assert.equal(refused.status, 400);
+        assert.match(refused.body, /<option value="\+05:00" selected>/, 'the refused zone stays in the form');
+        assert.equal((await one(`SELECT count(*)::int AS n FROM weddings WHERE name = 'Offset party';`)).n, 0);
+
+        await ana.post('/weddings', { name: 'App zone party', wedding_date: '', time_zone: '' });
+        assert.equal((await one(`SELECT time_zone FROM weddings WHERE name = 'App zone party';`)).time_zone, null);
+        // Creating a wedding opens it; the later tests act on the first one.
+        await ana.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
+    });
+
+    it('a planner chooses the zone when adding a client wedding (CLD-098)', async () => {
+        const password = 'correct horse battery staple';
+        const planner = new TestClient(app.baseUrl);
+        await planner.get('/register?as=planner');
+        await planner.post('/register', {
+            as: 'planner',
+            name: 'Tara',
+            email: 'tara@example.com',
+            password,
+            confirm_password: password
+        });
+        const dashboard = await planner.get('/planner');
+        assert.match(dashboard.body, /<select id="time_zone" name="time_zone"/);
+        await planner.post('/planner/weddings', {
+            name: 'Kiri & Ben',
+            wedding_date: '2027-03-01',
+            time_zone: 'Pacific/Kiritimati'
+        });
+        const made = await one(`SELECT time_zone, planner_managed FROM weddings WHERE name = 'Kiri & Ben';`);
+        assert.deepEqual(made, { time_zone: 'Pacific/Kiritimati', planner_managed: true });
+
+        const refused = await planner.post('/planner/weddings', {
+            name: 'Nowhere',
+            wedding_date: '',
+            time_zone: 'Mars/Olympus'
+        });
+        assert.equal(refused.status, 400);
+        assert.match(refused.body, /aria-invalid="true" aria-describedby="time_zone-hint wedding-errors"/);
+        assert.equal((await one(`SELECT count(*)::int AS n FROM weddings WHERE name = 'Nowhere';`)).n, 0);
     });
 
     it('clearing the zone goes back to the app zone', async () => {
