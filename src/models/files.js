@@ -1,4 +1,4 @@
-import { MAX_USER_FILE_BYTES, MAX_WEDDING_FILE_BYTES } from '../constants.js';
+import { MAX_USER_FILE_BYTES, MAX_VENDOR_FILE_BYTES, MAX_WEDDING_FILE_BYTES } from '../constants.js';
 import db, { withTransaction } from './db.js';
 
 // Never `data`: lists and checks only need the facts about a file.
@@ -85,13 +85,15 @@ const findStorageUsed = async (weddingId) => {
 
 /**
  * Stores a file, unless it would take the wedding past MAX_WEDDING_FILE_BYTES or the uploader past
- * MAX_USER_FILE_BYTES across all their weddings. Locks the wedding and the uploader first, so two
- * uploads at the same moment can't both squeeze past a limit. The vendor must belong to the wedding.
+ * MAX_USER_FILE_BYTES across all their weddings, or, for an upload by a vendor member, that vendor's
+ * members past MAX_VENDOR_FILE_BYTES in this wedding. Locks the wedding, the uploader and the vendor
+ * first, so two uploads at the same moment can't both squeeze past a limit. The vendor must belong
+ * to the wedding.
  * @param {string} weddingId
- * @param {{kind: string, name: string, contentType: string, note: string|null, vendorId: string|null, uploadedBy: string, data: Buffer}} file - Already validated.
- * @returns {Promise<{id: string}|{full: 'wedding'|'user'}>}
+ * @param {{kind: string, name: string, contentType: string, note: string|null, vendorId: string|null, uploadedBy: string, byVendorMember?: boolean, data: Buffer}} file - Already validated.
+ * @returns {Promise<{id: string}|{full: 'wedding'|'user'|'vendor'}>}
  */
-const addFile = async (weddingId, { kind, name, contentType, note, vendorId, uploadedBy, data }) =>
+const addFile = async (weddingId, { kind, name, contentType, note, vendorId, uploadedBy, byVendorMember, data }) =>
     withTransaction(async (client) => {
         // Transaction-scoped locks, released at COMMIT; ordered the same way everywhere.
         await client.query(`SELECT pg_advisory_xact_lock(hashtext('files:wedding:' || $1));`, [weddingId]);
@@ -103,6 +105,19 @@ const addFile = async (weddingId, { kind, name, contentType, note, vendorId, upl
         );
         if (Number(usage.rows[0].wedding) + data.length > MAX_WEDDING_FILE_BYTES) return { full: 'wedding' };
         if (Number(usage.rows[0].user_total) + data.length > MAX_USER_FILE_BYTES) return { full: 'user' };
+        if (byVendorMember && vendorId) {
+            await client.query(`SELECT pg_advisory_xact_lock(hashtext('files:vendor:' || $1));`, [vendorId]);
+            // Only what the vendor's own members uploaded: the planner's contract on the vendor page is not theirs.
+            const vendorUsage = await client.query(
+                `SELECT COALESCE(SUM(f.size), 0)::bigint AS used
+                   FROM wedding_files f
+                  WHERE f.wedding_id = $1 AND f.vendor_id = $2
+                    AND f.uploaded_by IN (SELECT user_id FROM wedding_members
+                                           WHERE wedding_id = $1 AND vendor_id = $2 AND role = 'vendor');`,
+                [weddingId, vendorId]
+            );
+            if (Number(vendorUsage.rows[0].used) + data.length > MAX_VENDOR_FILE_BYTES) return { full: 'vendor' };
+        }
         const result = await client.query(
             `INSERT INTO wedding_files (wedding_id, kind, name, content_type, size, note, vendor_id, uploaded_by, data)
              VALUES ($1, $2, $3, $4, $5, $6, (SELECT id FROM vendors WHERE id = $7::uuid AND wedding_id = $1), $8, $9)

@@ -18,7 +18,12 @@ import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { appTimeZone, todayIso, weddingTimeZone } from '../utils/today.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
-import { CALENDAR_TOKEN_BYTES, isCalendarToken, validateCalendarEvent } from '../validators/calendar.js';
+import {
+    CALENDAR_TOKEN_BYTES,
+    isCalendarToken,
+    readFeedOptions,
+    validateCalendarEvent
+} from '../validators/calendar.js';
 import { EDIT_ROLES, renderCalendar } from './calendar.js';
 
 const SYNC_ACTIONS = ['on', 'new', 'off'];
@@ -228,16 +233,21 @@ const toFeedEvent = (entry, lang, baseUrl) => {
 /**
  * GET /calendar/feed/:token.ics (public: the token is the key): the person's calendar for
  * calendar apps. Titles, dates, times and places only; notes and amounts stay in the app.
+ * `?kinds=` and `?wedding=` narrow it (readFeedOptions, CLD-024): one wedding's feed, or only
+ * appointments; a wedding the owner does not belong to gives an empty feed.
  */
 const showCalendarFeed = async (req, res, next) => {
     const owner = isCalendarToken(req.params.token) ? await findCalendarFeedOwner(req.params.token) : null;
     if (!owner) return next();
     const today = todayIso();
-    const entries = await findCalendarEntries(
+    const { kinds, weddingId } = readFeedOptions(req.query);
+    const found = await findCalendarEntries(
         owner.id,
         shiftDay(today, -FEED_DAYS_BEFORE),
-        shiftDay(today, FEED_DAYS_AFTER)
+        shiftDay(today, FEED_DAYS_AFTER),
+        { weddingId }
     );
+    const entries = kinds ? found.filter((entry) => kinds.includes(entry.kind)) : found;
     const baseUrl = appUrl(req);
     res.set({
         'Content-Type': 'text/calendar; charset=utf-8',

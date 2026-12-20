@@ -1,5 +1,5 @@
 import { validateAppointment } from './appointments.js';
-import { readText } from './common.js';
+import { isUuid, readText } from './common.js';
 
 /** Bytes of randomness in a calendar feed's link (43 base64url characters). */
 const CALENDAR_TOKEN_BYTES = 32;
@@ -34,4 +34,43 @@ const validateCalendarEvent = (body = {}, weddingIds = []) => {
     };
 };
 
-export { CALENDAR_TOKEN_BYTES, isCalendarToken, validateCalendarEvent };
+/** What a calendar feed can hold, in the order the options list them (CLD-024). */
+const FEED_KINDS = Object.freeze(['wedding', 'appointment', 'event', 'task', 'payment', 'decision', 'hotel']);
+
+/**
+ * Which entries one feed link includes, from its query string (`kinds=appointment,event` and
+ * `wedding=<id>`), so a person can subscribe to several narrower feeds with one secret. Unknown
+ * kinds are dropped; none left means everything. The wedding is only a filter: the feed still
+ * shows only weddings its owner belongs to.
+ * @param {object} [query] - req.query (or the options form's fields, where kinds may be an array)
+ * @returns {{kinds: string[]|null, weddingId: string|null}} kinds null: every kind.
+ */
+const readFeedOptions = (query = {}) => {
+    const raw = Array.isArray(query.kinds) ? query.kinds.join(',') : readText(query.kinds);
+    const kinds = FEED_KINDS.filter((kind) =>
+        raw
+            .split(',')
+            .map((part) => part.trim())
+            .includes(kind)
+    );
+    const wedding = readText(query.wedding);
+    return {
+        kinds: kinds.length > 0 && kinds.length < FEED_KINDS.length ? kinds : null,
+        weddingId: isUuid(wedding) ? wedding : null
+    };
+};
+
+/**
+ * The query string for a feed link with these options ('' for the whole calendar).
+ * @param {{kinds: string[]|null, weddingId: string|null}} options - From readFeedOptions.
+ * @returns {string} Starting with "?" when not empty.
+ */
+const feedQuery = ({ kinds, weddingId }) => {
+    const params = new URLSearchParams();
+    if (kinds) params.set('kinds', kinds.join(','));
+    if (weddingId) params.set('wedding', weddingId);
+    const text = params.toString().replaceAll('%2C', ',');
+    return text ? `?${text}` : '';
+};
+
+export { CALENDAR_TOKEN_BYTES, FEED_KINDS, isCalendarToken, validateCalendarEvent, readFeedOptions, feedQuery };

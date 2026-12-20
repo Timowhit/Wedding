@@ -116,6 +116,68 @@ describe('calendar sync: a private feed for Google, Apple and Outlook', { skip: 
         assert.doesNotMatch(ics, /Ana and Luis|Bridal fair/);
     });
 
+    it('a link can hold only some kinds, or one wedding; a wedding they are not in gives nothing (CLD-024)', async () => {
+        const path = await feedPathOf(ana);
+        const feed = async (query) => unfold((await new TestClient(app.baseUrl).get(`${path}${query}`)).body);
+        const summaries = (ics) => [...ics.matchAll(/SUMMARY:([^\r]+)/g)].map((m) => m[1]).sort();
+
+        assert.deepEqual(summaries(await feed('?kinds=appointment,event')), [
+            'Appointment: Cake tasting (Ana and Luis)',
+            'Bridal fair'
+        ]);
+        assert.deepEqual(summaries(await feed('?kinds=task,bogus')), ['Task: Send invitations (Ana and Luis)']);
+        assert.equal(summaries(await feed('?kinds=bogus')).length, 4, 'nothing known: the whole calendar');
+
+        const zoeWedding = (await one(`SELECT id FROM weddings WHERE name = 'Zoe and Kai';`)).id;
+        const anaWedding = (await one(`SELECT id FROM weddings WHERE name = 'Ana and Luis';`)).id;
+        const outsider = await feed(`?wedding=${zoeWedding}`);
+        assert.match(outsider, /BEGIN:VCALENDAR/);
+        assert.equal(summaries(outsider).length, 0, 'not her wedding: nothing from it');
+
+        const own = summaries(await feed(`?wedding=${anaWedding}`));
+        assert.ok(own.includes('Task: Send invitations (Ana and Luis)'));
+        assert.ok(!own.includes('Bridal fair'), 'one wedding: personal events are left out');
+        assert.equal((await new TestClient(app.baseUrl).get(`${path}?wedding=not-a-uuid`)).status, 200);
+    });
+
+    it('the calendar page builds those links with a form that works without JavaScript (CLD-024)', async () => {
+        const anaId = (await one(`SELECT id FROM users WHERE email = 'ana@example.com';`)).id;
+        const zoeWedding = (await one(`SELECT id FROM weddings WHERE name = 'Zoe and Kai';`)).id;
+        await q(`INSERT INTO wedding_members (wedding_id, user_id, role) VALUES ($1, $2, 'viewer');`, [
+            zoeWedding,
+            anaId
+        ]);
+        try {
+            const page = (await ana.get('/calendar')).body;
+            const form = page.match(/<form method="get" action="\/calendar#sync-heading"[\s\S]*?<\/form>/)?.[0];
+            assert.ok(form, 'the options form is there');
+            assert.equal((form.match(/name="feed_kinds"[^>]*checked/g) ?? []).length, 7, 'everything ticked at first');
+            assert.match(form, /<option value="[0-9a-f-]{36}"[^>]*>Zoe and Kai<\/option>/);
+
+            const narrowed = (
+                await ana.get(`/calendar?feed_kinds=appointment&feed_kinds=event&feed_wedding=${zoeWedding}`)
+            ).body;
+            assert.match(
+                narrowed,
+                new RegExp(`/calendar/feed/[A-Za-z0-9_-]{43}\\.ics\\?kinds=appointment,event&amp;wedding=${zoeWedding}`)
+            );
+            assert.match(narrowed, /webcal:\/\/[^"]+\?kinds=appointment,event/);
+            const narrowedForm = narrowed.match(
+                /<form method="get" action="\/calendar#sync-heading"[\s\S]*?<\/form>/
+            )[0];
+            assert.equal((narrowedForm.match(/name="feed_kinds"[^>]*checked/g) ?? []).length, 2);
+            assert.match(narrowedForm, new RegExp(`<option value="${zoeWedding}" selected>`));
+
+            const zoeFeed = unfold(
+                (await new TestClient(app.baseUrl).get(`${await feedPathOf(ana)}?wedding=${zoeWedding}`)).body
+            );
+            assert.match(zoeFeed, /Wedding day: Zoe and Kai/, 'now a member: that wedding’s feed has its dates');
+            assert.doesNotMatch(zoeFeed, /Ana and Luis/);
+        } finally {
+            await q(`DELETE FROM wedding_members WHERE wedding_id = $1 AND user_id = $2;`, [zoeWedding, anaId]);
+        }
+    });
+
     it('edited entries carry SEQUENCE and LAST-MODIFIED for strict calendar apps (CLD-025)', async () => {
         await q(
             `UPDATE appointments SET updated_at = created_at + INTERVAL '90 seconds' WHERE title = 'Cake tasting';`

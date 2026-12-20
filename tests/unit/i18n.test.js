@@ -255,6 +255,7 @@ describe('translations', () => {
         // Emails (no signed-in page around them) and legal text are left as plain words.
         const plainOnPurpose = new Set([
             'legal.privacy.rights.body',
+            'legal.privacy.use.body',
             'reminders.settings',
             'notify.footer',
             'notify.paymentFailedBody'

@@ -1,4 +1,5 @@
 import db from './db.js';
+import { SCHEDULE_DAY_STARTS_AT } from '../constants.js';
 
 // The vendor join is also scoped to the wedding, so a link can never show another wedding's vendor.
 const ITEM_SELECT = `SELECT s.id, to_char(s.starts_at, 'HH24:MI') AS starts_at, to_char(s.ends_at, 'HH24:MI') AS ends_at,
@@ -7,8 +8,18 @@ const ITEM_SELECT = `SELECT s.id, to_char(s.starts_at, 'HH24:MI') AS starts_at, 
                      FROM schedule_items s
                      LEFT JOIN vendors v ON v.id = s.vendor_id AND v.wedding_id = s.wedding_id`;
 
-// Setup, then the event, then teardown (SCHEDULE_PHASES); day-of mode's "next up" follows this order.
-const ITEM_ORDER = `CASE s.phase WHEN 'setup' THEN 0 WHEN 'event' THEN 1 ELSE 2 END, s.starts_at, s.created_at, s.id`;
+/**
+ * SQL that sorts times after midnight (before SCHEDULE_DAY_STARTS_AT) after the rest of the day.
+ * The constant is ours, never input, so it can sit in the SQL text.
+ * @param {string} column A trusted column name, such as "s.starts_at".
+ * @returns {string} A boolean ORDER BY term: false (the day) sorts before true (the night after).
+ */
+const afterMidnight = (column) => `(${column} < TIME '${SCHEDULE_DAY_STARTS_AT}')`;
+
+// Setup, then the event, then teardown (SCHEDULE_PHASES), each from the start of the day, with times
+// after midnight last; day-of mode's "next up" follows this order.
+const ITEM_ORDER = `CASE s.phase WHEN 'setup' THEN 0 WHEN 'event' THEN 1 ELSE 2 END, ${afterMidnight('s.starts_at')},
+                    s.starts_at, s.created_at, s.id`;
 
 /**
  * The event-day timeline: setup, the event and teardown, each in time order. Times come back as "HH:MM".
@@ -135,6 +146,7 @@ const clearDone = async (weddingId) => {
 };
 
 export {
+    afterMidnight,
     countScheduleItems,
     setItemDone,
     clearDone,
