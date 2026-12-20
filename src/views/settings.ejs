@@ -21,20 +21,23 @@
         or the arrow keys on their handles (app.js), or with the arrange form below. Only cards the
         person can use are here. %>
     <p class="hint" id="layout-drag-help" data-show-with-js hidden><%= t('settingsLayout.dragHelp') %></p>
-    <p class="visually-hidden" role="status" data-layout-status data-saved="<%= t('settingsLayout.savedLive') %>" data-failed="<%= t('settingsLayout.failedLive') %>" data-moved="<%= t('settingsLayout.movedLive') %>" data-width-text="<%= t('settingsLayout.widthValue', { n: '{n}', max: layoutLimits.columns }) %>"></p>
+    <p class="visually-hidden" role="status" data-layout-status data-saved="<%= t('settingsLayout.savedLive') %>" data-failed="<%= t('settingsLayout.failedLive') %>" data-moved="<%= t('settingsLayout.movedLive', { name: '{name}', section: '{section}', position: '{position}', total: '{total}' }) %>" data-moved-section="<%= t('settingsLayout.movedSectionLive', { name: '{name}', position: '{position}', total: '{total}' }) %>" data-width-text="<%= t('settingsLayout.widthValue', { n: '{n}', max: layoutLimits.columns }) %>"></p>
+    <%# Shown as well as announced, so a failed save is seen and not only heard. %>
+    <p class="notice" data-layout-failed hidden><%= t('settingsLayout.failedLive') %></p>
     <div class="settings-sections" data-settings-sections>
         <% layout.forEach((section) => { %>
-            <div class="settings-section" data-settings-section="<%= section.id %>">
+            <%# A region named by its heading: some screen readers flatten a heading inside <summary>. %>
+            <section class="settings-section" data-settings-section="<%= section.id %>" aria-labelledby="section-<%= section.id %>-title">
                 <%- include('partials/drag-handle', { kind: 'vertical', label: t('settingsLayout.moveSection', { name: t(section.key) }) }) %>
                 <details class="settings-section__fold"<%= openSections.includes(section.id) ? ' open' : '' %>>
-                    <summary class="settings-section__summary"><h2 class="settings-section__title"><%= t(section.key) %></h2></summary>
+                    <summary class="settings-section__summary"><h2 class="settings-section__title" id="section-<%= section.id %>-title"><%= t(section.key) %></h2></summary>
                     <div class="settings-section__cards" data-section-cards>
                         <% section.cards.forEach((card) => { %>
                             <%- include(`settings/${card}`) %>
                         <% }); %>
                     </div>
                 </details>
-            </div>
+            </section>
         <% }); %>
     </div>
 

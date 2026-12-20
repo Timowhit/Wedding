@@ -1,4 +1,4 @@
-<section class="card settings-card" data-settings-card="menu" data-width="<%= cardWidths.menu %>" aria-labelledby="menu-heading">
+<section class="card settings-card" id="card-menu" data-settings-card="menu" data-width="<%= cardWidths.menu %>" aria-labelledby="menu-heading">
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.menu) }) }) %>
     <h3 class="card-title" id="menu-heading"><%= t('navSettings.cardTitle') %></h3>
     <p class="hint"><%= t('navSettings.cardText') %></p>

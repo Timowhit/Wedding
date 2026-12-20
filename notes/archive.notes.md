@@ -16,6 +16,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-040: Search engine minors
+
+- **Source:** PRs #54 and #55 reviews (REQ-070). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** four small follow-ups from the search engine work.
+- **Implementation:** Spanish `meta.try` no longer says "registrarte" twice ("sin crear una cuenta"); Spanish `meta.registerCouple` uses "tú" like the rest of the Spanish text. The invitation page (`src/controllers/invites.js`) and unsubscribe page (`src/controllers/reminders.js`) send `Cache-Control: private, no-store` like RSVP and inquiry, also to people who are signed out. [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) now says an audit lists seven intended noindex pages while the legal pages are drafts, five once they are final (the earlier audit record says five).
+- **Verification evidence:** `tests/integration/seo.test.js` checks both headers on both pages for a signed-out visitor. `npm run check` results are in the pull request.
+- **Not verified:** the Spanish wording by a native speaker; no new search audit was run.
+
 #### CLD-063: The home link keeps its name when only the logo shows
 
 - **Source:** QA-009 (UX audit, 2026-12-08); fixed in the design review the owner asked for on 2026-12-09. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
@@ -154,6 +162,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
 
 ### Planning tools
+
+#### CLD-025: Calendar review leftovers
+
+- **Source:** PR #48 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** four small calendar fixes: a repeated `aria-describedby`, a feed limiter key per junk token, an empty name in the delete confirmation after a title error, and missing `SEQUENCE`/`LAST-MODIFIED` in the feed.
+- **Implementation:** `src/views/calendar.ejs` passes the "For" hint as `fieldState`'s fourth argument; `calendarFeedLimiter` (`src/middleware/rateLimit.js`) keys a string that fails `isCalendarToken` by address (`ipKeyGenerator`); the edit page's delete confirmation uses the stored title (`storedTitle` in `src/controllers/calendar-events.js`, `src/views/edit-calendar-event.ejs`); `findCalendarEntries` (`src/models/calendar.js`) returns `created_at`/`updated_at` for tasks, payments, decisions, appointments and personal events, and `toFeedEvent` passes them to `buildCalendarFeed` (the archived note said personal events already supplied them; in the feed they did not). Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md).
+- **Verification evidence:** `tests/integration/calendar-events.test.js` (one `aria-describedby` naming the hint and the errors; the stored title in the confirmation) and `tests/integration/calendar-feed.test.js` (`SEQUENCE:90` and `LAST-MODIFIED` on an edited appointment, none on the wedding day; made-up tokens from one address are refused after 30 while a real feed still answers). `npm run check` results are in the pull request.
+- **Not verified:** with a strict calendar client.
 
 #### CLD-004: Weekly reminder emails no longer repeat next Monday's items
 
@@ -381,6 +397,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Evidence:** route `/logout`; `src/middleware/auth.js` sends `Cache-Control: private, no-store` on signed-in pages; `public/sw.js` clears saved pages (`clearPages`).
 - **Limitation:** the back-button behaviour in a real browser was not exercised in this audit. Open follow-ups: CLD-017.
 
+#### CLD-017: Sign-out follow-ups
+
+- **Source:** review follow-up from PR #43 (REQ-061). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-017-sign-out-followups`).
+- **Objective:** Keep a member's preview of an unpublished wedding website out of the browser cache, document what the sign-out cleanup needs, and test that the cacheable and downloadable responses still behave for signed-in people.
+- **Implementation:** `showPublicSite` (`src/controllers/websites.js`) sends `private, no-store` to any signed-in viewer (so an unpublished preview cannot come back with Back after sign-out) and keeps `private, no-cache` for signed-out visitors. README "Offline" and [offline-and-caching.md](../docs/architecture/offline-and-caching.md) say the cleanup needs the sign-in page to load online with JavaScript on, and what happens otherwise. No schema, route or permission change.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,186 of 1,186 passed. New assertions in `tests/integration/website.test.js` (preview is `no-store`; a signed-out visitor gets `private, no-cache`) and a new case in `tests/integration/appearance.test.js` (a signed-in person's `/css/custom/<key>.css` is still `public, max-age=…, immutable`). Signed-in file and ICS downloads were already covered: `tests/integration/files.test.js` ("downloads are not kept in the browser cache, and large files arrive whole") and `tests/integration/appointment-ics.test.js` (status 200, `text/calendar`, `no-store`).
+- **Not verified:** Back after sign-out in a real browser.
+
 #### REQ-077: Booked vendors get their standard tasks; a planner's default wedding template
 
 - **Source:** the owner's project thread "Generate vendor tasks automatically" (2026-12-05), the non-AI part of REQ-003. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-okixzg`).
@@ -409,6 +433,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Outcome:** Related, separate work in this batch: the notice no longer shifting the page, and the page keeping its scroll position after a tick, are other threads.
 
 ### Guests, vendors and collaboration
+
+#### CLD-013: Expired proposals say so in words
+
+- **Source:** PR #35 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a received proposal whose "valid until" date has passed was shown only in red; colour alone does not tell everyone.
+- **Implementation:** `src/views/vendor.ejs` and `src/views/vendor-compare.ejs` show "Expired on {date}" (new key `proposals.expiredOn`, all four languages) instead of "Valid until {date}" for a received proposal past its date, still in red. Accepted and declined proposals keep "Valid until".
+- **Verification evidence:** `tests/integration/vendor-proposals.test.js` checks both pages and that an accepted proposal is not called expired; its earlier "Valid until" check now uses 2036 so it does not turn into "Expired on" after 1 February 2027. `npm run check` results are in the pull request.
 
 #### CLD-005: A proposal's file deleted mid-send gives a message
 
@@ -499,6 +530,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Planner business, billing and legal
 
+#### CLD-057: Email log kept 12 months
+
+- **Source:** Claude's decision on SHR-007 (2026-12-07; the owner delegated it). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19.
+- **Objective:** delete `email_log` rows older than 12 months in the daily reminders run, and say so in the privacy text.
+- **Implementation:** `purgeOldEmailLogs(today)` in `src/models/email-log.js` (rows created before `today` minus `EMAIL_LOG_RETENTION_MONTHS`, a new constant in `src/constants.js`), called by `scripts/send-reminders.js` after the reminders and trial notices, also when SMTP is not set up. `legal.privacy.keep.body` gained a sentence in all four languages and `LEGAL_UPDATED_ON` moved to 2026-12-19. Dedupe keys belong to one event (a billing period, a trial's last day) whose retries come within days, so removing year-old keys sends nothing twice. Event emails stay on by default (unchanged). Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md); its row in the notes.md roadmap table was removed.
+- **Verification evidence:** `tests/integration/email-log.test.js` (a row older than 12 months goes, one exactly 12 months old and a recent one stay, a second run deletes nothing). `npm run check` results are in the pull request.
+- **Not verified:** a real run of `npm run reminders` on Render (needs the owner's cron job, ENG-001); the privacy wording by a lawyer (ENG-007).
+
 #### CLD-081: Business view upgrade message names the business view
 
 - **Source:** PR #101 (REQ-090) review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
@@ -513,6 +552,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Objective:** Pipeline at `/leads` with stages and follow-up dates; Book creates the client wedding from the lead.
 - **Evidence:** routes `/leads`, `/leads/:id/book`; `src/models/leads.js` (`bookLead`); `LEAD_STAGES` in `src/constants.js`; `tests/integration/leads.test.js`.
 - **Open follow-ups:** CLD-028.
+
+#### CLD-028: Leads review leftovers
+
+- **Source:** PR #45 review (REQ-062). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-028-leads-leftovers`).
+- **Objective:** Finish the leads review's small items: a one-link dashboard card, shared limits, fuller booked details, no "Open wedding" for a wedding the planner has left, no "Moved" when nothing moved, empty stages that take less room on phones, one gender in the Spanish stage names, and the missing tests.
+- **Implementation:** `src/views/planner.ejs` (the "leads to follow up" card is one `stat-card--link`); `WEDDING_NAME_MAX` moved to `src/constants.js` (re-exported by `validators/weddings.js`) and used for `LEAD_LIMITS.name`, with `LEAD_LIMITS.email = EMAIL_MAX` feeding the email `maxlength` (`partials/lead-fields.ejs`); `src/views/lead.ejs` booked details show the wedding date and budget and keep the notes' line breaks (`preserve-lines`); `in_wedding` in `LEAD_COLUMNS` (`src/models/leads.js`) hides "Open wedding" on the lead page and board once the planner is no longer a member; `processLeadStage` (`src/controllers/leads.js`) redirects without a flash when the stage is unchanged; empty stages carry `lead-stage--empty` and shrink to their heading below 40rem (`public/css/main.css`). Spanish stage names and the booked flash are masculine, like "cliente potencial" ("Contratado", "Perdido"). Note in [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md) "Leads". No schema or route change.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,191 tests, 1,190 passed on the first run; the one failure was the new template test hitting the founding flash, fixed by booking a lead first, and `tests/integration/leads.test.js` then passed 18 of 18. New cases in `tests/integration/leads.test.js`: same-stage move says nothing and changes nothing; name and email `maxlength` match the constants and an over-long name is refused; the dashboard card is one link; a lost lead with today's follow-up is never due; founding flash on the first booking; booked details (date, budget, line breaks) and editing a booked lead gives 404; no `budget_limits` row without a budget; another planner's `template_id` starts an empty wedding with the "could not be found" flash; no "Open wedding" once the planner has left the wedding.
+- **Not verified:** the phone layout in a real browser, and native-speaker review of the Spanish change.
 
 #### REQ-063: Public inquiry form that creates leads
 
@@ -665,6 +712,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,189 of 1,189 passed. New and updated cases in `tests/integration/nav-settings.test.js` (tick kept, summary wording, both mistakes at once, add saves menu changes and a refused menu adds nothing, no id reuse against a stale post) and `tests/unit/nav.test.js` (`lastCustom` counter, wrap after c99, older stored choices, removable rules). Headless Chromium with Playwright: renaming a page and pressing Add group at once saved both the rename and the new group; afterwards the menu form still auto-saved with the new-group name empty.
 - **Not verified:** screen readers, phones, and native-speaker review of the es and fr wording.
 
+#### CLD-045: Settings-sections minors
+
+- **Source:** review follow-up from PR #59 (REQ-074). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-045-settings-sections`).
+- **Objective:** Finish the small accessibility and behaviour problems of the foldable, rearrangeable Settings page.
+- **Implementation:** `public/js/app.js`: moves are announced as "Moved Your profile to Account, place 2 of 3." or "Moved the Wedding section to place 1 of 4." (`settingsLayout.movedLive`, new `movedSectionLive`, all four languages); a failed save also shows a notice (`data-layout-failed`); a newer save aborts the one in flight (`AbortController`); sections a pointer drag opened fold again when the drag is cancelled with Escape; a `#hash` opens every folded `<details>` around its target (the weddings card's own fold included), and the comment now names a real id. `src/views/settings.ejs`: each section is a `<section>` labelled by its heading; each card partial has `id="card-<id>"`. `src/controllers/settings.js`: `backToCard` sends each card's form back to `/settings#card-<id>` and opens that section on the next render (session, read once), so it also works without JavaScript; when a link to copy is shown at the top of the page the redirect stays `/settings`. Spanish calls the handle "tirador". Docs: [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) "Settings page".
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,186 of 1,186 passed. New cases in `tests/integration/settings-layout.test.js` (labelled regions, card ids, move and failure texts, coming back at a saved card with its section open once); redirect assertions updated in `appearance`, `email-notifications`, `planner`, `reminder-choices`, `settings-autosave`, `themes` and `wedding-delete` tests. Headless Chromium with Playwright: a keyboard card move announced "Moved Your profile to Account, place 2 of 3."; dragging over the folded Preferences section opened it and Escape folded it again; `/settings#card-password` opened its section.
+- **Not verified:** screen readers (VoiceOver, NVDA, TalkBack) reading the regions and announcements, the aborted-save case in a real browser, and native-speaker review of the new es, fr and pt text. After a save the page scrolls to the card, so the flash message at the top may be out of view.
+
 #### REQ-074: Settings grouped into foldable sections, arranged by drag and drop
 
 - **Source:** `notes.txt` and REQ-075. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #59).
@@ -766,6 +821,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Implementation:** library and defaults in `src/utils/nav-icons.js`; choices in `nav_prefs.icons` (`normaliseNavPrefs`, `validateNavPrefs` accepts only library names and the person's own uploads, `withoutIcon`); uploads in `nav_icons` and `users.sidebar_open` (migration `050_nav_icons.sql`), `src/models/nav-icons.js`, `validateNavIconUpload` (PNG, JPEG, GIF, WebP by first bytes, 100 KB, 20 per account); routes `POST /settings/navigation/icons`, `GET /settings/navigation/icons/:id`, `POST /settings/navigation/icons/:id/delete`, `POST /settings/sidebar` (`src/controllers/navigation.js`); `partials/nav-icon.ejs`, `partials/header.ejs`, `settings-navigation.ejs`; rail and picker styles in `public/css/main.css`; `public/js/app.js` saves the toggle in the background and treats rail groups as dropdowns. Supersedes the "nothing is saved" part of REQ-071 (the `#site-nav` `:target` fallback is replaced by the toggle form). Docs: frontend-and-accessibility.md "Navigation", authorization-and-tenancy.md "Menu icons", feature-impact-matrix.md, README routes.
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 (873 tests, all pass; one existing assertion in `tests/integration/appearance.test.js` was updated for the new summary markup). New `tests/integration/nav-icons.test.js` (library choice, SVG/oversized/missing/forged uploads refused, owner-only serving and deleting, another account's icon id refused on the form, delete resets groups, 20-icon limit, cascade on account delete), rewritten `tests/integration/side-header.test.js`, new unit cases in `tests/unit/nav.test.js`, `nav_icons` in the role-matrix cross-planner sweep. Manual run in headless Chromium: rail icons and the small group menu at 1280 px (keyboard Enter opens, Escape and an outside click close), shown menu kept after reload with groups closed, toggle without JavaScript, icon picker and upload on Settings > Menu, phone menu at iPhone 13 size; no console errors.
 - **Not verified:** real devices, screen readers, the es, fr and pt wording by a native speaker, and a very short window with many groups in the rail. Uploaded icons are not stored for offline use, so an offline copy of a page shows those groups without their picture.
+
+#### CLD-043: Delete-a-wedding minors
+
+- **Source:** review follow-up from PR #58 (REQ-072, archived). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-043-delete-wedding-minors`).
+- **Objective:** Tidy the delete-a-wedding follow-ups: the misplaced leave-handler comment, a test that deletes a fully populated wedding, consistent Spanish quotes and tense, and a double submit that reported "You deleted" twice.
+- **Implementation:** `src/controllers/settings.js`: the leave comment now sits on `processLeaveWedding`; when `deleteWedding` finds the wedding already gone (`missing`, a second submit that waited on the first one's row lock) the owner sees `settings.weddingAlreadyDeleted` ("“{name}” was already deleted.") instead of a second success message. The new key is in all four languages. Spanish delete-wedding strings use «» and the preterite ("se conservó") throughout. No schema, route or permission change.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,187 of 1,187 passed. New cases in `tests/integration/wedding-delete.test.js`: a wedding with vendors, payments, guests on tables and in a hotel block, linked tasks, budget, schedule, appointments, gifts, decisions, colours, emergency info and activity is deleted, and every table with a foreign key to weddings is checked for leftovers; a second submit held behind the first one's lock says "already deleted" and not "You deleted" (this test fails without the fix).
+- **Not verified:** native-speaker review of the new es, fr and pt text.
 
 ### Engineering process and tooling
 

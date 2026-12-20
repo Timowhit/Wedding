@@ -13,7 +13,7 @@
         <section class="card" aria-labelledby="booked-heading">
             <h2 class="card-title" id="booked-heading"><%= t('leads.bookedHeading') %></h2>
             <p class="hint"><%= t('leads.bookedHint') %></p>
-            <% if (lead.wedding_id) { %>
+            <% if (lead.in_wedding) { %>
                 <form method="post" action="/planner/weddings/<%= lead.wedding_id %>/open" class="inline-form">
                     <%- include('partials/csrf-field') %>
                     <button type="submit" class="btn btn-primary"><%= t('leads.openWedding') %></button>
@@ -57,9 +57,11 @@
             <dl class="details-list">
                 <% if (lead.email) { %><div><dt><%= t('field.email') %></dt><dd><a href="mailto:<%= lead.email %>"><%= lead.email %></a></dd></div><% } %>
                 <% if (lead.phone) { %><div><dt><%= t('field.phone') %></dt><dd><%= lead.phone %></dd></div><% } %>
+                <% if (lead.wedding_date) { %><div><dt><%= t('field.wedding_date') %></dt><dd><%= formatDate(lead.wedding_date) %></dd></div><% } %>
                 <% if (lead.guests) { %><div><dt><%= t('field.lead_guests') %></dt><dd><%= lead.guests %></dd></div><% } %>
+                <% if (lead.budget !== null) { %><div><dt><%= t('field.lead_budget') %></dt><dd><%= formatCurrency(lead.budget) %></dd></div><% } %>
                 <% if (lead.source) { %><div><dt><%= t('field.lead_source') %></dt><dd><%= lead.source %></dd></div><% } %>
-                <% if (lead.notes) { %><div><dt><%= t('field.notes') %></dt><dd><%= lead.notes %></dd></div><% } %>
+                <% if (lead.notes) { %><div><dt><%= t('field.notes') %></dt><dd class="preserve-lines"><%= lead.notes %></dd></div><% } %>
             </dl>
         </section>
     <% } %>

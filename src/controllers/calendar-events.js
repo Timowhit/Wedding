@@ -76,11 +76,17 @@ const processNewEvent = async (req, res) => {
     res.redirect(monthOf(data.startsOn));
 };
 
-const renderEditEvent = (req, res, { status = 200, action, deleteAction, weddingName = null, values, errors = [] }) =>
+// storedTitle names the item in the delete confirmation even when the title field was emptied.
+const renderEditEvent = (
+    req,
+    res,
+    { status = 200, action, deleteAction, storedTitle, weddingName = null, values, errors = [] }
+) =>
     res.status(status).render('edit-calendar-event', {
         title: req.t('calendar.editTitle'),
         action,
         deleteAction,
+        storedTitle,
         weddingName,
         backUrl: /^\d{4}-\d{2}/.test(values.starts_on) ? monthOf(values.starts_on) : '/calendar',
         values,
@@ -100,6 +106,7 @@ const showEditEvent = async (req, res, next) => {
     renderEditEvent(req, res, {
         action: `/calendar/events/${event.id}/edit`,
         deleteAction: `/calendar/events/${event.id}/delete`,
+        storedTitle: event.title,
         values: formValues(event)
     });
 };
@@ -114,6 +121,7 @@ const processEditEvent = async (req, res, next) => {
             status: 400,
             action: `/calendar/events/${event.id}/edit`,
             deleteAction: `/calendar/events/${event.id}/delete`,
+            storedTitle: event.title,
             values,
             errors
         });
@@ -138,6 +146,7 @@ const showEditCalendarAppointment = async (req, res, next) => {
     renderEditEvent(req, res, {
         action: `/calendar/appointments/${appointment.id}/edit`,
         deleteAction: `/calendar/appointments/${appointment.id}/delete`,
+        storedTitle: appointment.title,
         weddingName: appointment.wedding_name,
         values: formValues(appointment)
     });
@@ -153,6 +162,7 @@ const processEditCalendarAppointment = async (req, res, next) => {
             status: 400,
             action: `/calendar/appointments/${appointment.id}/edit`,
             deleteAction: `/calendar/appointments/${appointment.id}/delete`,
+            storedTitle: appointment.title,
             weddingName: appointment.wedding_name,
             values,
             errors
@@ -207,6 +217,9 @@ const toFeedEvent = (entry, lang, baseUrl) => {
         ends_at: entry.end_time,
         location: entry.location,
         url: `${baseUrl}${monthOf(entry.day)}`,
+        // SEQUENCE and LAST-MODIFIED, so strict calendar apps replace their copy after an edit.
+        created_at: entry.created_at,
+        updated_at: entry.updated_at,
         // A wedding's appointments are at its own wall-clock times (CLD-082); personal events use the app's zone.
         timeZone: entry.wedding_id ? weddingTimeZone(entry) : appTimeZone()
     };

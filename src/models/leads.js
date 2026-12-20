@@ -14,13 +14,15 @@ const OPEN_TO_CHANGE = `(stage <> 'booked' OR wedding_id IS NULL)`;
 /** Dates as YYYY-MM-DD text, so no time zone can move them. */
 const LEAD_COLUMNS = `id, name, email, phone, to_char(wedding_date, 'YYYY-MM-DD') AS wedding_date, guests,
     budget::float AS budget, source, notes, stage, to_char(follow_up_on, 'YYYY-MM-DD') AS follow_up_on, wedding_id,
-    via_form, created_at`;
+    via_form, created_at,
+    EXISTS (SELECT 1 FROM wedding_members m WHERE m.wedding_id = leads.wedding_id AND m.user_id = leads.user_id)
+        AS in_wedding`;
 
 /**
  * Every lead of a planner, in pipeline order, with the follow-ups due first in each stage.
  * @param {string} userId
  * @param {string} today - YYYY-MM-DD (todayIso()).
- * @returns {Promise<Array<{id: string, name: string, email: string|null, phone: string|null, wedding_date: string|null, guests: number|null, budget: number|null, source: string|null, notes: string|null, stage: string, follow_up_on: string|null, wedding_id: string|null, created_at: Date, due: boolean}>>}
+ * @returns {Promise<Array<{id: string, name: string, email: string|null, phone: string|null, wedding_date: string|null, guests: number|null, budget: number|null, source: string|null, notes: string|null, stage: string, follow_up_on: string|null, wedding_id: string|null, created_at: Date, in_wedding: boolean, due: boolean}>>}
  */
 const findLeads = async (userId, today) => {
     const result = await db.query(

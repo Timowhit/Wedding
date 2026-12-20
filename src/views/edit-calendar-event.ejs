@@ -19,7 +19,7 @@
         </form>
     </section>
 
-    <form method="post" action="<%= deleteAction %>" class="danger-zone" data-confirm="<%= t('calendar.deleteConfirm', { title: values.title }) %>">
+    <form method="post" action="<%= deleteAction %>" class="danger-zone" data-confirm="<%= t('calendar.deleteConfirm', { title: storedTitle }) %>">
         <%- include('partials/csrf-field') %>
         <input type="hidden" name="return_to" value="<%= backUrl %>">
         <button type="submit" class="btn btn-danger btn-small"><%= t('calendar.deleteEvent') %></button>

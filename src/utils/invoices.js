@@ -18,21 +18,38 @@ const lineCents = (line) => Math.round(Number(line.quantity) * toCents(line.unit
  */
 const lineAmount = (line) => toAmount(lineCents(line));
 
+const paidCents = (payments) =>
+    payments.reduce((sum, payment) => sum + (payment.kind === 'refund' ? -1 : 1) * toCents(payment.amount), 0);
+
+/**
+ * What can still be refunded on an invoice: payments received less refunds already given.
+ * @param {Array<{kind: 'payment'|'refund', amount: string|number}>} payments
+ * @returns {number} Never below zero.
+ */
+const refundable = (payments) => toAmount(Math.max(paidCents(payments), 0));
+
+/**
+ * Whether a refund is more than what was paid and not yet refunded (compared in whole cents).
+ * @param {Array<{kind: 'payment'|'refund', amount: string|number}>} payments
+ * @param {string|number} amount
+ * @returns {boolean}
+ */
+const refundTooLarge = (payments, amount) => toCents(amount) > Math.max(paidCents(payments), 0);
+
 /**
  * Totals for an invoice and the state of each installment. Payments (net of refunds) are applied
  * to installments in due-date order, so the earliest is settled first; an installment past its
  * due date that is not fully covered is overdue. A voided invoice owes nothing.
  * @param {{lines: Array<{quantity: string|number, unit_price: string|number}>, installments: Array<{id: string, amount: string|number, due_on: string|Date, position?: number}>, payments: Array<{kind: 'payment'|'refund', amount: string|number}>, voided: boolean}} invoice
  * @param {string} today - YYYY-MM-DD (todayIso()).
- * @returns {{total: number, paid: number, balance: number, scheduled: number, unscheduled: number, overdue: number, nextDue: Object|null, schedule: Array<Object>}}
+ * @returns {{total: number, paid: number, balance: number, overpaid: number, overRefunded: number, scheduled: number, unscheduled: number, overdue: number, nextDue: Object|null, schedule: Array<Object>}}
+ *   overpaid: how much more than the total an open invoice was paid; overRefunded: how much more was
+ *   refunded than paid. Both 0 when nothing is wrong, so the invoice page can flag them.
  *   Each schedule item is the installment plus `status` ('paid'|'overdue'|'upcoming'|'void'), `owed` and `partlyPaid`.
  */
 const summarizeInvoice = ({ lines, installments, payments, voided }, today) => {
     const total = lines.reduce((sum, line) => sum + lineCents(line), 0);
-    const paid = payments.reduce(
-        (sum, payment) => sum + (payment.kind === 'refund' ? -1 : 1) * toCents(payment.amount),
-        0
-    );
+    const paid = paidCents(payments);
     const isoDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value));
 
     let left = Math.max(paid, 0);
@@ -57,6 +74,8 @@ const summarizeInvoice = ({ lines, installments, payments, voided }, today) => {
         total: toAmount(total),
         paid: toAmount(paid),
         balance: voided ? 0 : toAmount(total - paid),
+        overpaid: voided || paid <= total ? 0 : toAmount(paid - total),
+        overRefunded: paid < 0 ? toAmount(-paid) : 0,
         scheduled: toAmount(scheduled),
         unscheduled: toAmount(total - scheduled),
         overdue: toAmount(overdue),
@@ -74,4 +93,4 @@ const summarizeInvoice = ({ lines, installments, payments, voided }, today) => {
 const invoiceNumberLabel = (number, receipt) =>
     `INV-${String(number).padStart(NUMBER_DIGITS, '0')}${receipt ? `-R${receipt}` : ''}`;
 
-export { summarizeInvoice, lineAmount, invoiceNumberLabel };
+export { summarizeInvoice, lineAmount, invoiceNumberLabel, refundable, refundTooLarge };

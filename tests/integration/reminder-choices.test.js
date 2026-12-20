@@ -65,7 +65,7 @@ describe('reminder choices: how far ahead, how often, and what', { skip: skipWit
             remind_tasks: 'on',
             remind_appointments: 'on'
         });
-        assert.equal(saved.location, '/settings');
+        assert.equal(saved.location, '/settings#card-reminders');
         assert.deepEqual(await prefs(), {
             reminder_emails: true,
             reminder_days: 14,
@@ -154,7 +154,7 @@ describe('reminder choices: how far ahead, how often, and what', { skip: skipWit
 
     it('switching off still works with nothing ticked', async () => {
         await rae.get('/settings');
-        assert.equal((await rae.post('/settings/reminders', {})).location, '/settings');
+        assert.equal((await rae.post('/settings/reminders', {})).location, '/settings#card-reminders');
         assert.equal((await prefs()).reminder_emails, false);
     });
 
