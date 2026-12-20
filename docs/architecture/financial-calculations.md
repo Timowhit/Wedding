@@ -79,7 +79,7 @@ Only in planner weddings; who sees and changes them is `invoicePermissions` ([au
 
 ## 5. Dependencies and consumers
 
-Budget page, vendor page and compare page, dashboard, planner dashboard cards (`findCommittedByWedding`), payments due (`findPlannerPaymentsDue`), calendar (`models/calendar.js` uses `COUNTED_STATUS` for payment entries), reminder digests (`models/reminders.js`: same status rules as Payments due; installments of open invoices), invoice print and receipt views, accepted vendor proposals (`acceptProposal` can mark the vendor Booked at that amount).
+Budget page, vendor page and compare page, dashboard, planner dashboard cards (`findCommittedByWedding`), payments due (`findPlannerPaymentsDue`), calendar (`models/calendar.js` uses `COUNTED_STATUS` for payment entries), reminder digests (`models/reminders.js`: same status rules as Payments due; installments of open invoices), invoice print and receipt views, accepted vendor proposals (`acceptProposal` can mark the vendor Booked at that amount, and declines that vendor's other open proposals).
 
 ## 6. Common mistakes
 

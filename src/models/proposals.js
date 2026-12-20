@@ -102,8 +102,9 @@ const setProposalStatus = async (id, weddingId, status) => {
 };
 
 /**
- * Accepts a proposal and, when `book` is set and it has an amount, books its vendor at that amount
- * (contract total + Booked), so the budget counts it. One transaction: both happen or neither.
+ * Accepts a proposal, declines the vendor's other open ones and, when `book` is set and it has an
+ * amount, books its vendor at that amount (contract total + Booked), so the budget counts it. One
+ * transaction: all of it happens or none.
  * @param {string} id
  * @param {string} weddingId
  * @param {{book: boolean}} options
@@ -121,6 +122,13 @@ const acceptProposal = (id, weddingId, { book }, outer = null) => {
         );
         const proposal = result.rows[0];
         if (!proposal) return null;
+        // One quote taken: the vendor's other open quotes are answered too (CLD-006). Ones already
+        // accepted earlier stay as they were.
+        await client.query(
+            `UPDATE vendor_proposals SET status = 'declined'
+             WHERE vendor_id = $1 AND wedding_id = $2 AND id <> $3 AND status = 'received';`,
+            [proposal.vendor_id, weddingId, proposal.id]
+        );
         const booked = book && proposal.amount !== null;
         if (!booked) return { ...proposal, booked, vendor: null };
         // The self-join reads the status from before the UPDATE: only a newly booked vendor gets tasks.
