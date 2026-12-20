@@ -8,6 +8,7 @@
  * - forms marked [data-confirm] ask for confirmation before submitting
  * - after a form posts, the page that comes back keeps its scroll position (public/js/scroll-keep.js)
  * - buttons marked [data-copy] copy the value of the input they name
+ * - a wedding time's zone note ([data-zone-note]) shows when the device's clock differs
  * - search forms marked [data-live-search] show results while typing (the song search)
  * - the mobile navigation toggle
  * - menu shortcuts: "g" then the key a person chose for a page in Settings > Menu
@@ -594,6 +595,34 @@
                 if (checked) setMode(checked.value);
             });
         }
+    }
+
+    // A wedding's times are in its own zone (CLD-098). Next to a time, say which zone when the
+    // device's clock reads differently on that day; the server can't know the device's zone.
+    const zoneNotes = document.querySelectorAll('[data-zone-note]');
+    if (zoneNotes.length > 0 && window.Intl && Intl.DateTimeFormat) {
+        const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const offsetAt = function (zone, moment) {
+            try {
+                const part = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' })
+                    .formatToParts(moment)
+                    .find(function (item) {
+                        return item.type === 'timeZoneName';
+                    });
+                return part ? part.value : zone;
+            } catch {
+                return zone;
+            }
+        };
+        zoneNotes.forEach(function (note) {
+            const zone = note.getAttribute('data-zone');
+            const day = note.getAttribute('data-day') || '';
+            // Midday UTC on that day: the offset that applies around it, daylight saving included.
+            const moment = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(day + 'T12:00:00Z') : new Date();
+            if (zone && deviceZone && zone !== deviceZone && offsetAt(zone, moment) !== offsetAt(deviceZone, moment)) {
+                note.hidden = false;
+            }
+        });
     }
 
     // Search while typing (REQ-085): after a short pause and at least two characters, the results

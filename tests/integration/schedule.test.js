@@ -70,7 +70,7 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
             const item = page.slice(page.lastIndexOf('10:00', title), title);
             assert.match(item, /1:30\s?AM[\s\S]*next day/, path);
         }
-        assert.equal((await couple.get('/schedule')).body.match(/next day/g)?.length, 1, 'only the overnight item');
+        assert.equal((await couple.get('/schedule')).body.match(/\(next day\)/g)?.length, 1, 'only the overnight item');
         await couple.post(`/schedule/${await itemId('Late party')}/delete`);
     });
 
@@ -207,11 +207,11 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
         } finally {
             await couple.post('/language', { language: 'en', return_to: '/schedule' });
         }
-        // Midnight comes first in the day's order, the last minute last.
+        // Midnight belongs to the night after the evening (CLD-016), so it comes after the last minute.
         const page = (await couple.get('/schedule')).body;
-        assert.ok(page.indexOf('Midnight snack') < page.indexOf('Noon toast'));
         assert.ok(page.indexOf('Noon toast') < page.indexOf('Dance floor'));
         assert.ok(page.indexOf('Dance floor') < page.indexOf('Last call'));
+        assert.ok(page.indexOf('Last call') < page.indexOf('Midnight snack'));
         for (const { title } of entries) await couple.post(`/schedule/${await itemId(title)}/delete`);
     });
 
@@ -239,6 +239,52 @@ describe('event-day schedule', { skip: skipWithoutDb }, () => {
         const day = (await couple.get('/schedule/day')).body;
         assert.match(day, /10:30\s?PM–1:15\s?AM \(next day\)/);
         await couple.post(`/schedule/${id}/delete`);
+    });
+
+    it('items after midnight come after the evening, on the timeline and in day-of mode (CLD-016)', async () => {
+        await couple.get('/schedule');
+        // Added out of order; 05:00 starts the day, 04:59 still belongs to the night before.
+        const entries = [
+            ['01:00', 'Shuttle home'],
+            ['23:00', 'Final song'],
+            ['05:00', 'Sunrise photos'],
+            ['04:59', 'Lights out'],
+            ['09:00', 'Bridal brunch']
+        ];
+        for (const [startsAt, title] of entries) await couple.post('/schedule', { starts_at: startsAt, title });
+        await couple.get('/schedule'); // shows, and so clears, the last "added" message
+        const expected = ['Sunrise photos', 'Bridal brunch', 'Final song', 'Shuttle home', 'Lights out'];
+        for (const path of ['/schedule', '/schedule?print=1', '/schedule/day']) {
+            // Day-of mode lists recent changes above the list; only the list's own order counts.
+            const html = (await couple.get(path)).body;
+            const page = html.slice(Math.max(0, html.indexOf('data-dayof-list')));
+            const positions = expected.map((title) => page.indexOf(title));
+            assert.ok(
+                positions.every((at, i) => at > 0 && (i === 0 || at > positions[i - 1])),
+                `${path}: ${expected.join(' < ')}`
+            );
+        }
+        // Day-of mode's "next up" follows the same order once everything of the day is ticked off.
+        const { rows: earlier } = await app.pool.query(
+            `SELECT s.id FROM schedule_items s JOIN users u ON u.email = 'eva@example.com'
+             JOIN wedding_members m ON m.wedding_id = s.wedding_id AND m.user_id = u.id
+             WHERE s.done_at IS NULL AND s.title NOT IN ('Shuttle home', 'Lights out');`
+        );
+        for (const { id } of earlier) await couple.post(`/schedule/${id}/done`, { done: '1' });
+        const day = (await couple.get('/schedule/day')).body;
+        const shuttle = await itemId('Shuttle home');
+        assert.match(day, new RegExp(`id="item-${shuttle}"[^>]*dayof__item--next[^>]*aria-current="step"`));
+        for (const { id } of earlier) await couple.post(`/schedule/${id}/done`, { done: '0' });
+        for (const [, title] of entries) await couple.post(`/schedule/${await itemId(title)}/delete`);
+    });
+
+    it('the end time says an earlier time means the next day, and "(next day)" stays on one line', async () => {
+        const page = (await couple.get('/schedule')).body;
+        assert.match(page, /id="ends_at"[^>]*aria-describedby="ends_at-hint"/);
+        assert.match(page, /id="ends_at-hint">An end time earlier than the start means the next day\./);
+        await couple.post('/schedule', { starts_at: '22:00', ends_at: '01:00', title: 'Night swim' });
+        assert.match((await couple.get('/schedule')).body, /<span class="timeline__next-day">\(next day\)<\/span>/);
+        await couple.post(`/schedule/${await itemId('Night swim')}/delete`);
     });
 
     it('rejects bad times and vendors from another wedding', async () => {

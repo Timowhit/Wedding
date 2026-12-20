@@ -207,6 +207,53 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
         assert.equal(row.vendor_id, bloom);
     });
 
+    it('a vendor can upload at most 50 MB to the wedding; the planner’s files on their page do not count (CLD-008)', async () => {
+        const users = Object.fromEntries(
+            (await q(`SELECT id, email FROM users WHERE email IN ('ana@example.com', 'flo@example.com');`)).rows.map(
+                (u) => [u.email, u.id]
+            )
+        );
+        const filler = (by, size) =>
+            q(
+                `INSERT INTO wedding_files (wedding_id, vendor_id, uploaded_by, kind, name, content_type, size, data)
+                 VALUES ($1, $2, $3, 'other', 'filler', 'application/pdf', $4, '\\x00');`,
+                [weddingId, bloom, by, size]
+            );
+        const send = async (name) => {
+            await flo.get(`/vendors/${bloom}`);
+            const form = new FormData();
+            form.append('_csrf', flo.csrfToken);
+            form.append('kind', 'other');
+            form.append('note', '');
+            form.append('file', new Blob(['%PDF-1.4 test'], { type: 'application/pdf' }), name);
+            return flo.request('/files', { method: 'POST', body: form });
+        };
+        const MB = 1024 * 1024;
+        try {
+            await filler(users['ana@example.com'], 50 * MB);
+            assert.equal((await send('allowed.pdf')).status, 302, 'the planner’s 50 MB is not the vendor’s');
+
+            await filler(users['flo@example.com'], 50 * MB - 10);
+            const refused = await send('over.pdf');
+            assert.equal(refused.status, 400);
+            assert.match(refused.body, /50 MB/);
+            assert.equal((await one(`SELECT COUNT(*)::int AS n FROM wedding_files WHERE name = 'over.pdf';`)).n, 0);
+
+            // The planner is held only to the wedding's limit, not the vendor's.
+            const planner = await ana.get(`/vendors/${bloom}`);
+            assert.equal(planner.status, 200);
+            const form = new FormData();
+            form.append('_csrf', ana.csrfToken);
+            form.append('kind', 'other');
+            form.append('note', '');
+            form.append('vendor_id', bloom);
+            form.append('file', new Blob(['%PDF-1.4 test'], { type: 'application/pdf' }), 'planner.pdf');
+            assert.equal((await ana.request('/files', { method: 'POST', body: form })).status, 302);
+        } finally {
+            await q(`DELETE FROM wedding_files WHERE name IN ('filler', 'allowed.pdf', 'over.pdf', 'planner.pdf');`);
+        }
+    });
+
     it('the event-day schedule: every item, but notes and contacts only on their own', async () => {
         const page = await flo.get('/schedule');
         assert.equal(page.status, 200);
@@ -322,6 +369,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /time',
             'POST /leads',
             'POST /leads/form',
+            'POST /leads/delete-selected',
             'POST /leads/:id/book',
             'POST /leads/:id/delete',
             'POST /leads/:id/edit',
@@ -353,6 +401,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/navigation/icons/:id/delete',
             'POST /settings/sidebar',
             'POST /settings/password',
+            'POST /settings/email',
             'POST /settings/account/delete',
             'POST /settings/profile',
             'POST /settings/reminders',

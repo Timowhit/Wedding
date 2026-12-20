@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify no conoce esa canción. Revisa el enlace e inténtalo de nuevo.',
     'music.linkFailed': 'Spotify no responde ahora mismo. Inténtalo de nuevo en un momento.',
     'music.nowPlaying': 'Sonando: {name} ({n} de {total})',
+    'music.copyForSpotify': 'Copiar canciones para Spotify',
+    'music.copyForSpotifyNamed': 'Copiar los enlaces de las canciones de {section}',
+    'music.exportLabel': 'Enlaces de las canciones de {section}, uno por línea',
+    'music.exportHint':
+        'En la aplicación de escritorio de Spotify, abre una lista vacía, haz clic en su lista de canciones y pega (Ctrl+V, o Cmd+V en un Mac). Las canciones se añaden en este orden. Pegar no funciona en la aplicación móvil de Spotify.',
+    'music.exportText': 'Abrir como texto sin formato',
+    'music.exportAll': 'Todos los enlaces de canciones como texto sin formato, para una lista de Spotify',
     'music.playerHint':
         'Cada sección suena en orden en el reproductor de Spotify, sin anuncios. Con Spotify Premium iniciado en este navegador oyes las canciones enteras; si no, avances de 30 segundos.',
     'music.heading': 'DJ y *música*',
@@ -756,6 +763,7 @@ export default {
     'settings.noDate': 'Sin fecha',
     'settings.timeZoneHint':
         'Donde se celebra la boda. Los archivos de calendario, la suscripción al calendario y fechas como «hoy», «vencido» y el cierre de las respuestas siguen esta zona.',
+    'time.zoneNote': 'hora de {zone}',
     'settings.timeZoneApp': 'La misma que la app ({zone})',
     'settings.yourRole': 'Tu rol',
     'settings.ownerEditsDetails': 'Solo el propietario puede cambiar estos detalles.',
@@ -1212,6 +1220,7 @@ export default {
     'emergency.edit': 'Editar la información de emergencia',
     'emergency.add': 'Agrega el contacto del lugar y el hospital más cercano',
     'emergency.saved': 'Información de emergencia guardada.',
+    'schedule.endHint': 'Una hora de fin anterior al inicio significa el día siguiente.',
     'schedule.endTooLate':
         'Una hora de fin anterior al inicio es del día siguiente, hasta 12 horas después del inicio.',
     'schedule.nextDay': 'al día siguiente',
@@ -1390,7 +1399,7 @@ export default {
         'Las parejas aprueban decisiones con un clic, así dejas de buscar un sí entre hilos de correo.',
     'landing.outcome.deadlines.title': 'Nada se escapa',
     'landing.outcome.deadlines.body':
-        'Cada plazo, pago y pregunta pendiente de todas tus bodas está en un solo panel y en un correo cada mañana.',
+        'Los plazos, pagos y preguntas pendientes de tus bodas se reúnen en un solo panel, con un correo de recordatorio opcional.',
     'landing.outcome.clients.title': 'Clientes que se sienten cuidados',
     'landing.outcome.clients.body':
         'Las parejas tienen un espacio compartido y tranquilo, y ven su progreso sin tener que preguntarte.',
@@ -1419,7 +1428,7 @@ export default {
         'Da datos correctos, no compartas tu contraseña y avísanos en {email} si crees que otra persona ha usado tu cuenta. Eres responsable de lo que ocurra con tu cuenta.',
     'legal.terms.plans.heading': 'Planes para organizadores y prueba gratuita',
     'legal.terms.plans.body':
-        'Las cuentas de organizador empiezan con una prueba gratuita de 14 días. Después, las funciones de organizador necesitan un plan de pago (Solo, Professional o Agency), cobrado por adelantado cada mes o cada año a través de Stripe hasta que lo canceles. Sin plan, tus bodas se pueden seguir leyendo, pero los cambios de organizador quedan en pausa. Puedes cambiar o cancelar tu plan cuando quieras desde Facturación; un plan cancelado dura hasta el final del periodo ya pagado y los pagos no se reembolsan salvo que la ley lo exija. Las parejas usan Forever Planner gratis.',
+        'Las cuentas de organizador empiezan con una prueba gratuita de {days} días. Después, las funciones de organizador necesitan un plan de pago (Solo, Professional o Agency), cobrado por adelantado cada mes o cada año a través de Stripe hasta que lo canceles. Sin plan, tus bodas se pueden seguir leyendo, pero los cambios de organizador quedan en pausa. Puedes cambiar o cancelar tu plan cuando quieras desde Facturación; un plan cancelado dura hasta el final del periodo ya pagado y los pagos no se reembolsan salvo que la ley lo exija. Las parejas usan Forever Planner gratis.',
     'legal.terms.content.heading': 'Tu contenido',
     'legal.terms.content.body':
         'Lo que añades (bodas, invitados, proveedores, archivos y notas) sigue siendo tuyo. Das permiso a {business} para guardarlo, copiarlo y mostrarlo solo en la medida necesaria para prestarte el servicio a ti y a las personas con quienes lo compartes.',
@@ -1440,17 +1449,17 @@ export default {
         'Puedes dejar de usar Forever Planner cuando quieras y pedirnos en {email} que eliminemos tu cuenta. Podemos cerrar cuentas que incumplan estos términos, avisando cuando sea razonablemente posible.',
     'legal.terms.law.heading': 'Ley aplicable y cambios',
     'legal.terms.law.body':
-        'Estos términos se rigen por las leyes de {jurisdiction}. Si los cambiamos, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la aplicación o por correo.',
+        'Estos términos se rigen por la legislación de la siguiente jurisdicción: {jurisdiction}. Si los cambiamos, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la aplicación o por correo.',
     'legal.privacy.title': 'Política de privacidad',
     'legal.privacy.heading': 'Política de *privacidad*',
     'legal.privacy.intro':
         'Esta política explica qué recoge {business} cuando usas Forever Planner, para qué y qué opciones tienes.',
     'legal.privacy.collect.heading': 'Qué recogemos',
     'legal.privacy.collect.body':
-        'Los datos de tu cuenta (nombre, correo, idioma y tu contraseña, guardada solo como un hash seguro), la información de la boda que añaden tú y las personas con quienes trabajas, los archivos que subes y registros técnicos básicos, como direcciones IP y errores. Los pagos los gestiona Stripe; nunca vemos ni guardamos números completos de tarjeta.',
+        'Los datos de tu cuenta (nombre, correo, idioma, tu foto de perfil de Google si inicias sesión con Google, y tu contraseña, guardada solo como un hash seguro), la información de la boda que añaden tú y las personas con quienes trabajas (incluidas las personas que añaden los organizadores, como invitados y los contactos de su formulario de consultas), los archivos que subes y registros técnicos básicos, como direcciones IP y errores. Los pagos los gestiona Stripe; nunca vemos ni guardamos números completos de tarjeta.',
     'legal.privacy.use.heading': 'Cómo lo usamos',
     'legal.privacy.use.body':
-        'Para prestar el servicio: mostrar tus bodas a las personas con quienes las compartes, enviar los correos que pides (invitaciones y recordatorios), cobrar y mantener el servicio seguro. No vendemos tu información ni la usamos para publicidad.',
+        'Para prestar el servicio: mostrar tus bodas a las personas con quienes las compartes, enviar invitaciones y los correos de recordatorio y aviso (activados de forma predeterminada; puedes desactivarlos en Ajustes), cobrar y mantener el servicio seguro. No vendemos tu información ni la usamos para publicidad.',
     'legal.privacy.share.heading': 'Con quién la compartimos',
     'legal.privacy.share.body':
         'Solo con los proveedores que hacen funcionar el servicio: nuestro proveedor de alojamiento y base de datos, nuestro proveedor de correo, Stripe para los pagos y Google si inicias sesión con Google. Todas las páginas cargan sus fuentes desde Google Fonts, así que tu navegador se conecta con Google. Las páginas de música e inspiración envían tus búsquedas a Spotify y Unsplash y muestran reproductores e imágenes de ellos. También compartimos información cuando la ley lo exige.',
@@ -1685,6 +1694,11 @@ export default {
     'settings.liveHint': 'Los cambios se ven al momento y se guardan solos.',
     'settings.liveSaving': 'Guardando…',
     'settings.liveSaved': 'Guardado.',
+    'settings.changeEmail': 'Cambiar correo',
+    'settings.changeEmailHint': 'Iniciarás sesión con el nuevo correo. Avisaremos del cambio a tu dirección actual.',
+    'settings.emailNeedsPassword': 'Para cambiar tu correo, primero crea una contraseña.',
+    'settings.emailSame': 'Ese ya es tu correo.',
+    'settings.emailSaved': 'Correo cambiado. A partir de ahora inicia sesión con la nueva dirección.',
     'settings.deleteAccount': 'Eliminar tu cuenta',
     'settings.deleteAccountHelp':
         'Esto elimina tu cuenta, tus plantillas, biblioteca, contactos y preferencias, y las bodas a las que solo perteneces tú. En las bodas que compartes, se te quita y los demás conservan la boda. Una boda con facturas se conserva, sin ti, como registro de facturación. No se puede deshacer.',
@@ -1992,6 +2006,8 @@ export default {
     'fileKindPlural.other': 'Otros',
     'files.busy': 'Ahora mismo hay muchas subidas. Inténtalo de nuevo en un momento.',
     'files.userFull': 'Has subido {max} GB de archivos entre tus bodas. Elimina algunos para subir más.',
+    'files.vendorFull':
+        'Tus archivos en esta boda han llegado a {max} MB. Pide al organizador que elimine algunos para subir más.',
     'files.tooMany': 'Son muchas subidas en poco tiempo. Espera un rato e inténtalo de nuevo.',
     'files.pages': 'Páginas',
     'nav.library': 'Biblioteca',
@@ -2554,6 +2570,15 @@ export default {
     'leads.moved': 'Movido a “{stage}”.',
     'leads.booked': '¡Contratado! “{name}” ya es una de las bodas de tus clientes.',
     'leads.deleted': 'Cliente potencial eliminado.',
+    'leads.selectNamed': 'Seleccionar {name} para eliminar',
+    'leads.deleteSelected': 'Eliminar las consultas seleccionadas',
+    'leads.deleteSelectedHint':
+        'Marca las consultas basura de tu formulario y elimínalas juntas. Los contactos que añadiste tú y los reservados no se pueden marcar.',
+    'leads.deleteSelectedConfirm': '¿Eliminar las consultas seleccionadas? No se puede deshacer.',
+    'leads.noneSelected': 'Marca al menos una consulta para eliminar.',
+    'leads.tooManySelected': 'Marca como máximo {max} consultas a la vez.',
+    'leads.deletedOne': '1 consulta eliminada.',
+    'leads.deletedMany': '{count} consultas eliminadas.',
     'leads.back': '← Todos los clientes potenciales',
     'leads.bookedHeading': 'Contratado',
     'leads.bookedHint': 'Este cliente potencial ya es una boda. Sus datos están allí.',
@@ -2649,6 +2674,13 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Día de la boda: {name}',
     'calendar.feedEntry': '{kind}: {title} ({wedding})',
+    'calendar.feedOptions': 'Elige qué incluye este enlace',
+    'calendar.feedOptionsHint':
+        'Crea tantos enlaces como quieras, por ejemplo uno solo con citas o uno por boda. Cada uno muestra solo lo que eliges; todos dejan de funcionar si creas un enlace nuevo.',
+    'calendar.feedKindsLabel': 'Incluir',
+    'calendar.feedWeddingLabel': 'Boda',
+    'calendar.feedWeddingAll': 'Todas mis bodas',
+    'calendar.feedUpdate': 'Actualizar el enlace',
     'errors.tooManyFeedRequests': 'Este enlace de calendario se consultó demasiadas veces. Inténtalo más tarde.',
     'nav.billing': 'Facturación',
     'billing.title': 'Facturación',
@@ -2915,6 +2947,12 @@ export default {
         'Tu suscripción ha terminado, así que las bodas de tus clientes quedan en solo lectura por ahora. No se ha borrado nada y puedes volver a suscribirte cuando quieras.',
     'notify.choosePlan': 'Elegir un plan',
     'notify.updatePayment': 'Actualizar el pago',
+    'notify.emailChangedSubject': 'Se cambió tu correo de Forever Planner',
+    'notify.emailChangedBody':
+        'El correo de tu cuenta de Forever Planner se cambió a {email}. A partir de ahora iniciarás sesión con esa dirección.',
+    'notify.emailChangedNotYou':
+        'Si no hiciste este cambio, responde a este correo o inicia sesión y cambia tu contraseña de inmediato.',
+    'notify.openSettings': 'Abrir Ajustes',
     'notify.billingFooter':
         'Recibes este correo porque trata de tu propia cuenta de Forever Planner, así que no se puede desactivar. Tu plan y tu facturación están en',
     'invoices.emailHeading': 'Enviar a los clientes',
@@ -2938,6 +2976,7 @@ export default {
     'field.trigger': 'Cuándo',
     'field.title_contains': 'El título contiene',
     'field.template_id': 'Plantilla',
+    'field.new_email': 'Nuevo correo',
     'billing.needsBusiness': 'La vista de negocio forma parte de Professional y Agency.',
     'billing.needsAutomations': 'Las automatizaciones forman parte de Professional y Agency.',
     'billing.compare.row.automations':

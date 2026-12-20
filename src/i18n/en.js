@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify doesn’t know that song. Check the link and try again.',
     'music.linkFailed': 'Spotify isn’t answering right now. Try again in a moment.',
     'music.nowPlaying': 'Now playing: {name} ({n} of {total})',
+    'music.copyForSpotify': 'Copy songs for Spotify',
+    'music.copyForSpotifyNamed': 'Copy the song links of {section}',
+    'music.exportLabel': 'Song links for {section}, one per line',
+    'music.exportHint':
+        'In the Spotify desktop app, open an empty playlist, click in its song list and paste (Ctrl+V, or Cmd+V on a Mac). The songs are added in this order. Pasting does not work in the Spotify phone app.',
+    'music.exportText': 'Open as plain text',
+    'music.exportAll': 'All song links as plain text, for a Spotify playlist',
     'music.playerHint':
         'Each section plays in order in Spotify’s player, without ads. Signed in to Spotify Premium in this browser, you hear whole songs; otherwise 30-second previews.',
     'music.heading': 'DJ & *music*',
@@ -754,6 +761,7 @@ export default {
     'settings.noDate': 'Not set',
     'settings.timeZoneHint':
         'Where the wedding takes place. Calendar files, the calendar feed and dates such as "today", "overdue" and the RSVP closing day follow this zone.',
+    'time.zoneNote': '{zone} time',
     'settings.timeZoneApp': 'Same as the app ({zone})',
     'settings.yourRole': 'Your role',
     'settings.ownerEditsDetails': 'Only the owner can change these details.',
@@ -1198,6 +1206,7 @@ export default {
     'emergency.edit': 'Edit emergency information',
     'emergency.add': 'Add the venue contact and nearest hospital',
     'emergency.saved': 'Emergency information saved.',
+    'schedule.endHint': 'An end time earlier than the start means the next day.',
     'schedule.endTooLate': 'An end time earlier than the start means the next day, up to 12 hours after the start.',
     'schedule.nextDay': 'next day',
     'field.phase': 'Part of the day',
@@ -1373,7 +1382,7 @@ export default {
         'Couples approve decisions in one click, so you stop digging through email threads for a yes.',
     'landing.outcome.deadlines.title': 'Nothing slips',
     'landing.outcome.deadlines.body':
-        'Every deadline, payment and open question across all your weddings is on one dashboard and in a morning email.',
+        'Deadlines, payments and open questions across your weddings come together on one dashboard, with an optional reminder email.',
     'landing.outcome.clients.title': 'Clients who feel looked after',
     'landing.outcome.clients.body':
         'Couples get a calm, shared space and see their progress without having to ask you.',
@@ -1402,7 +1411,7 @@ export default {
         'Give accurate details, keep your password to yourself and tell us at {email} if you think someone else has used your account. You are responsible for what happens under your account.',
     'legal.terms.plans.heading': 'Planner plans and the free trial',
     'legal.terms.plans.body':
-        'Planner accounts start with a 14-day free trial. After it, planner features need a paid plan (Solo, Professional or Agency), billed monthly or yearly in advance through Stripe until you cancel. Without a plan your weddings stay readable, but planner changes are paused. You can change or cancel your plan at any time from Billing; a cancelled plan runs to the end of the period already paid, and payments are not refunded unless the law requires it. Couples use Forever Planner free.',
+        'Planner accounts start with a {days}-day free trial. After it, planner features need a paid plan (Solo, Professional or Agency), billed monthly or yearly in advance through Stripe until you cancel. Without a plan your weddings stay readable, but planner changes are paused. You can change or cancel your plan at any time from Billing; a cancelled plan runs to the end of the period already paid, and payments are not refunded unless the law requires it. Couples use Forever Planner free.',
     'legal.terms.content.heading': 'Your content',
     'legal.terms.content.body':
         'What you add (weddings, guests, vendors, files and notes) stays yours. You give {business} permission to store, copy and show it only as needed to run the service for you and the people you share it with.',
@@ -1430,10 +1439,10 @@ export default {
         'This policy explains what {business} collects when you use Forever Planner, why, and the choices you have.',
     'legal.privacy.collect.heading': 'What we collect',
     'legal.privacy.collect.body':
-        'Your account details (name, email, language and your password, stored only as a secure hash), the wedding information you and the people you work with add, the files you upload, and basic technical logs such as IP addresses and errors. Payments are handled by Stripe; we never see or store full card numbers.',
+        'Your account details (name, email, language, your Google profile photo if you sign in with Google, and your password, stored only as a secure hash), the wedding information you and the people you work with add (including the people planners add, such as guests and the leads from their inquiry form), the files you upload, and basic technical logs such as IP addresses and errors. Payments are handled by Stripe; we never see or store full card numbers.',
     'legal.privacy.use.heading': 'How we use it',
     'legal.privacy.use.body':
-        'To run the service: to show your weddings to the people you share them with, send the emails you ask for (invites and reminders), take payments and keep the service secure. We do not sell your information or use it for advertising.',
+        'To run the service: to show your weddings to the people you share them with, send invites and the reminder and notification emails (on by default; turn them off in Settings), take payments and keep the service secure. We do not sell your information or use it for advertising.',
     'legal.privacy.share.heading': 'Who we share it with',
     'legal.privacy.share.body':
         'Only the providers that run the service for us: our hosting and database provider, our email provider, Stripe for payments, and Google if you sign in with Google. Every page loads its fonts from Google Fonts, so your browser contacts Google. The music and inspiration pages send your searches to Spotify and Unsplash and show players and images from them. We also share information when the law requires it.',
@@ -1663,6 +1672,12 @@ export default {
     'settings.liveHint': 'Changes show straight away and save themselves.',
     'settings.liveSaving': 'Saving…',
     'settings.liveSaved': 'Saved.',
+    'settings.changeEmail': 'Change email',
+    'settings.changeEmailHint':
+        'You will sign in with the new email. We let your current address know about the change.',
+    'settings.emailNeedsPassword': 'To change your email, set a password first.',
+    'settings.emailSame': 'That is already your email.',
+    'settings.emailSaved': 'Email changed. Sign in with the new address from now on.',
     'settings.deleteAccount': 'Delete your account',
     'settings.deleteAccountHelp':
         'This deletes your account, your own templates, library, leads and preferences, and the weddings only you belong to. In weddings you share, you are removed and the others keep the wedding. A wedding with invoices is kept, without you, as a billing record. This cannot be undone.',
@@ -1971,6 +1986,8 @@ export default {
     'fileKindPlural.other': 'Other',
     'files.busy': 'Lots of uploads are happening right now. Please try again in a moment.',
     'files.userFull': 'You have uploaded {max} GB of files across your weddings. Delete some to upload more.',
+    'files.vendorFull':
+        'Your files in this wedding have reached {max} MB. Ask the planner to remove some to upload more.',
     'files.tooMany': "That's a lot of uploads in a short time. Please wait a while and try again.",
     'files.pages': 'Pages',
     'nav.library': 'Library',
@@ -2525,6 +2542,15 @@ export default {
     'leads.moved': 'Moved to “{stage}”.',
     'leads.booked': 'Booked! “{name}” is now one of your client weddings.',
     'leads.deleted': 'Lead deleted.',
+    'leads.selectNamed': 'Select {name} to delete',
+    'leads.deleteSelected': 'Delete selected inquiries',
+    'leads.deleteSelectedHint':
+        'Tick junk inquiries from your form, then delete them together. Leads you added yourself and booked leads cannot be ticked.',
+    'leads.deleteSelectedConfirm': 'Delete the selected inquiries? This cannot be undone.',
+    'leads.noneSelected': 'Tick at least one inquiry to delete.',
+    'leads.tooManySelected': 'Tick at most {max} inquiries at a time.',
+    'leads.deletedOne': '1 inquiry deleted.',
+    'leads.deletedMany': '{count} inquiries deleted.',
     'leads.back': '← All leads',
     'leads.bookedHeading': 'Booked',
     'leads.bookedHint': 'This lead is now a client wedding. Its details live there.',
@@ -2616,6 +2642,13 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Wedding day: {name}',
     'calendar.feedEntry': '{kind}: {title} ({wedding})',
+    'calendar.feedOptions': 'Choose what this link includes',
+    'calendar.feedOptionsHint':
+        'Make as many links as you like, for example one with only appointments, or one per wedding. Each shows only what you choose; all of them stop working if you make a new link.',
+    'calendar.feedKindsLabel': 'Include',
+    'calendar.feedWeddingLabel': 'Wedding',
+    'calendar.feedWeddingAll': 'All my weddings',
+    'calendar.feedUpdate': 'Update the link',
     'errors.tooManyFeedRequests': 'This calendar link was fetched too often. Please try again later.',
     'nav.billing': 'Billing',
     'billing.title': 'Billing',
@@ -2876,6 +2909,12 @@ export default {
         'Your subscription has ended, so your clients’ weddings are read-only for now. Nothing has been deleted, and you can subscribe again at any time.',
     'notify.choosePlan': 'Choose a plan',
     'notify.updatePayment': 'Update payment',
+    'notify.emailChangedSubject': 'Your Forever Planner email was changed',
+    'notify.emailChangedBody':
+        'The email for your Forever Planner account was changed to {email}. You will sign in with that address from now on.',
+    'notify.emailChangedNotYou':
+        'If you did not make this change, reply to this email or sign in and change your password straight away.',
+    'notify.openSettings': 'Open Settings',
     'notify.billingFooter':
         'You get this email because it is about your own Forever Planner account, so it can’t be turned off. Your plan and billing are at',
     'invoices.emailHeading': 'Email to clients',
@@ -2899,6 +2938,7 @@ export default {
     'field.trigger': 'When',
     'field.title_contains': 'Title contains',
     'field.template_id': 'Template',
+    'field.new_email': 'New email',
     'billing.needsBusiness': 'The business view is part of Professional and Agency.',
     'billing.needsAutomations': 'Automations are part of Professional and Agency.',
     'billing.compare.row.automations':

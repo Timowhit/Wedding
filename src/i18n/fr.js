@@ -670,6 +670,13 @@ export default {
     'music.linkMissing': 'Spotify ne connaît pas cette chanson. Vérifiez le lien et réessayez.',
     'music.linkFailed': 'Spotify ne répond pas pour le moment. Réessayez dans un instant.',
     'music.nowPlaying': 'En cours : {name} ({n} sur {total})',
+    'music.copyForSpotify': 'Copier les chansons pour Spotify',
+    'music.copyForSpotifyNamed': 'Copier les liens des chansons de {section}',
+    'music.exportLabel': 'Liens des chansons de {section}, un par ligne',
+    'music.exportHint':
+        'Dans l’application Spotify pour ordinateur, ouvrez une playlist vide, cliquez dans sa liste de titres et collez (Ctrl+V, ou Cmd+V sur Mac). Les chansons sont ajoutées dans cet ordre. Le collage ne fonctionne pas dans l’application mobile Spotify.',
+    'music.exportText': 'Ouvrir en texte brut',
+    'music.exportAll': 'Tous les liens des chansons en texte brut, pour une playlist Spotify',
     'music.playerHint':
         'Chaque moment se joue dans l’ordre dans le lecteur Spotify, sans publicité. Connecté à Spotify Premium dans ce navigateur, vous entendez les chansons en entier ; sinon des extraits de 30 secondes.',
     'music.heading': 'DJ et *musique*',
@@ -728,6 +735,7 @@ export default {
     'settings.noDate': 'Non définie',
     'settings.timeZoneHint':
         "Le lieu du mariage. Les fichiers d'agenda, l'abonnement à l'agenda et les dates comme « aujourd'hui », « en retard » et la clôture des réponses suivent ce fuseau.",
+    'time.zoneNote': 'heure de {zone}',
     'settings.timeZoneApp': "Le même que l'application ({zone})",
     'settings.yourRole': 'Votre rôle',
     'settings.ownerEditsDetails': 'Seul le propriétaire peut modifier ces détails.',
@@ -1173,6 +1181,7 @@ export default {
     'emergency.edit': 'Modifier les informations d’urgence',
     'emergency.add': 'Ajoutez le contact du lieu et l’hôpital le plus proche',
     'emergency.saved': 'Informations d’urgence enregistrées.',
+    'schedule.endHint': 'Une heure de fin plus tôt que le début signifie le lendemain.',
     'schedule.endTooLate':
         'Une heure de fin avant le début compte pour le lendemain, jusqu’à 12 heures après le début.',
     'schedule.nextDay': 'le lendemain',
@@ -1347,17 +1356,17 @@ export default {
         'Les couples approuvent les décisions en un clic : plus besoin de chercher un oui dans vos fils d’e-mails.',
     'landing.outcome.deadlines.title': 'Rien ne passe à la trappe',
     'landing.outcome.deadlines.body':
-        'Chaque échéance, paiement et question en attente de tous vos mariages est sur un seul tableau de bord et dans un e-mail chaque matin.',
+        'Les échéances, paiements et questions en attente de vos mariages sont réunis sur un seul tableau de bord, avec un e-mail de rappel facultatif.',
     'landing.outcome.clients.title': 'Des clients qui se sentent accompagnés',
     'landing.outcome.clients.body':
         'Les couples ont un espace partagé et serein, et voient leur avancement sans avoir à vous le demander.',
-    'landing.pricingHeading': 'Des tarifs simples pour les wedding planners',
+    'landing.pricingHeading': 'Des tarifs simples pour les organisateurs de mariage',
     'landing.pricingLead':
         'Chaque formule commence par un essai gratuit de {days} jours avec les fonctions Professional. Aucune carte n’est demandée pour commencer.',
     'landing.pricingNote':
-        'Prix en dollars américains. Le paiement annuel coûte 10 mois pour 12. Les planners fondateurs gardent leur réduction à vie, et les couples utilisent toujours Forever Planner gratuitement.',
+        'Prix en dollars américains. Le paiement annuel coûte 10 mois pour 12. Les organisateurs fondateurs gardent leur réduction à vie, et les couples utilisent toujours Forever Planner gratuitement.',
     'landing.startPlan': 'Commencer maintenant avec {plan}',
-    'legal.footerNav': 'Mentions légales',
+    'legal.footerNav': 'Informations juridiques',
     'legal.agree': 'En créant un compte, vous acceptez nos conditions et notre politique de confidentialité :',
     'legal.updatedOn': 'Dernière mise à jour : {date}',
     'legal.draftNotice':
@@ -1370,19 +1379,19 @@ export default {
         'Ces conditions sont un accord entre vous et {business} pour l’utilisation de Forever Planner. En créant un compte ou en utilisant le service, vous les acceptez.',
     'legal.terms.service.heading': 'Ce qu’est Forever Planner',
     'legal.terms.service.body':
-        'Forever Planner est un logiciel en ligne pour organiser des mariages. Les wedding planners l’utilisent pour gérer les mariages de leurs clients ; les couples, pour organiser leur propre mariage ou travailler avec leur planner.',
+        'Forever Planner est un logiciel en ligne pour organiser des mariages. Les organisateurs de mariage l’utilisent pour gérer les mariages de leurs clients ; les couples, pour organiser leur propre mariage ou travailler avec leur organisateur.',
     'legal.terms.accounts.heading': 'Votre compte',
     'legal.terms.accounts.body':
         'Donnez des informations exactes, gardez votre mot de passe pour vous et prévenez-nous à {email} si vous pensez que quelqu’un d’autre a utilisé votre compte. Vous êtes responsable de ce qui se passe sur votre compte.',
-    'legal.terms.plans.heading': 'Formules pour planners et essai gratuit',
+    'legal.terms.plans.heading': 'Formules organisateur et essai gratuit',
     'legal.terms.plans.body':
-        'Les comptes planner commencent par un essai gratuit de 14 jours. Ensuite, les fonctions planner nécessitent une formule payante (Solo, Professional ou Agency), facturée d’avance chaque mois ou chaque année via Stripe jusqu’à ce que vous l’annuliez. Sans formule, vos mariages restent consultables mais les modifications côté planner sont suspendues. Vous pouvez changer ou annuler votre formule à tout moment depuis Facturation ; une formule annulée court jusqu’à la fin de la période déjà payée, et les paiements ne sont pas remboursés sauf si la loi l’exige. Les couples utilisent Forever Planner gratuitement.',
+        'Les comptes organisateur commencent par un essai gratuit de {days} jours. Ensuite, les fonctions organisateur nécessitent une formule payante (Solo, Professional ou Agency), facturée d’avance chaque mois ou chaque année via Stripe jusqu’à ce que vous l’annuliez. Sans formule, vos mariages restent consultables mais les modifications côté organisateur sont suspendues. Vous pouvez changer ou annuler votre formule à tout moment depuis Facturation ; une formule annulée court jusqu’à la fin de la période déjà payée, et les paiements ne sont pas remboursés sauf si la loi l’exige. Les couples utilisent Forever Planner gratuitement.',
     'legal.terms.content.heading': 'Votre contenu',
     'legal.terms.content.body':
         'Ce que vous ajoutez (mariages, invités, prestataires, fichiers et notes) reste à vous. Vous autorisez {business} à le stocker, le copier et l’afficher uniquement dans la mesure nécessaire pour vous fournir le service, à vous et aux personnes avec qui vous le partagez.',
     'legal.terms.clients.heading': 'Les informations des autres',
     'legal.terms.clients.body':
-        'Quand vous ajoutez des invités, des clients ou des prestataires, assurez-vous de pouvoir nous transmettre leurs coordonnées, et utilisez-les uniquement pour organiser le mariage. Les planners sont responsables des informations qu’ils ajoutent sur leurs clients.',
+        'Quand vous ajoutez des invités, des clients ou des prestataires, assurez-vous de pouvoir nous transmettre leurs coordonnées, et utilisez-les uniquement pour organiser le mariage. Les organisateurs sont responsables des informations qu’ils ajoutent sur leurs clients.',
     'legal.terms.use.heading': 'Utilisation acceptable',
     'legal.terms.use.body':
         'N’utilisez pas Forever Planner pour enfreindre la loi, envoyer du spam, déposer des fichiers malveillants, accéder aux données d’autres personnes ou surcharger le service. Nous pouvons suspendre les comptes qui le font.',
@@ -1397,17 +1406,17 @@ export default {
         'Vous pouvez arrêter d’utiliser Forever Planner à tout moment et nous demander à {email} de supprimer votre compte. Nous pouvons fermer les comptes qui ne respectent pas ces conditions, avec un préavis lorsque c’est raisonnablement possible.',
     'legal.terms.law.heading': 'Droit applicable et modifications',
     'legal.terms.law.body':
-        'Ces conditions sont régies par le droit de {jurisdiction}. Si nous les modifions, nous mettrons à jour la date en haut de la page et, pour un changement important, nous vous préviendrons dans l’application ou par e-mail.',
+        'Ces conditions sont régies par le droit de la juridiction suivante : {jurisdiction}. Si nous les modifions, nous mettrons à jour la date en haut de la page et, pour un changement important, nous vous préviendrons dans l’application ou par e-mail.',
     'legal.privacy.title': 'Politique de confidentialité',
     'legal.privacy.heading': 'Politique de *confidentialité*',
     'legal.privacy.intro':
         'Cette politique explique ce que {business} collecte quand vous utilisez Forever Planner, pourquoi, et les choix dont vous disposez.',
     'legal.privacy.collect.heading': 'Ce que nous collectons',
     'legal.privacy.collect.body':
-        'Les informations de votre compte (nom, e-mail, langue et votre mot de passe, conservé uniquement sous forme de hachage sécurisé), les informations de mariage que vous et vos collaborateurs ajoutez, les fichiers que vous déposez et des journaux techniques de base comme les adresses IP et les erreurs. Les paiements sont gérés par Stripe ; nous ne voyons ni ne conservons jamais les numéros de carte complets.',
+        'Les informations de votre compte (nom, e-mail, langue, votre photo de profil Google si vous vous connectez avec Google, et votre mot de passe, conservé uniquement sous forme de hachage sécurisé), les informations de mariage que vous et vos collaborateurs ajoutez (y compris les personnes que les organisateurs ajoutent, comme les invités et les prospects de leur formulaire de demande), les fichiers que vous déposez et des journaux techniques de base comme les adresses IP et les erreurs. Les paiements sont gérés par Stripe ; nous ne voyons ni ne conservons jamais les numéros de carte complets.',
     'legal.privacy.use.heading': 'Comment nous l’utilisons',
     'legal.privacy.use.body':
-        'Pour faire fonctionner le service : montrer vos mariages aux personnes avec qui vous les partagez, envoyer les e-mails que vous demandez (invitations et rappels), encaisser les paiements et sécuriser le service. Nous ne vendons pas vos informations et ne les utilisons pas pour de la publicité.',
+        'Pour faire fonctionner le service : montrer vos mariages aux personnes avec qui vous les partagez, envoyer les invitations et les e-mails de rappel et de notification (activés par défaut ; désactivables dans les réglages), encaisser les paiements et sécuriser le service. Nous ne vendons pas vos informations et ne les utilisons pas pour de la publicité.',
     'legal.privacy.share.heading': 'Avec qui nous les partageons',
     'legal.privacy.share.body':
         'Uniquement avec les prestataires qui font fonctionner le service : notre hébergeur et fournisseur de base de données, notre fournisseur d’e-mail, Stripe pour les paiements, et Google si vous vous connectez avec Google. Chaque page charge ses polices depuis Google Fonts, donc votre navigateur contacte Google. Les pages musique et inspiration envoient vos recherches à Spotify et Unsplash et affichent leurs lecteurs et leurs images. Nous partageons aussi des informations lorsque la loi l’exige.',
@@ -1645,6 +1654,12 @@ export default {
     'settings.liveHint': 'Les changements s’affichent tout de suite et s’enregistrent seuls.',
     'settings.liveSaving': 'Enregistrement…',
     'settings.liveSaved': 'Enregistré.',
+    'settings.changeEmail': 'Changer d’e-mail',
+    'settings.changeEmailHint':
+        'Vous vous connecterez avec le nouvel e-mail. Nous prévenons votre adresse actuelle du changement.',
+    'settings.emailNeedsPassword': 'Pour changer d’e-mail, définissez d’abord un mot de passe.',
+    'settings.emailSame': 'C’est déjà votre e-mail.',
+    'settings.emailSaved': 'E-mail changé. Connectez-vous désormais avec la nouvelle adresse.',
     'settings.deleteAccount': 'Supprimer votre compte',
     'settings.deleteAccountHelp':
         'Cela supprime votre compte, vos modèles, votre bibliothèque, vos prospects et vos préférences, ainsi que les mariages dont vous êtes le seul membre. Dans les mariages partagés, vous en êtes retiré et les autres gardent le mariage. Un mariage avec des factures est conservé, sans vous, comme justificatif de facturation. Action irréversible.',
@@ -1962,6 +1977,8 @@ export default {
     'files.busy': 'Beaucoup d’imports sont en cours. Réessayez dans un instant.',
     'files.userFull':
         'Vous avez importé {max} Go de fichiers dans vos mariages. Supprimez-en pour en importer d’autres.',
+    'files.vendorFull':
+        'Vos fichiers dans ce mariage ont atteint {max} Mo. Demandez à l’organisateur d’en supprimer pour en importer d’autres.',
     'files.tooMany': 'Cela fait beaucoup d’imports en peu de temps. Patientez un peu et réessayez.',
     'files.pages': 'Pages',
     'nav.library': 'Bibliothèque',
@@ -2533,6 +2550,15 @@ export default {
     'leads.moved': 'Déplacé vers « {stage} ».',
     'leads.booked': 'Réservé ! « {name} » fait maintenant partie de vos mariages clients.',
     'leads.deleted': 'Prospect supprimé.',
+    'leads.selectNamed': 'Sélectionner {name} pour le supprimer',
+    'leads.deleteSelected': 'Supprimer les demandes sélectionnées',
+    'leads.deleteSelectedHint':
+        'Cochez les demandes indésirables reçues par votre formulaire, puis supprimez-les ensemble. Les prospects ajoutés par vous et les prospects réservés ne peuvent pas être cochés.',
+    'leads.deleteSelectedConfirm': 'Supprimer les demandes sélectionnées ? Cette action est définitive.',
+    'leads.noneSelected': 'Cochez au moins une demande à supprimer.',
+    'leads.tooManySelected': 'Cochez au plus {max} demandes à la fois.',
+    'leads.deletedOne': '1 demande supprimée.',
+    'leads.deletedMany': '{count} demandes supprimées.',
     'leads.back': '← Tous les prospects',
     'leads.bookedHeading': 'Réservé',
     'leads.bookedHint': 'Ce prospect est maintenant un mariage client. Ses informations s’y trouvent.',
@@ -2629,6 +2655,13 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Jour du mariage : {name}',
     'calendar.feedEntry': '{kind} : {title} ({wedding})',
+    'calendar.feedOptions': 'Choisir ce que contient ce lien',
+    'calendar.feedOptionsHint':
+        'Créez autant de liens que vous voulez, par exemple un avec seulement les rendez-vous, ou un par mariage. Chacun ne montre que ce que vous choisissez ; tous cessent de fonctionner si vous créez un nouveau lien.',
+    'calendar.feedKindsLabel': 'Inclure',
+    'calendar.feedWeddingLabel': 'Mariage',
+    'calendar.feedWeddingAll': 'Tous mes mariages',
+    'calendar.feedUpdate': 'Mettre à jour le lien',
     'errors.tooManyFeedRequests': 'Ce lien d’agenda a été consulté trop souvent. Réessayez plus tard.',
     'nav.billing': 'Facturation',
     'billing.title': 'Facturation',
@@ -2902,6 +2935,12 @@ export default {
         'Votre abonnement a pris fin : les mariages de vos clients sont en lecture seule pour l’instant. Rien n’a été supprimé et vous pouvez vous réabonner à tout moment.',
     'notify.choosePlan': 'Choisir une formule',
     'notify.updatePayment': 'Mettre à jour le paiement',
+    'notify.emailChangedSubject': 'L’e-mail de votre compte Forever Planner a changé',
+    'notify.emailChangedBody':
+        'L’e-mail de votre compte Forever Planner a été changé pour {email}. Vous vous connecterez désormais avec cette adresse.',
+    'notify.emailChangedNotYou':
+        'Si vous n’êtes pas à l’origine de ce changement, répondez à cet e-mail ou connectez-vous et changez votre mot de passe sans attendre.',
+    'notify.openSettings': 'Ouvrir les réglages',
     'notify.billingFooter':
         'Vous recevez cet e-mail parce qu’il concerne votre propre compte Forever Planner ; il ne peut donc pas être désactivé. Votre formule et votre facturation se trouvent sur',
     'invoices.emailHeading': 'Envoyer aux clients',
@@ -2925,6 +2964,7 @@ export default {
     'field.trigger': 'Quand',
     'field.title_contains': 'Le titre contient',
     'field.template_id': 'Modèle',
+    'field.new_email': 'Nouvel e-mail',
     'billing.needsBusiness': 'La vue Activité fait partie de Professional et Agency.',
     'billing.needsAutomations': 'Les automatisations font partie de Professional et Agency.',
     'billing.compare.row.automations':

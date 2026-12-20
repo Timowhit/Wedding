@@ -1,10 +1,11 @@
 import { foundingDiscountPct } from '../utils/billing.js';
-import { INQUIRY_DAILY_LIMIT, LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
+import { INQUIRY_DAILY_LIMIT, LEAD_BULK_DELETE_MAX, LEAD_PICKABLE_STAGES, LEAD_STAGES } from '../constants.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { switchActiveWedding } from '../middleware/wedding.js';
 import {
     bookLead,
     createLead,
+    deleteFormLeads,
     deleteLead,
     findInquiryForm,
     findLead,
@@ -20,7 +21,7 @@ import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { todayIso } from '../utils/today.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
-import { LEAD_LIMITS, MAX_LEAD_GUESTS, validateLead } from '../validators/leads.js';
+import { LEAD_LIMITS, MAX_LEAD_GUESTS, readLeadIds, validateLead } from '../validators/leads.js';
 
 const EMPTY_LEAD = Object.freeze({
     name: '',
@@ -37,6 +38,9 @@ const EMPTY_LEAD = Object.freeze({
 
 /** Booked to a wedding that still exists: the lead is then read-only. */
 const isBookedToWedding = (lead) => lead.stage === 'booked' && lead.wedding_id !== null;
+
+/** A lead "Delete selected" may remove (deleteFormLeads applies the same rule in SQL). */
+const isBulkDeletable = (lead) => lead.via_form && lead.stage !== 'booked' && !lead.wedding_id;
 
 /** The stage offered when a lead whose wedding was deleted is edited ("booked" is never picked). */
 const REOPENED_STAGE = 'contract';
@@ -61,8 +65,11 @@ const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
         title: req.t('leads.title'),
         ...formLocals,
         boardStages: LEAD_STAGES,
+        isBulkDeletable,
         leadsByStage: new Map(LEAD_STAGES.map((stage) => [stage, leads.filter((lead) => lead.stage === stage)])),
         hasLeads: leads.length > 0,
+        // Junk inquiries can be ticked and deleted together; typed-in and booked leads cannot.
+        canBulkDelete: leads.some(isBulkDeletable),
         inquiryUrl: inquiryForm.key ? `${appUrl(req)}/inquire/${inquiryForm.key}` : null,
         inquiryFull: inquiryForm.todayCount >= INQUIRY_DAILY_LIMIT,
         inquiryLimit: INQUIRY_DAILY_LIMIT,
@@ -168,4 +175,23 @@ const processDeleteLead = async (req, res, next) => {
     res.redirect('/leads');
 };
 
-export { showLeads, processNewLead, showLead, processEditLead, processLeadStage, processBookLead, processDeleteLead };
+/** POST /leads/delete-selected: deletes the ticked form inquiries (CLD-027), back to the board. */
+const processDeleteSelectedLeads = async (req, res) => {
+    const { ids, tooMany } = readLeadIds(req.body?.lead_ids, LEAD_BULK_DELETE_MAX);
+    const count = await deleteFormLeads(req.session.user.id, ids);
+    if (tooMany) setFlash(req, 'error', 'leads.tooManySelected', { max: LEAD_BULK_DELETE_MAX });
+    else if (count === 0) setFlash(req, 'error', 'leads.noneSelected');
+    else setFlash(req, 'success', count === 1 ? 'leads.deletedOne' : 'leads.deletedMany', { count });
+    res.redirect(backTo(req, '/leads'));
+};
+
+export {
+    processDeleteSelectedLeads,
+    showLeads,
+    processNewLead,
+    showLead,
+    processEditLead,
+    processLeadStage,
+    processBookLead,
+    processDeleteLead
+};
