@@ -27,6 +27,8 @@ import { takeFlash } from './utils/flash.js';
 import { emphasize, fieldState, mailtoHref } from './utils/view-helpers.js';
 import { appTimeZone } from './utils/today.js';
 import { SUPPORTED_LANGUAGES } from './i18n/index.js';
+import { isLocalPath } from './utils/session.js';
+import { readText } from './validators/common.js';
 
 const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000; // a login lasts 8 hours of inactivity
 const BODY_LIMIT = '20kb'; // the largest ordinary form (vendor notes) is far below this
@@ -138,7 +140,10 @@ const createApp = (env = process.env) => {
     app.use(setLanguage);
     app.use((req, res, next) => {
         res.locals.currentPath = req.path;
-        res.locals.currentUrl = req.originalUrl;
+        // A page shown again after a failed POST may sit at a POST-only address; its forms (menu,
+        // language, return-to fields) go back to the page the person came from instead (CLD-037).
+        const posted = req.method === 'GET' ? '' : readText(req.body?.return_to);
+        res.locals.currentUrl = isLocalPath(posted) ? posted : req.originalUrl;
         // The offline worker's background saves (X-FP-Background) must not use up a notice.
         res.locals.asset = assetUrl;
         res.locals.flash = req.get('x-fp-background') ? null : takeFlash(req);

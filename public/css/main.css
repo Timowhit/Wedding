@@ -3033,6 +3033,7 @@ input[type='color'] {
     .piece-edit,
     .piece-card form,
     .flash,
+    .page-banners,
     .skip-link {
         display: none !important;
     }
