@@ -116,6 +116,9 @@ describe('calendar events: added, edited and deleted from the calendar', { skip:
         assert.doesNotMatch(forSelect, new RegExp(`<option value="${anaWedding}"`));
         const forged = await zoe.post('/calendar/events', event({ title: 'Sneaky', wedding_id: anaWedding }));
         assert.equal(forged.status, 400);
+        const select = forged.body.match(/<select id="event-wedding_id"[^>]*>/)[0];
+        assert.equal(select.match(/aria-describedby=/g).length, 1, 'one aria-describedby (CLD-025)');
+        assert.match(select, /aria-describedby="event-wedding-hint event-errors"/);
         assert.equal(await one(`SELECT id FROM appointments WHERE title = 'Sneaky';`), undefined);
         assert.equal(await one(`SELECT id FROM calendar_events WHERE title = 'Sneaky';`), undefined);
     });
@@ -135,7 +138,9 @@ describe('calendar events: added, edited and deleted from the calendar', { skip:
             [id]
         );
         assert.deepEqual(row, { title: 'Spring bridal fair', day: '2027-04-02', starts_at: null });
-        assert.equal((await ana.post(`/calendar/events/${id}/edit`, event({ title: '' }))).status, 400);
+        const noTitle = await ana.post(`/calendar/events/${id}/edit`, event({ title: '' }));
+        assert.equal(noTitle.status, 400);
+        assert.match(noTitle.body, /data-confirm="Delete “Spring bridal fair”\?"/, 'names the stored title (CLD-025)');
         assert.equal((await zoe.get(`/calendar/events/${id}/edit`)).status, 404);
         assert.equal((await zoe.post(`/calendar/events/${id}/edit`, event({ title: 'Taken' }))).status, 404);
     });

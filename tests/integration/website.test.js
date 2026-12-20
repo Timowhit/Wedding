@@ -72,6 +72,7 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
         const visitor = new TestClient(app.baseUrl);
         const site = await visitor.get('/w/ana-and-luis');
         assert.equal(site.status, 200);
+        assert.equal(site.headers.get('cache-control'), 'private, no-cache', 'revalidated, so unpublishing is at once');
         const text = textOf(site.body);
         assert.match(text, /Ana & Luis are getting married/);
         assert.match(text, /Saturday, June 12, 2027/);
@@ -158,6 +159,7 @@ describe('wedding website: a public page the couple can share', { skip: skipWith
         const preview = await ana.get('/w/ana-and-luis');
         assert.equal(preview.status, 200);
         assert.match(textOf(preview.body), /not published yet/);
+        assert.match(preview.headers.get('cache-control') ?? '', /no-store/, 'Back after sign-out cannot show it');
         assert.equal((await other.get('/w/ana-and-luis')).status, 404);
         await ana.post('/website', SITE);
     });

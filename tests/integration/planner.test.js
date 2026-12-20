@@ -117,7 +117,7 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         assert.doesNotMatch(settings.body, /action="\/settings\/invites"/);
         assert.equal(
             (await planner.post('/settings/appearance', { palette: 'navy', mode: 'light' })).location,
-            '/settings'
+            '/settings#card-appearance'
         );
     });
 
@@ -335,7 +335,10 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
             await hugo.post('/login', { email: 'hugo@example.com', password: PASSWORD });
             await hugo.post(`/planner/weddings/${weddingId}/open`);
             assert.doesNotMatch((await hugo.get('/settings')).body, /action="\/settings\/handover"/);
-            assert.equal((await hugo.post('/settings/handover', { email: '', confirm: 'yes' })).location, '/settings');
+            assert.equal(
+                (await hugo.post('/settings/handover', { email: '', confirm: 'yes' })).location,
+                '/settings#card-invite'
+            );
 
             await celia.get('/');
             assert.equal((await celia.post('/settings/handover', { email: '', confirm: 'yes' })).location, '/settings');

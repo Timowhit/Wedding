@@ -52,7 +52,7 @@
     <% } else { %>
         <div class="lead-board">
             <% boardStages.forEach((stage) => { const leads = leadsByStage.get(stage); %>
-                <section class="lead-stage" data-stage="<%= stage %>" aria-labelledby="stage-<%= stage %>">
+                <section class="lead-stage<%= leads.length === 0 ? ' lead-stage--empty' : '' %>" data-stage="<%= stage %>" aria-labelledby="stage-<%= stage %>">
                     <h2 class="lead-stage__title" id="stage-<%= stage %>"><%= t(`leads.stage.${stage}`) %> <span class="lead-stage__count">(<%= leads.length %>)</span></h2>
                     <% if (leads.length === 0) { %>
                         <p class="hint"><%= t('leads.stageEmpty') %></p>
@@ -71,12 +71,12 @@
                                     <% if (lead.follow_up_on && stage !== 'booked' && stage !== 'lost') { %>
                                         <p class="lead-card__follow-up"><%= lead.due ? t('leads.followUpDue', { date: formatDate(lead.follow_up_on) }) : t('leads.followUpOn', { date: formatDate(lead.follow_up_on) }) %></p>
                                     <% } %>
-                                    <% if (stage === 'booked' && lead.wedding_id) { %>
+                                    <% if (stage === 'booked' && lead.wedding_id) { if (lead.in_wedding) { %>
                                         <form method="post" action="/planner/weddings/<%= lead.wedding_id %>/open" class="inline-form">
                                             <%- include('partials/csrf-field') %>
                                             <button type="submit" class="btn btn-ghost btn-small" aria-label="<%= t('leads.openWeddingNamed', { name: lead.name }) %>"><%= t('leads.openWedding') %></button>
                                         </form>
-                                    <% } else { %>
+                                    <% } } else { %>
                                         <form method="post" action="/leads/<%= lead.id %>/stage" class="inline-form lead-card__move">
                                             <%- include('partials/csrf-field') %>
                                             <%- include('partials/return-to') %>

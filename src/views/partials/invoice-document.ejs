@@ -17,6 +17,8 @@
     <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(s.balance) %></dd></div>
     <% if (s.overdue > 0) { %><div class="invoice-totals__overdue"><dt><%= t('invoices.overdueTotal') %></dt><dd><%= formatCurrency(s.overdue) %></dd></div><% } %>
 </dl>
+<% if (s.overpaid > 0) { %><p class="notice"><%= t('invoices.overpaid', { amount: formatCurrency(s.overpaid) }) %></p><% } %>
+<% if (s.overRefunded > 0) { %><p class="notice"><%= t('invoices.overRefunded', { amount: formatCurrency(s.overRefunded) }) %></p><% } %>
 
 <section aria-labelledby="lines-heading">
     <h2 class="section-heading" id="lines-heading"><%= t('invoices.lines') %></h2>

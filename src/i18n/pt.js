@@ -596,6 +596,7 @@ export default {
         'Orçamentos para comparar. Eles não contam no orçamento até você adicionar um contrato ou pagamentos.',
     'proposals.empty': 'Nenhuma proposta ainda.',
     'proposals.validUntil': 'Válida até {date}',
+    'proposals.expiredOn': 'Expirou em {date}',
     'proposalStatus.received': 'Recebida',
     'proposalStatus.accepted': 'Aceita',
     'proposalStatus.declined': 'Recusada',
@@ -766,6 +767,7 @@ export default {
     'settings.deleteHasInvoices':
         '“{name}” tem faturas, então foi mantido: faturas nunca são excluídas. Você pode arquivá-lo.',
     'settings.weddingDeleted': 'Você excluiu “{name}”.',
+    'settings.weddingAlreadyDeleted': '“{name}” já tinha sido excluído.',
     'settings.archiveInstead': 'Quer mantê-lo, mas tirá-lo das suas listas? Arquive-o.',
     'settings.passwordTitle': 'Senha',
     'settingsSection.wedding': 'Casamento',
@@ -778,7 +780,8 @@ export default {
         'Arraste um cartão pela alça no canto para movê-lo para qualquer lugar, ou uma seção pela alça para subir ou descer. No teclado, coloque o foco numa alça e use as setas. Arraste para os lados a alça do canto inferior de um cartão para deixá-lo mais largo ou mais estreito; ele se ajusta à coluna mais próxima. No teclado, coloque o foco na alça e use as setas para a esquerda e para a direita.',
     'settingsLayout.savedLive': 'Organização salva.',
     'settingsLayout.failedLive': 'Não foi possível salvar a organização. Ela fica nesta página até você recarregar.',
-    'settingsLayout.movedLive': 'Movido.',
+    'settingsLayout.movedLive': 'Cartão {name} movido para {section}, posição {position} de {total}.',
+    'settingsLayout.movedSectionLive': 'Seção {name} movida para a posição {position} de {total}.',
     'settingsLayout.arrange': 'Organizar esta página',
     'settingsLayout.arrangeHelp':
         'Escolha uma seção para cada cartão e numere as posições; o menor número vem primeiro. As larguras são colunas de 12.',
@@ -1376,7 +1379,7 @@ export default {
         'Usamos um único cookie, para manter você conectado e proteger os formulários, sem cookies de publicidade nem análise de terceiros. Os players do Spotify na página de música podem usar cookies do próprio Spotify.',
     'legal.privacy.keep.heading': 'Por quanto tempo guardamos',
     'legal.privacy.keep.body':
-        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, exceto o que a lei nos obriga a manter, como registros de cobrança.',
+        'Guardamos suas informações enquanto sua conta estiver aberta. Quando você pede a exclusão da conta, nós a excluímos, junto com os casamentos dos quais só você participa, exceto o que a lei nos obriga a manter, como registros de cobrança. Os registros dos e-mails que enviamos (para quem foram e se foram entregues, nunca o conteúdo) são excluídos após 12 meses.',
     'legal.privacy.rights.heading': 'Seus direitos',
     'legal.privacy.rights.body':
         'Você pode ver e corrigir a maior parte das suas informações em Configurações. Para receber uma cópia ou pedir a exclusão, escreva para {email}. Dependendo de onde você mora, pode ter outros direitos, como se opor ao uso das suas informações ou reclamar a uma autoridade de proteção de dados.',
@@ -2759,6 +2762,9 @@ export default {
     'invoices.method.other': 'Outro',
     'invoices.validation.quantity': 'Informe uma quantidade maior que 0, como 1 ou 2.5.',
     'invoices.cannotManage': 'Só o planejador altera as faturas.',
+    'invoices.refundTooLarge': 'Um reembolso não pode ser maior que o valor pago e ainda não reembolsado ({amount}).',
+    'invoices.overpaid': 'Foi pago {amount} a mais que o total.',
+    'invoices.overRefunded': 'Os reembolsos passam em {amount} o valor pago.',
     'invoices.isVoid': 'Esta fatura está anulada e não pode ser alterada.',
     'invoices.full': 'Esta fatura já tem o máximo desses itens.',
     'invoices.hasPayments': 'Esta fatura tem pagamentos e fica registrada: anule-a.',

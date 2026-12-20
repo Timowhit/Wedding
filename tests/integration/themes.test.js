@@ -25,7 +25,7 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
         const couple = await registeredClient(app.baseUrl, 'Ines', 'ines@example.com');
         await couple.get('/settings');
         const saved = await couple.post('/settings/appearance', { palette: 'sage', mode: 'dark' });
-        assert.equal(saved.location, '/settings');
+        assert.equal(saved.location, '/settings#card-appearance');
         assert.deepEqual(themeOf((await couple.get('/settings')).body), ['sage', 'dark']);
 
         const invalid = await couple.post('/settings/appearance', { palette: 'neon', mode: 'dark' });
