@@ -2223,19 +2223,11 @@ select.status-select {
     gap: var(--space-2);
 }
 
-.track__preview {
-    flex: 1 1 100%;
-    order: 1;
-}
-
-.track__preview summary {
-    color: var(--primary);
-    font-size: 0.875rem;
-    cursor: pointer;
-}
-
-.track__preview iframe {
-    margin-top: var(--space-2);
+.track__player {
+    /* Beside reorder and Remove on wide screens; the row wraps them under it on phones. */
+    flex: 1 1 18rem;
+    min-width: 0;
+    height: 80px;
     border: 0;
     border-radius: var(--radius-sm);
 }
