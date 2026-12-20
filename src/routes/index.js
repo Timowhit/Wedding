@@ -72,7 +72,8 @@ import {
     processClearSection,
     processDeleteTrack,
     processMoveTrack,
-    showMusic
+    showMusic,
+    showMusicExport
 } from '../controllers/music.js';
 import {
     processHandover,
@@ -90,6 +91,7 @@ import {
     processResetSettingsLayout,
     processMemberRole,
     processPassword,
+    processEmail,
     processProfile,
     processRemoveMember,
     processRevokeInvite,
@@ -150,6 +152,7 @@ import {
 import {
     processBookLead,
     processDeleteLead,
+    processDeleteSelectedLeads,
     processEditLead,
     processLeadStage,
     processNewLead,
@@ -464,6 +467,7 @@ router.post('/agency/codes/:id/delete', planner, requireAgencyAdmin, processDele
 router.get('/leads', planner, leadsPlan, showLeads);
 router.post('/leads', planner, leadsPlan, processNewLead);
 router.post('/leads/form', planner, leadsPlan, processInquiryForm);
+router.post('/leads/delete-selected', planner, leadsPlan, processDeleteSelectedLeads);
 router.get('/leads/:id', planner, leadsPlan, showLead);
 router.post('/leads/:id/edit', planner, leadsPlan, processEditLead);
 router.post('/leads/:id/stage', planner, leadsPlan, processLeadStage);
@@ -718,6 +722,7 @@ router.post('/payments/:id/delete', editor, processDeletePayment);
 
 /* Music --------------------------------------------------------------------------------------- */
 router.get('/music', member, searchLimiter, showMusic);
+router.get('/music/export.txt', member, showMusicExport);
 router.post('/music/tracks', editor, processAddTrack);
 router.post('/music/links', editor, processAddLink);
 router.post('/music/tracks/:id/move', editor, processMoveTrack);
@@ -765,6 +770,7 @@ router.post('/reminders/unsubscribe', processUnsubscribe);
 router.post('/settings/business', accountWrite, processBusiness);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
+router.post('/settings/email', account, requireRealAccount, passwordLimiter, processEmail);
 // Deleting one's own account (models/accounts.js): password-checked, so the same limiter.
 router.post('/settings/account/delete', account, requireRealAccount, passwordLimiter, processDeleteAccount);
 router.post('/settings/leave', team, processLeaveWedding);

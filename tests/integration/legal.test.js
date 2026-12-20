@@ -45,6 +45,63 @@ describe('terms, privacy and the pricing section', { skip: skipWithoutDb }, () =
         }
     });
 
+    it('a contact email inside a section is a link too; one that is not an email keeps the page a draft (CLD-031)', async () => {
+        Object.assign(process.env, {
+            LEGAL_BUSINESS_NAME: 'Forever Planner LLC',
+            LEGAL_CONTACT_EMAIL: 'hello@forever.test',
+            LEGAL_JURISDICTION: 'Oregon, USA'
+        });
+        try {
+            const terms = (await new TestClient(app.baseUrl).get('/terms')).body;
+            const accounts = terms.match(/<section aria-labelledby="legal-accounts">[\s\S]*?<\/section>/)[0];
+            assert.match(
+                accounts,
+                /tell us at <a href="mailto:hello@forever\.test">hello@forever\.test<\/a> if you think/
+            );
+
+            process.env.LEGAL_CONTACT_EMAIL = 'Hello from us';
+            const broken = (await new TestClient(app.baseUrl).get('/terms')).body;
+            assert.doesNotMatch(broken, /mailto:/);
+            assert.match(broken, /\[Contact email\]/);
+            assert.match(broken, /class="notice[^"]*"[^>]*>[^<]*draft/i);
+        } finally {
+            for (const name of LEGAL_ENV) delete process.env[name];
+        }
+    });
+
+    it('the trial length, reminder emails, Google photo and leads are stated as they work (CLD-031)', async () => {
+        const visitor = new TestClient(app.baseUrl);
+        const { TRIAL_DAYS } = await import('../../src/constants.js');
+        assert.match((await visitor.get('/terms')).body, new RegExp(`${TRIAL_DAYS}-day free trial`));
+        const privacy = (await visitor.get('/privacy')).body;
+        assert.match(privacy, /on by default; turn them off in Settings/);
+        assert.match(privacy, /Google profile photo/);
+        assert.match(privacy, /guests and the leads from their inquiry form/);
+        assert.doesNotMatch((await visitor.get('/')).body, /morning email/);
+
+        const french = await visitor.request('/terms', { headers: { 'accept-language': 'fr' } });
+        assert.match(french.body, /Informations juridiques/);
+        assert.doesNotMatch(french.body, /Mentions légales|wedding planners|le droit de \[/);
+        assert.match(french.body, /la juridiction suivante : \[State\/Country\]/);
+    });
+
+    it('warns at startup while the pages are a draft, naming what to set', async () => {
+        const { legalDraftWarning } = await import('../../src/utils/legal.js');
+        assert.match(legalDraftWarning(), /LEGAL_BUSINESS_NAME, LEGAL_CONTACT_EMAIL, LEGAL_JURISDICTION/);
+        Object.assign(process.env, {
+            LEGAL_BUSINESS_NAME: 'Forever Planner LLC',
+            LEGAL_CONTACT_EMAIL: 'not-an-email',
+            LEGAL_JURISDICTION: 'Oregon, USA'
+        });
+        try {
+            assert.match(legalDraftWarning(), /set LEGAL_CONTACT_EMAIL \(/);
+            process.env.LEGAL_CONTACT_EMAIL = 'hello@forever.test';
+            assert.equal(legalDraftWarning(), null);
+        } finally {
+            for (const name of LEGAL_ENV) delete process.env[name];
+        }
+    });
+
     it('every page links to both in the footer, and sign-up mentions them', async () => {
         const visitor = new TestClient(app.baseUrl);
         for (const path of ['/', '/login', '/terms']) {

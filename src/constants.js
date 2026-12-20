@@ -184,6 +184,9 @@ const NAV_ICON_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/gif', 'i
 // Everything one person has uploaded, across all their weddings: stops one account filling the database.
 const MAX_USER_FILES_GB = 1;
 const MAX_USER_FILE_BYTES = MAX_USER_FILES_GB * 1024 * BYTES_PER_MB;
+// What one vendor's members may upload to a wedding, so a vendor cannot use up the wedding's 250 MB.
+const MAX_VENDOR_FILES_MB = 50;
+const MAX_VENDOR_FILE_BYTES = MAX_VENDOR_FILES_MB * BYTES_PER_MB;
 const FILES_PER_PAGE = 24;
 
 // Messages and questionnaires library (a person's own, like templates).
@@ -272,6 +275,12 @@ const PLANNER_PAYMENT_FILTERS = Object.freeze(['month', 'next30', 'overdue']);
  */
 const SCHEDULE_PHASES = Object.freeze(['setup', 'event', 'teardown']);
 
+/**
+ * When the event day starts, as "HH:MM". Items starting earlier belong to the night after the
+ * wedding (a 1 AM shuttle), so the timeline lists them after the evening, not before the morning.
+ */
+const SCHEDULE_DAY_STARTS_AT = '05:00';
+
 /** What can be saved as a template. */
 const TEMPLATE_KINDS = Object.freeze(['checklist', 'schedule', 'wedding']);
 /** Per account, so one person can't fill the database with templates. */
@@ -300,6 +309,8 @@ const WEDDING_NAME_MAX = 200;
 const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract', 'booked', 'lost']);
 /** Stages a planner picks; a lead becomes "booked" only by booking it, which creates its wedding. */
 const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
+/** At most this many leads are deleted in one "Delete selected" (CLD-027): a page's worth of junk form inquiries. */
+const LEAD_BULK_DELETE_MAX = 200;
 /** Leads still being worked on: their follow-up dates count as due. */
 const LEAD_OPEN_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract']);
 /** The business view looks back (revenue, lead conversion) and ahead (weddings) this many months. */
@@ -670,6 +681,8 @@ export {
     FILE_NOTE_MAX,
     MAX_USER_FILES_GB,
     MAX_USER_FILE_BYTES,
+    MAX_VENDOR_FILES_MB,
+    MAX_VENDOR_FILE_BYTES,
     FILES_PER_PAGE,
     MESSAGE_KINDS,
     QUESTION_TYPES,
@@ -702,6 +715,7 @@ export {
     PAID_ONLY_STATUS,
     PAYMENT_DUE_WINDOW_DAYS,
     PLANNER_PAYMENT_FILTERS,
+    SCHEDULE_DAY_STARTS_AT,
     SCHEDULE_PHASES,
     TEMPLATE_KINDS,
     MAX_TEMPLATES_PER_USER,
@@ -718,6 +732,7 @@ export {
     APPOINTMENT_DEFAULT_MINUTES,
     WEDDING_NAME_MAX,
     LEAD_STAGES,
+    LEAD_BULK_DELETE_MAX,
     LEAD_PICKABLE_STAGES,
     LEAD_OPEN_STAGES,
     BUSINESS_MONTHS,

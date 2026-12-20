@@ -90,6 +90,7 @@
             <p class="empty-state"><span aria-hidden="true">🎶</span> <%= t('music.empty') %></p>
         <% } else { %>
             <p class="hint"><%= t('music.playerHint') %></p>
+            <p><a href="/music/export.txt"><%= t('music.exportAll') %></a></p>
         <% } %>
         <% playlists.filter((p) => p.tracks.length > 0).forEach((playlist) => { %>
             <section class="card playlist" aria-labelledby="playlist-<%= playlist.slug %>">
@@ -146,6 +147,19 @@
                         </li>
                     <% }); %>
                 </ol>
+                <%# Spotify has no link that builds a playlist; pasting these links into one in the desktop app does (REQ-088). %>
+                <details class="playlist__export">
+                    <summary><%= t('music.copyForSpotify') %></summary>
+                    <label for="music-links-<%= playlist.slug %>"><%= t('music.exportLabel', { section: t(`music.section.${playlist.slug}`) }) %></label>
+                    <textarea id="music-links-<%= playlist.slug %>" rows="<%= Math.min(playlist.tracks.length, 8) %>" readonly
+                              aria-describedby="music-links-<%= playlist.slug %>-hint"><%= playlist.links %></textarea>
+                    <p class="hint" id="music-links-<%= playlist.slug %>-hint"><%= t('music.exportHint') %></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary btn-small" data-copy="music-links-<%= playlist.slug %>" data-copied-label="<%= t('action.copied') %>"
+                                aria-label="<%= t('music.copyForSpotifyNamed', { section: t(`music.section.${playlist.slug}`) }) %>" hidden><%= t('action.copy') %></button>
+                        <a href="/music/export.txt?section=<%= encodeURIComponent(playlist.slug) %>"><%= t('music.exportText') %></a>
+                    </div>
+                </details>
             </section>
         <% }); %>
     </section>

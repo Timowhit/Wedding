@@ -65,7 +65,7 @@
             <details class="wedding-menu" data-dropdown>
                 <summary class="wedding-menu__current">
                     <span class="visually-hidden"><%= t('nav.activeWeddingLabel') %></span>
-                    <span class="wedding-menu__name"><%= wedding.name %></span>
+                    <span class="wedding-menu__name" title="<%= wedding.name %>"><%= wedding.name %></span>
                     <% if (wedding.wedding_date) { %><span class="wedding-menu__date"><%= formatShortDate(wedding.wedding_date) %></span><% } %>
                 </summary>
                 <ul class="wedding-menu__list">

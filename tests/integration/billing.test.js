@@ -524,6 +524,63 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
             assert.equal(stripeCalls.length, 0);
         });
 
+        it('two reports in the same second are settled by reading the subscription from Stripe (CLD-021)', async () => {
+            // Made directly: signing up again here would use up the sign-up rate limit the later tests need.
+            const tiaId = (
+                await q(
+                    `INSERT INTO users (email, display_name, account_type) VALUES ('tia@example.com', 'Tia', 'planner') RETURNING id;`
+                )
+            ).rows[0].id;
+            const second = nowSeconds() + 120;
+            const event = (id, status) => ({
+                id,
+                type: 'customer.subscription.updated',
+                created: second,
+                data: {
+                    object: subscription({
+                        id: 'sub_tia',
+                        userId: tiaId,
+                        customer: 'cus_tia',
+                        price: 'price_solo_m',
+                        status
+                    })
+                }
+            });
+            // Stripe sent "past_due" after "active", in the same second, and they arrive the other way round.
+            fakeStripe({});
+            assert.equal(await sendWebhook(event('evt_tia_due', 'past_due')), 200);
+            assert.equal(stripeCalls.length, 0, 'the first report is applied without asking Stripe');
+            fakeStripe({
+                'GET /v1/subscriptions/sub_tia': subscription({
+                    id: 'sub_tia',
+                    userId: tiaId,
+                    customer: 'cus_tia',
+                    price: 'price_solo_m',
+                    status: 'past_due'
+                })
+            });
+            assert.equal(await sendWebhook(event('evt_tia_active', 'active')), 200);
+            assert.deepEqual(
+                stripeCalls.map((call) => call.path),
+                ['/v1/subscriptions/sub_tia']
+            );
+            assert.equal(
+                (await billingRow(tiaId)).subscription_status,
+                'past_due',
+                "Stripe's answer wins, not arrival order"
+            );
+
+            // When Stripe cannot be read, the event is applied as before rather than lost.
+            globalThis.fetch = async () =>
+                new Response('{}', { status: 503, headers: { 'content-type': 'application/json' } });
+            const later = { ...event('evt_tia_unreachable', 'active'), created: second + 1 };
+            assert.equal(await sendWebhook(later), 200);
+            assert.equal((await billingRow(tiaId)).subscription_status, 'active');
+            const tied = { ...event('evt_tia_tied', 'canceled'), created: second + 1 };
+            assert.equal(await sendWebhook(tied), 200);
+            assert.equal((await billingRow(tiaId)).subscription_status, 'canceled');
+        });
+
         it('an active subscription on a price the app does not know still lets the planner work', async () => {
             const sam = await registerPlanner(app.baseUrl, 'Sam', 'sam@example.com');
             const samId = await idOf('sam@example.com');

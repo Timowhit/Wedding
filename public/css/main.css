@@ -2223,6 +2223,22 @@ select.status-select {
     gap: var(--space-2);
 }
 
+.playlist__export {
+    margin-top: var(--space-3);
+}
+
+.playlist__export summary {
+    color: var(--primary);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.playlist__export textarea {
+    width: 100%;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8125rem;
+}
+
 .track__player {
     /* Beside reorder and Remove on wide screens; the row wraps them under it on phones. */
     flex: 1 1 18rem;
@@ -2628,6 +2644,11 @@ input[type='color'] {
     font-weight: 400;
 }
 
+/* "(next day)" stays on the line of its time in the narrow time column. */
+.timeline__next-day {
+    white-space: nowrap;
+}
+
 .timeline__plan-b {
     margin-top: var(--space-2);
     padding: var(--space-2) var(--space-3);
@@ -3020,6 +3041,7 @@ input[type='color'] {
     .piece-edit,
     .piece-card form,
     .flash,
+    .page-banners,
     .skip-link {
         display: none !important;
     }
@@ -5511,6 +5533,44 @@ input[type='file'] {
     border-radius: var(--radius-sm);
     background: var(--surface);
     overflow-wrap: anywhere;
+}
+
+/* "Delete selected" (CLD-027): a tick box in the card's corner, with a finger-sized target. */
+.lead-card:has(.lead-card__pick) {
+    position: relative;
+}
+
+.lead-card:has(.lead-card__pick) .item-name {
+    padding-right: 2rem;
+}
+
+.lead-card__pick {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+}
+
+.lead-card__pick input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+}
+
+.lead-bulk-delete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.lead-bulk-delete .hint {
+    margin: 0;
 }
 
 /* A follow-up that is due: a coloured edge and a tinted note, not colour alone (the note says it). */

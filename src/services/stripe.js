@@ -167,6 +167,14 @@ const retrieveCheckoutSession = (sessionId) =>
     callStripe(`/checkout/sessions/${encodeURIComponent(sessionId)}`, { query: { 'expand[]': 'subscription' } });
 
 /**
+ * Reads a subscription as Stripe holds it now (used when two webhook reports tie, CLD-021).
+ * @param {string} subscriptionId
+ * @returns {Promise<Object>} Stripe's subscription object.
+ * @throws {ServiceError}
+ */
+const retrieveSubscription = (subscriptionId) => callStripe(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
+
+/**
  * Opens Stripe's customer portal (change plan, update card, cancel, invoices).
  * @param {string} customerId
  * @param {string} returnUrl
@@ -239,6 +247,7 @@ export {
     couponFor,
     createCheckoutSession,
     retrieveCheckoutSession,
+    retrieveSubscription,
     createPortalSession,
     verifyStripeSignature,
     readSubscription
