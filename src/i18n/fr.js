@@ -1364,7 +1364,7 @@ export default {
     'landing.compare.money.sheets':
         'Vous surveillez vous-même les échéances, et une ligne déplacée peut fausser les totaux.',
     'landing.compare.money.app':
-        'Les totaux se calculent seuls, les paiements en retard sont signalés, et un e-mail du matin, que vous pouvez désactiver, liste ce qui arrive à échéance.',
+        'Les totaux se calculent seuls, les paiements en retard sont signalés, et un e-mail de rappel, quotidien ou hebdomadaire et facile à désactiver, liste ce qui arrive à échéance.',
     'landing.compare.weddings.topic': 'Plusieurs mariages',
     'landing.compare.weddings.sheets': 'Un fichier par mariage, et rien ne montre ce qui est dû sur l’ensemble.',
     'landing.compare.weddings.app': 'Tous les mariages sur un seul tableau de bord et un seul calendrier.',

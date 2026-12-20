@@ -1346,7 +1346,7 @@ export default {
     'landing.compare.money.topic': 'Pagamentos e prazos',
     'landing.compare.money.sheets': 'Você confere os vencimentos sozinho, e uma linha movida pode quebrar os totais.',
     'landing.compare.money.app':
-        'Os totais se somam sozinhos, os pagamentos atrasados são sinalizados e um e-mail de manhã, que você pode desativar, lista o que está para vencer.',
+        'Os totais se somam sozinhos, os pagamentos atrasados são sinalizados e um e-mail de lembrete, diário ou semanal e fácil de desativar, lista o que está para vencer.',
     'landing.compare.weddings.topic': 'Vários casamentos',
     'landing.compare.weddings.sheets': 'Um arquivo por casamento, e nada mostra o que vence em todos eles.',
     'landing.compare.weddings.app': 'Todos os casamentos num só painel e num só calendário.',

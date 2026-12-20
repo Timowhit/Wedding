@@ -1406,7 +1406,7 @@ export default {
     'landing.compare.money.topic': 'Pagos y plazos',
     'landing.compare.money.sheets': 'Revisas tú las fechas de vencimiento, y una fila movida puede romper los totales.',
     'landing.compare.money.app':
-        'Los totales se calculan solos, los pagos vencidos se marcan y un correo por la mañana, que puedes desactivar, lista lo que vence pronto.',
+        'Los totales se calculan solos, los pagos vencidos se marcan y un correo de recordatorio, diario o semanal y fácil de desactivar, lista lo que vence pronto.',
     'landing.compare.weddings.topic': 'Varias bodas',
     'landing.compare.weddings.sheets': 'Un archivo por boda, y nada muestra lo que vence en todas ellas.',
     'landing.compare.weddings.app': 'Todas las bodas en un solo panel y un solo calendario.',

@@ -1388,7 +1388,7 @@ export default {
     'landing.compare.money.topic': 'Payments and deadlines',
     'landing.compare.money.sheets': 'You check due dates yourself, and one moved row can break the totals.',
     'landing.compare.money.app':
-        'Totals add up for you, overdue payments are flagged, and a morning email you can turn off lists what is coming due.',
+        'Totals add up for you, overdue payments are flagged, and a reminder email, daily or weekly and easy to turn off, lists what is coming due.',
     'landing.compare.weddings.topic': 'Several weddings',
     'landing.compare.weddings.sheets': 'One file per wedding, and nothing shows what is due across all of them.',
     'landing.compare.weddings.app': 'Every wedding on one dashboard and one calendar.',
