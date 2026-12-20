@@ -551,6 +551,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/try`, `/start`; `src/models/trials.js`; `scripts/cleanup-trials.js`; `tests/integration/trial.test.js`.
 
+#### REQ-087: Each song row is just Spotify's player
+
+- **Source:** the owner's improvement list, 2026-12-08 ("the music list should just use the iframe, remove the outside portion and just keep the reordering and deletion next to each iframe"); [music spec](future/2026-12-08-music-playlists.md) M3 and M4. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-087-player-rows`, pending merge).
+- **Objective:** each song row is Spotify's embed with ↑, ↓ and Remove beside it (under it on phones), no separate cover, title, artist or "Preview"; a hint that signing in to Spotify Premium in the player plays whole songs (no in-app sign-in, owner decision 2026-12-08).
+- **Implementation:** `src/views/music.ejs` rows hold only `iframe.track__player` (80 px, `loading="lazy"`, `title` "Spotify player for {name}") and the existing reorder and Remove forms, still in an `<ol>`; `.track__player` in `public/css/main.css` replaces the `.track__preview` styles; `music.preview` removed and `music.previewOf` replaced by `music.playerFor` in all four languages. The existing `music.playerHint` above the playlists already says Premium in this browser plays whole songs. The section player and search results are unchanged.
+- **Verification evidence:** `tests/integration/dj.test.js` checks a row starts with the named player, no preview remains and the Premium hint shows; `npm run check` with a disposable test database. In Chromium at 1200 px and 390 px: controls beside the player, and under it on the phone (the players themselves were blank, since this environment cannot reach open.spotify.com).
+- **Not verified:** the players with real Spotify content, and a screen reader on the list.
+- **Outcome:** the song list is the players themselves. Without a connection to Spotify a row shows no song name on screen (the name stays in the player's accessible title), as the spec accepted.
+
 #### REQ-028: DJ page with songs from Spotify links
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).

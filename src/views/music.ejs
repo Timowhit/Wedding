@@ -117,17 +117,10 @@
                 </div>
                 <ol class="track-list">
                     <% playlist.tracks.forEach((track, index) => { %>
+                        <%# Each song is just Spotify's player (REQ-087): it shows the cover, title and artist itself. %>
                         <li class="track" id="track-<%= track.id %>" data-track-name="<%= track.track_name %>">
-                            <% if (track.artwork_url) { %><img class="music-artwork music-artwork--small" src="<%= track.artwork_url %>" alt="" width="40" height="40" loading="lazy"><% } %>
-                            <div class="music-info">
-                                <p class="music-title"><%= track.track_name %></p>
-                                <% if (track.artist_name) { %><p class="music-artist"><%= track.artist_name %></p><% } %>
-                            </div>
-                            <details class="track__preview">
-                                <summary><%= t('music.preview') %></summary>
-                                <iframe src="https://open.spotify.com/embed/track/<%= encodeURIComponent(track.track_id) %>" width="100%" height="80"
-                                        loading="lazy" allow="encrypted-media" title="<%= t('music.previewOf', { name: track.track_name }) %>"></iframe>
-                            </details>
+                            <iframe class="track__player" src="https://open.spotify.com/embed/track/<%= encodeURIComponent(track.track_id) %>" width="100%" height="80"
+                                    loading="lazy" allow="encrypted-media" title="<%= t('music.playerFor', { name: track.track_name }) %>"></iframe>
                             <% if (canEdit) { %>
                                 <div class="track__order">
                                     <% if (index > 0) { %>
