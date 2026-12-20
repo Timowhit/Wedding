@@ -989,12 +989,17 @@ export default {
         'Oferta fundadora para los primeros 100 organizadores: 40% de descuento de por vida para los primeros 20, 30% para los 30 siguientes y 20% para los 50 siguientes. Quedan {left} plazas.',
     'start.switchToCouple': '¿Planificas tu propia boda?',
     'start.switchToPlanner': '¿Eres organizador de bodas?',
+    'start.foundingApplies':
+        'El descuento se aplica a tu suscripción de Forever Planner, en cualquier plan, mensual o anual, mientras mantengas tu cuenta.',
     'auth.plannerTitle': 'Empieza como organizador',
     'auth.plannerHeading': 'Todas las *bodas* de tus clientes, en un solo lugar',
     'auth.plannerSubtitle': 'Crea tu cuenta de organizador y agrega la boda de tu primer cliente.',
     'auth.startAsPlanner': 'Empieza como organizador de bodas',
     'auth.startAsCouple': 'Empieza ahora, gratis para parejas',
     'auth.plannerCreated': '¡Bienvenido, {name}! Agrega la boda de tu primer cliente para empezar.',
+    'auth.claimFounding': 'Reclamar mi membresía fundadora',
+    'auth.createPlannerAccount': 'Crear mi cuenta gratuita de organizador',
+    'auth.noCardRequired': 'No se necesita tarjeta de crédito',
     'settings.areYouPlanner': '¿Eres organizador de bodas?',
     'settings.becomePlannerHelp':
         'Cambia a una cuenta de organizador para gestionar las bodas de tus clientes desde un solo panel. Tu propia boda se queda tal como está.',

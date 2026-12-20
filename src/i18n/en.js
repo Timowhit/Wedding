@@ -982,12 +982,17 @@ export default {
         'Founding offer for the first 100 planners: 40% off for life for the first 20, 30% for the next 30, 20% for the next 50. {left} spots left.',
     'start.switchToCouple': 'Planning your own wedding instead?',
     'start.switchToPlanner': 'Are you a wedding planner?',
+    'start.foundingApplies':
+        'The discount comes off your Forever Planner subscription, on any plan, monthly or yearly, for as long as you keep your account.',
     'auth.plannerTitle': 'Start now as a planner',
     'auth.plannerHeading': "Every client's *wedding*, in one place",
     'auth.plannerSubtitle': 'Create your planner account, then add your first client wedding.',
     'auth.startAsPlanner': 'Start now as a wedding planner',
     'auth.startAsCouple': 'Start now, free for couples',
     'auth.plannerCreated': 'Welcome, {name}! Add your first client wedding to get started.',
+    'auth.claimFounding': 'Claim my founding membership',
+    'auth.createPlannerAccount': 'Create my free planner account',
+    'auth.noCardRequired': 'No credit card required',
     'settings.areYouPlanner': 'Are you a wedding planner?',
     'settings.becomePlannerHelp':
         "Switch to a planner account to run your clients' weddings from one dashboard. Your own wedding stays exactly as it is.",

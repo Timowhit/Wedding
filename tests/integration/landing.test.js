@@ -67,6 +67,35 @@ describe('public landing page', { skip: skipWithoutDb }, () => {
         assert.doesNotMatch(page.body, /spots left/);
     });
 
+    it('the planner sign-up button claims a founding spot while any are left, then offers a free account (REQ-006)', async () => {
+        const visitor = new TestClient(app.baseUrl);
+        await app.pool.query('UPDATE founding_counter SET next_number = 13;');
+        for (const path of ['/register?as=planner', '/start']) {
+            const page = await visitor.get(path);
+            assert.equal(page.status, 200, path);
+            assert.match(page.body, /Claim my founding membership/, path);
+            assert.match(
+                page.body,
+                /comes off your Forever Planner subscription, on any plan, monthly or yearly/,
+                path
+            );
+            assert.match(page.body, /No credit card required/, path);
+        }
+        const couple = await visitor.get('/register?as=couple');
+        assert.doesNotMatch(couple.body, /Claim my founding membership|No credit card required/, 'couples never pay');
+
+        await app.pool.query('UPDATE founding_counter SET next_number = 101;');
+        for (const path of ['/register?as=planner', '/start']) {
+            const page = await visitor.get(path);
+            assert.match(page.body, /Create my free planner account/, path);
+            assert.doesNotMatch(page.body, /Claim my founding membership|spots left/, path);
+            assert.match(page.body, /No credit card required/, path);
+        }
+        const spanish = new TestClient(app.baseUrl);
+        await spanish.post('/language', { language: 'es', return_to: '/' });
+        assert.match((await spanish.get('/register?as=planner')).body, /Crear mi cuenta gratuita de organizador/);
+    });
+
     it('logged-in members still get their dashboard at /', async () => {
         const couple = await registeredClient(app.baseUrl, 'Lia', 'lia@example.com');
         const page = await couple.get('/');

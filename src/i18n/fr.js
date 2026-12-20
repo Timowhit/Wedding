@@ -956,12 +956,17 @@ export default {
         'Offre fondateur pour les 100 premiers organisateurs : 40 % de réduction à vie pour les 20 premiers, 30 % pour les 30 suivants, 20 % pour les 50 suivants. Encore {left} places.',
     'start.switchToCouple': 'Vous préparez plutôt votre propre mariage ?',
     'start.switchToPlanner': 'Vous êtes organisateur de mariages ?',
+    'start.foundingApplies':
+        'La remise s’applique à votre abonnement Forever Planner, sur toutes les offres, au mois ou à l’année, tant que vous gardez votre compte.',
     'auth.plannerTitle': 'Commencer en tant qu’organisateur',
     'auth.plannerHeading': 'Tous les *mariages* de vos clients, au même endroit',
     'auth.plannerSubtitle': 'Créez votre compte d’organisateur, puis ajoutez le mariage de votre premier client.',
     'auth.startAsPlanner': 'Commencer en tant qu’organisateur de mariages',
     'auth.startAsCouple': 'Commencer, gratuit pour les couples',
     'auth.plannerCreated': 'Bienvenue, {name} ! Ajoutez le mariage de votre premier client pour commencer.',
+    'auth.claimFounding': 'Obtenir mon adhésion fondatrice',
+    'auth.createPlannerAccount': 'Créer mon compte organisateur gratuit',
+    'auth.noCardRequired': 'Aucune carte bancaire requise',
     'settings.areYouPlanner': 'Vous êtes organisateur de mariages ?',
     'settings.becomePlannerHelp':
         'Passez à un compte d’organisateur pour gérer les mariages de vos clients depuis un seul tableau de bord. Votre propre mariage reste tel quel.',

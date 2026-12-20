@@ -2512,6 +2512,12 @@ input[type='color'] {
     font-weight: 500;
 }
 
+/* Under a planner sign-up button. */
+.no-card-note {
+    margin-top: var(--space-2);
+    text-align: center;
+}
+
 /* ---------- Planner dashboard ---------- */
 .founding-note--banner {
     text-align: center;

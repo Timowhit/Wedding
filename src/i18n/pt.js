@@ -944,12 +944,17 @@ export default {
         'Oferta de fundador para os primeiros 100 cerimonialistas: 40% de desconto para sempre para os primeiros 20, 30% para os 30 seguintes e 20% para os 50 seguintes. Restam {left} vagas.',
     'start.switchToCouple': 'Está planejando o seu próprio casamento?',
     'start.switchToPlanner': 'Você é cerimonialista?',
+    'start.foundingApplies':
+        'O desconto vale para a sua assinatura do Forever Planner, em qualquer plano, mensal ou anual, enquanto você mantiver sua conta.',
     'auth.plannerTitle': 'Começar como cerimonialista',
     'auth.plannerHeading': 'Todos os *casamentos* dos clientes, em um só lugar',
     'auth.plannerSubtitle': 'Crie sua conta de cerimonialista e depois adicione o casamento do seu primeiro cliente.',
     'auth.startAsPlanner': 'Começar agora como cerimonialista',
     'auth.startAsCouple': 'Começar agora, grátis para casais',
     'auth.plannerCreated': 'Boas-vindas, {name}! Adicione o casamento do seu primeiro cliente para começar.',
+    'auth.claimFounding': 'Garantir minha assinatura de fundador',
+    'auth.createPlannerAccount': 'Criar minha conta gratuita de organizador',
+    'auth.noCardRequired': 'Não é preciso cartão de crédito',
     'settings.areYouPlanner': 'Você é cerimonialista?',
     'settings.becomePlannerHelp':
         'Mude para uma conta de cerimonialista para organizar os casamentos dos clientes em um só painel. Seu próprio casamento continua exatamente como está.',
