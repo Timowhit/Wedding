@@ -584,6 +584,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** routes `/leads`, `/leads/:id/book`; `src/models/leads.js` (`bookLead`); `LEAD_STAGES` in `src/constants.js`; `tests/integration/leads.test.js`.
 - **Open follow-ups:** CLD-028.
 
+#### CLD-027: Inquiry form review leftovers
+
+- **Source:** PR #46 review (REQ-063). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (the last item, bulk delete, on branch `claude/cld-027-bulk-delete-leads`, pending merge; the rest in the earlier CLD-027 pull request, 2026-12-19).
+- **Objective:** close the inquiry form review: spam limits that hold under concurrency, kind handling of old links and repeats, safe `mailto:` links, tests, and a way to clear junk form leads in one go.
+- **Implementation:** earlier pull request: the daily cap counted under a lock on the planner's row; the per-address limit counts per address and form, skips failed posts and is 30 an hour, and the view limiter has its own message; a post to a replaced or closed link shows what was typed (404, `inquiry-gone`); `mailtoHref` encodes `?`, `&`, `#` and `%`; the same inquiry within a minute is one lead and one email; the trap field is `fp_extra` and trapped posts are logged. This pull request: a tick box on each form inquiry that was never booked (`src/views/leads.ejs`, linked to one form by its `form` attribute, so it works without JavaScript) and a "Delete selected inquiries" button with a confirmation; `POST /leads/delete-selected` (`planner` chain, `leads` feature), `readLeadIds` (`src/validators/leads.js`), `deleteFormLeads` (`src/models/leads.js`, the rule enforced in SQL), `LEAD_BULK_DELETE_MAX` (200) in `src/constants.js`. New keys in all four languages. Note in [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md) "Leads".
+- **Verification evidence:** `tests/integration/leads-bulk-delete.test.js` (6 tests: tick boxes only on unbooked form inquiries; no form when nothing can be ticked; ticked ones deleted, others kept, counts in the flash; typed-in, booked, wedding-linked and another planner's leads survive forged ids; the filter is kept, more than the maximum is refused, no CSRF token is refused; a couple gets 404 and a visitor is sent to sign in). `vendor-role.test.js` lists the new account route. In a browser (Playwright, desktop with JavaScript and 390 px without): the boxes, the confirmation and the deletion. `npm run check` with a disposable test database.
+- **Not verified:** native-speaker review of the new Spanish, French and Portuguese text.
+- **Outcome:** the inquiry form review is closed; a planner clears spam inquiries in one step.
+
 #### CLD-028: Leads review leftovers
 
 - **Source:** PR #45 review (REQ-062). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-028-leads-leftovers`).

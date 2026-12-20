@@ -4,6 +4,7 @@ import {
     checkText,
     collectErrors,
     isEmail,
+    isUuid,
     isValidDate,
     parseMoney,
     readChoice,
@@ -72,4 +73,16 @@ const validateLead = (body = {}) => {
     };
 };
 
-export { validateLead, LEAD_LIMITS, MAX_LEAD_GUESTS };
+/**
+ * The lead ids ticked for "Delete selected": a form sends one field per tick, so one id arrives
+ * as a string and several as an array. Anything that is not an id is dropped, repeats count once.
+ * @param {unknown} raw - req.body.lead_ids
+ * @param {number} max - More than this is refused rather than cut short.
+ * @returns {{ ids: string[], tooMany: boolean }}
+ */
+const readLeadIds = (raw, max) => {
+    const ids = [...new Set((Array.isArray(raw) ? raw : [raw]).filter(isUuid))];
+    return ids.length > max ? { ids: [], tooMany: true } : { ids, tooMany: false };
+};
+
+export { validateLead, readLeadIds, LEAD_LIMITS, MAX_LEAD_GUESTS };

@@ -300,6 +300,8 @@ const WEDDING_NAME_MAX = 200;
 const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract', 'booked', 'lost']);
 /** Stages a planner picks; a lead becomes "booked" only by booking it, which creates its wedding. */
 const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
+/** At most this many leads are deleted in one "Delete selected" (CLD-027): a page's worth of junk form inquiries. */
+const LEAD_BULK_DELETE_MAX = 200;
 /** Leads still being worked on: their follow-up dates count as due. */
 const LEAD_OPEN_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract']);
 /** The business view looks back (revenue, lead conversion) and ahead (weddings) this many months. */
@@ -718,6 +720,7 @@ export {
     APPOINTMENT_DEFAULT_MINUTES,
     WEDDING_NAME_MAX,
     LEAD_STAGES,
+    LEAD_BULK_DELETE_MAX,
     LEAD_PICKABLE_STAGES,
     LEAD_OPEN_STAGES,
     BUSINESS_MONTHS,
