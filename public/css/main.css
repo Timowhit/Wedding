@@ -5480,6 +5480,22 @@ input[type='file'] {
     font-weight: normal;
 }
 
+/* On phones the stages stack: an empty one shrinks to its heading, whose "(0)" already says so. */
+@media (max-width: 40rem) {
+    .lead-stage--empty {
+        padding-block: var(--space-2);
+    }
+
+    .lead-stage--empty .lead-stage__title {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .lead-stage--empty .hint {
+        display: none;
+    }
+}
+
 .lead-list {
     display: grid;
     gap: var(--space-2);

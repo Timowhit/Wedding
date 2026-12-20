@@ -115,4 +115,28 @@ describe('calendar sync: a private feed for Google, Apple and Outlook', { skip: 
         assert.match(ics, /Zoe secret task/);
         assert.doesNotMatch(ics, /Ana and Luis|Bridal fair/);
     });
+
+    it('edited entries carry SEQUENCE and LAST-MODIFIED for strict calendar apps (CLD-025)', async () => {
+        await q(
+            `UPDATE appointments SET updated_at = created_at + INTERVAL '90 seconds' WHERE title = 'Cake tasting';`
+        );
+        const ics = unfold((await new TestClient(app.baseUrl).get(await feedPathOf(ana))).body);
+        const eventOf = (summary) => ics.split('BEGIN:VEVENT').find((block) => block.includes(summary)) ?? '';
+        assert.match(eventOf('Appointment: Cake tasting'), /SEQUENCE:90\r\nLAST-MODIFIED:\d{8}T\d{6}Z/);
+        assert.match(eventOf('Task: Send invitations'), /SEQUENCE:\d+/);
+        assert.match(eventOf('Bridal fair'), /SEQUENCE:\d+/);
+        assert.doesNotMatch(eventOf('Wedding day'), /SEQUENCE/, 'the wedding day keeps no edit time of its own');
+    });
+
+    it('made-up feed tokens are counted per address, not one counter each (CLD-025)', async () => {
+        const visitor = new TestClient(app.baseUrl);
+        const statuses = [];
+        for (let i = 0; i < 31; i += 1) statuses.push((await visitor.get(`/calendar/feed/junk-${i}.ics`)).status);
+        // One made-up token was already tried above, from the same address.
+        const refusedAt = statuses.indexOf(429);
+        assert.ok(refusedAt >= 29, `30 junk requests in all are answered first (refused at ${refusedAt})`);
+        assert.deepEqual([...new Set(statuses.slice(0, refusedAt))], [404]);
+        assert.equal(statuses.at(-1), 429, 'then made-up tokens from that address are refused');
+        assert.equal((await visitor.get(await feedPathOf(ana))).status, 200, 'a real feed has its own counter');
+    });
 });

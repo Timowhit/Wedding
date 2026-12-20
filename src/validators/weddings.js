@@ -1,8 +1,8 @@
 import { assignableRoles } from '../models/weddings.js';
+import { WEDDING_NAME_MAX } from '../constants.js';
 import { canonicalTimeZone } from '../utils/today.js';
 import { EMAIL_MAX, checkText, collectErrors, isEmail, isUuid, isValidDate, readChoice, readText } from './common.js';
 
-const WEDDING_NAME_MAX = 200;
 const INVITE_LINK_MAX = 500;
 const TOKEN_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 

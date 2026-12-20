@@ -621,6 +621,7 @@ export default {
     'proposals.hint': 'Quotes to compare. They don’t count toward the budget until you add a contract or payments.',
     'proposals.empty': 'No proposals yet.',
     'proposals.validUntil': 'Valid until {date}',
+    'proposals.expiredOn': 'Expired on {date}',
     'proposalStatus.received': 'Received',
     'proposalStatus.accepted': 'Accepted',
     'proposalStatus.declined': 'Declined',
@@ -795,6 +796,7 @@ export default {
     'settings.deleteHasInvoices':
         '“{name}” has invoices, so it was kept: invoice records are never deleted. You can archive it instead.',
     'settings.weddingDeleted': 'You deleted “{name}”.',
+    'settings.weddingAlreadyDeleted': '“{name}” was already deleted.',
     'settings.archiveInstead': 'Want to keep it but take it out of your lists? Archive it instead.',
     'settings.passwordTitle': 'Password',
     'settingsSection.wedding': 'Wedding',
@@ -807,7 +809,8 @@ export default {
         "Drag a card by the handle in its corner to move it anywhere, or a section by its handle to move it up or down. With the keyboard, focus a handle and use the arrow keys. Drag the grip in a card's bottom corner sideways to make it wider or narrower; it settles on the nearest column. With the keyboard, focus the grip and use the left and right arrows.",
     'settingsLayout.savedLive': 'Arrangement saved.',
     'settingsLayout.failedLive': 'The arrangement could not be saved. It holds on this page until you reload.',
-    'settingsLayout.movedLive': 'Moved.',
+    'settingsLayout.movedLive': 'Moved {name} to {section}, place {position} of {total}.',
+    'settingsLayout.movedSectionLive': 'Moved the {name} section to place {position} of {total}.',
     'settingsLayout.arrange': 'Arrange this page',
     'settingsLayout.arrangeHelp':
         'Choose a section for each card and number the positions; the lowest number comes first. Widths are columns out of 12.',
@@ -1418,7 +1421,7 @@ export default {
         'We set one cookie, to keep you signed in and protect forms, and use no advertising cookies or third-party analytics. The Spotify players on the music page may set Spotify’s own cookies.',
     'legal.privacy.keep.heading': 'How long we keep it',
     'legal.privacy.keep.body':
-        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, except what the law requires us to keep, such as billing records.',
+        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, except what the law requires us to keep, such as billing records. Records of the emails we send (who they went to and whether they were delivered, never what they said) are deleted after 12 months.',
     'legal.privacy.rights.heading': 'Your rights',
     'legal.privacy.rights.body':
         'You can see and correct most of your information in Settings. For a copy of it, or to have it deleted, write to {email}. Depending on where you live you may have more rights, such as objecting to how we use your information or complaining to a data protection authority.',
@@ -2772,6 +2775,9 @@ export default {
     'invoices.method.other': 'Other',
     'invoices.validation.quantity': 'Enter a quantity above 0, such as 1 or 2.5.',
     'invoices.cannotManage': 'Only the planner changes invoices.',
+    'invoices.refundTooLarge': 'A refund can’t be more than what was paid and not yet refunded ({amount}).',
+    'invoices.overpaid': 'Paid {amount} more than the total.',
+    'invoices.overRefunded': 'Refunds are {amount} more than what was paid.',
     'invoices.isVoid': 'This invoice is void, so it can’t be changed.',
     'invoices.full': 'This invoice already has as many of these as it can hold.',
     'invoices.hasPayments': 'This invoice has payments, so it is kept: void it instead.',

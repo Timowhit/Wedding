@@ -597,6 +597,7 @@ export default {
         'Des devis à comparer. Ils ne comptent dans le budget qu’une fois un contrat ou des paiements ajoutés.',
     'proposals.empty': 'Aucun devis pour l’instant.',
     'proposals.validUntil': 'Valable jusqu’au {date}',
+    'proposals.expiredOn': 'Expirée depuis le {date}',
     'proposalStatus.received': 'Reçu',
     'proposalStatus.accepted': 'Accepté',
     'proposalStatus.declined': 'Refusé',
@@ -771,6 +772,7 @@ export default {
     'settings.deleteHasInvoices':
         '« {name} » a des factures, il a donc été conservé : les factures ne sont jamais supprimées. Vous pouvez l’archiver.',
     'settings.weddingDeleted': '« {name} » a été supprimé.',
+    'settings.weddingAlreadyDeleted': '« {name} » avait déjà été supprimé.',
     'settings.archiveInstead': 'Vous voulez le garder sans qu’il apparaisse dans vos listes ? Archivez-le.',
     'settings.passwordTitle': 'Mot de passe',
     'settingsSection.wedding': 'Mariage',
@@ -784,7 +786,8 @@ export default {
     'settingsLayout.savedLive': 'Disposition enregistrée.',
     'settingsLayout.failedLive':
         'La disposition n’a pas pu être enregistrée. Elle reste sur cette page jusqu’au rechargement.',
-    'settingsLayout.movedLive': 'Déplacé.',
+    'settingsLayout.movedLive': 'Carte {name} déplacée dans {section}, position {position} sur {total}.',
+    'settingsLayout.movedSectionLive': 'Section {name} déplacée en position {position} sur {total}.',
     'settingsLayout.arrange': 'Organiser cette page',
     'settingsLayout.arrangeHelp':
         'Choisissez une section pour chaque carte et numérotez les positions ; le plus petit numéro vient en premier. Les largeurs sont en colonnes sur 12.',
@@ -1392,7 +1395,7 @@ export default {
         'Nous déposons un seul cookie, pour vous garder connecté et protéger les formulaires, sans cookie publicitaire ni outil d’analyse tiers. Les lecteurs Spotify de la page musique peuvent déposer les cookies de Spotify.',
     'legal.privacy.keep.heading': 'Durée de conservation',
     'legal.privacy.keep.body':
-        'Nous conservons vos informations tant que votre compte est ouvert. Quand vous nous demandez de supprimer votre compte, nous le supprimons, ainsi que les mariages dont vous êtes le seul membre, sauf ce que la loi nous oblige à garder, comme les justificatifs de facturation.',
+        'Nous conservons vos informations tant que votre compte est ouvert. Quand vous nous demandez de supprimer votre compte, nous le supprimons, ainsi que les mariages dont vous êtes le seul membre, sauf ce que la loi nous oblige à garder, comme les justificatifs de facturation. Les traces des e-mails que nous envoyons (destinataire et remise, jamais leur contenu) sont supprimées au bout de 12 mois.',
     'legal.privacy.rights.heading': 'Vos droits',
     'legal.privacy.rights.body':
         'Vous pouvez consulter et corriger la plupart de vos informations dans Paramètres. Pour en obtenir une copie ou les faire supprimer, écrivez à {email}. Selon votre lieu de résidence, vous pouvez avoir d’autres droits, comme vous opposer à l’usage de vos informations ou saisir une autorité de protection des données.',
@@ -2794,6 +2797,10 @@ export default {
     'invoices.method.other': 'Autre',
     'invoices.validation.quantity': 'Saisissez une quantité supérieure à 0, comme 1 ou 2.5.',
     'invoices.cannotManage': 'Seul l’organisateur modifie les factures.',
+    'invoices.refundTooLarge':
+        'Un remboursement ne peut pas dépasser ce qui a été payé et pas encore remboursé ({amount}).',
+    'invoices.overpaid': '{amount} payés en plus du total.',
+    'invoices.overRefunded': 'Les remboursements dépassent de {amount} ce qui a été payé.',
     'invoices.isVoid': 'Cette facture est annulée : elle ne peut plus être modifiée.',
     'invoices.full': 'Cette facture en contient déjà le nombre maximum.',
     'invoices.hasPayments': 'Cette facture a des paiements et est conservée : annulez-la plutôt.',

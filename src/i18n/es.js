@@ -16,11 +16,11 @@ export default {
     'meta.start':
         'Empieza con Forever Planner: una cuenta de organizador para las bodas de tus clientes, o una cuenta gratis para tu propia boda.',
     'meta.try':
-        'Prueba Forever Planner sin registrarte: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda si no te registras.',
+        'Prueba Forever Planner sin crear una cuenta: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda sin registro.',
     'meta.login':
         'Inicia sesión en Forever Planner para seguir planificando: tus bodas, tareas, presupuesto, invitados, proveedores y programa del día te esperan.',
     'meta.registerCouple':
-        'Creen una cuenta gratis en Forever Planner y planifiquen su boda juntos: presupuesto, invitados, proveedores, tareas, música e inspiración.',
+        'Crea una cuenta gratis en Forever Planner y planifica tu boda en pareja: presupuesto, invitados, proveedores, tareas, música e inspiración.',
     'meta.registerPlanner':
         'Crea tu cuenta de organizador en Forever Planner y añade la boda de tu primer cliente: plazos, decisiones, presupuestos, invitados y mesas.',
     // Date and time pickers (public/js/date-picker.js)
@@ -620,6 +620,7 @@ export default {
     'proposals.hint': 'Presupuestos para comparar. No cuentan en el presupuesto hasta que añadas un contrato o pagos.',
     'proposals.empty': 'Aún no hay propuestas.',
     'proposals.validUntil': 'Válida hasta el {date}',
+    'proposals.expiredOn': 'Caducó el {date}',
     'proposalStatus.received': 'Recibida',
     'proposalStatus.accepted': 'Aceptada',
     'proposalStatus.declined': 'Rechazada',
@@ -789,15 +790,16 @@ export default {
     'settings.newWedding': 'Crear otra boda',
     'settings.deleteWedding': 'Eliminar esta boda',
     'settings.deleteWeddingHelp':
-        'Esto elimina “{name}” para todos los que participan: tareas, invitados, presupuesto, proveedores, archivos y todo lo demás. No se puede deshacer.',
-    'settings.deleteConfirmLabel': 'Escribe “{name}” para confirmar',
+        'Esto elimina «{name}» para todos los que participan: tareas, invitados, presupuesto, proveedores, archivos y todo lo demás. No se puede deshacer.',
+    'settings.deleteConfirmLabel': 'Escribe «{name}» para confirmar',
     'settings.deleteSubmit': 'Eliminar boda',
-    'settings.deleteNameMismatch': 'Escribe el nombre de la boda, “{name}”, para eliminarla.',
+    'settings.deleteNameMismatch': 'Escribe el nombre de la boda, «{name}», para eliminarla.',
     'settings.deleteHasTime':
         '«{name}» tiene horas registradas, así que se conservó: ese trabajo todavía se puede facturar. Puedes archivarla.',
     'settings.deleteHasInvoices':
-        '“{name}” tiene facturas, así que se ha conservado: las facturas nunca se eliminan. Puedes archivarla.',
-    'settings.weddingDeleted': 'Eliminaste “{name}”.',
+        '«{name}» tiene facturas, así que se conservó: las facturas nunca se eliminan. Puedes archivarla.',
+    'settings.weddingDeleted': 'Eliminaste «{name}».',
+    'settings.weddingAlreadyDeleted': '«{name}» ya se había eliminado.',
     'settings.archiveInstead': '¿Quieres conservarla pero quitarla de tus listas? Archívala.',
     'settings.passwordTitle': 'Contraseña',
     'settingsSection.wedding': 'Boda',
@@ -807,10 +809,11 @@ export default {
     'settingsLayout.moveCard': 'Mover {name}',
     'settingsLayout.moveSection': 'Mover la sección {name}',
     'settingsLayout.dragHelp':
-        'Arrastra una tarjeta por el asa de su esquina para moverla a cualquier sitio, o una sección por su asa para subirla o bajarla. Con el teclado, enfoca un asa y usa las flechas. Arrastra hacia los lados el agarre de la esquina inferior de una tarjeta para hacerla más ancha o más estrecha; se ajusta a la columna más cercana. Con el teclado, enfoca el agarre y usa las flechas izquierda y derecha.',
+        'Arrastra una tarjeta por el tirador de su esquina para moverla a cualquier sitio, o una sección por su tirador para subirla o bajarla. Con el teclado, enfoca un tirador y usa las flechas. Arrastra hacia los lados el agarre de la esquina inferior de una tarjeta para hacerla más ancha o más estrecha; se ajusta a la columna más cercana. Con el teclado, enfoca el agarre y usa las flechas izquierda y derecha.',
     'settingsLayout.savedLive': 'Orden guardado.',
     'settingsLayout.failedLive': 'No se pudo guardar el orden. Se mantiene en esta página hasta que la recargues.',
-    'settingsLayout.movedLive': 'Movido.',
+    'settingsLayout.movedLive': 'Tarjeta {name} movida a {section}, posición {position} de {total}.',
+    'settingsLayout.movedSectionLive': 'Sección {name} movida a la posición {position} de {total}.',
     'settingsLayout.arrange': 'Ordenar esta página',
     'settingsLayout.arrangeHelp':
         'Elige una sección para cada tarjeta y numera las posiciones; el número más bajo va primero. Los anchos son columnas de 12.',
@@ -1435,7 +1438,7 @@ export default {
         'Usamos una cookie para mantener tu sesión iniciada y proteger los formularios, y no usamos cookies de publicidad ni analítica de terceros. Los reproductores de Spotify de la página de música pueden usar cookies propias de Spotify.',
     'legal.privacy.keep.heading': 'Cuánto tiempo la guardamos',
     'legal.privacy.keep.body':
-        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, salvo lo que la ley nos obligue a conservar, como los registros de facturación.',
+        'Guardamos tu información mientras tu cuenta esté abierta. Cuando nos pides eliminar tu cuenta, la eliminamos, junto con las bodas a las que solo perteneces tú, salvo lo que la ley nos obligue a conservar, como los registros de facturación. Los registros de los correos que enviamos (a quién se enviaron y si se entregaron, nunca su contenido) se eliminan a los 12 meses.',
     'legal.privacy.rights.heading': 'Tus derechos',
     'legal.privacy.rights.body':
         'Puedes ver y corregir la mayor parte de tu información en Configuración. Para obtener una copia o pedir que la eliminemos, escribe a {email}. Según dónde vivas, puedes tener más derechos, como oponerte a cómo usamos tu información o reclamar ante una autoridad de protección de datos.',
@@ -2508,15 +2511,15 @@ export default {
     'leads.stage.consultation': 'Reunión',
     'leads.stage.proposal': 'Propuesta enviada',
     'leads.stage.contract': 'Contrato pendiente',
-    'leads.stage.booked': 'Contratada',
-    'leads.stage.lost': 'Perdida',
+    'leads.stage.booked': 'Contratado',
+    'leads.stage.lost': 'Perdido',
     'leads.added': '“{name}” añadido a tus clientes potenciales.',
     'leads.saved': '“{name}” guardado.',
     'leads.moved': 'Movido a “{stage}”.',
-    'leads.booked': '¡Contratada! “{name}” ya es una de las bodas de tus clientes.',
+    'leads.booked': '¡Contratado! “{name}” ya es una de las bodas de tus clientes.',
     'leads.deleted': 'Cliente potencial eliminado.',
     'leads.back': '← Todos los clientes potenciales',
-    'leads.bookedHeading': 'Contratada',
+    'leads.bookedHeading': 'Contratado',
     'leads.bookedHint': 'Este cliente potencial ya es una boda. Sus datos están allí.',
     'field.inquiry_name': 'Nombres de la pareja',
     'field.inquiry_message': 'Cuéntanos tus planes',
@@ -2810,6 +2813,9 @@ export default {
     'invoices.method.other': 'Otro',
     'invoices.validation.quantity': 'Escribe una cantidad mayor que 0, como 1 o 2.5.',
     'invoices.cannotManage': 'Solo el planificador cambia las facturas.',
+    'invoices.refundTooLarge': 'Un reembolso no puede superar lo pagado y aún no reembolsado ({amount}).',
+    'invoices.overpaid': 'Se pagó {amount} más que el total.',
+    'invoices.overRefunded': 'Los reembolsos superan en {amount} lo pagado.',
     'invoices.isVoid': 'Esta factura está anulada y no se puede cambiar.',
     'invoices.full': 'Esta factura ya tiene el máximo de estos elementos.',
     'invoices.hasPayments': 'Esta factura tiene pagos y se conserva: anúlala.',

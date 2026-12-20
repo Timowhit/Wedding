@@ -39,7 +39,7 @@
             <%- include('partials/event-fields', { values: eventForm.values, errors: eventForm.errors, errorsId: 'event-errors' }) %>
             <div class="field field--wide">
                 <label for="event-wedding_id"><%= t('calendar.eventFor') %></label>
-                <select id="event-wedding_id" name="wedding_id" aria-describedby="event-wedding-hint" <%- fieldState(eventForm.errors, 'wedding_id', 'event-errors') %>>
+                <select id="event-wedding_id" name="wedding_id" <%- fieldState(eventForm.errors, 'wedding_id', 'event-errors', 'event-wedding-hint') %>>
                     <option value=""><%= t('calendar.justMe') %></option>
                     <% editableWeddings.forEach((w) => { %>
                         <option value="<%= w.id %>" <%= w.id === eventForm.values.wedding_id ? 'selected' : '' %>><%= w.name %></option>
