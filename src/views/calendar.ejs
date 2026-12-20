@@ -125,6 +125,30 @@
                     <li><%= t('calendar.syncApple') %></li>
                     <li><%= t('calendar.syncOutlook') %></li>
                 </ul>
+                <%# A GET form, so it works without JavaScript: it only rebuilds the link above. %>
+                <form method="get" action="/calendar#sync-heading" class="form-stack" aria-labelledby="feed-options-heading">
+                    <h3 class="subheading" id="feed-options-heading"><%= t('calendar.feedOptions') %></h3>
+                    <p class="hint"><%= t('calendar.feedOptionsHint') %></p>
+                    <input type="hidden" name="month" value="<%= month %>">
+                    <fieldset class="choice-group">
+                        <legend><%= t('calendar.feedKindsLabel') %></legend>
+                        <% feedKinds.forEach((kind) => { %>
+                            <label class="choice"><input type="checkbox" name="feed_kinds" value="<%= kind %>" <%= !feed.options.kinds || feed.options.kinds.includes(kind) ? 'checked' : '' %>> <%= t(`calendar.kind.${kind}`) %></label>
+                        <% }); %>
+                    </fieldset>
+                    <% if (feedWeddings.length > 1) { %>
+                        <div class="field">
+                            <label for="feed-wedding"><%= t('calendar.feedWeddingLabel') %></label>
+                            <select id="feed-wedding" name="feed_wedding">
+                                <option value=""><%= t('calendar.feedWeddingAll') %></option>
+                                <% feedWeddings.forEach((w) => { %>
+                                    <option value="<%= w.id %>" <%= feed.options.weddingId === w.id ? 'selected' : '' %>><%= w.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    <% } %>
+                    <button type="submit" class="btn btn-secondary btn-small"><%= t('calendar.feedUpdate') %></button>
+                </form>
                 <p class="hint"><%= t('calendar.syncPrivate') %></p>
                 <div class="form-actions">
                     <form method="post" action="/calendar/sync" class="inline-form" data-confirm="<%= t('calendar.syncNewConfirm') %>">

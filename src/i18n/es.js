@@ -2647,6 +2647,13 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Día de la boda: {name}',
     'calendar.feedEntry': '{kind}: {title} ({wedding})',
+    'calendar.feedOptions': 'Elige qué incluye este enlace',
+    'calendar.feedOptionsHint':
+        'Crea tantos enlaces como quieras, por ejemplo uno solo con citas o uno por boda. Cada uno muestra solo lo que eliges; todos dejan de funcionar si creas un enlace nuevo.',
+    'calendar.feedKindsLabel': 'Incluir',
+    'calendar.feedWeddingLabel': 'Boda',
+    'calendar.feedWeddingAll': 'Todas mis bodas',
+    'calendar.feedUpdate': 'Actualizar el enlace',
     'errors.tooManyFeedRequests': 'Este enlace de calendario se consultó demasiadas veces. Inténtalo más tarde.',
     'nav.billing': 'Facturación',
     'billing.title': 'Facturación',

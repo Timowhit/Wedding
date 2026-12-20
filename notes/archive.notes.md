@@ -448,6 +448,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification:** `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16: lint, format, migration check and 857 tests, all pass. New: "quick successive ticks" and "confetti layout" (regression: the small burst reaches across the width; fails on the old CSS) in `tests/unit/celebrate.test.js`; "quick successive ticks stack the confetti and clear the notice sooner" in `tests/integration/celebrate.test.js` (bursts 1 to 5 then capped, notice 4 s to 1 s, a pause past the window starts again). Checked in Chromium at 1280 px and on an iPhone 13 profile: pieces span the width (9 to 54 visible), no horizontal overflow, no console errors; the notice was gone 1.6 s after the fourth quick tick; with reduced motion no confetti shows. Not checked: Safari or a real phone.
 - **Outcome:** Related, separate work in this batch: the notice no longer shifting the page, and the page keeping its scroll position after a tick, are other threads.
 
+#### CLD-024: Calendar feed options
+
+- **Source:** calendar feed follow-up (`/calendar/feed/:token.ics`). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-024-feed-options`, pending merge).
+- **Objective:** choose what the feed includes (for example only appointments), and one feed per wedding.
+- **Implementation:** `readFeedOptions` and `feedQuery` (`src/validators/calendar.js`, `FEED_KINDS`); `showCalendarFeed` (`src/controllers/calendar-events.js`) filters by `?kinds=` and passes `?wedding=` to `findCalendarEntries`, which already limits it to the owner's weddings; the Calendar page (`src/views/calendar.ejs`, `feedLinks` in `src/controllers/calendar.js`) has a GET form with a checkbox per kind and a wedding picker (shown with more than one wedding; vendor memberships left out) that rebuilds the link. No new token or schema: one secret serves every narrowed link, and making a new link ends them all. New keys in all four languages. Docs: integrations-and-notifications.md ("Calendar exports").
+- **Verification evidence:** two new tests in `tests/integration/calendar-feed.test.js` (kinds filter, unknown kinds, a wedding the owner is not in gives an empty feed, one wedding leaves out personal events, a malformed id is ignored; the form starts fully ticked, rebuilds the https and webcal links with the choices, keeps them selected, and a newly joined wedding's feed has its dates); `npm run check` with a disposable test database.
+- **Not verified:** subscribing to a narrowed link in Google, Apple or Outlook Calendar (owner device check).
+- **Outcome:** planners and couples can subscribe to only the part of their calendar they want, including one feed per wedding.
+
 ### Guests, vendors and collaboration
 
 #### CLD-009: Hotels say when more guests are placed than rooms held

@@ -2614,6 +2614,13 @@ export default {
     'calendar.feedName': 'Forever Planner',
     'calendar.feedWeddingDay': 'Wedding day: {name}',
     'calendar.feedEntry': '{kind}: {title} ({wedding})',
+    'calendar.feedOptions': 'Choose what this link includes',
+    'calendar.feedOptionsHint':
+        'Make as many links as you like, for example one with only appointments, or one per wedding. Each shows only what you choose; all of them stop working if you make a new link.',
+    'calendar.feedKindsLabel': 'Include',
+    'calendar.feedWeddingLabel': 'Wedding',
+    'calendar.feedWeddingAll': 'All my weddings',
+    'calendar.feedUpdate': 'Update the link',
     'errors.tooManyFeedRequests': 'This calendar link was fetched too often. Please try again later.',
     'nav.billing': 'Billing',
     'billing.title': 'Billing',
