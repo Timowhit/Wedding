@@ -315,6 +315,22 @@ describe('the menu settings form', () => {
         assert.equal(values.groups.money.label, 'y'.repeat(NAV_LIMITS.label + 1));
     });
 
+    it('names the page that already has a shortcut, even one not on the form, and refuses hidden and pinned (CLD-038)', () => {
+        const kept = validateNavPrefs(form({ key_budget: 'zz' }), {
+            items: items.filter((item) => item.id !== 'guests'),
+            current: { keys: { guests: 'zz' } }
+        });
+        const taken = kept.errors.find((error) => error.field === 'key_budget');
+        assert.equal(taken?.key, 'navSettings.keyTaken');
+        assert.equal(taken.vars.pageId, 'guests');
+
+        const { errors } = validateNavPrefs(form({ show_budget: undefined, pin_budget: 'on' }), { items, current: {} });
+        assert.deepEqual(
+            errors.map((error) => `${error.field}:${error.key}`),
+            ['pin_budget:navSettings.hiddenPinned']
+        );
+    });
+
     it('takes two keys however they are typed, or one key as "g" then it', () => {
         for (const [typed, stored] of [
             ['GB', 'gb'],

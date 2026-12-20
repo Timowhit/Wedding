@@ -1,0 +1,24 @@
+<%# Deleting needs the account's email typed (and the password, when there is one): works without JavaScript. %>
+<section class="card settings-card danger-zone" id="card-deleteAccount" data-settings-card="deleteAccount" data-width="<%= cardWidths.deleteAccount %>" aria-labelledby="delete-account-heading">
+    <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.deleteAccount) }) }) %>
+    <h3 class="card-title" id="delete-account-heading"><%= t('settings.deleteAccount') %></h3>
+    <p><%= t('settings.deleteAccountHelp') %></p>
+    <%- include('../partials/form-errors', { errors: deleteAccountForm.errors, id: 'delete-account-errors' }) %>
+    <form method="post" action="/settings/account/delete" class="form-stack">
+        <%- include('../partials/csrf-field') %>
+        <div class="field">
+            <label for="delete-account-email"><%= t('settings.deleteAccountConfirmLabel', { email: user.email }) %></label>
+            <input type="text" id="delete-account-email" name="confirm_email" value="<%= deleteAccountForm.values.confirm_email %>" autocomplete="off" required
+                   <%- fieldState(deleteAccountForm.errors, 'confirm_email', 'delete-account-errors') %>>
+        </div>
+        <% if (hasPassword) { %>
+            <div class="field">
+                <label for="delete-account-password"><%= t('field.current_password') %></label>
+                <input type="password" id="delete-account-password" name="current_password" required maxlength="200" autocomplete="current-password"
+                       <%- fieldState(deleteAccountForm.errors, 'current_password', 'delete-account-errors') %>>
+            </div>
+        <% } %>
+        <button type="submit" class="btn btn-danger"><%= t('settings.deleteAccountSubmit') %></button>
+    </form>
+    <%- include('../partials/resize-handle', { name: t(cardTitles.deleteAccount), width: cardWidths.deleteAccount }) %>
+</section>
