@@ -326,6 +326,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Evidence:** route `/budget/what-if`; `src/validators/what-if.js`; `src/controllers/what-if.js`; `tests/integration/budget-what-if.test.js`.
 - **Open follow-up:** CLD-014.
 
+#### CLD-014: Budget "what if" follow-ups
+
+- **Source:** review follow-up from PR #38 (REQ-057). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-014-budget-what-if`).
+- **Objective:** Close the "what if" review leftovers: refuse numbers that were ignored or could lose cents, read better in every language, and add unit tests.
+- **Implementation:** `validateWhatIf` (`src/validators/what-if.js`) refuses a cost per guest without a guest count (`whatIf.guestsNeeded`) and above `MAX_WHAT_IF_PER_GUEST` = 100,000 (`whatIf.perGuestMax`); new `formatNumber` (`src/utils/format.js`, exposed to views in `middleware/i18n.js`) writes the guest count for the language, always grouped ("1,200", "1.200"), and one guest is singular (`whatIf.perGuestLineOne`); the total reads "Total with these numbers"; totals rows wrap with `min(100%, 12rem)` labels (`public/css/main.css`); keeping with nothing changed says "Nothing to save" instead of "saved" (`processWhatIf`); es and pt say "lo previsto"/"o previsto" and fr "prévu" throughout instead of "planes"/"planos"/"prévisions". [financial-calculations.md](../docs/architecture/financial-calculations.md) updated.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,199 of 1,199 passed. New `tests/unit/what-if.test.js` (reading, defaults and forged categories, wrong numbers, limits and caps, cost per guest without guests, totals on top and standing in, whole cents, exact at the largest inputs, nothing to add) and new cases in `tests/integration/budget-what-if.test.js` (guests needed, huge cost refused, grouped and singular guest counts in English and Spanish, nothing to save).
+- **Not verified:** the 200% zoom layout in a real browser, and native-speaker review of the es, fr and pt changes.
+
 #### REQ-023: Editable event-day schedules
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** Not recorded.
@@ -540,6 +548,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** **VERIFY** Each new check was also shown to fail on a planted fault: a gift delete without `wedding_id`, a hotel lookup without `wedding_id` (both caught by the cross-planner sweep), and the `owner` chain weakened to editors (caught by the pinned rules).
 - **Not covered:** a lapsed planner's read-only access (covered by `billing.test.js` and `invoices.test.js`), vendors (covered by `vendor-role.test.js`), public token links (the token is the authority; `route-access.test.js` and each feature's tests), and database-level constraints for same-wedding links (CLD-007, CLD-010).
 
+#### CLD-006: Accepting a proposal declines the others; vendor holds in reminders
+
+- **Source:** PR #24 review follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-006-proposal-accept`, pending merge).
+- **Objective:** when a proposal is accepted, decline that vendor's other open proposals, and remind people about availability holds that are ending or have ended.
+- **Implementation:** `acceptProposal` (`src/models/proposals.js`) declines the same vendor's other `received` proposals in the same wedding, in the accept transaction. `src/models/reminders.js` adds a `holds` group (vendors with `availability = 'hold'` whose `hold_until` falls within the window or has passed, skipping counted and paid statuses), sent with the tasks choice so no new setting or migration was needed; `src/services/reminders.js` renders them (ended holds marked overdue). New keys `reminders.holds`, `reminders.holdEnds`, `reminders.holdEnded` in all four languages. Docs: integrations-and-notifications.md (reminder emails), financial-calculations.md.
+- **Verification evidence:** new tests in `tests/integration/vendor-proposals.test.js` (other quotes of the same vendor declined, another vendor's left alone), `tests/integration/reminders.test.js` ("vendor holds (CLD-006)": ending, ended, booked and out-of-window holds) and `tests/unit/reminder-message.test.js` (hold lines); `npm run check` with a disposable test database.
+- **Outcome:** accepting a quote leaves no stale open quotes for that vendor, and holds no longer lapse unnoticed.
+
 ### Small follow-ups from earlier reviews (PR #20)
 
 All completed 2026-11-27 (PR #20), owner Claude, evidence static as described above.
@@ -656,6 +672,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** unit tests in `tests/unit/billing.test.js` (a gated row is marked exactly where `hasFeature` allows an active subscriber; every `PLAN_FEATURES` key must have a row; Agency team rows are "coming soon"; the file row uses the real limits) and every new key checked in all languages by `tests/unit/i18n.test.js`; `tests/integration/landing.test.js` and `tests/integration/billing.test.js` check the table, the lead pipeline marks (no, yes, yes) and the Spanish heading. `npm run check` with `TEST_DB_URL` on a throwaway local PostgreSQL 16 (result in the pull request). In Chromium: landing page at 1280 px and iPhone 13, no console errors and no sideways scrolling.
 - **Not verified:** 200% zoom, dark theme, and the French and Portuguese tables by eye (the text is checked by tests only).
 - **Outcome:** Today Solo has everything except the lead pipeline and inquiry form; Agency equals Professional until CLD-018 is built, and its team rows say "Coming soon". When CLD-056 gates invoices, the invoices row needs `feature: 'invoices'` (a test fails until it has one).
+
+#### REQ-006: Planner sign-up copy follows the founding offer
+
+- **Source:** owner decision 2026-12-07. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-006-signup-copy`, pending merge).
+- **Objective:** the planner button reads "Claim my founding membership" while founding spots are left and "Create my free planner account" once they are gone; say what the discount applies to; "No credit card required" under the button. All four languages.
+- **Implementation:** `src/views/register.ejs` (planner submit button) and `src/views/start.ejs` (planner button) switch on `spotsLeft`, the same count as `start.foundingNote`; new keys `auth.claimFounding`, `auth.createPlannerAccount`, `auth.noCardRequired`, `start.foundingApplies` ("comes off your Forever Planner subscription, on any plan, monthly or yearly, for as long as you keep your account", matching `couponFor` at checkout and the stored `founding_pct`); `.no-card-note` in `public/css/main.css`. Couples' sign-up is unchanged. Docs: billing-and-entitlements.md.
+- **Verification evidence:** new test in `tests/integration/landing.test.js` (both pages with spots left and after they are gone, couples unchanged, Spanish label); `npm run check` with a disposable test database.
+- **Not verified:** the pages in a browser.
+- **Outcome:** the sign-up page makes the founding offer and its scope clear and stops promising it once it has ended.
 
 ### Menu, settings and account
 
@@ -853,6 +878,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Implementation:** `src/controllers/settings.js`: the leave comment now sits on `processLeaveWedding`; when `deleteWedding` finds the wedding already gone (`missing`, a second submit that waited on the first one's row lock) the owner sees `settings.weddingAlreadyDeleted` ("“{name}” was already deleted.") instead of a second success message. The new key is in all four languages. Spanish delete-wedding strings use «» and the preterite ("se conservó") throughout. No schema, route or permission change.
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,187 of 1,187 passed. New cases in `tests/integration/wedding-delete.test.js`: a wedding with vendors, payments, guests on tables and in a hotel block, linked tasks, budget, schedule, appointments, gifts, decisions, colours, emergency info and activity is deleted, and every table with a foreign key to weddings is checked for leftovers; a second submit held behind the first one's lock says "already deleted" and not "You deleted" (this test fails without the fix).
 - **Not verified:** native-speaker review of the new es, fr and pt text.
+
+#### CLD-029: Delete your own account from Settings, or by a script
+
+- **Source:** REQ-066; the advisor rated account deletion High ([notes.md](notes.md) "SaaS readiness"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-029-delete-account`, pending merge).
+- **Objective:** let people delete their own account and the weddings only they belong to, as the privacy policy describes, instead of by hand.
+- **Implementation:** `deleteAccount` (`src/models/accounts.js`), `validateDeleteAccount` (`src/validators/auth.js`), `processDeleteAccount` (`src/controllers/settings.js`), `POST /settings/account/delete`, a new Settings card `deleteAccount` (account section; hidden for trials), `scripts/delete-account.js` (`npm run delete-account -- <email> --yes`). Rules: email typed plus current password when there is one; refused while the plan still charges, while the only owner of a wedding others belong to, or while administering a company with other planners; weddings only they belong to are deleted except ones holding invoices (kept, memberless, as billing records); the session is regenerated. New keys in all four languages. Docs: authorization-and-tenancy.md ("Deleting your own account").
+- **Verification evidence:** `tests/integration/delete-account.test.js` (8 tests: the card; wrong email, wrong password, no CSRF, signed out refused with nothing deleted; deletion of the account, own wedding, guests and templates, then signed out and unable to sign in; sole owner refused, then allowed once another member owns the wedding; a wedding with invoices kept memberless; active plan refused, plan set to end allowed; company administrator refused; a Google-only account confirms with the email alone). `settings-layout.test.js` and `vendor-role.test.js` updated for the new card and route. The script was run against the disposable test database (usage message, unknown email, a deletion). `npm run check` with a disposable test database.
+- **Not verified:** the card in a browser; the script against production (owner-run only).
+- **Outcome:** account deletion is self-service and follows the privacy policy; the policy's "ask us by email" route still works through the script.
 
 ### Engineering process and tooling
 

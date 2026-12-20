@@ -1,7 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { INQUIRY_DAILY_LIMIT } from '../constants.js';
 import { createFormLead, findInquiryPlanner, setInquiryForm } from '../models/leads.js';
+import { isStripeConfigured } from '../services/stripe.js';
 import { sendInBackground } from '../services/email.js';
+import { hasFeature, planAccess } from '../utils/billing.js';
 import { notifyInquiry } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
 import { todayIso } from '../utils/today.js';
@@ -78,8 +80,17 @@ const renderGone = (req, res, values) => {
     res.status(HTTP_NOT_FOUND).render('inquiry-gone', { title: req.t('inquiry.goneTitle'), values });
 };
 
-/** The planner for the key in the URL, or null (malformed keys are never looked up). */
-const routePlanner = (req) => (isInquiryKey(req.params.key) ? findInquiryPlanner(req.params.key) : null);
+/**
+ * The planner for the key in the URL, or null: malformed keys are never looked up, and a planner
+ * whose plan no longer has leads (Solo, or a trial or plan that ended) takes no inquiries, as if
+ * the form were off. It comes back as it was once they have a plan with leads again.
+ */
+const routePlanner = async (req) => {
+    if (!isInquiryKey(req.params.key)) return null;
+    const planner = await findInquiryPlanner(req.params.key);
+    if (!planner || !hasFeature(planAccess(planner.owner, { configured: isStripeConfigured() }), 'leads')) return null;
+    return planner;
+};
 
 /** GET /inquire/:key (public): the planner's inquiry form, or the thank-you after sending. */
 const showInquiry = async (req, res, next) => {

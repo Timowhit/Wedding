@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'weddingLink.heading' }) %>
+    <%- include('partials/flash') %>
+
+    <section class="card invite-card" aria-labelledby="wedding-link-name">
+        <h2 class="card-title" id="wedding-link-name"><%= target.name %></h2>
+        <p><%= t('weddingLink.body', { name: target.name }) %></p>
+        <% if (wedding) { %>
+            <p class="hint"><%= t('weddingLink.current', { name: wedding.name }) %></p>
+        <% } %>
+        <form method="post" action="/wedding/switch">
+            <%- include('partials/csrf-field') %>
+            <input type="hidden" name="wedding_id" value="<%= target.id %>">
+            <input type="hidden" name="return_to" value="<%= returnTo %>">
+            <button type="submit" class="btn btn-primary"><%= t('weddingLink.open', { name: target.name }) %></button>
+        </form>
+        <p><a href="/"><%= t('weddingLink.stay') %></a></p>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

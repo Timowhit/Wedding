@@ -97,6 +97,28 @@ const validatePasswordChange = (body = {}, hasPassword = true) => {
 };
 
 /**
+ * Deleting one's own account (CLD-029): the account's email typed as confirmation (works without
+ * JavaScript, and for an account that signs in only with Google), plus the current password when
+ * the account has one.
+ * @param {object} [body] - req.body
+ * @param {{email: string, hasPassword: boolean}} account - The signed-in account.
+ * @returns {{values: {confirm_email: string}, currentPassword: string, errors: Array}}
+ */
+const validateDeleteAccount = (body = {}, { email, hasPassword }) => {
+    const values = { confirm_email: readText(body.confirm_email) };
+    const currentPassword = readSecret(body.current_password);
+    const { errors, fail } = collectErrors();
+
+    if (values.confirm_email.toLowerCase() !== email.toLowerCase())
+        fail('confirm_email', 'settings.deleteAccountMismatch', { email });
+    if (hasPassword && currentPassword.length === 0) fail('current_password', 'validation.required');
+    else if (currentPassword.length > PASSWORD_MAX)
+        fail('current_password', 'validation.tooLong', { max: PASSWORD_MAX });
+
+    return { values, currentPassword, errors };
+};
+
+/**
  * Which kind of account a sign-up creates ("Start now" as a planner or as a couple).
  * @param {unknown} value - req.query.as or req.body.as
  * @returns {'planner'|'couple'}
@@ -164,5 +186,6 @@ export {
     validateLogin,
     validateRegistration,
     validateProfile,
-    validatePasswordChange
+    validatePasswordChange,
+    validateDeleteAccount
 };

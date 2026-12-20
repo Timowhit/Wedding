@@ -14,15 +14,25 @@
     // Digits come from the key's place, not its character: on a French keyboard the 1 key types
     // "&" unless Shift is held, and the number pad types digits only with Num Lock on.
     const DIGIT_CODE = /^(?:Digit|Numpad)([0-9])$/;
+    // Letters come from the character typed (so AZERTY and Dvorak keep their own letters), but on
+    // a layout without Latin letters (Greek, Cyrillic, Hebrew…) from the key's place instead.
+    const LETTER_CODE = /^Key([A-Z])$/;
+    const LATIN = /^[a-z0-9]$/;
 
     /**
      * The shortcut key a key press stands for: a lower-case letter, a digit, or another key name.
+     * A letter key that types a non-Latin character ("б" on a Russian keyboard) counts as its
+     * place's Latin letter ("KeyD" gives "d").
      * @param {{key: string, code?: string}} event - A keydown event.
      * @returns {string}
      */
     const keyOf = (event) => {
-        const digit = DIGIT_CODE.exec(event.code || '');
-        return digit ? digit[1] : String(event.key || '').toLowerCase();
+        const code = event.code || '';
+        const digit = DIGIT_CODE.exec(code);
+        if (digit) return digit[1];
+        const key = String(event.key || '').toLowerCase();
+        const letter = LETTER_CODE.exec(code);
+        return letter && key.length === 1 && !LATIN.test(key) ? letter[1].toLowerCase() : key;
     };
 
     /**

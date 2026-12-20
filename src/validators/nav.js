@@ -269,10 +269,13 @@ const validateNavPrefs = (body = {}, { items, current, uploads = [] }) => {
         checkText(fail, field('label'), entry.label, { max: NAV_LIMITS.label });
         if (!groupIds.includes(entry.group)) fail(field('group'), 'validation.choice');
         entry.position = readOrder(field('order'));
+        // A pinned page sits at the top of the menu, which a hidden page never shows in.
+        if (entry.pin && !entry.show) fail(field('pin'), 'navSettings.hiddenPinned');
         if (entry.key === '') continue;
         const key = toShortcut(entry.key);
         if (key === null) fail(field('key'), 'navSettings.badKey');
-        else if (taken.has(key)) fail(field('key'), 'navSettings.keyTaken');
+        // Names the page that has it: it may be one not on this form (see `taken` above).
+        else if (taken.has(key)) fail(field('key'), 'navSettings.keyTaken', { pageId: taken.get(key) });
         else taken.set(key, id);
     }
 

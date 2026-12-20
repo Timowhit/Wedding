@@ -270,11 +270,13 @@ const createTasksIfMissing = async (weddingId, tasks) => {
  * whose text the wedding already has, so a vendor booked twice never doubles its tasks.
  * @param {string} weddingId
  * @param {Array<{text: string, category: string, dueDate: string|null, priority: string}>} tasks
+ * @param {import('pg').PoolClient|typeof db} [client] - A transaction's client, so the tasks are
+ *   added with the change that caused them.
  * @returns {Promise<number>} How many were added.
  */
-const addTasksIfMissing = async (weddingId, tasks) => {
+const addTasksIfMissing = async (weddingId, tasks, client = db) => {
     if (tasks.length === 0) return 0;
-    const result = await db.query(
+    const result = await client.query(
         `INSERT INTO checklist_tasks (wedding_id, text, category, due_date, priority)
          SELECT $1, t.text, t.category, t.due::date, t.priority
          FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS t(text, category, due, priority)
