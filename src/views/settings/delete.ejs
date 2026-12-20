@@ -3,6 +3,7 @@
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.delete) }) }) %>
     <h3 class="card-title" id="delete-heading"><%= t('settings.deleteWedding') %></h3>
     <p><%= t('settings.deleteWeddingHelp', { name: wedding.name }) %></p>
+    <p class="hint"><%= t('settings.exportFirst') %> <a href="/settings/export/wedding.zip" download><%= t('settings.exportWedding') %></a></p>
     <%- include('../partials/form-errors', { errors: deleteForm.errors, id: 'delete-errors' }) %>
     <form method="post" action="/settings/wedding/delete" class="form-grid">
         <%- include('../partials/csrf-field') %>

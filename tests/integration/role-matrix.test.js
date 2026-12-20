@@ -14,6 +14,7 @@ const MARK = 'ALPHASECRET';
 const GUARD_ROLES = {
     'requireWeddingRole:editor': ['owner', 'editor', 'client'],
     'requireWeddingRole:owner': ['owner'],
+    requireOwnerEvenLapsed: ['owner'],
     'requireDecisionRight:ask': ['owner', 'editor'],
     'requireDecisionRight:answer': ['client'],
     'requireInvoiceRight:view': ['owner', 'editor', 'client'],
@@ -39,6 +40,7 @@ const PINNED_RULES = {
         'POST /settings/members/:userId/role',
         'POST /settings/members/:userId/delete'
     ],
+    requireOwnerEvenLapsed: ['GET /settings/export/wedding.zip'],
     requireEmailLogReader: ['GET /emails'],
     'requireDecisionRight:ask': [
         'POST /decisions',
@@ -83,6 +85,8 @@ const TOKEN_ROUTES = new Set([
     'POST /invite/:token/decline',
     'GET /inquire/:key',
     'POST /inquire/:key',
+    'GET /inquire/:key/embed',
+    'POST /inquire/:key/embed',
     'GET /calendar/feed/:token.ics',
     // A company invite shows the company's name to whoever holds the link; only the invited
     // planner can accept it (tests/integration/agency.test.js).

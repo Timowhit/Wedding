@@ -335,6 +335,12 @@ const BANDWIDTH_ROOM_PCT = 75;
 const BANDWIDTH_AUTOMATE_PCT = 120;
 /** Form inquiries one planner takes in a rolling day: plenty for a business, a ceiling for a flood. */
 const INQUIRY_DAILY_LIMIT = 50;
+/** How long the embedded inquiry form's signed token stays good (CLD-026): a visitor can take their time. */
+const INQUIRY_EMBED_TOKEN_MS = 6 * 60 * 60 * 1000;
+/** The hidden field holding that token. */
+const FORM_TOKEN_FIELD = '_form_token';
+/** Height (px) in the embed code planners paste; they can change it on their site. */
+const INQUIRY_EMBED_HEIGHT = 1100;
 /** The same inquiry sent again within this many seconds (a double click on Send) is not a new lead. */
 const INQUIRY_REPEAT_SECONDS = 60;
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
@@ -631,6 +637,9 @@ export {
     AUTOMATION_LIMIT,
     AUTOMATION_TEXT_MAX,
     INQUIRY_DAILY_LIMIT,
+    INQUIRY_EMBED_TOKEN_MS,
+    FORM_TOKEN_FIELD,
+    INQUIRY_EMBED_HEIGHT,
     INQUIRY_REPEAT_SECONDS,
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,

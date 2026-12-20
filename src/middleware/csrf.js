@@ -17,6 +17,9 @@ const UPLOAD_PATHS = new Set(['/files', '/settings/navigation/icons']);
 // Public forms that answer a failed token themselves, by showing the form again with what was
 // typed (and a fresh token) instead of a dead end. They must save nothing when req.csrfFailed.
 const RESUBMIT_PATHS = [/^\/inquire\/[^/]+$/];
+// Forms framed by other sites, where our session cookie is not sent: they carry a signed,
+// time-limited token instead (utils/form-token.js), which their controller checks before saving.
+const SIGNED_FORM_PATHS = [/^\/inquire\/[^/]+\/embed$/];
 const isMultipart = (req) => /^multipart\/form-data/i.test(req.get('content-type') ?? '');
 
 /** Returns the session's token, creating it the first time a form needs one. */
@@ -45,6 +48,7 @@ const csrfProtection = (req, res, next) => {
 
     if (SAFE_METHODS.has(req.method) || EXEMPT_PATHS.has(req.path)) return next();
     if (isMultipart(req) && UPLOAD_PATHS.has(req.path)) return next();
+    if (SIGNED_FORM_PATHS.some((pattern) => pattern.test(req.path))) return next();
 
     const expected = req.session.csrfToken;
     const submitted = req.body?.[FIELD_NAME];

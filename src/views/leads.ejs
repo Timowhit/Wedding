@@ -25,6 +25,12 @@
                 <input type="text" id="inquiry-form-url" class="rsvp-link__url" readonly value="<%= inquiryUrl %>">
                 <button type="button" class="btn btn-secondary btn-small" data-copy="inquiry-form-url" data-copied-label="<%= t('action.copied') %>" hidden><%= t('action.copy') %></button>
             </div>
+            <label for="inquiry-form-embed"><%= t('inquiryForm.embedLabel') %></label>
+            <div class="rsvp-link__row">
+                <textarea id="inquiry-form-embed" class="rsvp-link__url inquiry-embed-code" rows="3" readonly aria-describedby="inquiry-form-embed-hint"><%= inquiryEmbedCode %></textarea>
+                <button type="button" class="btn btn-secondary btn-small" data-copy="inquiry-form-embed" data-copied-label="<%= t('action.copied') %>" hidden><%= t('action.copy') %></button>
+            </div>
+            <p class="hint" id="inquiry-form-embed-hint"><%= t('inquiryForm.embedHint') %></p>
             <div class="form-actions">
                 <form method="post" action="/leads/form" class="inline-form" data-confirm="<%= t('inquiryForm.newLinkConfirm') %>">
                     <%- include('partials/csrf-field') %>

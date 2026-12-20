@@ -34,6 +34,8 @@ const PUBLIC_ROUTES = new Set([
     'GET /w/:slug',
     'GET /inquire/:key',
     'POST /inquire/:key',
+    'GET /inquire/:key/embed',
+    'POST /inquire/:key/embed',
     'GET /calendar/feed/:token.ics',
     'GET /reminders/unsubscribe',
     'POST /reminders/unsubscribe',

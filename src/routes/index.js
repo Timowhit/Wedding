@@ -173,7 +173,8 @@ import {
     uploadLimiter,
     inquiryLimiter,
     inquiryViewLimiter,
-    calendarFeedLimiter
+    calendarFeedLimiter,
+    exportLimiter
 } from '../middleware/rateLimit.js';
 import {
     loadActiveWedding,
@@ -185,7 +186,8 @@ import {
     requireEditor,
     requireEditorOrVendor,
     requireEmailLogReader,
-    requireOwner
+    requireOwner,
+    requireOwnerEvenLapsed
 } from '../middleware/wedding.js';
 import { showLanding } from '../controllers/home.js';
 import {
@@ -214,7 +216,13 @@ import {
     processRsvpSettings,
     showRsvp
 } from '../controllers/rsvp.js';
-import { processInquiry, processInquiryForm, showInquiry } from '../controllers/inquiry.js';
+import {
+    processInquiry,
+    processInquiryEmbed,
+    processInquiryForm,
+    showInquiry,
+    showInquiryEmbed
+} from '../controllers/inquiry.js';
 import { processDeleteGift, processNewGift, processThanked, showGifts } from '../controllers/gifts.js';
 import {
     processAddGuest,
@@ -322,6 +330,7 @@ import {
 } from '../controllers/colors.js';
 import { showOffline } from '../controllers/offline.js';
 import { processEmergency, showEmergency } from '../controllers/emergency.js';
+import { downloadAccountExport, downloadWeddingExport } from '../controllers/export.js';
 import { processUnsubscribe, showUnsubscribe } from '../controllers/reminders.js';
 import {
     processApplyTemplate,
@@ -406,6 +415,9 @@ router.get('/w/:slug', showPublicSite);
 // A planner's public inquiry form: the link's key is the only way in. Each inquiry becomes a lead.
 router.get('/inquire/:key', inquiryViewLimiter, showInquiry);
 router.post('/inquire/:key', inquiryLimiter, processInquiry);
+// The same form framed on the planner's own website (CLD-026): the only page other sites may frame.
+router.get('/inquire/:key/embed', inquiryViewLimiter, showInquiryEmbed);
+router.post('/inquire/:key/embed', inquiryLimiter, processInquiryEmbed);
 // A person's calendar for calendar apps: the link's token is the only way in (no session).
 router.get('/calendar/feed/:token.ics', calendarFeedLimiter, showCalendarFeed);
 
@@ -780,6 +792,9 @@ router.post('/settings/email', account, requireRealAccount, passwordLimiter, pro
 // Deleting one's own account (models/accounts.js): password-checked, so the same limiter.
 router.post('/settings/account/delete', account, requireRealAccount, passwordLimiter, processDeleteAccount);
 router.post('/settings/leave', team, processLeaveWedding);
+// Data export (CLD-060): the wedding's to its owner (even with a lapsed plan), a person's own data to them.
+router.get('/settings/export/wedding.zip', ...member, requireOwnerEvenLapsed, exportLimiter, downloadWeddingExport);
+router.get('/settings/export/account.zip', account, exportLimiter, downloadAccountExport);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);
 router.post('/settings/invites', owner, requireRealAccount, inviteLimiter, processInvite);

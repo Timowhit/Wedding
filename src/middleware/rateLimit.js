@@ -108,7 +108,16 @@ const uploadLimiter = createLimiter({
     messageKey: 'files.tooMany'
 });
 
+/** Data exports: 10 per person per hour. Each reads a whole wedding (files included), so keyed by account. */
+const exportLimiter = createLimiter({
+    windowMs: 60 * MINUTE,
+    limit: 10,
+    keyGenerator: (req) => `user:${req.session.user.id}`,
+    messageKey: 'errors.tooManyExports'
+});
+
 export {
+    exportLimiter,
     uploadLimiter,
     loginLimiter,
     registerLimiter,
