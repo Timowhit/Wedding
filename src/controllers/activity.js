@@ -1,6 +1,6 @@
 import { ACTIVITY_PAGE_SIZE, ACTIVITY_SECTIONS } from '../constants.js';
 import { DEFAULT_LANGUAGE, DICTIONARIES } from '../i18n/index.js';
-import { invoicePermissions } from '../middleware/wedding.js';
+import { canBrowseEmailLog, invoicePermissions } from '../middleware/wedding.js';
 import { findActivity } from '../models/activity.js';
 import { readActivityCursor } from '../validators/activity.js';
 import { weddingTimeZone } from '../utils/today.js';
@@ -36,7 +36,8 @@ const showActivity = async (req, res) => {
         title: req.t('activity.title'),
         days,
         olderHref: nextBefore ? `/activity?${new URLSearchParams({ before: nextBefore })}` : null,
-        isOlderPage: before !== null
+        isOlderPage: before !== null,
+        canBrowseEmails: canBrowseEmailLog(req.wedding)
     });
 };
 

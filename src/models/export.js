@@ -106,7 +106,7 @@ const WEDDING_TABLES = Object.freeze([
     },
     {
         name: 'invoices',
-        sql: `SELECT id, number, title, ${day('issued_on')}, notes, voided_at, void_reason, created_at
+        sql: `SELECT id, number, title, ${day('issued_on')}, ${day('due_on')}, issuer_name, issuer_email, notes, voided_at, void_reason, created_at
               FROM invoices WHERE wedding_id = $1 ORDER BY number`
     },
     {

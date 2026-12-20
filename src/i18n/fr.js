@@ -2866,6 +2866,9 @@ export default {
     'invoices.from': 'De',
     'invoices.to': 'À',
     'invoices.formerPlanner': 'Votre ancien organisateur',
+    'invoices.dueHint':
+        "Laissez vide pour {days} jours après la date d'émission. Utilisée quand la facture n'a pas d'échéancier.",
+    'invoices.dueBeforeIssue': "La date d'échéance ne peut pas précéder la date d'émission.",
     'invoices.confirmDeleteItem': 'Supprimer « {name} » ?',
     'invoices.back': '← Toutes les factures',
     'invoices.backToInvoice': '← Retour à la facture',
@@ -3065,5 +3068,26 @@ export default {
     'automations.turnedOff': '« {name} » est désactivée. Elle ne s’exécutera plus avant d’être réactivée.',
     'automations.deleted': 'Automatisation « {name} » supprimée.',
     'automations.failedAfterSave':
-        '« {name} » a été enregistré, mais une de vos automatisations n’a pas pu ajouter ses tâches. Voir Automatisations pour les détails.'
+        '« {name} » a été enregistré, mais une de vos automatisations n’a pas pu ajouter ses tâches. Voir Automatisations pour les détails.',
+    'emails.title': 'E-mails envoyés',
+    'emails.heading': 'E-mails _envoyés_',
+    'emails.subtitle':
+        "Ce que l'application a envoyé par e-mail au sujet de ce mariage, et à qui. Seul le type d'e-mail est conservé, pas son texte, pendant 12 mois.",
+    'emails.empty': "Aucun e-mail n'a encore été envoyé au sujet de ce mariage.",
+    'emails.caption': 'E-mails envoyés au sujet de ce mariage, les plus récents en premier',
+    'emails.when': 'Quand',
+    'emails.what': 'Quoi',
+    'emails.to': 'À',
+    'emails.status': 'État',
+    'emails.limitHint': 'Les {count} derniers sont affichés.',
+    'emails.link': 'Voir les e-mails envoyés au sujet de ce mariage',
+    'emails.kind.rsvp': 'Avis de réponse',
+    'emails.kind.decision': 'Décision',
+    'emails.kind.invoice': 'Facture',
+    'emails.kind.invite': 'Invitation à rejoindre',
+    'emails.kind.inquiry': 'Demande',
+    'emails.kind.other': 'Autre e-mail',
+    'emails.state.sent': 'Envoyé',
+    'emails.state.failed': 'Non envoyé',
+    'emails.state.pending': "En cours d'envoi"
 };

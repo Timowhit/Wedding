@@ -270,7 +270,7 @@ describe('business view month dropdowns (CLD-084)', { skip: skipWithoutDb }, () 
         // Pia invoices 500 this month; Ann logs 2h on a wedding of her own.
         const ada = (await one(`SELECT id FROM weddings WHERE name = 'Ada and Ben';`)).id;
         const invoice = await one(
-            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on) VALUES ($1, $2, 1, 'Planning', $3) RETURNING id;`,
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, due_on) VALUES ($1, $2, 1, 'Planning', $3, $3::date + 30) RETURNING id;`,
             [ada, piaId, today]
         );
         await q(

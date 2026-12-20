@@ -2827,6 +2827,9 @@ export default {
     'invoices.from': 'De',
     'invoices.to': 'Para',
     'invoices.formerPlanner': 'Seu antigo planejador',
+    'invoices.dueHint':
+        'Deixe vazio para {days} dias após a data de emissão. Usada quando a fatura não tem cronograma de pagamentos.',
+    'invoices.dueBeforeIssue': 'A data de vencimento não pode ser anterior à de emissão.',
     'invoices.confirmDeleteItem': 'Excluir “{name}”?',
     'invoices.back': '← Todas as faturas',
     'invoices.backToInvoice': '← Voltar à fatura',
@@ -3022,5 +3025,26 @@ export default {
     'automations.turnedOff': '“{name}” está desligada. Ela não vai rodar até ser ligada de novo.',
     'automations.deleted': 'Automação “{name}” excluída.',
     'automations.failedAfterSave':
-        '“{name}” foi salvo, mas uma das suas automações não conseguiu adicionar as tarefas. Veja Automações para os detalhes.'
+        '“{name}” foi salvo, mas uma das suas automações não conseguiu adicionar as tarefas. Veja Automações para os detalhes.',
+    'emails.title': 'E-mails enviados',
+    'emails.heading': 'E-mails _enviados_',
+    'emails.subtitle':
+        'O que o aplicativo enviou por e-mail sobre este casamento e para quem. Só o tipo de e-mail é guardado, não o texto, por 12 meses.',
+    'emails.empty': 'Nenhum e-mail foi enviado sobre este casamento ainda.',
+    'emails.caption': 'E-mails enviados sobre este casamento, os mais recentes primeiro',
+    'emails.when': 'Quando',
+    'emails.what': 'O quê',
+    'emails.to': 'Para',
+    'emails.status': 'Situação',
+    'emails.limitHint': 'Mostrando os últimos {count}.',
+    'emails.link': 'Ver os e-mails enviados sobre este casamento',
+    'emails.kind.rsvp': 'Aviso de RSVP',
+    'emails.kind.decision': 'Decisão',
+    'emails.kind.invoice': 'Fatura',
+    'emails.kind.invite': 'Convite para participar',
+    'emails.kind.inquiry': 'Consulta',
+    'emails.kind.other': 'Outro e-mail',
+    'emails.state.sent': 'Enviado',
+    'emails.state.failed': 'Não enviado',
+    'emails.state.pending': 'Enviando'
 };

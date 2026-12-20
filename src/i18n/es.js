@@ -2879,6 +2879,9 @@ export default {
     'invoices.from': 'De',
     'invoices.to': 'Para',
     'invoices.formerPlanner': 'Tu antiguo planificador',
+    'invoices.dueHint':
+        'Déjalo vacío para {days} días después de la fecha de emisión. Se usa cuando la factura no tiene calendario de pagos.',
+    'invoices.dueBeforeIssue': 'La fecha de vencimiento no puede ser anterior a la de emisión.',
     'invoices.confirmDeleteItem': '¿Eliminar «{name}»?',
     'invoices.back': '← Todas las facturas',
     'invoices.backToInvoice': '← Volver a la factura',
@@ -3073,5 +3076,26 @@ export default {
     'automations.turnedOff': '“{name}” está desactivada. No se ejecutará hasta que la vuelvas a activar.',
     'automations.deleted': 'Automatización “{name}” eliminada.',
     'automations.failedAfterSave':
-        '“{name}” se guardó, pero una de tus automatizaciones no pudo añadir sus tareas. Consulta Automatizaciones para ver los detalles.'
+        '“{name}” se guardó, pero una de tus automatizaciones no pudo añadir sus tareas. Consulta Automatizaciones para ver los detalles.',
+    'emails.title': 'Correos enviados',
+    'emails.heading': 'Correos _enviados_',
+    'emails.subtitle':
+        'Lo que la aplicación envió por correo sobre esta boda y a quién. Solo se guarda el tipo de correo, no su texto, durante 12 meses.',
+    'emails.empty': 'Todavía no se ha enviado ningún correo sobre esta boda.',
+    'emails.caption': 'Correos enviados sobre esta boda, los más recientes primero',
+    'emails.when': 'Cuándo',
+    'emails.what': 'Qué',
+    'emails.to': 'Para',
+    'emails.status': 'Estado',
+    'emails.limitHint': 'Se muestran los últimos {count}.',
+    'emails.link': 'Ver los correos enviados sobre esta boda',
+    'emails.kind.rsvp': 'Aviso de RSVP',
+    'emails.kind.decision': 'Decisión',
+    'emails.kind.invoice': 'Factura',
+    'emails.kind.invite': 'Invitación para unirse',
+    'emails.kind.inquiry': 'Consulta',
+    'emails.kind.other': 'Otro correo',
+    'emails.state.sent': 'Enviado',
+    'emails.state.failed': 'No enviado',
+    'emails.state.pending': 'Enviando'
 };

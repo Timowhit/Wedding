@@ -5022,6 +5022,10 @@ input[type='file'] {
     overflow-x: auto;
 }
 
+.sent-emails__to {
+    overflow-wrap: anywhere;
+}
+
 .time-totals {
     width: 100%;
     border-collapse: collapse;
