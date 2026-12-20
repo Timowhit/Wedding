@@ -204,6 +204,8 @@ const COST_CODE_NAME_MAX = 80;
 const MAX_INVOICE_LINES = 50;
 const MAX_INVOICE_INSTALLMENTS = 24;
 const MAX_INVOICE_PAYMENTS = 100;
+/** Days after the issue date an invoice is due when the planner picks no date (owner decision, CLD-036). */
+const INVOICE_DUE_DAYS = 30;
 /** How a planner was paid (or refunded); stored in invoice_payments.method. */
 const INVOICE_PAYMENT_METHODS = Object.freeze(['bank', 'card', 'check', 'cash', 'other']);
 /** A recorded payment adds to what the couple paid; a refund takes it back. */
@@ -694,6 +696,7 @@ export {
     MAX_INVOICE_LINES,
     MAX_INVOICE_INSTALLMENTS,
     MAX_INVOICE_PAYMENTS,
+    INVOICE_DUE_DAYS,
     INVOICE_PAYMENT_METHODS,
     INVOICE_PAYMENT_KINDS,
     MAX_SENT_QUESTIONNAIRES,

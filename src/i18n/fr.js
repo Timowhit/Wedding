@@ -2857,6 +2857,9 @@ export default {
     'invoices.from': 'De',
     'invoices.to': 'À',
     'invoices.formerPlanner': 'Votre ancien organisateur',
+    'invoices.dueHint':
+        "Laissez vide pour {days} jours après la date d'émission. Utilisée quand la facture n'a pas d'échéancier.",
+    'invoices.dueBeforeIssue': "La date d'échéance ne peut pas précéder la date d'émission.",
     'invoices.confirmDeleteItem': 'Supprimer « {name} » ?',
     'invoices.back': '← Toutes les factures',
     'invoices.backToInvoice': '← Retour à la facture',

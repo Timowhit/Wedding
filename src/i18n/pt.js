@@ -2818,6 +2818,9 @@ export default {
     'invoices.from': 'De',
     'invoices.to': 'Para',
     'invoices.formerPlanner': 'Seu antigo planejador',
+    'invoices.dueHint':
+        'Deixe vazio para {days} dias após a data de emissão. Usada quando a fatura não tem cronograma de pagamentos.',
+    'invoices.dueBeforeIssue': 'A data de vencimento não pode ser anterior à de emissão.',
     'invoices.confirmDeleteItem': 'Excluir “{name}”?',
     'invoices.back': '← Todas as faturas',
     'invoices.backToInvoice': '← Voltar à fatura',

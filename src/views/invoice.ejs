@@ -166,6 +166,12 @@
                     <input type="date" id="edit-issued" name="issued_on" required min="1900-01-01" max="2100-12-31" value="<%= forms.edit.values.issued_on %>"
                            <%- fieldState(forms.edit.errors, 'issued_on', 'edit-errors') %>>
                 </div>
+                <div class="field">
+                    <label for="edit-due"><%= t('field.due_on') %> <span class="optional"><%= t('form.optional') %></span></label>
+                    <input type="date" id="edit-due" name="due_on" min="1900-01-01" max="2100-12-31" value="<%= forms.edit.values.due_on %>"
+                           <%- fieldState(forms.edit.errors, 'due_on', 'edit-errors', 'edit-due-hint') %>>
+                    <p class="hint" id="edit-due-hint"><%= t('invoices.dueHint', { days: dueDays }) %></p>
+                </div>
                 <div class="field field--wide">
                     <label for="edit-notes"><%= t('field.notes') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <textarea id="edit-notes" name="notes" rows="2" maxlength="<%= limits.notes %>"

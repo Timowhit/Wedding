@@ -744,6 +744,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** dark theme, 200% zoom, a screen reader on the stacked phone layout, and the French, Spanish and Portuguese text by eye.
 - **Outcome:** visitors see what changes when they move from spreadsheets, in their language.
 
+#### CLD-036: Invoice review leftovers
+
+- **Source:** PR #51 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
+- **Objective:** finish the invoice review: reminders for invoices without a schedule, and the issuer's name and email kept as issued.
+- **Implementation:** earlier pull requests (2026-12-19 and 2026-12-20): deleting a mistaken refund on a void invoice, a receipt's balance as of its payment, 404 for deleting a missing item, refunds above what was paid refused, overpayment and over-refunding flagged, invoice row locks for adds and deletes, and `/activity` leaving hidden invoice entries out in the query. This pull request: migration `060_invoice_due_issuer.sql` adds `invoices.due_on` (owner decision 2026-12-20, relayed via project chat: 30 days after the issue date unless the planner picks a day, `INVOICE_DUE_DAYS`) and `issuer_name`/`issuer_email`, copied from the planner in `createInvoice` and never read live again. The invoice form and edit form take an optional due date, never before the issue date (`validateInvoice`); the invoice shows it when there is no schedule; `invoiceItems` in `models/reminders.js` lists the balance of an invoice with no installments as due that day. Existing invoices get `issued_on + 30` and today's issuer details.
+- **Verification evidence:** two new tests in `tests/integration/invoices.test.js` (the default and chosen due dates, the before-issue refusal, clearing it on edit, the reminder window and overdue flag; an invoice keeping "Pat Plans" and the old email after the planner renames, and a new invoice taking the new details). Test inserts of invoices in five other files now give `due_on`. `npm run check` passed.
+- **Not verified:** the forms in a browser and in the other three languages; the migration against production data.
+- **Outcome:** couples are reminded of invoices without a payment schedule, and an invoice keeps the name and email it was sent with.
+
 ### Menu, settings and account
 
 #### CLD-094: Settings > Menu fits a phone screen
