@@ -389,6 +389,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Evidence:** route `/logout`; `src/middleware/auth.js` sends `Cache-Control: private, no-store` on signed-in pages; `public/sw.js` clears saved pages (`clearPages`).
 - **Limitation:** the back-button behaviour in a real browser was not exercised in this audit. Open follow-ups: CLD-017.
 
+#### CLD-017: Sign-out follow-ups
+
+- **Source:** review follow-up from PR #43 (REQ-061). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-017-sign-out-followups`).
+- **Objective:** Keep a member's preview of an unpublished wedding website out of the browser cache, document what the sign-out cleanup needs, and test that the cacheable and downloadable responses still behave for signed-in people.
+- **Implementation:** `showPublicSite` (`src/controllers/websites.js`) sends `private, no-store` to any signed-in viewer (so an unpublished preview cannot come back with Back after sign-out) and keeps `private, no-cache` for signed-out visitors. README "Offline" and [offline-and-caching.md](../docs/architecture/offline-and-caching.md) say the cleanup needs the sign-in page to load online with JavaScript on, and what happens otherwise. No schema, route or permission change.
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,186 of 1,186 passed. New assertions in `tests/integration/website.test.js` (preview is `no-store`; a signed-out visitor gets `private, no-cache`) and a new case in `tests/integration/appearance.test.js` (a signed-in person's `/css/custom/<key>.css` is still `public, max-age=…, immutable`). Signed-in file and ICS downloads were already covered: `tests/integration/files.test.js` ("downloads are not kept in the browser cache, and large files arrive whole") and `tests/integration/appointment-ics.test.js` (status 200, `text/calendar`, `no-store`).
+- **Not verified:** Back after sign-out in a real browser.
+
 #### REQ-077: Booked vendors get their standard tasks; a planner's default wedding template
 
 - **Source:** the owner's project thread "Generate vendor tasks automatically" (2026-12-05), the non-AI part of REQ-003. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-05 (branch `claude/project-thread-okixzg`).

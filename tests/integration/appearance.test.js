@@ -55,6 +55,15 @@ describe('appearance', { skip: skipWithoutDb }, () => {
             }
         });
 
+        it('stays cached for ever for a signed-in person too: signed-in pages are no-store, this file is not', async () => {
+            const signedIn = await registeredClient(app.baseUrl, 'Ines', 'ines@example.com');
+            assert.match((await signedIn.get('/settings')).headers.get('cache-control') ?? '', /no-store/);
+            const css = await signedIn.get('/css/custom/a85a73-4f7a59-b8862b-p.css');
+            assert.equal(css.status, 200);
+            assert.match(css.headers.get('cache-control'), /public, max-age=\d+, immutable/);
+            assert.doesNotMatch(css.headers.get('cache-control'), /no-store/);
+        });
+
         it('saves custom colours from the form and links their stylesheet', async () => {
             const couple = await registeredClient(app.baseUrl, 'Mae', 'mae@example.com');
             await couple.get('/settings');

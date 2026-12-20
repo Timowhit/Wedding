@@ -73,8 +73,12 @@ const showPublicSite = async (req, res, next) => {
     if (!site.published && !preview) return next();
     const schedule = site.show_schedule ? await findPublicSchedule(site.wedding_id) : [];
     // Shared on purpose, but kept out of search engines (guests get the address from the couple),
-    // and never cached, so unpublishing takes effect at once.
-    res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-cache' });
+    // and never served from cache, so unpublishing takes effect at once. A signed-in viewer's copy
+    // (perhaps an unpublished preview) is not stored at all, so Back after sign-out can't show it.
+    res.set({
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': req.session?.user ? 'private, no-store' : 'private, no-cache'
+    });
     res.locals.publicPage = true;
     // The page wears the wedding's colours, whoever is looking (the visitor's own theme doesn't apply).
     res.locals.currentTheme = () => siteTheme(site);
