@@ -119,6 +119,15 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
     it('each section has a player that plays its songs in order, allowed by the page policy', async () => {
         const response = await owner.get('/music');
         assert.match(response.body, new RegExp(`data-dj-player[^>]*data-tracks="${id(3)},${id(1)},${id(2)}"`));
+        assert.match(
+            response.body,
+            new RegExp(
+                `<li class="track"[^>]*>\\s*<iframe class="track__player" src="https:\\/\\/open\\.spotify\\.com\\/embed\\/track\\/${id(1)}"[^>]*title="Spotify player for First Light"`
+            ),
+            'each song row is Spotify’s player, named for the song (REQ-087)'
+        );
+        assert.doesNotMatch(response.body, /track__preview|<summary>Preview<\/summary>/, 'no separate preview');
+        assert.match(response.body, /Signed in to Spotify Premium in this browser, you hear whole songs/);
         const policy = response.headers.get('content-security-policy');
         assert.match(policy, /script-src[^;]*https:\/\/open\.spotify\.com\/embed\//, 'only Spotify’s embed scripts');
         assert.doesNotMatch(policy, /script-src[^;]*https:\/\/open\.spotify\.com[ ;]/, 'not the whole host');

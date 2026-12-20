@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <%- include('partials/page-header', { heading: 'emails.heading', subtitle: 'emails.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (emails.length === 0) { %>
+        <p class="empty-state"><span aria-hidden="true">✉️</span> <%= t('emails.empty') %></p>
+    <% } else { %>
+        <div class="table-scroll">
+            <table class="time-totals sent-emails">
+                <caption class="visually-hidden"><%= t('emails.caption') %></caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><%= t('emails.when') %></th>
+                        <th scope="col"><%= t('emails.what') %></th>
+                        <th scope="col"><%= t('emails.to') %></th>
+                        <th scope="col"><%= t('emails.status') %></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% emails.forEach((email) => { %>
+                        <tr>
+                            <td><time datetime="<%= email.day %>T<%= email.time %>"><%= formatShortDate(email.day) %> · <%= formatTime(email.time) %></time></td>
+                            <td><%= t(email.kindKey) %></td>
+                            <td class="sent-emails__to"><%= email.to %></td>
+                            <td><%= t(`emails.state.${email.status}`) %></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        <p class="hint"><%= t('emails.limitHint', { count: shown }) %></p>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

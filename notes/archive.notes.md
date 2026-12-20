@@ -551,10 +551,28 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/try`, `/start`; `src/models/trials.js`; `scripts/cleanup-trials.js`; `tests/integration/trial.test.js`.
 
+#### REQ-087: Each song row is just Spotify's player
+
+- **Source:** the owner's improvement list, 2026-12-08 ("the music list should just use the iframe, remove the outside portion and just keep the reordering and deletion next to each iframe"); [music spec](future/2026-12-08-music-playlists.md) M3 and M4. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-087-player-rows`, pending merge).
+- **Objective:** each song row is Spotify's embed with ↑, ↓ and Remove beside it (under it on phones), no separate cover, title, artist or "Preview"; a hint that signing in to Spotify Premium in the player plays whole songs (no in-app sign-in, owner decision 2026-12-08).
+- **Implementation:** `src/views/music.ejs` rows hold only `iframe.track__player` (80 px, `loading="lazy"`, `title` "Spotify player for {name}") and the existing reorder and Remove forms, still in an `<ol>`; `.track__player` in `public/css/main.css` replaces the `.track__preview` styles; `music.preview` removed and `music.previewOf` replaced by `music.playerFor` in all four languages. The existing `music.playerHint` above the playlists already says Premium in this browser plays whole songs. The section player and search results are unchanged.
+- **Verification evidence:** `tests/integration/dj.test.js` checks a row starts with the named player, no preview remains and the Premium hint shows; `npm run check` with a disposable test database. In Chromium at 1200 px and 390 px: controls beside the player, and under it on the phone (the players themselves were blank, since this environment cannot reach open.spotify.com).
+- **Not verified:** the players with real Spotify content, and a screen reader on the list.
+- **Outcome:** the song list is the players themselves. Without a connection to Spotify a row shows no song name on screen (the name stays in the player's accessible title), as the spec accepted.
+
 #### REQ-028: DJ page with songs from Spotify links
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/music`, `/music/links`, `/music/tracks`; `tests/integration/dj.test.js`.
+
+#### REQ-085: Song search shows results while typing
+
+- **Source:** the owner's improvement list, 2026-12-08; [music spec](future/2026-12-08-music-playlists.md) M1. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-085-live-song-search`, pending merge).
+- **Objective:** the song search shows results while the person types (debounced, two or more characters), keeps the submit form for use without JavaScript, and a Spotify 429 points to "add by link".
+- **Implementation:** GET `/music/search?q=` (`member`, `searchLimiter`) renders only the new partial `src/views/partials/music-results.ejs`, the same list `/music` shows, with `return_to` set to `/music?q=…` so its add forms come back to the full page; `[data-live-search]` in `public/js/app.js` (350 ms pause, 2 characters, earlier requests aborted, results in an `aria-live` region, the address updated with `history.replaceState`); `searchTracks` in `src/services/spotify.js` answers the same search from memory for 5 minutes (200 searches at most, no personal data); a 429 from Spotify shows the new `music.searchBusy` message in all four languages. Docs: integrations-and-notifications.md.
+- **Verification evidence:** new test in `tests/integration/services.test.js` (the form's hooks, the fragment's results, CSRF field and `return_to`, the cache, empty and too-long searches, the 429 message on the fragment and the full page, signed-out refused); `npm run check` with a disposable test database. In Chromium with a faked Spotify: one character sends nothing, typing "perf" shows its results with one request, the address becomes `/music?q=perf`, and no console errors.
+- **Not verified:** a screen reader announcing the results, and the live search against the real Spotify API (quota behaviour is unpublished).
+- **Outcome:** songs can be found as they are typed without spending Spotify's quota on every keystroke, and the page still works without JavaScript.
 
 #### CLD-046: Role-by-role permission matrix and cross-planner isolation audit
 
@@ -743,6 +761,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** new test in `tests/integration/landing.test.js` (heading, column and row headers, five rows, Spanish heading); `tests/unit/i18n.test.js` checks the keys in every language; `npm run check` with a disposable test database. In Chromium at 1280 px and 390 px wide: the table, and the stacked layout on the phone.
 - **Not verified:** dark theme, 200% zoom, a screen reader on the stacked phone layout, and the French, Spanish and Portuguese text by eye.
 - **Outcome:** visitors see what changes when they move from spreadsheets, in their language.
+
+#### CLD-036: Invoice review leftovers
+
+- **Source:** PR #51 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
+- **Objective:** finish the invoice review: reminders for invoices without a schedule, and the issuer's name and email kept as issued.
+- **Implementation:** earlier pull requests (2026-12-19 and 2026-12-20): deleting a mistaken refund on a void invoice, a receipt's balance as of its payment, 404 for deleting a missing item, refunds above what was paid refused, overpayment and over-refunding flagged, invoice row locks for adds and deletes, and `/activity` leaving hidden invoice entries out in the query. This pull request: migration `060_invoice_due_issuer.sql` adds `invoices.due_on` (owner decision 2026-12-20, relayed via project chat: 30 days after the issue date unless the planner picks a day, `INVOICE_DUE_DAYS`) and `issuer_name`/`issuer_email`, copied from the planner in `createInvoice` and never read live again. The invoice form and edit form take an optional due date, never before the issue date (`validateInvoice`); the invoice shows it when there is no schedule; `invoiceItems` in `models/reminders.js` lists the balance of an invoice with no installments as due that day. Existing invoices get `issued_on + 30` and today's issuer details.
+- **Verification evidence:** two new tests in `tests/integration/invoices.test.js` (the default and chosen due dates, the before-issue refusal, clearing it on edit, the reminder window and overdue flag; an invoice keeping "Pat Plans" and the old email after the planner renames, and a new invoice taking the new details). Test inserts of invoices in five other files now give `due_on`. `npm run check` passed.
+- **Not verified:** the forms in a browser and in the other three languages; the migration against production data.
+- **Outcome:** couples are reminded of invoices without a payment schedule, and an invoice keeps the name and email it was sent with.
 
 ### Menu, settings and account
 

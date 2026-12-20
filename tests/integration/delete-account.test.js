@@ -110,7 +110,7 @@ describe('deleting your own account (CLD-029)', { skip: skipWithoutDb }, () => {
         const fay = await registeredClient(app.baseUrl, 'Fay', 'fay@example.com');
         const weddingId = await ownWedding('fay@example.com');
         await q(
-            `INSERT INTO invoices (wedding_id, number, title, issued_on) VALUES ($1, 1, 'Deposit', '2026-12-01');`,
+            `INSERT INTO invoices (wedding_id, number, title, issued_on, due_on) VALUES ($1, 1, 'Deposit', '2026-12-01', '2026-12-31');`,
             [weddingId]
         );
         const deleted = await remove(fay, { confirm_email: 'fay@example.com', current_password: PASSWORD });

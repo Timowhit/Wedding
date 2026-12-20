@@ -1,4 +1,4 @@
-import { INVOICE_PAYMENT_KINDS, INVOICE_PAYMENT_METHODS } from '../constants.js';
+import { INVOICE_DUE_DAYS, INVOICE_PAYMENT_KINDS, INVOICE_PAYMENT_METHODS } from '../constants.js';
 import {
     addInstallment,
     addInvoiceLine,
@@ -49,7 +49,12 @@ const loadInvoice = (req) => (isUuid(req.params.id) ? findInvoice(req.params.id,
 const blankForm = (values) => ({ values, errors: [] });
 
 const emptyForms = (invoice, today) => ({
-    edit: blankForm({ title: invoice.title, issued_on: invoice.issued_on, notes: invoice.notes ?? '' }),
+    edit: blankForm({
+        title: invoice.title,
+        issued_on: invoice.issued_on,
+        due_on: invoice.due_on,
+        notes: invoice.notes ?? ''
+    }),
     line: blankForm({ description: '', quantity: '1', unit_price: '' }),
     installment: blankForm({ label: '', amount: '', due_on: '' }),
     payment: blankForm({ kind: 'payment', amount: '', received_on: today, method: 'bank', note: '' }),
@@ -77,7 +82,8 @@ const renderInvoices = async (req, res, { status = 200, form } = {}) => {
         invoices: invoices.map((invoice) => present(invoice, today)),
         packages,
         limits: INVOICE_LIMITS,
-        form: form ?? blankForm({ title: '', issued_on: today, notes: '', package_id: '' })
+        dueDays: INVOICE_DUE_DAYS,
+        form: form ?? blankForm({ title: '', issued_on: today, due_on: '', notes: '', package_id: '' })
     });
 };
 
@@ -95,6 +101,7 @@ const processNewInvoice = async (req, res) => {
     const created = await createInvoice(req.wedding.id, issuerId, {
         title: data.title,
         issuedOn: data.issuedOn,
+        dueOn: data.dueOn,
         notes: data.notes,
         line: pkg ? { description: pkg.name, quantity: 1, unitPrice: Number(pkg.price) } : null
     });
@@ -118,6 +125,7 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
         methods: INVOICE_PAYMENT_METHODS,
         kinds: INVOICE_PAYMENT_KINDS,
         limits: INVOICE_LIMITS,
+        dueDays: INVOICE_DUE_DAYS,
         forms: { ...emptyForms(invoice, today), ...forms },
         ...(view === 'invoice-print' ? { bodyClass: 'print-view print-mono', forceLightMode: true } : {})
     });

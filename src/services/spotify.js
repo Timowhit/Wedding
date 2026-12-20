@@ -12,6 +12,11 @@ const ARTWORK_HOSTS = ['i.scdn.co', 'image-cdn-ak.spotifycdn.com', 'image-cdn-fa
 const OEMBED_URL = 'https://open.spotify.com/oembed';
 const TRACK_ID_PATTERN = /^[A-Za-z0-9]{22}$/;
 const SEARCH_LIMIT = 12;
+/** Recent searches are answered from memory for a few minutes, so typing doesn't spend Spotify's quota twice. */
+const SEARCH_CACHE_MS = 5 * 60 * 1000;
+const SEARCH_CACHE_MAX = 200;
+/** @type {Map<string, {at: number, results: Array<Object>}>} */
+const searchCache = new Map();
 
 let cachedToken = null; // { value, expiresAt }
 
@@ -59,14 +64,24 @@ const toTrack = (item) => ({
 });
 
 /**
+ * Searches Spotify's catalog; the same search within `SEARCH_CACHE_MS` is answered from memory
+ * (no personal data is kept: only the search words and Spotify's public results).
  * @param {string} query - Already validated (non-empty, length-limited).
  * @returns {Promise<Array<{trackId: string, trackName: string, artistName: string|null, artworkUrl: string|null, albumName: string|null}>>}
  * @throws {ServiceError}
  */
 const searchTracks = async (query) => {
+    const key = query.toLowerCase();
+    const cached = searchCache.get(key);
+    if (cached && Date.now() - cached.at < SEARCH_CACHE_MS) return cached.results;
     const params = new URLSearchParams({ q: query, type: 'track', limit: String(SEARCH_LIMIT) });
     const data = await callApi(`/search?${params}`);
-    return (data.tracks?.items ?? []).filter((item) => isSpotifyTrackId(item.id)).map(toTrack);
+    const results = (data.tracks?.items ?? []).filter((item) => isSpotifyTrackId(item.id)).map(toTrack);
+    searchCache.delete(key);
+    searchCache.set(key, { at: Date.now(), results });
+    // A Map keeps insertion order, so the first key is the oldest search.
+    if (searchCache.size > SEARCH_CACHE_MAX) searchCache.delete(searchCache.keys().next().value);
+    return results;
 };
 
 /**

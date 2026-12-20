@@ -73,7 +73,8 @@ import {
     processDeleteTrack,
     processMoveTrack,
     showMusic,
-    showMusicExport
+    showMusicExport,
+    showMusicSearch
 } from '../controllers/music.js';
 import {
     processHandover,
@@ -183,6 +184,7 @@ import {
     refuseVendor,
     requireEditor,
     requireEditorOrVendor,
+    requireEmailLogReader,
     requireOwner
 } from '../middleware/wedding.js';
 import { showLanding } from '../controllers/home.js';
@@ -281,6 +283,7 @@ import { downloadFile, processDeleteFile, processUpload, showFiles } from '../co
 import { parseUpload, verifyUploadCsrf } from '../middleware/upload.js';
 import { processArchive, processWrapUpTasks } from '../controllers/wrapup.js';
 import { showActivity } from '../controllers/activity.js';
+import { showSentEmails } from '../controllers/emails.js';
 import { showCalendar, showSearch } from '../controllers/calendar.js';
 import { processCheckout, processPortal, processWebhook, showBilling } from '../controllers/billing.js';
 import { showPrivacy, showTerms } from '../controllers/legal.js';
@@ -496,6 +499,8 @@ const answerer = [...member, requireDecisionRight('answer')];
 router.get('/decisions', member, showDecisions);
 // Activity log: every member but vendors can read who changed what (middleware/activity.js writes it).
 router.get('/activity', member, showActivity);
+// Sent emails (CLD-050): the wedding's owner and, in a planner wedding, the planner's team.
+router.get('/emails', ...member, requireEmailLogReader, showSentEmails);
 router.post('/decisions', asker, processNewDecision);
 router.get('/decisions/:id/edit', asker, showEditDecision);
 router.post('/decisions/:id/edit', asker, processEditDecision);
@@ -723,6 +728,7 @@ router.post('/payments/:id/delete', editor, processDeletePayment);
 /* Music --------------------------------------------------------------------------------------- */
 router.get('/music', member, searchLimiter, showMusic);
 router.get('/music/export.txt', member, showMusicExport);
+router.get('/music/search', member, searchLimiter, showMusicSearch);
 router.post('/music/tracks', editor, processAddTrack);
 router.post('/music/links', editor, processAddLink);
 router.post('/music/tracks/:id/move', editor, processMoveTrack);
