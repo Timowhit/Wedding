@@ -174,6 +174,44 @@ describe('vendor availability and proposals', { skip: skipWithoutDb }, () => {
         assert.equal((await owner.post(`/proposals/${id}/status`, { status: 'eaten' })).status, 400);
     });
 
+    it("accepting one quote declines the vendor's other open quotes, not another vendor's (CLD-006)", async () => {
+        const other = (
+            await q(
+                `INSERT INTO vendors (wedding_id, name) SELECT wedding_id, 'Other Florist' FROM vendors WHERE id = $1 RETURNING id;`,
+                [florist]
+            )
+        ).rows[0].id;
+        await q(
+            `INSERT INTO vendor_proposals (wedding_id, vendor_id, title, status)
+             SELECT wedding_id, id, t.title, t.status FROM vendors,
+                    (VALUES ('Quote A', 'received'), ('Quote B', 'received'), ('Quote C', 'accepted')) AS t(title, status)
+             WHERE id = $1
+             UNION ALL
+             SELECT wedding_id, id, 'Rival quote', 'received' FROM vendors WHERE id = $2;`,
+            [florist, other]
+        );
+        try {
+            await owner.get(`/vendors/${florist}`);
+            await owner.post(`/proposals/${await proposalId('Quote A')}/status`, { status: 'accepted' });
+            const statuses = Object.fromEntries(
+                (
+                    await q(
+                        `SELECT title, status FROM vendor_proposals WHERE title IN ('Quote A', 'Quote B', 'Quote C', 'Rival quote');`
+                    )
+                ).rows.map((row) => [row.title, row.status])
+            );
+            assert.deepEqual(statuses, {
+                'Quote A': 'accepted',
+                'Quote B': 'declined',
+                'Quote C': 'accepted',
+                'Rival quote': 'received'
+            });
+        } finally {
+            await q(`DELETE FROM vendor_proposals WHERE title IN ('Quote A', 'Quote B', 'Quote C', 'Rival quote');`);
+            await q(`DELETE FROM vendors WHERE id = $1;`, [other]);
+        }
+    });
+
     it('viewers only read; another wedding gets 404', async () => {
         const id = await proposalId('Full package');
         const asViewer = await viewer.get(`/vendors/${florist}`);

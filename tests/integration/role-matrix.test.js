@@ -132,6 +132,7 @@ const PARAM_TABLES = [
     [/^\/music\/tracks\/:id/, 'id', 'music_tracks'],
     [/^\/music\/sections\/:slug/, 'slug', 'music_section'],
     [/^\/planner\/weddings\/:id/, 'id', 'weddings'],
+    [/^\/wedding\/:id/, 'id', 'weddings'],
     [/^\/proposals\/:id/, 'id', 'vendor_proposals'],
     [/^\/seating\/guests\/:id/, 'id', 'guests'],
     [/^\/seating\/tables\/:id/, 'id', 'seating_tables'],

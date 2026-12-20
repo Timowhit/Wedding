@@ -53,10 +53,11 @@ const findVendor = async (id, weddingId) => {
 /**
  * @param {string} weddingId
  * @param {{name: string, category: string, phone: string|null, email: string|null, website: string|null, status: string, notes: string|null}} values - Already validated.
+ * @param {import('pg').PoolClient|typeof db} [client] - A transaction's client (with the booked tasks).
  * @returns {Promise<{id: string, name: string, category: string, status: string}>}
  */
-const createVendor = async (weddingId, { name, category, phone, email, website, status, notes }) => {
-    const result = await db.query(
+const createVendor = async (weddingId, { name, category, phone, email, website, status, notes }, client = db) => {
+    const result = await client.query(
         `INSERT INTO vendors (wedding_id, name, category, phone, email, website, status, notes)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING id, name, category, status;`,
@@ -73,10 +74,11 @@ const BEFORE_UPDATE = 'FROM vendors prev WHERE prev.id = v.id AND v.id = $1 AND 
  * @param {string} id
  * @param {string} weddingId
  * @param {{name: string, category: string, phone: string|null, email: string|null, website: string|null, status: string, notes: string|null}} values - Already validated.
+ * @param {import('pg').PoolClient|typeof db} [client] - A transaction's client (with the booked tasks).
  * @returns {Promise<{id: string, name: string, category: string, status: string, previous_status: string}|null>}
  */
-const updateVendor = async (id, weddingId, { name, category, phone, email, website, status, notes }) => {
-    const result = await db.query(
+const updateVendor = async (id, weddingId, { name, category, phone, email, website, status, notes }, client = db) => {
+    const result = await client.query(
         `UPDATE vendors v
          SET name = $3, category = $4, phone = $5, email = $6, website = $7, status = $8, notes = $9
          ${BEFORE_UPDATE}
@@ -91,10 +93,11 @@ const updateVendor = async (id, weddingId, { name, category, phone, email, websi
  * @param {string} id
  * @param {string} weddingId
  * @param {string} status - Already validated.
+ * @param {import('pg').PoolClient|typeof db} [client] - A transaction's client (with the booked tasks).
  * @returns {Promise<{id: string, name: string, category: string, status: string, previous_status: string}|null>}
  */
-const updateVendorStatus = async (id, weddingId, status) => {
-    const result = await db.query(
+const updateVendorStatus = async (id, weddingId, status, client = db) => {
+    const result = await client.query(
         `UPDATE vendors v SET status = $3 ${BEFORE_UPDATE}
          RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status;`,
         [id, weddingId, status]
@@ -125,6 +128,22 @@ const updateContract = async (id, weddingId, { total, signedOn, url, includes, c
                 contract_includes = $6, contract_cancellation = $7
          WHERE id = $1 AND wedding_id = $2;`,
         [id, weddingId, total, signedOn, url, includes, cancellation]
+    );
+    return result.rowCount > 0;
+};
+
+/**
+ * Whether a payment to this vendor is already marked paid: a vendor booked after paying needs no
+ * "pay the deposit" task.
+ * @param {string} vendorId
+ * @param {string} weddingId
+ * @param {import('pg').PoolClient|typeof db} [client]
+ * @returns {Promise<boolean>}
+ */
+const hasPaidVendorPayment = async (vendorId, weddingId, client = db) => {
+    const result = await client.query(
+        'SELECT 1 FROM vendor_payments WHERE vendor_id = $1 AND wedding_id = $2 AND paid_on IS NOT NULL LIMIT 1;',
+        [vendorId, weddingId]
     );
     return result.rowCount > 0;
 };
@@ -216,6 +235,7 @@ export {
     createVendor,
     updateVendor,
     updateVendorStatus,
+    hasPaidVendorPayment,
     deleteVendor,
     updateContract,
     countVendorPayments

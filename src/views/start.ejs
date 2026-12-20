@@ -10,9 +10,10 @@
             <h2 class="card-title"><%= t('start.plannerTitle') %></h2>
             <p><%= t('start.plannerBody') %></p>
             <% if (spotsLeft > 0) { %>
-                <p class="founding-note"><%= t('start.foundingNote', { left: spotsLeft }) %></p>
+                <p class="founding-note"><%= t('start.foundingNote', { left: spotsLeft }) %> <%= t('start.foundingApplies') %></p>
             <% } %>
-            <a class="btn btn-primary" href="/register?as=planner"><%= t('auth.createAccount') %></a>
+            <a class="btn btn-primary" href="/register?as=planner"><%= t(spotsLeft > 0 ? 'auth.claimFounding' : 'auth.createPlannerAccount') %></a>
+            <p class="hint no-card-note"><%= t('auth.noCardRequired') %></p>
         </li>
         <li class="card start-choice">
             <h2 class="card-title"><%= t('start.coupleTitle') %></h2>

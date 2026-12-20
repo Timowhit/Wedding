@@ -151,6 +151,12 @@ export default {
     'wedding.created': '« {name} » est prêt à être organisé.',
     'wedding.switched': 'Vous organisez maintenant « {name} ».',
     'wedding.notMember': 'Vous n’êtes pas membre de ce mariage.',
+    'weddingLink.title': 'Ouvrir un autre mariage',
+    'weddingLink.heading': 'Ouvrir un autre mariage',
+    'weddingLink.body': 'Ce lien concerne « {name} », qui n’est pas le mariage ouvert.',
+    'weddingLink.current': 'Vous avez « {name} » ouvert en ce moment.',
+    'weddingLink.open': 'Ouvrir « {name} »',
+    'weddingLink.stay': 'Rester ici',
     'wedding.viewOnly':
         'Vous avez un accès en lecture seule à ce mariage. Demandez au propriétaire de vous nommer éditeur.',
     'wedding.ownerOnly': 'Seul le propriétaire du mariage peut faire cela.',
@@ -418,6 +424,9 @@ export default {
     'calendar.kind.hotel': 'Échéance hôtel',
     'reminders.hotels': 'Échéances des hôtels',
     'reminders.hotelLine': '{name} : réservation des invités avant le {date}',
+    'reminders.holds': 'Dates bloquées par les prestataires',
+    'reminders.holdEnds': '{name} bloque votre date jusqu’au {date} : réservez-le ou libérez-la',
+    'reminders.holdEnded': '{name} bloquait votre date jusqu’au {date} : réservez-le ou mettez à jour sa disponibilité',
     'rsvpPage.title': '{wedding} : votre réponse',
     'rsvpPage.greeting': 'Bonjour {name}',
     'rsvpPage.answeredComing': 'Vous nous avez dit le {date} que vous venez. Merci !',
@@ -866,13 +875,14 @@ export default {
     'whatIf.title': 'Et si…',
     'whatIf.heading': 'Et *si*…',
     'whatIf.subtitle':
-        'Essayez d’autres chiffres et voyez le total. Rien n’est enregistré tant que vous ne gardez pas les prévisions.',
+        'Essayez d’autres chiffres et voyez le total. Rien n’est enregistré tant que vous ne gardez pas ce qui est prévu.',
     'whatIf.link': 'Et si… ? Essayer d’autres chiffres',
     'whatIf.back': 'Retour au budget',
     'whatIf.result': 'Avec ces chiffres',
     'whatIf.plannedNow': 'Prévu actuellement',
     'whatIf.perGuestLine': '{guests} invités × {amount}',
-    'whatIf.total': 'Et si…',
+    'whatIf.perGuestLineOne': '1 invité × {amount}',
+    'whatIf.total': 'Total avec ces chiffres',
     'whatIf.committed': 'Déjà engagé',
     'whatIf.more': '{amount} de plus que prévu actuellement.',
     'whatIf.less': '{amount} de moins que prévu actuellement.',
@@ -880,9 +890,9 @@ export default {
     'whatIf.over': '{amount} au-dessus de votre budget de {limit}',
     'whatIf.under': '{amount} en dessous de votre budget de {limit}',
     'whatIf.onBudget': 'Exactement votre budget de {limit}',
-    'whatIf.keep': 'Garder ces prévisions par catégorie',
+    'whatIf.keep': 'Garder ce qui est prévu par catégorie',
     'whatIf.keepHint':
-        'Enregistre les prévisions que vous avez changées. Les chiffres d’invités servent seulement à essayer.',
+        'Enregistre les montants prévus que vous avez changés. Les chiffres d’invités servent seulement à essayer.',
     'whatIf.try': 'Essayer des chiffres',
     'whatIf.guests': 'Invités',
     'whatIf.perGuest': 'Coût par invité',
@@ -893,7 +903,10 @@ export default {
     'whatIf.plans': 'Prévu par catégorie',
     'whatIf.submit': 'Voir le total',
     'whatIf.guestsNumber': 'Saisissez un nombre entier d’invités, jusqu’à {max}.',
-    'whatIf.saved': 'Prévisions par catégorie enregistrées.',
+    'whatIf.saved': 'Montants prévus par catégorie enregistrés.',
+    'whatIf.nothingSaved': 'Rien à enregistrer : les montants prévus sont les mêmes qu’avant.',
+    'whatIf.guestsNeeded': 'Indiquez le nombre d’invités pour que le coût par invité soit compté.',
+    'whatIf.perGuestMax': 'Saisissez un coût par invité jusqu’à {max}.',
     'budget.share': '{pct} % du total engagé',
     'budget.showingCategory': 'Seulement {category}.',
     'dashboard.changeDate': 'Changer la date',
@@ -943,12 +956,17 @@ export default {
         'Offre fondateur pour les 100 premiers organisateurs : 40 % de réduction à vie pour les 20 premiers, 30 % pour les 30 suivants, 20 % pour les 50 suivants. Encore {left} places.',
     'start.switchToCouple': 'Vous préparez plutôt votre propre mariage ?',
     'start.switchToPlanner': 'Vous êtes organisateur de mariages ?',
+    'start.foundingApplies':
+        'La remise s’applique à votre abonnement Forever Planner, sur toutes les offres, au mois ou à l’année, tant que vous gardez votre compte.',
     'auth.plannerTitle': 'Commencer en tant qu’organisateur',
     'auth.plannerHeading': 'Tous les *mariages* de vos clients, au même endroit',
     'auth.plannerSubtitle': 'Créez votre compte d’organisateur, puis ajoutez le mariage de votre premier client.',
     'auth.startAsPlanner': 'Commencer en tant qu’organisateur de mariages',
     'auth.startAsCouple': 'Commencer, gratuit pour les couples',
     'auth.plannerCreated': 'Bienvenue, {name} ! Ajoutez le mariage de votre premier client pour commencer.',
+    'auth.claimFounding': 'Obtenir mon adhésion fondatrice',
+    'auth.createPlannerAccount': 'Créer mon compte organisateur gratuit',
+    'auth.noCardRequired': 'Aucune carte bancaire requise',
     'settings.areYouPlanner': 'Vous êtes organisateur de mariages ?',
     'settings.becomePlannerHelp':
         'Passez à un compte d’organisateur pour gérer les mariages de vos clients depuis un seul tableau de bord. Votre propre mariage reste tel quel.',
@@ -1189,7 +1207,7 @@ export default {
     'website.slugTaken': 'Cette adresse est déjà prise. Choisissez-en une autre.',
     'website.savedPublished': 'Enregistré. Votre page est en ligne.',
     'website.savedHidden': 'Enregistré. Votre page n’est pas publiée.',
-    'site.previewNotice': 'Vous seul pouvez la voir : la page n’est pas encore publiée.',
+    'site.previewNotice': 'Vous seul·e pouvez la voir : la page n’est pas encore publiée.',
     'website.slugChangeHint':
         'Si vous la changez plus tard, l’ancienne adresse cesse de fonctionner et pourrait être prise par quelqu’un d’autre.',
     'website.archiveHint': 'Archiver le mariage retire la page.',
@@ -1625,6 +1643,21 @@ export default {
     'settings.liveHint': 'Les changements s’affichent tout de suite et s’enregistrent seuls.',
     'settings.liveSaving': 'Enregistrement…',
     'settings.liveSaved': 'Enregistré.',
+    'settings.deleteAccount': 'Supprimer votre compte',
+    'settings.deleteAccountHelp':
+        'Cela supprime votre compte, vos modèles, votre bibliothèque, vos prospects et vos préférences, ainsi que les mariages dont vous êtes le seul membre. Dans les mariages partagés, vous en êtes retiré et les autres gardent le mariage. Un mariage avec des factures est conservé, sans vous, comme justificatif de facturation. Action irréversible.',
+    'settings.deleteAccountConfirmLabel': 'Saisissez votre e-mail ({email}) pour confirmer',
+    'settings.deleteAccountSubmit': 'Supprimer mon compte',
+    'settings.deleteAccountMismatch': 'Saisissez votre e-mail, {email}, pour confirmer.',
+    'settings.deleteAccountSubscription':
+        'Votre abonnement est toujours actif. Résiliez-le d’abord dans Facturation pour ne plus être prélevé.',
+    'settings.deleteAccountSoleOwner':
+        'Vous êtes le seul propriétaire de {names}, dont d’autres personnes sont membres. Transférez ou supprimez chacun d’abord.',
+    'settings.deleteAccountCompany':
+        'D’autres organisateurs font partie de votre entreprise {name}. Retirez-les d’abord, sinon ils la perdraient.',
+    'settings.accountDeleted': 'Votre compte a été supprimé.',
+    'settings.accountDeletedKept':
+        'Votre compte a été supprimé. Les mariages avec des factures ont été conservés comme justificatifs de facturation, sans vous.',
     'autosave.hint': 'Les changements ici s’enregistrent seuls.',
     'autosave.failed':
         'Impossible d’enregistrer. Vérifiez votre connexion, puis appuyez sur Enregistrer pour réessayer.',
@@ -2020,7 +2053,7 @@ export default {
     'navSettings.title': 'Menu',
     'navSettings.heading': 'Votre *menu*',
     'navSettings.subtitle':
-        'Masquez, renommez, déplacez et épinglez des pages, et donnez-leur des raccourcis clavier. Vous seul voyez ces changements.',
+        'Masquez, renommez, déplacez et épinglez des pages, et donnez-leur des raccourcis clavier. Vous seul·e voyez ces changements.',
     'navSettings.back': 'Retour aux paramètres',
     'navSettings.groupName': 'Nom du groupe',
     'navSettings.groupPosition': 'Position du groupe',
@@ -2045,7 +2078,8 @@ export default {
     'navSettings.resetDone': 'Le menu est revenu comme au début.',
     'navSettings.badOrder': 'Utilisez un nombre entier de 0 à {max}.',
     'navSettings.badKey': 'Utilisez deux lettres ou chiffres, par exemple GB.',
-    'navSettings.keyTaken': 'Une autre page utilise déjà ce raccourci.',
+    'navSettings.keyTaken': 'La page « {page} » utilise déjà ce raccourci.',
+    'navSettings.hiddenPinned': 'Une page masquée ne peut pas être épinglée : affichez-la ou désépinglez-la.',
     'navSettings.cardTitle': 'Menu',
     'navSettings.cardText': 'Choisissez les pages du menu, leur nom, leur place et leurs raccourcis clavier.',
     'navSettings.link': 'Personnaliser le menu',
@@ -2068,7 +2102,7 @@ export default {
         'Pas encore d’icône à vous. Importez une petite image pour l’utiliser comme icône de groupe.',
     'navSettings.iconFile': 'Image de l’icône',
     'navSettings.iconFileHint':
-        'Une image carrée PNG, JPEG, GIF ou WebP de {kb} Ko au plus convient le mieux. Vous pouvez en garder {max}. Vous seul les voyez.',
+        'Une image carrée PNG, JPEG, GIF ou WebP de {kb} Ko au plus convient le mieux. Vous pouvez en garder {max}. Vous seul·e les voyez.',
     'navSettings.uploadIcon': 'Importer l’icône',
     'navSettings.iconUploaded': 'Icône « {name} » ajoutée. Choisissez-la pour un groupe ci-dessus, puis enregistrez.',
     'navSettings.iconDeleted': 'Icône supprimée. Les groupes qui l’utilisaient reprennent leur icône habituelle.',
@@ -2205,7 +2239,7 @@ export default {
     'field.rate': 'Taux horaire',
     'time.title': 'Temps',
     'time.heading': 'Votre *temps*',
-    'time.subtitle': 'Les heures passées sur chaque mariage de vos clients. Vous seul les voyez.',
+    'time.subtitle': 'Les heures passées sur chaque mariage de vos clients. Vous seul·e les voyez.',
     'time.noWeddings': 'Ajoutez d’abord le mariage d’un client, puis notez vos heures dessus.',
     'time.add': 'Noter du temps',
     'time.addSubmit': 'Noter du temps',
@@ -2336,7 +2370,7 @@ export default {
     'business.title': 'Activité',
     'business.heading': 'Votre *activité*',
     'business.subtitle':
-        'Argent, ventes, charge de travail et les mariages qui ont besoin de vous. Vous seul voyez ces chiffres.',
+        'Argent, ventes, charge de travail et les mariages qui ont besoin de vous. Vous seul·e voyez ces chiffres.',
     'business.subtitleTeam':
         'L’argent et la charge de travail des organisateurs de votre entreprise, avec vos propres ventes et les mariages qui ont besoin de vous. Chaque organisateur ne voit que ses propres chiffres.',
     'business.money': 'Argent',
@@ -2469,7 +2503,7 @@ export default {
     'leads.title': 'Prospects',
     'leads.heading': 'Vos *prospects*',
     'leads.subtitle':
-        'Les couples qui se sont renseignés sur vos services, du premier contact à la réservation. Vous seul les voyez.',
+        'Les couples qui se sont renseignés sur vos services, du premier contact à la réservation. Vous seul·e les voyez.',
     'leads.add': 'Ajouter un prospect',
     'leads.addSubmit': 'Ajouter',
     'leads.empty':
@@ -2866,6 +2900,8 @@ export default {
         'Votre abonnement a pris fin : les mariages de vos clients sont en lecture seule pour l’instant. Rien n’a été supprimé et vous pouvez vous réabonner à tout moment.',
     'notify.choosePlan': 'Choisir une formule',
     'notify.updatePayment': 'Mettre à jour le paiement',
+    'notify.billingFooter':
+        'Vous recevez cet e-mail parce qu’il concerne votre propre compte Forever Planner ; il ne peut donc pas être désactivé. Votre formule et votre facturation se trouvent sur',
     'invoices.emailHeading': 'Envoyer aux clients',
     'invoices.emailHint':
         'Envoie le total, le solde et le prochain paiement de cette facture à chaque client de ce mariage, avec un lien pour la consulter. Les réponses vous parviennent.',
