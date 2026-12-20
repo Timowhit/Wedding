@@ -1310,7 +1310,7 @@ export default {
         'Os casais aprovam decisões com um clique, e você para de procurar um sim no meio de e-mails.',
     'landing.outcome.deadlines.title': 'Nada fica para trás',
     'landing.outcome.deadlines.body':
-        'Cada prazo, pagamento e pergunta em aberto de todos os seus casamentos aparece em um só painel e em um e-mail toda manhã.',
+        'Prazos, pagamentos e perguntas em aberto dos seus casamentos ficam reunidos em um só painel, com um e-mail de lembrete opcional.',
     'landing.outcome.clients.title': 'Clientes que se sentem bem cuidados',
     'landing.outcome.clients.body':
         'Os casais têm um espaço compartilhado e tranquilo, e acompanham o progresso sem precisar perguntar a você.',
@@ -1339,7 +1339,7 @@ export default {
         'Informe dados corretos, não compartilhe sua senha e nos avise em {email} se achar que outra pessoa usou sua conta. Você é responsável pelo que acontece na sua conta.',
     'legal.terms.plans.heading': 'Planos para assessores e teste grátis',
     'legal.terms.plans.body':
-        'Contas de assessor começam com um teste grátis de 14 dias. Depois disso, os recursos de assessor precisam de um plano pago (Solo, Professional ou Agency), cobrado antecipadamente todo mês ou todo ano pela Stripe até você cancelar. Sem plano, seus casamentos continuam disponíveis para leitura, mas as alterações de assessor ficam pausadas. Você pode mudar ou cancelar o plano a qualquer momento em Cobrança; um plano cancelado vale até o fim do período já pago, e os pagamentos não são reembolsados, a menos que a lei exija. Casais usam o Forever Planner de graça.',
+        'Contas de assessor começam com um teste grátis de {days} dias. Depois disso, os recursos de assessor precisam de um plano pago (Solo, Professional ou Agency), cobrado antecipadamente todo mês ou todo ano pela Stripe até você cancelar. Sem plano, seus casamentos continuam disponíveis para leitura, mas as alterações de assessor ficam pausadas. Você pode mudar ou cancelar o plano a qualquer momento em Cobrança; um plano cancelado vale até o fim do período já pago, e os pagamentos não são reembolsados, a menos que a lei exija. Casais usam o Forever Planner de graça.',
     'legal.terms.content.heading': 'Seu conteúdo',
     'legal.terms.content.body':
         'O que você adiciona (casamentos, convidados, fornecedores, arquivos e anotações) continua sendo seu. Você autoriza {business} a armazenar, copiar e exibir esse conteúdo apenas no necessário para oferecer o serviço a você e às pessoas com quem você o compartilha.',
@@ -1360,17 +1360,17 @@ export default {
         'Você pode deixar de usar o Forever Planner a qualquer momento e nos pedir em {email} que excluamos sua conta. Podemos encerrar contas que violem estes termos, com aviso prévio sempre que for razoavelmente possível.',
     'legal.terms.law.heading': 'Lei aplicável e alterações',
     'legal.terms.law.body':
-        'Estes termos são regidos pelas leis de {jurisdiction}. Se os alterarmos, atualizaremos a data no topo e, em mudanças importantes, avisaremos você no aplicativo ou por e-mail.',
+        'Estes termos são regidos pela legislação da seguinte jurisdição: {jurisdiction}. Se os alterarmos, atualizaremos a data no topo e, em mudanças importantes, avisaremos você no aplicativo ou por e-mail.',
     'legal.privacy.title': 'Política de privacidade',
     'legal.privacy.heading': 'Política de *privacidade*',
     'legal.privacy.intro':
         'Esta política explica o que {business} coleta quando você usa o Forever Planner, por quê, e quais escolhas você tem.',
     'legal.privacy.collect.heading': 'O que coletamos',
     'legal.privacy.collect.body':
-        'Os dados da sua conta (nome, e-mail, idioma e sua senha, guardada apenas como um hash seguro), as informações do casamento que você e as pessoas com quem trabalha adicionam, os arquivos que você envia e registros técnicos básicos, como endereços IP e erros. Os pagamentos são processados pela Stripe; nunca vemos nem guardamos números completos de cartão.',
+        'Os dados da sua conta (nome, e-mail, idioma, sua foto de perfil do Google se você entrar com o Google, e sua senha, guardada apenas como um hash seguro), as informações do casamento que você e as pessoas com quem trabalha adicionam (incluindo as pessoas que os assessores adicionam, como convidados e os contatos do formulário de consultas), os arquivos que você envia e registros técnicos básicos, como endereços IP e erros. Os pagamentos são processados pela Stripe; nunca vemos nem guardamos números completos de cartão.',
     'legal.privacy.use.heading': 'Como usamos',
     'legal.privacy.use.body':
-        'Para oferecer o serviço: mostrar seus casamentos às pessoas com quem você os compartilha, enviar os e-mails que você pede (convites e lembretes), receber pagamentos e manter o serviço seguro. Não vendemos suas informações nem as usamos para publicidade.',
+        'Para oferecer o serviço: mostrar seus casamentos às pessoas com quem você os compartilha, enviar convites e os e-mails de lembrete e de aviso (ativados por padrão; desative-os em Configurações), receber pagamentos e manter o serviço seguro. Não vendemos suas informações nem as usamos para publicidade.',
     'legal.privacy.share.heading': 'Com quem compartilhamos',
     'legal.privacy.share.body':
         'Apenas com os fornecedores que fazem o serviço funcionar: nosso provedor de hospedagem e banco de dados, nosso provedor de e-mail, a Stripe para pagamentos e o Google, se você entrar com o Google. Todas as páginas carregam suas fontes do Google Fonts, então seu navegador se conecta ao Google. As páginas de música e inspiração enviam suas buscas ao Spotify e ao Unsplash e mostram players e imagens deles. Também compartilhamos informações quando a lei exige.',

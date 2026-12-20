@@ -85,32 +85,32 @@ Copy `.env.example` to `.env` (it is gitignored, so never commit it) and fill it
 cp .env.example .env
 ```
 
-| Variable                   | Required      | Purpose                                                                                                                        |
-| -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `DB_URL`                   | Yes           | PostgreSQL connection string: `postgresql://user:pass@host:port/db`                                                            |
-| `SESSION_SECRET`           | Yes           | At least 32 random characters; signs the session cookie. The server refuses to start without it                                |
-| `APP_URL`                  | In production | Public base URL, e.g. `https://planner.example.com`. Used in invite links and Google sign-in                                   |
-| `NODE_ENV`                 | No            | `development` or `production` (defaults to `production`)                                                                       |
-| `PORT`                     | No            | Port the server listens on (defaults to `3000`)                                                                                |
-| `FROM_EMAIL`               | No            | Sender address for every email the app sends (default `noreply@localhost`)                                                     |
-| `APP_TIME_ZONE`            | No            | IANA time zone for day-based rules such as overdue payments, e.g. `America/New_York` (default `UTC`)                           |
-| `ENABLE_SQL_LOGGING`       | No            | `true` logs every query with timing. Only takes effect when `NODE_ENV=development`                                             |
-| `DB_CA`                    | No            | Your database provider's CA certificate (PEM text; `\n` sequences are converted to newlines)                                   |
-| `DB_SSL_INSECURE`          | No            | `true` keeps TLS encryption but skips certificate verification                                                                 |
-| `DB_SSL_DISABLE`           | No            | `true` connects without TLS, for a local database. Refused when `NODE_ENV=production`                                          |
-| `GOOGLE_CLIENT_ID`         | No            | Enables "Continue with Google" (with `GOOGLE_CLIENT_SECRET`)                                                                   |
-| `GOOGLE_CLIENT_SECRET`     | No            | See above                                                                                                                      |
-| `SPOTIFY_CLIENT_ID`        | No            | Enables music search (with `SPOTIFY_CLIENT_SECRET`)                                                                            |
-| `SPOTIFY_CLIENT_SECRET`    | No            | See above                                                                                                                      |
-| `UNSPLASH_ACCESS_KEY`      | No            | Enables inspiration photo search                                                                                               |
-| `SMTP_HOST`                | No            | Enables all emails (invites, reminders, event emails). Also `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL` |
-| `STRIPE_SECRET_KEY`        | No            | Turns on planner billing, with `STRIPE_WEBHOOK_SECRET` and the six `STRIPE_PRICE_*` ids (see Billing)                          |
-| `STRIPE_WEBHOOK_SECRET`    | No            | Signing secret of the `/billing/webhook` endpoint in Stripe                                                                    |
-| `STRIPE_PRICE_*`           | No            | `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`: the Stripe price id of each plan and period                            |
-| `STRIPE_COUPON_{40,30,20}` | No            | Stripe coupons (percent off, duration forever) for the founding tiers                                                          |
-| `LEGAL_BUSINESS_NAME`      | No            | The business named in the Terms and Privacy pages (placeholder `[Business name]` until set)                                    |
-| `LEGAL_CONTACT_EMAIL`      | No            | The contact address on those pages (placeholder `[Contact email]` until set)                                                   |
-| `LEGAL_JURISDICTION`       | No            | The governing law in the Terms, e.g. `Oregon, USA` (placeholder `[State/Country]` until set)                                   |
+| Variable                   | Required      | Purpose                                                                                                                                                      |
+| -------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DB_URL`                   | Yes           | PostgreSQL connection string: `postgresql://user:pass@host:port/db`                                                                                          |
+| `SESSION_SECRET`           | Yes           | At least 32 random characters; signs the session cookie. The server refuses to start without it                                                              |
+| `APP_URL`                  | In production | Public base URL, e.g. `https://planner.example.com`. Used in invite links and Google sign-in                                                                 |
+| `NODE_ENV`                 | No            | `development` or `production` (defaults to `production`)                                                                                                     |
+| `PORT`                     | No            | Port the server listens on (defaults to `3000`)                                                                                                              |
+| `FROM_EMAIL`               | No            | Sender address for every email the app sends (default `noreply@localhost`)                                                                                   |
+| `APP_TIME_ZONE`            | No            | IANA time zone for day-based rules such as overdue payments, e.g. `America/New_York` (default `UTC`)                                                         |
+| `ENABLE_SQL_LOGGING`       | No            | `true` logs every query with timing. Only takes effect when `NODE_ENV=development`                                                                           |
+| `DB_CA`                    | No            | Your database provider's CA certificate (PEM text; `\n` sequences are converted to newlines)                                                                 |
+| `DB_SSL_INSECURE`          | No            | `true` keeps TLS encryption but skips certificate verification                                                                                               |
+| `DB_SSL_DISABLE`           | No            | `true` connects without TLS, for a local database. Refused when `NODE_ENV=production`                                                                        |
+| `GOOGLE_CLIENT_ID`         | No            | Enables "Continue with Google" (with `GOOGLE_CLIENT_SECRET`)                                                                                                 |
+| `GOOGLE_CLIENT_SECRET`     | No            | See above                                                                                                                                                    |
+| `SPOTIFY_CLIENT_ID`        | No            | Enables music search (with `SPOTIFY_CLIENT_SECRET`)                                                                                                          |
+| `SPOTIFY_CLIENT_SECRET`    | No            | See above                                                                                                                                                    |
+| `UNSPLASH_ACCESS_KEY`      | No            | Enables inspiration photo search                                                                                                                             |
+| `SMTP_HOST`                | No            | Enables all emails (invites, reminders, event emails). Also `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL`                               |
+| `STRIPE_SECRET_KEY`        | No            | Turns on planner billing, with `STRIPE_WEBHOOK_SECRET` and the six `STRIPE_PRICE_*` ids (see Billing)                                                        |
+| `STRIPE_WEBHOOK_SECRET`    | No            | Signing secret of the `/billing/webhook` endpoint in Stripe                                                                                                  |
+| `STRIPE_PRICE_*`           | No            | `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`: the Stripe price id of each plan and period                                                          |
+| `STRIPE_COUPON_{40,30,20}` | No            | Stripe coupons (percent off, duration forever) for the founding tiers                                                                                        |
+| `LEGAL_BUSINESS_NAME`      | No            | The business named in the Terms and Privacy pages (placeholder `[Business name]` until set)                                                                  |
+| `LEGAL_CONTACT_EMAIL`      | No            | The contact address on those pages (placeholder `[Contact email]` until set to a valid email; production warns at startup while any of the three is missing) |
+| `LEGAL_JURISDICTION`       | No            | The governing law in the Terms, e.g. `Oregon, USA` (placeholder `[State/Country]` until set)                                                                 |
 
 Generate a session secret with:
 

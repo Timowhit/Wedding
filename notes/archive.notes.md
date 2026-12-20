@@ -648,6 +648,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** 200% zoom, dark theme, and the French and Portuguese tables by eye (the text is checked by tests only).
 - **Outcome:** Today Solo has everything except the lead pipeline and inquiry form; Agency equals Professional until CLD-018 is built, and its team rows say "Coming soon". When CLD-056 gates invoices, the invoices row needs `feature: 'invoices'` (a test fails until it has one).
 
+#### CLD-031: Legal text and landing wording leftovers
+
+- **Source:** REQ-066 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-031-legal-wording`, pending merge).
+- **Objective:** make the legal pages and landing say what the app does, in all four languages.
+- **Implementation:** privacy "How we use it" says reminder and notification emails are on by default and can be turned off; "What we collect" names the Google profile photo and the people planners add (guests, inquiry leads); the trial paragraph uses `{days}` (`TRIAL_DAYS`, passed as `legal.trialDays`); the landing's "every deadline ... in a morning email" is softened; French says "Informations juridiques" and "organisateur" in the legal and pricing text; the governing-law sentence names "the following jurisdiction" in French, Spanish and Portuguese instead of "le droit de / las leyes de / leis de {jurisdiction}"; `legalDetails` treats a `LEGAL_CONTACT_EMAIL` that is not an email as unset; `legalDraftWarning` is logged at startup in production while the pages are a draft (`server.js`); the contact email inside section text is a `mailto:` link (`src/views/legal.ejs`, split around the address so it stays escaped). `LEGAL_UPDATED_ON` moved to 2026-12-20. README updated.
+- **Verification evidence:** new tests in `tests/integration/legal.test.js` (email link inside a section, invalid email keeps the draft, trial days, reminder, photo and leads wording, no "morning email" on the landing, French wording, the startup warning); `tests/unit/i18n.test.js` lists `legal.privacy.use.body` with the legal text that names Settings in plain words; `npm run check` with a disposable test database.
+- **Not verified:** a native-speaker or legal review of the changed sentences (owner).
+- **Outcome:** the legal pages match the product, and production says when they are still a draft.
+
 ### Menu, settings and account
 
 #### CLD-094: Settings > Menu fits a phone screen

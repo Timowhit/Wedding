@@ -1353,7 +1353,7 @@ export default {
         'Couples approve decisions in one click, so you stop digging through email threads for a yes.',
     'landing.outcome.deadlines.title': 'Nothing slips',
     'landing.outcome.deadlines.body':
-        'Every deadline, payment and open question across all your weddings is on one dashboard and in a morning email.',
+        'Deadlines, payments and open questions across your weddings come together on one dashboard, with an optional reminder email.',
     'landing.outcome.clients.title': 'Clients who feel looked after',
     'landing.outcome.clients.body':
         'Couples get a calm, shared space and see their progress without having to ask you.',
@@ -1382,7 +1382,7 @@ export default {
         'Give accurate details, keep your password to yourself and tell us at {email} if you think someone else has used your account. You are responsible for what happens under your account.',
     'legal.terms.plans.heading': 'Planner plans and the free trial',
     'legal.terms.plans.body':
-        'Planner accounts start with a 14-day free trial. After it, planner features need a paid plan (Solo, Professional or Agency), billed monthly or yearly in advance through Stripe until you cancel. Without a plan your weddings stay readable, but planner changes are paused. You can change or cancel your plan at any time from Billing; a cancelled plan runs to the end of the period already paid, and payments are not refunded unless the law requires it. Couples use Forever Planner free.',
+        'Planner accounts start with a {days}-day free trial. After it, planner features need a paid plan (Solo, Professional or Agency), billed monthly or yearly in advance through Stripe until you cancel. Without a plan your weddings stay readable, but planner changes are paused. You can change or cancel your plan at any time from Billing; a cancelled plan runs to the end of the period already paid, and payments are not refunded unless the law requires it. Couples use Forever Planner free.',
     'legal.terms.content.heading': 'Your content',
     'legal.terms.content.body':
         'What you add (weddings, guests, vendors, files and notes) stays yours. You give {business} permission to store, copy and show it only as needed to run the service for you and the people you share it with.',
@@ -1410,10 +1410,10 @@ export default {
         'This policy explains what {business} collects when you use Forever Planner, why, and the choices you have.',
     'legal.privacy.collect.heading': 'What we collect',
     'legal.privacy.collect.body':
-        'Your account details (name, email, language and your password, stored only as a secure hash), the wedding information you and the people you work with add, the files you upload, and basic technical logs such as IP addresses and errors. Payments are handled by Stripe; we never see or store full card numbers.',
+        'Your account details (name, email, language, your Google profile photo if you sign in with Google, and your password, stored only as a secure hash), the wedding information you and the people you work with add (including the people planners add, such as guests and the leads from their inquiry form), the files you upload, and basic technical logs such as IP addresses and errors. Payments are handled by Stripe; we never see or store full card numbers.',
     'legal.privacy.use.heading': 'How we use it',
     'legal.privacy.use.body':
-        'To run the service: to show your weddings to the people you share them with, send the emails you ask for (invites and reminders), take payments and keep the service secure. We do not sell your information or use it for advertising.',
+        'To run the service: to show your weddings to the people you share them with, send invites and the reminder and notification emails (on by default; turn them off in Settings), take payments and keep the service secure. We do not sell your information or use it for advertising.',
     'legal.privacy.share.heading': 'Who we share it with',
     'legal.privacy.share.body':
         'Only the providers that run the service for us: our hosting and database provider, our email provider, Stripe for payments, and Google if you sign in with Google. Every page loads its fonts from Google Fonts, so your browser contacts Google. The music and inspiration pages send your searches to Spotify and Unsplash and show players and images from them. We also share information when the law requires it.',

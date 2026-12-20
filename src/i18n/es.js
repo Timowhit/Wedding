@@ -1370,7 +1370,7 @@ export default {
         'Las parejas aprueban decisiones con un clic, así dejas de buscar un sí entre hilos de correo.',
     'landing.outcome.deadlines.title': 'Nada se escapa',
     'landing.outcome.deadlines.body':
-        'Cada plazo, pago y pregunta pendiente de todas tus bodas está en un solo panel y en un correo cada mañana.',
+        'Los plazos, pagos y preguntas pendientes de tus bodas se reúnen en un solo panel, con un correo de recordatorio opcional.',
     'landing.outcome.clients.title': 'Clientes que se sienten cuidados',
     'landing.outcome.clients.body':
         'Las parejas tienen un espacio compartido y tranquilo, y ven su progreso sin tener que preguntarte.',
@@ -1399,7 +1399,7 @@ export default {
         'Da datos correctos, no compartas tu contraseña y avísanos en {email} si crees que otra persona ha usado tu cuenta. Eres responsable de lo que ocurra con tu cuenta.',
     'legal.terms.plans.heading': 'Planes para organizadores y prueba gratuita',
     'legal.terms.plans.body':
-        'Las cuentas de organizador empiezan con una prueba gratuita de 14 días. Después, las funciones de organizador necesitan un plan de pago (Solo, Professional o Agency), cobrado por adelantado cada mes o cada año a través de Stripe hasta que lo canceles. Sin plan, tus bodas se pueden seguir leyendo, pero los cambios de organizador quedan en pausa. Puedes cambiar o cancelar tu plan cuando quieras desde Facturación; un plan cancelado dura hasta el final del periodo ya pagado y los pagos no se reembolsan salvo que la ley lo exija. Las parejas usan Forever Planner gratis.',
+        'Las cuentas de organizador empiezan con una prueba gratuita de {days} días. Después, las funciones de organizador necesitan un plan de pago (Solo, Professional o Agency), cobrado por adelantado cada mes o cada año a través de Stripe hasta que lo canceles. Sin plan, tus bodas se pueden seguir leyendo, pero los cambios de organizador quedan en pausa. Puedes cambiar o cancelar tu plan cuando quieras desde Facturación; un plan cancelado dura hasta el final del periodo ya pagado y los pagos no se reembolsan salvo que la ley lo exija. Las parejas usan Forever Planner gratis.',
     'legal.terms.content.heading': 'Tu contenido',
     'legal.terms.content.body':
         'Lo que añades (bodas, invitados, proveedores, archivos y notas) sigue siendo tuyo. Das permiso a {business} para guardarlo, copiarlo y mostrarlo solo en la medida necesaria para prestarte el servicio a ti y a las personas con quienes lo compartes.',
@@ -1420,17 +1420,17 @@ export default {
         'Puedes dejar de usar Forever Planner cuando quieras y pedirnos en {email} que eliminemos tu cuenta. Podemos cerrar cuentas que incumplan estos términos, avisando cuando sea razonablemente posible.',
     'legal.terms.law.heading': 'Ley aplicable y cambios',
     'legal.terms.law.body':
-        'Estos términos se rigen por las leyes de {jurisdiction}. Si los cambiamos, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la aplicación o por correo.',
+        'Estos términos se rigen por la legislación de la siguiente jurisdicción: {jurisdiction}. Si los cambiamos, actualizaremos la fecha de arriba y, si el cambio es importante, te avisaremos en la aplicación o por correo.',
     'legal.privacy.title': 'Política de privacidad',
     'legal.privacy.heading': 'Política de *privacidad*',
     'legal.privacy.intro':
         'Esta política explica qué recoge {business} cuando usas Forever Planner, para qué y qué opciones tienes.',
     'legal.privacy.collect.heading': 'Qué recogemos',
     'legal.privacy.collect.body':
-        'Los datos de tu cuenta (nombre, correo, idioma y tu contraseña, guardada solo como un hash seguro), la información de la boda que añaden tú y las personas con quienes trabajas, los archivos que subes y registros técnicos básicos, como direcciones IP y errores. Los pagos los gestiona Stripe; nunca vemos ni guardamos números completos de tarjeta.',
+        'Los datos de tu cuenta (nombre, correo, idioma, tu foto de perfil de Google si inicias sesión con Google, y tu contraseña, guardada solo como un hash seguro), la información de la boda que añaden tú y las personas con quienes trabajas (incluidas las personas que añaden los organizadores, como invitados y los contactos de su formulario de consultas), los archivos que subes y registros técnicos básicos, como direcciones IP y errores. Los pagos los gestiona Stripe; nunca vemos ni guardamos números completos de tarjeta.',
     'legal.privacy.use.heading': 'Cómo lo usamos',
     'legal.privacy.use.body':
-        'Para prestar el servicio: mostrar tus bodas a las personas con quienes las compartes, enviar los correos que pides (invitaciones y recordatorios), cobrar y mantener el servicio seguro. No vendemos tu información ni la usamos para publicidad.',
+        'Para prestar el servicio: mostrar tus bodas a las personas con quienes las compartes, enviar invitaciones y los correos de recordatorio y aviso (activados de forma predeterminada; puedes desactivarlos en Ajustes), cobrar y mantener el servicio seguro. No vendemos tu información ni la usamos para publicidad.',
     'legal.privacy.share.heading': 'Con quién la compartimos',
     'legal.privacy.share.body':
         'Solo con los proveedores que hacen funcionar el servicio: nuestro proveedor de alojamiento y base de datos, nuestro proveedor de correo, Stripe para los pagos y Google si inicias sesión con Google. Todas las páginas cargan sus fuentes desde Google Fonts, así que tu navegador se conecta con Google. Las páginas de música e inspiración envían tus búsquedas a Spotify y Unsplash y muestran reproductores e imágenes de ellos. También compartimos información cuando la ley lo exige.',
