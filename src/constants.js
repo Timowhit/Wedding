@@ -184,6 +184,9 @@ const NAV_ICON_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/gif', 'i
 // Everything one person has uploaded, across all their weddings: stops one account filling the database.
 const MAX_USER_FILES_GB = 1;
 const MAX_USER_FILE_BYTES = MAX_USER_FILES_GB * 1024 * BYTES_PER_MB;
+// What one vendor's members may upload to a wedding, so a vendor cannot use up the wedding's 250 MB.
+const MAX_VENDOR_FILES_MB = 50;
+const MAX_VENDOR_FILE_BYTES = MAX_VENDOR_FILES_MB * BYTES_PER_MB;
 const FILES_PER_PAGE = 24;
 
 // Messages and questionnaires library (a person's own, like templates).
@@ -676,6 +679,8 @@ export {
     FILE_NOTE_MAX,
     MAX_USER_FILES_GB,
     MAX_USER_FILE_BYTES,
+    MAX_VENDOR_FILES_MB,
+    MAX_VENDOR_FILE_BYTES,
     FILES_PER_PAGE,
     MESSAGE_KINDS,
     QUESTION_TYPES,

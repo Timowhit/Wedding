@@ -96,7 +96,7 @@ Private public pages send `X-Robots-Tag: noindex` (see [frontend-and-accessibili
 
 ### Files
 
-Files are stored in `wedding_files.data` (BYTEA); lists must never select `data` (`FILE_COLUMNS` in `models/files.js`). New upload routes go in `UPLOAD_PATHS` (`middleware/csrf.js`) and use `parseUpload` + `verifyUploadCsrf` **after** the role check. Accept types only through `detectFileType` (first bytes; no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox`, `private, no-store`, and `inline` only for images and PDFs. Limits: `MAX_FILE_MB`, `MAX_WEDDING_FILES_MB`, `MAX_USER_FILES_GB` in `constants.js`.
+Files are stored in `wedding_files.data` (BYTEA); lists must never select `data` (`FILE_COLUMNS` in `models/files.js`). New upload routes go in `UPLOAD_PATHS` (`middleware/csrf.js`) and use `parseUpload` + `verifyUploadCsrf` **after** the role check. Accept types only through `detectFileType` (first bytes; no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox`, `private, no-store`, and `inline` only for images and PDFs. Limits: `MAX_FILE_MB`, `MAX_WEDDING_FILES_MB`, `MAX_USER_FILES_GB` and, for uploads by a vendor member, `MAX_VENDOR_FILES_MB` (what that vendor's members uploaded to the wedding; the planner's files on the vendor page do not count) in `constants.js`, checked under advisory locks in `addFile`. Proposals are capped per vendor by `MAX_PROPOSALS_PER_VENDOR`.
 
 ### Menu icons
 

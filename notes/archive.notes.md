@@ -556,6 +556,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** **VERIFY** Each new check was also shown to fail on a planted fault: a gift delete without `wedding_id`, a hotel lookup without `wedding_id` (both caught by the cross-planner sweep), and the `owner` chain weakened to editors (caught by the pinned rules).
 - **Not covered:** a lapsed planner's read-only access (covered by `billing.test.js` and `invoices.test.js`), vendors (covered by `vendor-role.test.js`), public token links (the token is the authority; `route-access.test.js` and each feature's tests), and database-level constraints for same-wedding links (CLD-007, CLD-010).
 
+#### CLD-008: Per-vendor limits for uploads and proposals
+
+- **Source:** PR #26 review follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-008-vendor-limits`, pending merge).
+- **Objective:** stop one vendor from using up the wedding's shared limits.
+- **Implementation:** proposals were already capped at `MAX_PROPOSALS_PER_VENDOR` (20) per vendor under a row lock (`addProposal`, `src/models/proposals.js`); verified, no change. New `MAX_VENDOR_FILES_MB` (50, a fifth of the wedding's 250 MB) in `src/constants.js`: `addFile` (`src/models/files.js`) refuses an upload by a vendor member when what that vendor's members uploaded to the wedding would pass it, under an advisory lock per vendor; the planner's own files on the vendor page do not count, and planners are held only to the wedding and per-person limits. New message `files.vendorFull` in all four languages (vendors cannot delete files, so it asks the planner). Docs: authorization-and-tenancy.md ("Files").
+- **Verification evidence:** new test in `tests/integration/vendor-role.test.js` (a planner's 50 MB on the vendor page does not block the vendor; the vendor's own 50 MB does, with the message and no row stored; the planner can still upload), confirmed to fail with the check switched off; `npm run check` with a disposable test database.
+- **Not verified:** two vendor members uploading at the same moment (the lock follows the same pattern as the wedding and per-person limits, whose race test is in `files.test.js`).
+- **Outcome:** a vendor can no longer fill a wedding's file storage.
+
 #### CLD-006: Accepting a proposal declines the others; vendor holds in reminders
 
 - **Source:** PR #24 review follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-006-proposal-accept`, pending merge).

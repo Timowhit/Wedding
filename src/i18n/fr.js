@@ -1961,6 +1961,8 @@ export default {
     'files.busy': 'Beaucoup d’imports sont en cours. Réessayez dans un instant.',
     'files.userFull':
         'Vous avez importé {max} Go de fichiers dans vos mariages. Supprimez-en pour en importer d’autres.',
+    'files.vendorFull':
+        'Vos fichiers dans ce mariage ont atteint {max} Mo. Demandez à l’organisateur d’en supprimer pour en importer d’autres.',
     'files.tooMany': 'Cela fait beaucoup d’imports en peu de temps. Patientez un peu et réessayez.',
     'files.pages': 'Pages',
     'nav.library': 'Bibliothèque',
