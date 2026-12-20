@@ -58,6 +58,28 @@ describe('menu shortcuts (public/js/nav-shortcuts.js)', () => {
         assert.equal(keyOf({ key: 'ArrowDown', code: 'ArrowDown' }), 'arrowdown');
     });
 
+    it('on a keyboard without Latin letters, takes the letter from the key pressed (CLD-038)', () => {
+        // Russian ЙЦУКЕН: the G key types "п", the L key "д", the B key "и".
+        assert.equal(
+            type([
+                { key: 'п', code: 'KeyG' },
+                { key: 'д', code: 'KeyL' }
+            ]),
+            '/guests'
+        );
+        assert.equal(
+            type([
+                { key: 'П', code: 'KeyG', shiftKey: true },
+                { key: 'и', code: 'KeyB' }
+            ]),
+            '/budget'
+        );
+        assert.equal(keyOf({ key: 'λ', code: 'KeyL' }), 'l', 'Greek');
+        // A layout with its own Latin letters keeps them: AZERTY's A key (code KeyQ) types "a".
+        assert.equal(keyOf({ key: 'a', code: 'KeyQ' }), 'a');
+        assert.equal(keyOf({ key: 'ñ', code: 'Semicolon' }), 'ñ', 'a letter key outside A to Z is left as it is');
+    });
+
     it('needs the first key, and the second soon after', () => {
         assert.equal(type([press('l')]), null);
         assert.equal(type([press('g'), press('l')], { gap: WINDOW_MS }), null, 'too slow');
