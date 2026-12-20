@@ -696,6 +696,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Evidence:** route `/settings/navigation/groups`; `NAV_LIMITS.customGroups`; `tests/integration/nav-settings.test.js`.
 - **Open follow-ups:** CLD-044.
 
+#### CLD-045: Settings-sections minors
+
+- **Source:** review follow-up from PR #59 (REQ-074). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19 (branch `claude/cld-045-settings-sections`).
+- **Objective:** Finish the small accessibility and behaviour problems of the foldable, rearrangeable Settings page.
+- **Implementation:** `public/js/app.js`: moves are announced as "Moved Your profile to Account, place 2 of 3." or "Moved the Wedding section to place 1 of 4." (`settingsLayout.movedLive`, new `movedSectionLive`, all four languages); a failed save also shows a notice (`data-layout-failed`); a newer save aborts the one in flight (`AbortController`); sections a pointer drag opened fold again when the drag is cancelled with Escape; a `#hash` opens every folded `<details>` around its target (the weddings card's own fold included), and the comment now names a real id. `src/views/settings.ejs`: each section is a `<section>` labelled by its heading; each card partial has `id="card-<id>"`. `src/controllers/settings.js`: `backToCard` sends each card's form back to `/settings#card-<id>` and opens that section on the next render (session, read once), so it also works without JavaScript; when a link to copy is shown at the top of the page the redirect stays `/settings`. Spanish calls the handle "tirador". Docs: [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) "Settings page".
+- **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,186 of 1,186 passed. New cases in `tests/integration/settings-layout.test.js` (labelled regions, card ids, move and failure texts, coming back at a saved card with its section open once); redirect assertions updated in `appearance`, `email-notifications`, `planner`, `reminder-choices`, `settings-autosave`, `themes` and `wedding-delete` tests. Headless Chromium with Playwright: a keyboard card move announced "Moved Your profile to Account, place 2 of 3."; dragging over the folded Preferences section opened it and Escape folded it again; `/settings#card-password` opened its section.
+- **Not verified:** screen readers (VoiceOver, NVDA, TalkBack) reading the regions and announcements, the aborted-save case in a real browser, and native-speaker review of the new es, fr and pt text. After a save the page scrolls to the card, so the flash message at the top may be out of view.
+
 #### REQ-074: Settings grouped into foldable sections, arranged by drag and drop
 
 - **Source:** `notes.txt` and REQ-075. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-04 (PR #59).

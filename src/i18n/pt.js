@@ -778,7 +778,8 @@ export default {
         'Arraste um cartão pela alça no canto para movê-lo para qualquer lugar, ou uma seção pela alça para subir ou descer. No teclado, coloque o foco numa alça e use as setas. Arraste para os lados a alça do canto inferior de um cartão para deixá-lo mais largo ou mais estreito; ele se ajusta à coluna mais próxima. No teclado, coloque o foco na alça e use as setas para a esquerda e para a direita.',
     'settingsLayout.savedLive': 'Organização salva.',
     'settingsLayout.failedLive': 'Não foi possível salvar a organização. Ela fica nesta página até você recarregar.',
-    'settingsLayout.movedLive': 'Movido.',
+    'settingsLayout.movedLive': 'Cartão {name} movido para {section}, posição {position} de {total}.',
+    'settingsLayout.movedSectionLive': 'Seção {name} movida para a posição {position} de {total}.',
     'settingsLayout.arrange': 'Organizar esta página',
     'settingsLayout.arrangeHelp':
         'Escolha uma seção para cada cartão e numere as posições; o menor número vem primeiro. As larguras são colunas de 12.',

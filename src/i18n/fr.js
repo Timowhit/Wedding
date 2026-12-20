@@ -786,7 +786,8 @@ export default {
     'settingsLayout.savedLive': 'Disposition enregistrée.',
     'settingsLayout.failedLive':
         'La disposition n’a pas pu être enregistrée. Elle reste sur cette page jusqu’au rechargement.',
-    'settingsLayout.movedLive': 'Déplacé.',
+    'settingsLayout.movedLive': 'Carte {name} déplacée dans {section}, position {position} sur {total}.',
+    'settingsLayout.movedSectionLive': 'Section {name} déplacée en position {position} sur {total}.',
     'settingsLayout.arrange': 'Organiser cette page',
     'settingsLayout.arrangeHelp':
         'Choisissez une section pour chaque carte et numérotez les positions ; le plus petit numéro vient en premier. Les largeurs sont en colonnes sur 12.',
