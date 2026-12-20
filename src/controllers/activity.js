@@ -13,16 +13,17 @@ const isKnownMessage = (key) => key in DICTIONARIES[DEFAULT_LANGUAGE];
 /** GET /activity: the wedding's changes, newest first, a page at a time (?before=). */
 const showActivity = async (req, res) => {
     const before = readActivityCursor(req.query.before);
+    // Invoices are for the planner side and the couple: others see the rest of the log. They are
+    // left out by the query, not after it, so every page is full and "Older" is never a dead end.
     const { entries, nextBefore } = await findActivity(req.wedding.id, {
         before,
         limit: ACTIVITY_PAGE_SIZE,
-        timeZone: weddingTimeZone(req.wedding)
+        timeZone: weddingTimeZone(req.wedding),
+        hiddenSections: invoicePermissions(req.wedding).canView ? [] : ['invoices']
     });
     // Grouped by day for the page.
     const days = [];
-    // Invoices are for the planner side and the couple: others see the rest of the log.
-    const hidden = invoicePermissions(req.wedding).canView ? [] : ['invoices'];
-    for (const entry of entries.filter((e) => !hidden.includes(e.key.split('.')[0]))) {
+    for (const entry of entries) {
         const row = {
             ...entry,
             sectionKey: ACTIVITY_SECTIONS[entry.key.split('.')[0]] ?? FALLBACK_SECTION,
