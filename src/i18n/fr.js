@@ -746,6 +746,14 @@ export default {
     'settings.roleSaved': 'Rôle mis à jour.',
     'settings.memberRemoved': 'Membre retiré.',
     'settings.memberMissing': 'Ce membre est introuvable.',
+    'settings.fromCompany': 'co-organisateur de votre entreprise',
+    'settings.addColleague': 'Ajouter un co-organisateur de votre entreprise',
+    'settings.addColleagueButton': 'Ajouter',
+    'settings.addColleagueHint':
+        'Il pourra modifier ce mariage, comme éditeur. Il perd l’accès si l’un de vous deux quitte l’entreprise.',
+    'settings.colleagueAdded': 'Votre collègue est désormais co-organisateur de ce mariage.',
+    'settings.colleagueMissing':
+        'Impossible d’ajouter ce collègue. Il fait peut-être déjà partie de ce mariage, ou n’est plus dans votre entreprise.',
     'settings.invite': 'Inviter un collaborateur',
     'settings.inviteHelp':
         'Saisissez un e-mail pour envoyer une invitation personnelle, ou laissez vide pour créer un lien de partage utilisable par tous.',
@@ -2744,7 +2752,7 @@ export default {
     'billing.feature.professional.3': 'Un formulaire de demande pour votre site, relié à votre suivi',
     'billing.feature.agency.1': 'Tout Professional',
     'billing.feature.agency.2':
-        'Jusqu’à {seats} comptes d’organisateur dans une même entreprise ; mariages partagés bientôt',
+        'Jusqu’à {seats} comptes d’organisateur dans une même entreprise, avec des mariages clients partagés',
     'billing.feature.agency.3': 'Charge de travail de l’équipe (bientôt)',
     'billing.compare.heading': 'Comparer les formules en détail',
     'billing.compare.hint':

@@ -95,6 +95,7 @@ import {
     processEmail,
     processProfile,
     processRemoveMember,
+    processShareWithColleague,
     processRevokeInvite,
     processWeddingDetails,
     showSettings
@@ -807,6 +808,8 @@ router.post('/settings/wedding/delete', owner, processDeleteWedding);
 router.post('/settings/invites', owner, requireRealAccount, inviteLimiter, processInvite);
 router.post('/settings/handover', owner, requireRealAccount, inviteLimiter, processHandover);
 router.post('/settings/invites/:id/delete', owner, processRevokeInvite);
+// Shared client weddings (CLD-018): a planner wedding's owner adds a colleague from their company.
+router.post('/settings/members/colleague', owner, teamPlan, processShareWithColleague);
 router.post('/settings/members/:userId/role', owner, processMemberRole);
 router.post('/settings/members/:userId/delete', owner, processRemoveMember);
 

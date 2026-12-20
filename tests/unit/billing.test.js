@@ -224,7 +224,9 @@ describe('plan comparison on the pricing pages', () => {
     });
 
     it('shows unbuilt team features as coming soon on Agency only, and ungated rows on every plan', () => {
-        assert.deepEqual(row('sharedWeddings').plans, { solo: 'no', professional: 'no', agency: 'soon' });
+        assert.deepEqual(row('workload').plans, { solo: 'no', professional: 'no', agency: 'soon' });
+        // Shared client weddings are built (CLD-018 release 2), so they follow PLAN_FEATURES.team.
+        assert.deepEqual(row('sharedWeddings').plans, { solo: 'no', professional: 'no', agency: 'yes' });
         assert.deepEqual(row('teamAccounts').plans, { solo: 'no', professional: 'no', agency: 'yes' });
         assert.deepEqual(row('teamAccounts').vars, { seats: AGENCY_SEATS });
         assert.deepEqual(row('library').plans, { solo: 'yes', professional: 'yes', agency: 'yes' });

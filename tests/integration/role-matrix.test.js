@@ -38,6 +38,7 @@ const PINNED_RULES = {
         'POST /settings/invites',
         'POST /settings/handover',
         'POST /settings/invites/:id/delete',
+        'POST /settings/members/colleague',
         'POST /settings/members/:userId/role',
         'POST /settings/members/:userId/delete'
     ],

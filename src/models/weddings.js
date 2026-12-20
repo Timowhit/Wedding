@@ -113,11 +113,11 @@ const updateWeddingDate = async (id, weddingDate) => {
 /**
  * Everyone in a wedding, owner first.
  * @param {string} weddingId
- * @returns {Promise<Array<{user_id: string, email: string, display_name: string|null, avatar_url: string|null, role: string, joined_at: Date}>>}
+ * @returns {Promise<Array<{user_id: string, email: string, display_name: string|null, avatar_url: string|null, role: string, joined_at: Date, agency_id: string|null}>>} `agency_id` is set for a co-planner added from the owner's company.
  */
 const findMembers = async (weddingId) => {
     const result = await db.query(
-        `SELECT u.id AS user_id, u.email, u.display_name, u.avatar_url, wm.role, wm.joined_at,
+        `SELECT u.id AS user_id, u.email, u.display_name, u.avatar_url, wm.role, wm.joined_at, wm.agency_id,
                 wm.vendor_id, v.name AS vendor_name
          FROM wedding_members wm
          JOIN users u ON u.id = wm.user_id
