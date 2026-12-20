@@ -499,7 +499,7 @@ const answerer = [...member, requireDecisionRight('answer')];
 router.get('/decisions', member, showDecisions);
 // Activity log: every member but vendors can read who changed what (middleware/activity.js writes it).
 router.get('/activity', member, showActivity);
-// Sent emails (CLD-050): the wedding's owner and, in a planner wedding, the planner's team.
+// Sent emails (CLD-050): the wedding's owner and its editors (planner's team, or a couple's partner).
 router.get('/emails', ...member, requireEmailLogReader, showSentEmails);
 router.post('/decisions', asker, processNewDecision);
 router.get('/decisions/:id/edit', asker, showEditDecision);

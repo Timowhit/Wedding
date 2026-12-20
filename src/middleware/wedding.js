@@ -40,14 +40,13 @@ const invoicePermissions = (wedding) => {
 };
 
 /**
- * Who may browse the emails the app sent about a wedding (CLD-050, owner decision 2026-12-20):
- * its owner, and in a planner wedding the planner's team (editors). Not the couple's clients,
- * viewers or vendors.
- * @param {{role: string, planner_managed: boolean}|null} wedding
+ * Who may browse the emails the app sent about a wedding (CLD-050, owner decisions 2026-12-20):
+ * its owner and its editors (the planner's team in a planner wedding, a partner in a couple's own
+ * wedding). Not a planner wedding's clients, viewers or vendors.
+ * @param {{role: string}|null} wedding
  * @returns {boolean}
  */
-const canBrowseEmailLog = (wedding) =>
-    wedding?.role === 'owner' || (wedding?.role === 'editor' && wedding.planner_managed === true);
+const canBrowseEmailLog = (wedding) => wedding?.role === 'owner' || wedding?.role === 'editor';
 
 /**
  * Finds the user's active wedding: the one remembered in the session if they are still a member,
