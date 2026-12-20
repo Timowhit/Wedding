@@ -1346,17 +1346,17 @@ export default {
         'Les couples approuvent les décisions en un clic : plus besoin de chercher un oui dans vos fils d’e-mails.',
     'landing.outcome.deadlines.title': 'Rien ne passe à la trappe',
     'landing.outcome.deadlines.body':
-        'Chaque échéance, paiement et question en attente de tous vos mariages est sur un seul tableau de bord et dans un e-mail chaque matin.',
+        'Les échéances, paiements et questions en attente de vos mariages sont réunis sur un seul tableau de bord, avec un e-mail de rappel facultatif.',
     'landing.outcome.clients.title': 'Des clients qui se sentent accompagnés',
     'landing.outcome.clients.body':
         'Les couples ont un espace partagé et serein, et voient leur avancement sans avoir à vous le demander.',
-    'landing.pricingHeading': 'Des tarifs simples pour les wedding planners',
+    'landing.pricingHeading': 'Des tarifs simples pour les organisateurs de mariage',
     'landing.pricingLead':
         'Chaque formule commence par un essai gratuit de {days} jours avec les fonctions Professional. Aucune carte n’est demandée pour commencer.',
     'landing.pricingNote':
-        'Prix en dollars américains. Le paiement annuel coûte 10 mois pour 12. Les planners fondateurs gardent leur réduction à vie, et les couples utilisent toujours Forever Planner gratuitement.',
+        'Prix en dollars américains. Le paiement annuel coûte 10 mois pour 12. Les organisateurs fondateurs gardent leur réduction à vie, et les couples utilisent toujours Forever Planner gratuitement.',
     'landing.startPlan': 'Commencer maintenant avec {plan}',
-    'legal.footerNav': 'Mentions légales',
+    'legal.footerNav': 'Informations juridiques',
     'legal.agree': 'En créant un compte, vous acceptez nos conditions et notre politique de confidentialité :',
     'legal.updatedOn': 'Dernière mise à jour : {date}',
     'legal.draftNotice':
@@ -1369,19 +1369,19 @@ export default {
         'Ces conditions sont un accord entre vous et {business} pour l’utilisation de Forever Planner. En créant un compte ou en utilisant le service, vous les acceptez.',
     'legal.terms.service.heading': 'Ce qu’est Forever Planner',
     'legal.terms.service.body':
-        'Forever Planner est un logiciel en ligne pour organiser des mariages. Les wedding planners l’utilisent pour gérer les mariages de leurs clients ; les couples, pour organiser leur propre mariage ou travailler avec leur planner.',
+        'Forever Planner est un logiciel en ligne pour organiser des mariages. Les organisateurs de mariage l’utilisent pour gérer les mariages de leurs clients ; les couples, pour organiser leur propre mariage ou travailler avec leur organisateur.',
     'legal.terms.accounts.heading': 'Votre compte',
     'legal.terms.accounts.body':
         'Donnez des informations exactes, gardez votre mot de passe pour vous et prévenez-nous à {email} si vous pensez que quelqu’un d’autre a utilisé votre compte. Vous êtes responsable de ce qui se passe sur votre compte.',
-    'legal.terms.plans.heading': 'Formules pour planners et essai gratuit',
+    'legal.terms.plans.heading': 'Formules organisateur et essai gratuit',
     'legal.terms.plans.body':
-        'Les comptes planner commencent par un essai gratuit de 14 jours. Ensuite, les fonctions planner nécessitent une formule payante (Solo, Professional ou Agency), facturée d’avance chaque mois ou chaque année via Stripe jusqu’à ce que vous l’annuliez. Sans formule, vos mariages restent consultables mais les modifications côté planner sont suspendues. Vous pouvez changer ou annuler votre formule à tout moment depuis Facturation ; une formule annulée court jusqu’à la fin de la période déjà payée, et les paiements ne sont pas remboursés sauf si la loi l’exige. Les couples utilisent Forever Planner gratuitement.',
+        'Les comptes organisateur commencent par un essai gratuit de {days} jours. Ensuite, les fonctions organisateur nécessitent une formule payante (Solo, Professional ou Agency), facturée d’avance chaque mois ou chaque année via Stripe jusqu’à ce que vous l’annuliez. Sans formule, vos mariages restent consultables mais les modifications côté organisateur sont suspendues. Vous pouvez changer ou annuler votre formule à tout moment depuis Facturation ; une formule annulée court jusqu’à la fin de la période déjà payée, et les paiements ne sont pas remboursés sauf si la loi l’exige. Les couples utilisent Forever Planner gratuitement.',
     'legal.terms.content.heading': 'Votre contenu',
     'legal.terms.content.body':
         'Ce que vous ajoutez (mariages, invités, prestataires, fichiers et notes) reste à vous. Vous autorisez {business} à le stocker, le copier et l’afficher uniquement dans la mesure nécessaire pour vous fournir le service, à vous et aux personnes avec qui vous le partagez.',
     'legal.terms.clients.heading': 'Les informations des autres',
     'legal.terms.clients.body':
-        'Quand vous ajoutez des invités, des clients ou des prestataires, assurez-vous de pouvoir nous transmettre leurs coordonnées, et utilisez-les uniquement pour organiser le mariage. Les planners sont responsables des informations qu’ils ajoutent sur leurs clients.',
+        'Quand vous ajoutez des invités, des clients ou des prestataires, assurez-vous de pouvoir nous transmettre leurs coordonnées, et utilisez-les uniquement pour organiser le mariage. Les organisateurs sont responsables des informations qu’ils ajoutent sur leurs clients.',
     'legal.terms.use.heading': 'Utilisation acceptable',
     'legal.terms.use.body':
         'N’utilisez pas Forever Planner pour enfreindre la loi, envoyer du spam, déposer des fichiers malveillants, accéder aux données d’autres personnes ou surcharger le service. Nous pouvons suspendre les comptes qui le font.',
@@ -1396,17 +1396,17 @@ export default {
         'Vous pouvez arrêter d’utiliser Forever Planner à tout moment et nous demander à {email} de supprimer votre compte. Nous pouvons fermer les comptes qui ne respectent pas ces conditions, avec un préavis lorsque c’est raisonnablement possible.',
     'legal.terms.law.heading': 'Droit applicable et modifications',
     'legal.terms.law.body':
-        'Ces conditions sont régies par le droit de {jurisdiction}. Si nous les modifions, nous mettrons à jour la date en haut de la page et, pour un changement important, nous vous préviendrons dans l’application ou par e-mail.',
+        'Ces conditions sont régies par le droit de la juridiction suivante : {jurisdiction}. Si nous les modifions, nous mettrons à jour la date en haut de la page et, pour un changement important, nous vous préviendrons dans l’application ou par e-mail.',
     'legal.privacy.title': 'Politique de confidentialité',
     'legal.privacy.heading': 'Politique de *confidentialité*',
     'legal.privacy.intro':
         'Cette politique explique ce que {business} collecte quand vous utilisez Forever Planner, pourquoi, et les choix dont vous disposez.',
     'legal.privacy.collect.heading': 'Ce que nous collectons',
     'legal.privacy.collect.body':
-        'Les informations de votre compte (nom, e-mail, langue et votre mot de passe, conservé uniquement sous forme de hachage sécurisé), les informations de mariage que vous et vos collaborateurs ajoutez, les fichiers que vous déposez et des journaux techniques de base comme les adresses IP et les erreurs. Les paiements sont gérés par Stripe ; nous ne voyons ni ne conservons jamais les numéros de carte complets.',
+        'Les informations de votre compte (nom, e-mail, langue, votre photo de profil Google si vous vous connectez avec Google, et votre mot de passe, conservé uniquement sous forme de hachage sécurisé), les informations de mariage que vous et vos collaborateurs ajoutez (y compris les personnes que les organisateurs ajoutent, comme les invités et les prospects de leur formulaire de demande), les fichiers que vous déposez et des journaux techniques de base comme les adresses IP et les erreurs. Les paiements sont gérés par Stripe ; nous ne voyons ni ne conservons jamais les numéros de carte complets.',
     'legal.privacy.use.heading': 'Comment nous l’utilisons',
     'legal.privacy.use.body':
-        'Pour faire fonctionner le service : montrer vos mariages aux personnes avec qui vous les partagez, envoyer les e-mails que vous demandez (invitations et rappels), encaisser les paiements et sécuriser le service. Nous ne vendons pas vos informations et ne les utilisons pas pour de la publicité.',
+        'Pour faire fonctionner le service : montrer vos mariages aux personnes avec qui vous les partagez, envoyer les invitations et les e-mails de rappel et de notification (activés par défaut ; désactivables dans les réglages), encaisser les paiements et sécuriser le service. Nous ne vendons pas vos informations et ne les utilisons pas pour de la publicité.',
     'legal.privacy.share.heading': 'Avec qui nous les partageons',
     'legal.privacy.share.body':
         'Uniquement avec les prestataires qui font fonctionner le service : notre hébergeur et fournisseur de base de données, notre fournisseur d’e-mail, Stripe pour les paiements, et Google si vous vous connectez avec Google. Chaque page charge ses polices depuis Google Fonts, donc votre navigateur contacte Google. Les pages musique et inspiration envoient vos recherches à Spotify et Unsplash et affichent leurs lecteurs et leurs images. Nous partageons aussi des informations lorsque la loi l’exige.',
