@@ -531,6 +531,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** **VERIFY** Each new check was also shown to fail on a planted fault: a gift delete without `wedding_id`, a hotel lookup without `wedding_id` (both caught by the cross-planner sweep), and the `owner` chain weakened to editors (caught by the pinned rules).
 - **Not covered:** a lapsed planner's read-only access (covered by `billing.test.js` and `invoices.test.js`), vendors (covered by `vendor-role.test.js`), public token links (the token is the authority; `route-access.test.js` and each feature's tests), and database-level constraints for same-wedding links (CLD-007, CLD-010).
 
+#### CLD-006: Accepting a proposal declines the others; vendor holds in reminders
+
+- **Source:** PR #24 review follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-006-proposal-accept`, pending merge).
+- **Objective:** when a proposal is accepted, decline that vendor's other open proposals, and remind people about availability holds that are ending or have ended.
+- **Implementation:** `acceptProposal` (`src/models/proposals.js`) declines the same vendor's other `received` proposals in the same wedding, in the accept transaction. `src/models/reminders.js` adds a `holds` group (vendors with `availability = 'hold'` whose `hold_until` falls within the window or has passed, skipping counted and paid statuses), sent with the tasks choice so no new setting or migration was needed; `src/services/reminders.js` renders them (ended holds marked overdue). New keys `reminders.holds`, `reminders.holdEnds`, `reminders.holdEnded` in all four languages. Docs: integrations-and-notifications.md (reminder emails), financial-calculations.md.
+- **Verification evidence:** new tests in `tests/integration/vendor-proposals.test.js` (other quotes of the same vendor declined, another vendor's left alone), `tests/integration/reminders.test.js` ("vendor holds (CLD-006)": ending, ended, booked and out-of-window holds) and `tests/unit/reminder-message.test.js` (hold lines); `npm run check` with a disposable test database.
+- **Outcome:** accepting a quote leaves no stale open quotes for that vendor, and holds no longer lapse unnoticed.
+
 ### Small follow-ups from earlier reviews (PR #20)
 
 All completed 2026-11-27 (PR #20), owner Claude, evidence static as described above.

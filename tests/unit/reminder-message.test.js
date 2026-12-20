@@ -19,6 +19,24 @@ describe('reminder email: appointments', () => {
         hotels: []
     });
 
+    it('lists a vendor hold that is ending, and one that has ended, under its own heading (CLD-006)', () => {
+        const { text } = buildReminderMessage(user, [
+            {
+                ...wedding([]),
+                holds: [
+                    { name: 'Late Cakes', hold_until: new Date('2027-03-01T00:00:00Z'), ended: true },
+                    { name: 'Soon Band', hold_until: new Date('2027-03-18T00:00:00Z'), ended: false }
+                ]
+            }
+        ]);
+        assert.match(text, /Vendor holds/);
+        assert.match(
+            text,
+            /Late Cakes held your date until .*March 1, 2027: book them or update their availability \(overdue\)/
+        );
+        assert.match(text, /Soon Band holds your date until .*March 18, 2027: book them or let it go/);
+    });
+
     it('lists each appointment with its day, time and place, under its own heading', () => {
         const { text, html } = buildReminderMessage(user, [
             wedding([
