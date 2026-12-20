@@ -1,5 +1,5 @@
 -- ============================================================
---  064: music sections a wedding's editors can add, rename, reorder and delete (REQ-086).
+--  066: music sections a wedding's editors can add, rename, reorder and delete (REQ-086).
 --  A section is either one of the six defaults, still translated (`preset`, its slug), or a name
 --  someone typed (`name`). Every wedding with songs gets the six defaults now and each song is
 --  moved to its section; other weddings get them the first time the music page opens.

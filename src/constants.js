@@ -138,7 +138,7 @@ const MUSIC_SECTIONS = Object.freeze([
     { name: 'Last Dance', slug: 'last-dance' }
 ]);
 
-/** Longest typed music section name (also a CHECK in migration 064). */
+/** Longest typed music section name (also a CHECK in migration 066). */
 const MUSIC_SECTION_NAME_MAX = 60;
 /** Music sections one wedding can have. */
 const MUSIC_SECTIONS_MAX = 20;
