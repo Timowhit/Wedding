@@ -514,6 +514,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 
 ### Planner business, billing and legal
 
+#### CLD-057: Email log kept 12 months
+
+- **Source:** Claude's decision on SHR-007 (2026-12-07; the owner delegated it). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-19.
+- **Objective:** delete `email_log` rows older than 12 months in the daily reminders run, and say so in the privacy text.
+- **Implementation:** `purgeOldEmailLogs(today)` in `src/models/email-log.js` (rows created before `today` minus `EMAIL_LOG_RETENTION_MONTHS`, a new constant in `src/constants.js`), called by `scripts/send-reminders.js` after the reminders and trial notices, also when SMTP is not set up. `legal.privacy.keep.body` gained a sentence in all four languages and `LEGAL_UPDATED_ON` moved to 2026-12-19. Dedupe keys belong to one event (a billing period, a trial's last day) whose retries come within days, so removing year-old keys sends nothing twice. Event emails stay on by default (unchanged). Recorded in [integrations-and-notifications.md](../docs/architecture/integrations-and-notifications.md); its row in the notes.md roadmap table was removed.
+- **Verification evidence:** `tests/integration/email-log.test.js` (a row older than 12 months goes, one exactly 12 months old and a recent one stay, a second run deletes nothing). `npm run check` results are in the pull request.
+- **Not verified:** a real run of `npm run reminders` on Render (needs the owner's cron job, ENG-001); the privacy wording by a lawyer (ENG-007).
+
 #### CLD-081: Business view upgrade message names the business view
 
 - **Source:** PR #101 (REQ-090) review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.

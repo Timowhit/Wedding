@@ -1418,7 +1418,7 @@ export default {
         'We set one cookie, to keep you signed in and protect forms, and use no advertising cookies or third-party analytics. The Spotify players on the music page may set Spotify’s own cookies.',
     'legal.privacy.keep.heading': 'How long we keep it',
     'legal.privacy.keep.body':
-        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, except what the law requires us to keep, such as billing records.',
+        'We keep your information while your account is open. When you ask us to delete your account, we delete it, and the weddings only you belong to, except what the law requires us to keep, such as billing records. Records of the emails we send (who they went to and whether they were delivered, never what they said) are deleted after 12 months.',
     'legal.privacy.rights.heading': 'Your rights',
     'legal.privacy.rights.body':
         'You can see and correct most of your information in Settings. For a copy of it, or to have it deleted, write to {email}. Depending on where you live you may have more rights, such as objecting to how we use your information or complaining to a data protection authority.',
