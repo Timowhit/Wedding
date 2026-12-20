@@ -4,7 +4,7 @@
  */
 
 /** When the Terms or Privacy text last changed; shown on both pages. Update with the text. */
-const LEGAL_UPDATED_ON = '2026-12-04';
+const LEGAL_UPDATED_ON = '2026-12-19';
 
 const LEGAL_SETTINGS = Object.freeze([
     { key: 'businessName', env: 'LEGAL_BUSINESS_NAME', placeholder: '[Business name]' },

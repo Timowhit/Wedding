@@ -117,8 +117,11 @@ const processEditLead = async (req, res, next) => {
 /** POST /leads/:id/stage: the "Move to" control on a lead's card. */
 const processLeadStage = async (req, res, next) => {
     const stage = readChoice(readText(req.body?.stage), LEAD_PICKABLE_STAGES);
-    if (!stage || !isUuid(req.params.id) || !(await setLeadStage(req.params.id, req.session.user.id, stage)))
-        return next();
+    const lead = stage ? await ownLead(req) : null;
+    if (!lead || isBookedToWedding(lead)) return next();
+    // "Move" pressed without picking another stage: nothing changed, so nothing to announce.
+    if (lead.stage === stage) return res.redirect(backTo(req, '/leads'));
+    if (!(await setLeadStage(lead.id, req.session.user.id, stage))) return next();
     setFlash(req, 'success', 'leads.moved', { stage: req.t(`leads.stage.${stage}`) });
     res.redirect(backTo(req, '/leads'));
 };

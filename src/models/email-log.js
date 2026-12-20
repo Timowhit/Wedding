@@ -1,4 +1,5 @@
 import db from './db.js';
+import { EMAIL_LOG_RETENTION_MONTHS } from '../constants.js';
 
 /** PostgreSQL's unique_violation: the dedupe key was already used. */
 const PG_UNIQUE_VIOLATION = '23505';
@@ -59,4 +60,19 @@ const findEmailsAbout = async (refId, weddingId) => {
     return result.rows;
 };
 
-export { startEmailLog, finishEmailLog, findEmailsAbout };
+/**
+ * Deletes log rows older than EMAIL_LOG_RETENTION_MONTHS, so addresses are not kept for ever
+ * (CLD-057). Run from the daily reminders job. Dedupe keys belong to one event (a billing period,
+ * a trial's last day) whose retries come within days, so removing year-old keys sends nothing twice.
+ * @param {string} today - YYYY-MM-DD in APP_TIME_ZONE (todayIso()).
+ * @returns {Promise<number>} How many rows were deleted.
+ */
+const purgeOldEmailLogs = async (today) => {
+    const result = await db.query(
+        'DELETE FROM email_log WHERE created_at < ($1::date - make_interval(months => $2::int));',
+        [today, EMAIL_LOG_RETENTION_MONTHS]
+    );
+    return result.rowCount;
+};
+
+export { startEmailLog, finishEmailLog, findEmailsAbout, purgeOldEmailLogs };

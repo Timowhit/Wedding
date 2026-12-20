@@ -1,4 +1,5 @@
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { isCalendarToken } from '../validators/calendar.js';
 
 // Counters live in this process's memory, which is fine for a single server instance: they
 // reset on restart and are not shared between instances. Behind a proxy (production), the
@@ -80,11 +81,14 @@ const inquiryViewLimiter = createLimiter({
 /**
  * Calendar feeds: counted per link, not per address, because calendar apps fetch every feed
  * from a few shared servers. Apps poll about hourly, so 30 in 15 minutes is far above normal.
+ * A string that can't be a feed token is counted per address instead, so guessing made-up
+ * tokens can't add a counter for each one.
  */
 const calendarFeedLimiter = createLimiter({
     windowMs: 15 * MINUTE,
     limit: 30,
-    keyGenerator: (req) => `feed:${req.params.token}`,
+    keyGenerator: (req) =>
+        isCalendarToken(req.params.token) ? `feed:${req.params.token}` : `feed-junk:${ipKeyGenerator(req.ip)}`,
     messageKey: 'errors.tooManyFeedRequests'
 });
 
