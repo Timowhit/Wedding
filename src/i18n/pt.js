@@ -834,6 +834,7 @@ export default {
     'errors.tooManyPasswordChanges': 'Muitas senhas erradas. Aguarde 15 minutos e tente novamente.',
     'errors.tooManyInvites': 'Muitos convites. Aguarde uma hora e tente novamente.',
     'errors.tooManySearches': 'Muitas buscas. Aguarde alguns minutos e tente novamente.',
+    'errors.tooManyExports': 'Muitos downloads. Aguarde um pouco e tente novamente.',
     'errors.backHome': 'Ir para o painel',
     'action.saveShort': 'Salvar',
     'action.opensNewTab': 'abre em uma nova aba',
@@ -1624,6 +1625,13 @@ export default {
     'settings.liveHint': 'As alterações aparecem na hora e são salvas sozinhas.',
     'settings.liveSaving': 'Salvando…',
     'settings.liveSaved': 'Salvo.',
+    'settings.exportWedding': 'Baixar os dados deste casamento',
+    'settings.exportWeddingHint':
+        'Um zip de planilhas (CSV): convidados, fornecedores, orçamento, cronograma, faturas e o resto, mais todos os arquivos enviados.',
+    'settings.exportAccount': 'Baixar seus dados',
+    'settings.exportAccountHint':
+        'Um zip de planilhas (CSV): seu perfil e o que sua conta guarda, como contatos, horas, modelos, pacotes e eventos da agenda.',
+    'settings.exportFirst': 'Quer uma cópia antes?',
     'settings.deleteAccount': 'Excluir sua conta',
     'settings.deleteAccountHelp':
         'Isso exclui sua conta, seus modelos, biblioteca, leads e preferências, e os casamentos dos quais só você participa. Nos casamentos compartilhados, você é removido e os demais ficam com o casamento. Um casamento com faturas é mantido, sem você, como registro de cobrança. Não é possível desfazer.',

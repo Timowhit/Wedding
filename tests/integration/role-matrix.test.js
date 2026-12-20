@@ -32,6 +32,7 @@ const PINNED_RULES = {
         'POST /vendors/:id/invite',
         'POST /settings/wedding',
         'POST /settings/wedding/delete',
+        'GET /settings/export/wedding.zip',
         'POST /settings/invites',
         'POST /settings/handover',
         'POST /settings/invites/:id/delete',

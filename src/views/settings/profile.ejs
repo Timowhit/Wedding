@@ -21,5 +21,9 @@
         <p class="hint"><%= t('settings.signedInAs', { email: user.email }) %></p>
         <%- include('../partials/autosave-status', { buttonClass: 'btn-primary' }) %>
     </form>
+    <div class="settings-export" id="account-export">
+        <p class="hint" id="account-export-hint"><%= t('settings.exportAccountHint') %></p>
+        <a href="/settings/export/account.zip" class="btn btn-ghost btn-small" download aria-describedby="account-export-hint"><%= t('settings.exportAccount') %></a>
+    </div>
     <%- include('../partials/resize-handle', { name: t(cardTitles.profile), width: cardWidths.profile }) %>
 </section>

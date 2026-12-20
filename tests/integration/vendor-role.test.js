@@ -318,6 +318,8 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /settings',
             'GET /settings/navigation',
             'GET /settings/navigation/icons/:id',
+            // Their own account's data only (CLD-060): no wedding's records, just its name and their role.
+            'GET /settings/export/account.zip',
             'GET /templates',
             'GET /time',
             'POST /leads',

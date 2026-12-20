@@ -868,6 +868,7 @@ export default {
     'errors.tooManyPasswordChanges': 'Too many wrong passwords. Please wait 15 minutes and try again.',
     'errors.tooManyInvites': 'Too many invites. Please wait an hour and try again.',
     'errors.tooManySearches': 'Too many searches. Please wait a few minutes and try again.',
+    'errors.tooManyExports': 'Too many downloads. Please wait a while and try again.',
     'errors.backHome': 'Go to the dashboard',
 
     // Onboarding steps, row status pickers, budget breakdown and invite roles
@@ -1661,6 +1662,13 @@ export default {
     'settings.liveHint': 'Changes show straight away and save themselves.',
     'settings.liveSaving': 'Saving…',
     'settings.liveSaved': 'Saved.',
+    'settings.exportWedding': 'Download this wedding’s data',
+    'settings.exportWeddingHint':
+        'A zip of spreadsheet (CSV) files: guests, vendors, budget, schedule, invoices and the rest, plus every uploaded file.',
+    'settings.exportAccount': 'Download your data',
+    'settings.exportAccountHint':
+        'A zip of spreadsheet (CSV) files: your profile and what your account keeps, such as leads, time, templates, packages and calendar events.',
+    'settings.exportFirst': 'Want a copy first?',
     'settings.deleteAccount': 'Delete your account',
     'settings.deleteAccountHelp':
         'This deletes your account, your own templates, library, leads and preferences, and the weddings only you belong to. In weddings you share, you are removed and the others keep the wedding. A wedding with invoices is kept, without you, as a billing record. This cannot be undone.',

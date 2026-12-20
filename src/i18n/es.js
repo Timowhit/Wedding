@@ -871,6 +871,7 @@ export default {
     'errors.tooManyPasswordChanges': 'Demasiadas contraseñas incorrectas. Espera 15 minutos e inténtalo de nuevo.',
     'errors.tooManyInvites': 'Demasiadas invitaciones. Espera una hora e inténtalo de nuevo.',
     'errors.tooManySearches': 'Demasiadas búsquedas. Espera unos minutos e inténtalo de nuevo.',
+    'errors.tooManyExports': 'Demasiadas descargas. Espera un rato e inténtalo de nuevo.',
     'errors.backHome': 'Ir al inicio',
 
     // Onboarding steps, row status pickers, budget breakdown and invite roles
@@ -1683,6 +1684,13 @@ export default {
     'settings.liveHint': 'Los cambios se ven al momento y se guardan solos.',
     'settings.liveSaving': 'Guardando…',
     'settings.liveSaved': 'Guardado.',
+    'settings.exportWedding': 'Descargar los datos de esta boda',
+    'settings.exportWeddingHint':
+        'Un zip con hojas de cálculo (CSV): invitados, proveedores, presupuesto, cronograma, facturas y lo demás, más todos los archivos subidos.',
+    'settings.exportAccount': 'Descargar tus datos',
+    'settings.exportAccountHint':
+        'Un zip con hojas de cálculo (CSV): tu perfil y lo que guarda tu cuenta, como contactos, horas, plantillas, paquetes y eventos del calendario.',
+    'settings.exportFirst': '¿Quieres una copia antes?',
     'settings.deleteAccount': 'Eliminar tu cuenta',
     'settings.deleteAccountHelp':
         'Esto elimina tu cuenta, tus plantillas, biblioteca, contactos y preferencias, y las bodas a las que solo perteneces tú. En las bodas que compartes, se te quita y los demás conservan la boda. Una boda con facturas se conserva, sin ti, como registro de facturación. No se puede deshacer.',
