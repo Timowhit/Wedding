@@ -43,11 +43,12 @@ How Forever Planner decides who may read or change which data: sessions, route a
 | Answer decisions / questionnaires (`answerer`)                                     | clients in planner weddings; owner and editors in a couple's own wedding                                 |
 | See invoices (`invoiceReader`)                                                     | planner weddings only: planner side, clients, and a lapsed planner (read-only)                           |
 | Manage invoices (`invoiceManager`)                                                 | planner side only (owner and editors, not clients)                                                       |
+| Browse sent emails (`GET /emails`, `requireEmailLogReader`)                        | owner; editors too in planner weddings (`canBrowseEmailLog`, CLD-050); never clients, viewers, vendors   |
 | Event-day pages, own vendor page, own files and proposals, leave (`team` chain)    | yes                                                                                                      | yes    | yes    | yes    | yes, limited to their own vendor |
 
 A planner whose plan lapsed is demoted to `viewer` (with `planLapsed: true`) in planner weddings by `applyPlanAccess`, so every editor guard refuses them with the "read-only" message; the couple keeps full use.
 
-Each rule is a named guard (`requireWeddingRole:editor`, `requireWeddingRole:owner`, `requireDecisionRight:ask` or `:answer`, `requireInvoiceRight:view` or `:manage`, `requireEditorOrVendor`) so the route table can be checked against this matrix. A wedding write with no rule at all can be made by any member, viewers included; the only one is `POST /settings/leave`. A route that needs a rule other than the plain `editor` chain is listed by hand in `PINNED_RULES` in `tests/integration/role-matrix.test.js`, so moving it to a weaker chain fails a test.
+Each rule is a named guard (`requireWeddingRole:editor`, `requireWeddingRole:owner`, `requireDecisionRight:ask` or `:answer`, `requireInvoiceRight:view` or `:manage`, `requireEditorOrVendor`, `requireEmailLogReader`) so the route table can be checked against this matrix. A wedding write with no rule at all can be made by any member, viewers included; the only one is `POST /settings/leave`. A route that needs a rule other than the plain `editor` chain is listed by hand in `PINNED_RULES` in `tests/integration/role-matrix.test.js`, so moving it to a weaker chain fails a test.
 
 Nobody can be made owner, the owner's own role cannot change, only owners see invite tokens, and the owner cannot leave (`POST /settings/leave` is for other members).
 

@@ -3021,5 +3021,26 @@ export default {
     'automations.turnedOff': '“{name}” is off. It will not run until you turn it on again.',
     'automations.deleted': 'Automation “{name}” deleted.',
     'automations.failedAfterSave':
-        '“{name}” was saved, but one of your automations could not add its tasks. See Automations for details.'
+        '“{name}” was saved, but one of your automations could not add its tasks. See Automations for details.',
+    'emails.title': 'Sent emails',
+    'emails.heading': 'Sent _emails_',
+    'emails.subtitle':
+        'What the app emailed about this wedding and to whom. Only the kind of email is kept, not its text, for 12 months.',
+    'emails.empty': 'No emails have been sent about this wedding yet.',
+    'emails.caption': 'Emails sent about this wedding, newest first',
+    'emails.when': 'When',
+    'emails.what': 'What',
+    'emails.to': 'To',
+    'emails.status': 'Status',
+    'emails.limitHint': 'The latest {count} are shown.',
+    'emails.link': 'See the emails sent about this wedding',
+    'emails.kind.rsvp': 'RSVP notice',
+    'emails.kind.decision': 'Decision',
+    'emails.kind.invoice': 'Invoice',
+    'emails.kind.invite': 'Invitation to join',
+    'emails.kind.inquiry': 'Inquiry',
+    'emails.kind.other': 'Other email',
+    'emails.state.sent': 'Sent',
+    'emails.state.failed': 'Not sent',
+    'emails.state.pending': 'Sending'
 };
