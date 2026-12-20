@@ -69,7 +69,11 @@ import { processAcceptInvite, processDeclineInvite, showInvite } from '../contro
 import {
     processAddLink,
     processAddTrack,
+    processAddSection,
     processClearSection,
+    processDeleteSection,
+    processMoveSection,
+    processRenameSection,
     processDeleteTrack,
     processMoveTrack,
     showMusic,
@@ -745,7 +749,11 @@ router.post('/music/tracks', editor, processAddTrack);
 router.post('/music/links', editor, processAddLink);
 router.post('/music/tracks/:id/move', editor, processMoveTrack);
 router.post('/music/tracks/:id/delete', editor, processDeleteTrack);
-router.post('/music/sections/:slug/clear', editor, processClearSection);
+router.post('/music/sections', editor, processAddSection);
+router.post('/music/sections/:section/rename', editor, processRenameSection);
+router.post('/music/sections/:section/move', editor, processMoveSection);
+router.post('/music/sections/:section/delete', editor, processDeleteSection);
+router.post('/music/sections/:section/clear', editor, processClearSection);
 
 /* Inspiration --------------------------------------------------------------------------------- */
 router.get('/inspiration', member, searchLimiter, showInspiration);

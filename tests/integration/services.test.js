@@ -86,8 +86,11 @@ describe('music and inspiration search', { skip: skipWithoutDb }, () => {
             return_to: '/music?q=perfect'
         });
         assert.equal(added.location, '/music?q=perfect');
-        const { rows } = await app.pool.query('SELECT section, track_name, artist_name FROM music_tracks;');
-        assert.deepEqual(rows, [{ section: 'First Dance', track_name: 'Perfect', artist_name: 'Ed Sheeran' }]);
+        const { rows } = await app.pool.query(
+            `SELECT s.preset AS section, t.track_name, t.artist_name
+             FROM music_tracks t JOIN music_sections s ON s.id = t.section_id;`
+        );
+        assert.deepEqual(rows, [{ section: 'first-dance', track_name: 'Perfect', artist_name: 'Ed Sheeran' }]);
 
         await owner.post('/music/tracks', { section: 'first-dance', track_id: TRACK_ID });
         assert.match((await owner.get('/music')).body, /already in First dance/);

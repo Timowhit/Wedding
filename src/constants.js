@@ -122,7 +122,11 @@ const VENDOR_CATEGORIES = Object.freeze([
 
 const VENDOR_STATUSES = Object.freeze(['Researching', 'Contacted', 'Booked', 'Declined']);
 
-/** Playlist sections, in ceremony order. `slug` is used in URLs. */
+/**
+ * The six default playlist sections every wedding starts with, in ceremony order (REQ-086: editors
+ * can then add, rename, reorder and delete). `slug` is `music_sections.preset` and names its
+ * translation (`music.section.<slug>`); `name` is how songs were stored before sections existed.
+ */
 const MUSIC_SECTIONS = Object.freeze([
     { name: 'Processional', slug: 'processional' },
     { name: 'Ceremony', slug: 'ceremony' },
@@ -131,6 +135,11 @@ const MUSIC_SECTIONS = Object.freeze([
     { name: 'Reception', slug: 'reception' },
     { name: 'Last Dance', slug: 'last-dance' }
 ]);
+
+/** Longest typed music section name (also a CHECK in migration 064). */
+const MUSIC_SECTION_NAME_MAX = 60;
+/** Music sections one wedding can have. */
+const MUSIC_SECTIONS_MAX = 20;
 
 /** Example tasks offered on an empty checklist. `key` is the i18n key of the task text. */
 const EXAMPLE_TASKS = Object.freeze([
@@ -725,6 +734,8 @@ export {
     VENDOR_CATEGORIES,
     VENDOR_STATUSES,
     MUSIC_SECTIONS,
+    MUSIC_SECTION_NAME_MAX,
+    MUSIC_SECTIONS_MAX,
     EXAMPLE_TASKS,
     VENDOR_BUDGET_CATEGORY,
     COUNTED_STATUS,

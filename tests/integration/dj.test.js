@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { realFetch, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
@@ -29,10 +30,13 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
     let weddingId;
     const calls = [];
     const q = (sql, params) => app.pool.query(sql, params);
+    // A section by its default's English name (as songs were stored before REQ-086) or its typed name.
     const order = async (section) =>
         (
             await q(
-                `SELECT track_id FROM music_tracks WHERE wedding_id = $1 AND section = $2 ORDER BY sort_order, created_at, id;`,
+                `SELECT t.track_id FROM music_tracks t JOIN music_sections s ON s.id = t.section_id
+                 WHERE t.wedding_id = $1 AND (s.name = $2 OR initcap(replace(s.preset, '-', ' ')) = $2)
+                 ORDER BY t.sort_order, t.created_at, t.id;`,
                 [weddingId, section]
             )
         ).rows.map((row) => row.track_id);
@@ -74,10 +78,15 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
             track_name: 'Injected'
         });
         assert.equal(added.status, 302);
-        const row = (await q(`SELECT section, track_name, artwork_url FROM music_tracks WHERE track_id = $1;`, [id(1)]))
-            .rows[0];
+        const row = (
+            await q(
+                `SELECT s.preset AS section, t.track_name, t.artwork_url
+                 FROM music_tracks t JOIN music_sections s ON s.id = t.section_id WHERE t.track_id = $1;`,
+                [id(1)]
+            )
+        ).rows[0];
         assert.deepEqual(row, {
-            section: 'Reception',
+            section: 'reception',
             track_name: 'First Light',
             artwork_url: 'https://image-cdn-ak.spotifycdn.com/image/abc'
         });
@@ -140,12 +149,17 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
     it('copies a section’s songs as Spotify links in the app’s order, also as plain text (REQ-088)', async () => {
         const link = (n) => `https://open.spotify.com/track/${id(n)}`;
         const page = (await owner.get('/music')).body;
+        const reception = (await q(`SELECT id FROM music_sections WHERE preset = 'reception';`)).rows[0].id;
         assert.match(
             page,
-            new RegExp(`<textarea id="music-links-reception"[^>]*>${link(3)}\n${link(1)}\n${link(2)}</textarea>`)
+            new RegExp(`<textarea id="music-links-${reception}"[^>]*>${link(3)}\n${link(1)}\n${link(2)}</textarea>`)
         );
-        assert.match(page, /data-copy="music-links-reception"/);
-        assert.match(page, /href="\/music\/export\.txt\?section=reception"/);
+        assert.match(page, new RegExp(`data-copy="music-links-${reception}"`));
+        assert.match(page, new RegExp(`href="/music/export\\.txt\\?section=${reception}"`));
+        assert.equal(
+            (await viewer.get(`/music/export.txt?section=${reception}`)).body,
+            `${link(3)}\n${link(1)}\n${link(2)}\n`
+        );
 
         const text = await viewer.get('/music/export.txt?section=reception');
         assert.equal(text.status, 200, 'any member can read it');
@@ -157,5 +171,114 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
 
         const stranger = await registeredClient(app.baseUrl, 'Sam', 'sam@example.com');
         assert.equal((await stranger.get('/music/export.txt')).body, '', 'only the active wedding’s songs');
+    });
+    it('editors add, rename, reorder and delete sections; the last one stays (REQ-086)', async () => {
+        const sectionsOf = async () =>
+            (
+                await q(
+                    `SELECT id, preset, name FROM music_sections WHERE wedding_id = $1 ORDER BY sort_order, created_at, id;`,
+                    [weddingId]
+                )
+            ).rows;
+        const labels = async () => (await sectionsOf()).map((s) => s.name ?? s.preset);
+        assert.deepEqual(await labels(), [
+            'processional',
+            'ceremony',
+            'cocktail-hour',
+            'first-dance',
+            'reception',
+            'last-dance'
+        ]);
+        const page = (await owner.get('/music')).body;
+        assert.match(page, /id="music-sections"/);
+        assert.doesNotMatch((await viewer.get('/music')).body, /id="music-sections"/, 'viewers only read');
+
+        // Add, with the name checked and unique whatever its case.
+        assert.equal((await owner.post('/music/sections', { name: '  Dinner  ' })).location, '/music#music-sections');
+        assert.equal((await owner.post('/music/sections', { name: 'dinner' })).status, 400);
+        assert.equal((await owner.post('/music/sections', { name: '' })).status, 400);
+        const tooLong = await owner.post('/music/sections', { name: 'x'.repeat(61) });
+        assert.equal(tooLong.status, 400);
+        assert.match(tooLong.body, /value="x{61}"/, 'what was typed comes back');
+        assert.equal((await viewer.post('/music/sections', { name: 'Viewer set' })).location, '/music');
+        assert.deepEqual((await labels()).slice(-1), ['Dinner']);
+
+        // Rename a default: its songs stay, and the typed name shows from then on.
+        const reception = (await sectionsOf()).find((s) => s.preset === 'reception').id;
+        // Saving a default unchanged keeps it a translated default.
+        await owner.post(`/music/sections/${reception}/rename`, { name: 'Reception' });
+        assert.equal((await sectionsOf()).find((s) => s.id === reception).preset, 'reception');
+        await owner.post(`/music/sections/${reception}/rename`, { name: 'Party' });
+        assert.deepEqual(await order('Party'), [id(3), id(1), id(2)]);
+        assert.match((await owner.get('/music')).body, /id="playlist-[^"]+">Party/);
+        assert.equal((await owner.post(`/music/sections/${reception}/rename`, { name: 'DINNER' })).status, 400);
+
+        // Reorder.
+        const dinner = (await sectionsOf()).find((s) => s.name === 'Dinner').id;
+        await owner.post(`/music/sections/${dinner}/move`, { direction: 'up' });
+        assert.deepEqual((await labels()).slice(-2), ['Dinner', 'last-dance']);
+
+        // Songs can go to a new section, by its id; another wedding's section is not found.
+        await owner.post('/music/links', { link: id(1), section: dinner });
+        assert.deepEqual(await order('Dinner'), [id(1)]);
+        const stranger = await registeredClient(app.baseUrl, 'Kit', 'kit@example.com');
+        await stranger.get('/music');
+        assert.equal((await stranger.post(`/music/sections/${dinner}/rename`, { name: 'Mine' })).status, 404);
+        assert.equal((await stranger.post(`/music/sections/${dinner}/delete`, {})).status, 404);
+        assert.equal((await stranger.post('/music/links', { link: id(2), section: dinner })).status, 400);
+        assert.equal((await stranger.get(`/music/export.txt?section=${dinner}`)).status, 404);
+
+        // Delete: the section goes with its songs.
+        await owner.post(`/music/sections/${reception}/delete`, {});
+        assert.match((await owner.get('/music')).body, /Section Party deleted, with 3 songs/);
+        assert.deepEqual(await order('Party'), []);
+        assert.equal(
+            (await q(`SELECT COUNT(*)::int AS n FROM music_tracks WHERE wedding_id = $1;`, [weddingId])).rows[0].n,
+            1
+        );
+        for (const section of (await sectionsOf()).slice(1))
+            await owner.post(`/music/sections/${section.id}/delete`, {});
+        const [last] = await sectionsOf();
+        assert.equal((await sectionsOf()).length, 1);
+        assert.equal((await owner.post(`/music/sections/${last.id}/delete`, {})).location, '/music#music-sections');
+        assert.match((await owner.get('/music')).body, /Keep at least one section/);
+        await owner.get('/music');
+        assert.equal((await sectionsOf()).length, 1, 'the defaults do not come back either');
+
+        // At most MUSIC_SECTIONS_MAX (20).
+        for (let n = 2; n <= 20; n += 1) await owner.post('/music/sections', { name: `Set ${n}` });
+        assert.equal((await sectionsOf()).length, 20);
+        const full = await owner.post('/music/sections', { name: 'One more' });
+        assert.equal(full.status, 400);
+        assert.match(full.body, /up to 20 sections/);
+    });
+
+    it('migration 064 moves songs saved before sections into them, keeping odd names (REQ-086)', async () => {
+        const other = (await q(`INSERT INTO weddings (name) VALUES ('Old songs') RETURNING id;`)).rows[0].id;
+        await q(
+            `INSERT INTO music_tracks (wedding_id, section, track_id, track_name, sort_order) VALUES
+             ($1, 'First Dance', 'a', 'Old first dance', 0), ($1, 'Encore', 'b', 'Old encore', 0), ($1, 'encore', 'c', 'Old encore 2', 1);`,
+            [other]
+        );
+        const sql = await readFile(new URL('../../src/db/migrations/064_music_sections.sql', import.meta.url), 'utf8');
+        await q(sql);
+        await q(sql);
+        const rows = (
+            await q(
+                `SELECT t.track_name, COALESCE(s.name, s.preset) AS section
+                 FROM music_tracks t JOIN music_sections s ON s.id = t.section_id
+                 WHERE t.wedding_id = $1 ORDER BY t.track_name;`,
+                [other]
+            )
+        ).rows;
+        assert.deepEqual(rows, [
+            { track_name: 'Old encore', section: 'Encore' },
+            { track_name: 'Old encore 2', section: 'Encore' },
+            { track_name: 'Old first dance', section: 'first-dance' }
+        ]);
+        assert.equal(
+            (await q(`SELECT COUNT(*)::int AS n FROM music_sections WHERE wedding_id = $1;`, [other])).rows[0].n,
+            7
+        );
     });
 });

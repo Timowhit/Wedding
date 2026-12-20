@@ -129,8 +129,10 @@ const WEDDING_TABLES = Object.freeze([
     },
     {
         name: 'music',
-        sql: `SELECT section, track_name, artist_name, 'https://open.spotify.com/track/' || track_id AS spotify_link, sort_order
-              FROM music_tracks WHERE wedding_id = $1 ORDER BY section, sort_order, created_at, id`
+        sql: `SELECT COALESCE(s.name, s.preset) AS section, t.track_name, t.artist_name,
+                     'https://open.spotify.com/track/' || t.track_id AS spotify_link, t.sort_order
+              FROM music_tracks t JOIN music_sections s ON s.id = t.section_id
+              WHERE t.wedding_id = $1 ORDER BY s.sort_order, s.created_at, t.sort_order, t.created_at, t.id`
     },
     {
         name: 'inspiration',

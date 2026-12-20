@@ -3050,5 +3050,22 @@ export default {
     'emails.kind.other': 'Outro e-mail',
     'emails.state.sent': 'Enviado',
     'emails.state.failed': 'Não enviado',
-    'emails.state.pending': 'Enviando'
+    'emails.state.pending': 'Enviando',
+    'music.sectionsHeading': 'Seções',
+    'music.sectionsHint':
+        'Adicione, renomeie, reordene ou exclua os momentos do dia para os quais você escolhe músicas (até {max}).',
+    'music.sectionNameFor': 'Nome de {section}',
+    'music.renameSection': 'Renomear',
+    'music.renameSectionNamed': 'Renomear {section}',
+    'music.sectionSongs': 'Músicas: {count}',
+    'music.confirmDeleteSection': 'Excluir a seção {section}?',
+    'music.confirmDeleteSectionSongs': 'Excluir a seção {section} e suas {count} músicas?',
+    'music.newSection': 'Nova seção',
+    'music.addSection': 'Adicionar seção',
+    'music.sectionsFull': 'Um casamento pode ter até {max} seções.',
+    'music.sectionTaken': 'Outra seção já tem esse nome.',
+    'music.sectionAdded': 'Seção {section} adicionada.',
+    'music.sectionRenamed': '{from} agora se chama {section}.',
+    'music.sectionDeleted': 'Seção {section} excluída, com {count} músicas.',
+    'music.sectionLast': 'Mantenha pelo menos uma seção.'
 };
