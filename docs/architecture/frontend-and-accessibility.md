@@ -24,7 +24,7 @@ How pages are rendered and enhanced: EJS views and partials, the CSP, progressiv
 ### Views and the CSP
 
 - Escape with `<%= %>`. Use `<%- %>` only for `include()` and the helpers in `utils/view-helpers.js`, which escape their own output.
-- Every form includes `partials/csrf-field`. Forms in list pages also include `partials/return-to` so filters survive.
+- Every form includes `partials/csrf-field`. Forms in list pages also include `partials/return-to` so filters survive. `currentUrl` (what those fields send) is the request's address, except on a page shown again after a failed POST, where it is the `return_to` that POST carried, when that is a local path, so the page's other forms never send people back to a POST-only address (CLD-037).
 - `helmet` sets a CSP that allows only this site's scripts and styles plus the exact third-party hosts in use (Google Fonts, Spotify artwork and embed, Unsplash images). No inline `<script>`, event handlers or `style=""`. Styles go in `public/css/main.css` with its tokens; behaviour goes in `public/js/app.js`, and every feature must work without it (for example selects show their submit buttons).
 - Link CSS and JS from `public/` through `asset('/css/main.css')`: it adds a hash of the file.
 - Close every `<form>` and `<details>` in the template that opens it (only `add-panel-start`/`add-panel-end` split one) and never put a form inside a form: the browser silently nests what follows, so a later form posts to the wrong place and content after a folded `<details>` disappears (QA-007). `tests/unit/views-markup.test.js` checks every template.

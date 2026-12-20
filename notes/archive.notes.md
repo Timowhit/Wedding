@@ -16,6 +16,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-037: Side header review leftovers
+
+- **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
+- **Objective:** five leftovers from the side header review, each checked against the current code first.
+- **Implementation:** fixed: `.page-banners` (trial and plan notices) is hidden when printing (`@media print` in `public/css/main.css`); after a failed POST, `res.locals.currentUrl` (`src/app.js`) is the `return_to` that POST carried, when it is a local path, so the page's menu, language and return-to forms no longer send people to a POST-only address (for example `/settings/password`); the current-wedding menu shows the full wedding name as a tooltip (`title`) where the ellipsis cuts it. No longer applicable: "render groups open from the server" and "reopen them on resize": since the minimized-menu work (PRs #56, #57, REQ-081) nav groups start closed on every page and nothing in `app.js` opens them, so there is no flash or resize case; "the chevron transition ignores reduced motion": the global `prefers-reduced-motion: reduce` rule in `main.css` turns every transition off.
+- **Verification:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,220 of 1,220 passed. New: `tests/integration/return-after-error.test.js` (return-to fields after a failed password change point to the posted page, never the POST-only address or an outside address); `tests/unit/print-banners.test.js` (the print rule hides `.page-banners`).
+- **Not verified:** a printed page and the wedding-name tooltip in a real browser.
+- **Outcome:** closed. The "hide button" item had already moved to CLD-037a.
+
 #### CLD-040: Search engine minors
 
 - **Source:** PRs #54 and #55 reviews (REQ-070). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
