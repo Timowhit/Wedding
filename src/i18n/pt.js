@@ -667,6 +667,13 @@ export default {
     'music.linkMissing': 'O Spotify não conhece essa música. Confira o link e tente novamente.',
     'music.linkFailed': 'O Spotify não está respondendo agora. Tente novamente em instantes.',
     'music.nowPlaying': 'Tocando: {name} ({n} de {total})',
+    'music.copyForSpotify': 'Copiar músicas para o Spotify',
+    'music.copyForSpotifyNamed': 'Copiar os links das músicas de {section}',
+    'music.exportLabel': 'Links das músicas de {section}, um por linha',
+    'music.exportHint':
+        'No aplicativo do Spotify para computador, abra uma playlist vazia, clique na lista de músicas e cole (Ctrl+V, ou Cmd+V no Mac). As músicas são adicionadas nesta ordem. Colar não funciona no aplicativo do Spotify para celular.',
+    'music.exportText': 'Abrir como texto simples',
+    'music.exportAll': 'Todos os links das músicas como texto simples, para uma playlist do Spotify',
     'music.playerHint':
         'Cada momento toca em ordem no player do Spotify, sem anúncios. Com o Spotify Premium conectado neste navegador, você ouve as músicas inteiras; caso contrário, prévias de 30 segundos.',
     'music.heading': 'DJ e *música*',

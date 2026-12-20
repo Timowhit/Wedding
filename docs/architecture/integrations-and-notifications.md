@@ -26,6 +26,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 - Services call APIs with `fetchJson`, which times out after 5 seconds and turns network errors, non-2xx and non-JSON into `ServiceError`; controllers turn the reason into a translated message, and log details server-side only.
 - Forms that save songs and photos send only an id. The server looks the details up (Spotify, Unsplash) and keeps image URLs only on the expected hosts (`httpsUrlOnHost`), which are the hosts the CSP allows. API keys never reach the browser.
+- The music page's "Copy songs for Spotify" (REQ-088) needs no Spotify call or key: each section's songs are listed as `https://open.spotify.com/track/<id>` links, one per line in the app's order, in a read-only text box with a Copy button (`data-copy` in `app.js`), and as plain text at GET `/music/export.txt?section=<slug>` (all sections without `section`; any member, active wedding only; an unknown section is 404). Spotify has no link that builds a playlist; pasting the lines into an empty playlist in the Spotify desktop app adds the songs in order, and the phone app does not accept the paste.
 - Each optional integration has an `is…Configured()` check; without its settings the feature is hidden or answers `not-configured`, and nothing crashes.
 - Google sign-in links an existing account only when Google reports the email as verified.
 

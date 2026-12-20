@@ -17,6 +17,16 @@ const SERVICE_MESSAGES = {
 /** @returns {{name: string, slug: string}|undefined} */
 const findSection = (slug) => MUSIC_SECTIONS.find((section) => section.slug === slug);
 
+/** The songs grouped by section, in the page's section order and each section's own order. */
+const groupBySection = (tracks) =>
+    MUSIC_SECTIONS.map((section) => ({
+        ...section,
+        tracks: tracks.filter((track) => track.section === section.name)
+    }));
+
+/** A song's Spotify link: pasted into a Spotify desktop playlist, these lines add the songs in order. */
+const spotifyLink = (trackId) => `https://open.spotify.com/track/${trackId}`;
+
 /** Logs unexpected errors; returns the i18n key for a service failure, or rethrows anything else. */
 const serviceMessage = (err) => {
     if (err.name !== 'ServiceError') throw err;
@@ -37,9 +47,9 @@ const renderMusic = async (req, res, { status = 200, linkForm } = {}) => {
     }
 
     const tracks = await findTracks(req.wedding.id);
-    const playlists = MUSIC_SECTIONS.map((section) => ({
-        ...section,
-        tracks: tracks.filter((track) => track.section === section.name)
+    const playlists = groupBySection(tracks).map((playlist) => ({
+        ...playlist,
+        links: playlist.tracks.map((track) => spotifyLink(track.track_id)).join('\n')
     }));
 
     res.status(errors.length > 0 ? 400 : status).render('music', {
@@ -131,4 +141,29 @@ const processClearSection = async (req, res, next) => {
     res.redirect(backTo(req, '/music'));
 };
 
-export { showMusic, processAddTrack, processAddLink, processMoveTrack, processDeleteTrack, processClearSection };
+/**
+ * GET /music/export.txt?section=: the songs' Spotify links, one per line in the app's order, as
+ * plain text to copy into a Spotify playlist (REQ-088). Without `section`, every section in turn.
+ */
+const showMusicExport = async (req, res, next) => {
+    const slug = readText(req.query.section);
+    const section = slug ? findSection(slug) : null;
+    if (slug && !section) return next();
+    const playlists = groupBySection(await findTracks(req.wedding.id));
+    const lines = playlists
+        .filter((playlist) => !section || playlist.slug === section.slug)
+        .flatMap((playlist) => playlist.tracks.map((track) => spotifyLink(track.track_id)));
+    res.type('text/plain; charset=utf-8')
+        .set('Content-Disposition', 'inline')
+        .send(lines.length > 0 ? `${lines.join('\n')}\n` : '');
+};
+
+export {
+    showMusic,
+    showMusicExport,
+    processAddTrack,
+    processAddLink,
+    processMoveTrack,
+    processDeleteTrack,
+    processClearSection
+};
