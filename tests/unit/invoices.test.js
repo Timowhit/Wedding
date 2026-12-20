@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { invoiceNumberLabel, lineAmount, summarizeInvoice } from '../../src/utils/invoices.js';
+import {
+    invoiceNumberLabel,
+    lineAmount,
+    refundTooLarge,
+    refundable,
+    summarizeInvoice
+} from '../../src/utils/invoices.js';
 
 const TODAY = '2027-03-10';
 const base = {
@@ -78,6 +84,25 @@ describe('invoice totals', () => {
     it('shows an overpayment as a negative balance (money to refund)', () => {
         const over = summarizeInvoice({ ...base, payments: [{ kind: 'payment', amount: '6100.99' }] }, TODAY);
         assert.equal(over.balance, -1);
+        assert.equal(over.overpaid, 1, 'flagged (CLD-036)');
+        assert.equal(summarizeInvoice(base, TODAY).overpaid, 0);
+        const voided = { ...base, payments: [{ kind: 'payment', amount: '6100.99' }], voided: true };
+        assert.equal(summarizeInvoice(voided, TODAY).overpaid, 0, 'a void invoice owes and flags nothing');
+    });
+
+    it('flags refunds above what was paid, and refuses one before it is saved (CLD-036)', () => {
+        const payments = [
+            { kind: 'payment', amount: '100.00' },
+            { kind: 'refund', amount: '30.01' }
+        ];
+        assert.equal(refundable(payments), 69.99);
+        assert.equal(refundTooLarge(payments, '69.99'), false, 'up to the cent is fine');
+        assert.equal(refundTooLarge(payments, '70.00'), true);
+        assert.equal(refundTooLarge([], '0.01'), true, 'nothing paid, nothing to refund');
+        const over = summarizeInvoice({ ...base, payments: [...payments, { kind: 'refund', amount: '80' }] }, TODAY);
+        assert.equal(over.overRefunded, 10.01);
+        assert.equal(refundable([...payments, { kind: 'refund', amount: '80' }]), 0);
+        assert.equal(summarizeInvoice({ ...base, payments }, TODAY).overRefunded, 0);
     });
 
     it('works out a line as quantity times price, to the cent', () => {
