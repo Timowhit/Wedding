@@ -19,7 +19,7 @@ import { findPackage, findPackages } from '../models/packages.js';
 import { isEmailConfigured } from '../services/email.js';
 import { sendInvoice } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
-import { invoiceNumberLabel, lineAmount, summarizeInvoice } from '../utils/invoices.js';
+import { invoiceNumberLabel, lineAmount, refundable, summarizeInvoice } from '../utils/invoices.js';
 import { dayIso, weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import {
@@ -142,7 +142,10 @@ const showReceipt = async (req, res, next) => {
     const invoice = await loadInvoice(req);
     const payment = invoice?.payments.find((p) => p.id === req.params.pid);
     if (!payment) return next();
-    const shown = present(invoice, weddingToday(req.wedding));
+    // The balance as it stood after this payment (later payments and refunds left out), so an
+    // old receipt reprinted today still says what it said then.
+    const upToThis = invoice.payments.filter((p) => p.receipt_no <= payment.receipt_no);
+    const shown = present({ ...invoice, payments: upToThis }, weddingToday(req.wedding));
     const receipt = invoiceNumberLabel(invoice.number, payment.receipt_no);
     res.render('invoice-receipt', {
         title: receipt,
@@ -152,6 +155,15 @@ const showReceipt = async (req, res, next) => {
         forceLightMode: true
     });
 };
+
+const REFUSAL_KEYS = Object.freeze({ refundTooLarge: 'invoices.refundTooLarge' });
+
+/** The form error for a save the model refused, with what the person needs to fix it. */
+const refusal = (reason, invoice, res) => ({
+    field: 'amount',
+    key: REFUSAL_KEYS[reason],
+    vars: { amount: res.locals.formatCurrency(refundable(invoice.payments)) }
+});
 
 /**
  * Builds a POST handler that validates one of the invoice page's forms and saves it, or shows the
@@ -167,6 +179,10 @@ const invoiceForm =
             return renderInvoice(req, res, invoice, { status: 400, forms: { [form]: { values, errors } } });
         }
         const saved = await save(invoice, data);
+        if (saved?.refused) {
+            const error = refusal(saved.refused, invoice, res);
+            return renderInvoice(req, res, invoice, { status: 400, forms: { [form]: { values, errors: [error] } } });
+        }
         if (saved) {
             const [key, vars] = success(invoice, data, saved);
             setFlash(req, 'success', key, vars);
@@ -252,7 +268,9 @@ const deleteItemHandler = (remove, param, key) => async (req, res, next) => {
     const invoice = await loadInvoice(req);
     const itemId = req.params[param];
     if (!invoice || !isUuid(itemId)) return next();
-    if (await remove(itemId, invoice.id, req.wedding.id)) setFlash(req, 'success', key, numberOf(invoice));
+    const result = await remove(itemId, invoice.id, req.wedding.id);
+    if (result === 'missing') return next();
+    if (result === 'deleted') setFlash(req, 'success', key, numberOf(invoice));
     else setFlash(req, 'error', 'invoices.isVoid');
     res.redirect(`/invoices/${invoice.id}`);
 };

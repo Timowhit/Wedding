@@ -46,7 +46,18 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
             'preferences:reminders,notifications,appearance,menu',
             'weddings:weddings'
         ]);
-        assert.match(html, /<div class="settings-section" data-settings-section="wedding">/);
+        // Each section is a region named by its heading (some screen readers flatten a heading in <summary>).
+        assert.match(
+            html,
+            /<section class="settings-section" data-settings-section="wedding" aria-labelledby="section-wedding-title">/
+        );
+        assert.match(html, /<h2 class="settings-section__title" id="section-wedding-title">Wedding<\/h2>/);
+        // Each card has an id to come back to.
+        assert.match(html, /<section class="card settings-card" id="card-profile" data-settings-card="profile"/);
+        // A move is announced with the card, the section and the place; a failed save is shown too.
+        assert.match(html, /data-moved="Moved \{name\} to \{section\}, place \{position\} of \{total\}\."/);
+        assert.match(html, /data-moved-section="Moved the \{name\} section to place \{position\} of \{total\}\."/);
+        assert.match(html, /<p class="notice" data-layout-failed hidden>The arrangement could not be saved\./);
         assert.match(html, /<details class="settings-section__fold">/, 'folded');
         assert.doesNotMatch(html, /<details class="settings-section__fold" open>/);
         assert.match(
@@ -107,9 +118,23 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         // Profile sits in Preferences in this person's arrangement (moved in an earlier test).
         assert.match(
             response.body,
-            /data-settings-section="preferences">\s*<%?[\s\S]*?<details class="settings-section__fold" open>/
+            /data-settings-section="preferences"[^>]*>\s*<%?[\s\S]*?<details class="settings-section__fold" open>/
         );
         assert.equal((response.body.match(/<details class="settings-section__fold" open>/g) ?? []).length, 1);
+    });
+
+    it('after a card is saved the page comes back at that card, its section open (without JavaScript too)', async () => {
+        await ana.get('/settings');
+        const saved = await ana.post('/settings/profile', { display_name: 'Ana', language: 'en' });
+        assert.equal(saved.location, '/settings#card-profile');
+        const page = (await ana.get('/settings')).body;
+        assert.match(
+            page,
+            /data-settings-section="preferences"[^>]*>\s*<%?[\s\S]*?<details class="settings-section__fold" open>/
+        );
+        assert.equal((page.match(/<details class="settings-section__fold" open>/g) ?? []).length, 1);
+        // Only once: the next visit starts folded again.
+        assert.doesNotMatch((await ana.get('/settings')).body, /<details class="settings-section__fold" open>/);
     });
 
     it('each card spans its default width on a 12-column grid, with a labelled resize grip and a width choice', async () => {

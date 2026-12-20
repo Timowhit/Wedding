@@ -294,6 +294,9 @@ const TRIAL_TOUCH_MINUTES = 5;
 const APPOINTMENT_DEFAULT_MINUTES = 60;
 
 /** A lead's stages, in pipeline order. Must match the CHECK constraint on leads.stage (migration 034). */
+/** Longest wedding name; a lead's name has the same limit, since booking makes it the wedding's. */
+const WEDDING_NAME_MAX = 200;
+
 const LEAD_STAGES = Object.freeze(['inquiry', 'consultation', 'proposal', 'contract', 'booked', 'lost']);
 /** Stages a planner picks; a lead becomes "booked" only by booking it, which creates its wedding. */
 const LEAD_PICKABLE_STAGES = Object.freeze(LEAD_STAGES.filter((stage) => stage !== 'booked'));
@@ -350,6 +353,8 @@ const LAYOUT_FIXTURES = Object.freeze({
 /** Per template; more than any real checklist or timeline. */
 const MAX_TEMPLATE_ITEMS = 300;
 
+/** email_log rows are deleted after this many months (CLD-057): long enough to cover a booking's invoices. */
+const EMAIL_LOG_RETENTION_MONTHS = 12;
 /** The summary lists what is overdue or due within this many days, unless the person picks another choice. */
 const REMINDER_WINDOW_DAYS = 7;
 const REMINDER_DAY_CHOICES = Object.freeze([1, 3, 7, 14, 30]);
@@ -707,6 +712,7 @@ export {
     TRIAL_IDLE_HOURS,
     TRIAL_TOUCH_MINUTES,
     APPOINTMENT_DEFAULT_MINUTES,
+    WEDDING_NAME_MAX,
     LEAD_STAGES,
     LEAD_PICKABLE_STAGES,
     LEAD_OPEN_STAGES,
@@ -731,6 +737,7 @@ export {
     LAYOUT_SHAPES,
     LAYOUT_FIXTURES,
     MAX_TEMPLATE_ITEMS,
+    EMAIL_LOG_RETENTION_MONTHS,
     REMINDER_WINDOW_DAYS,
     REMINDER_DAY_CHOICES,
     REMINDER_FREQUENCIES,

@@ -16,7 +16,6 @@ Requests the owner has made or accepted that are not finished. Each one is track
 | Delete your own account and change your account email                                                     | CLD-029, CLD-030                               |
 | Before launch: data export, error monitoring, email-delivery monitoring                                   | CLD-060, CLD-058, CLD-059                      |
 | Invoices: planner-controlled void and delete, paid-plan feature                                           | CLD-056                                        |
-| Email log kept 12 months                                                                                  | CLD-057                                        |
 | Agency plan features: shared client weddings, team workload (release 1, companies and seats, is built)    | CLD-018                                        |
 | Invoice extras: online card payment, taxes, discounts, currencies                                         | CLD-033, CLD-035                               |
 | Homepage: walkthrough video, spreadsheet comparison                                                       | SHR-004, CLD-032                               |
