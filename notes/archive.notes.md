@@ -648,6 +648,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Not verified:** 200% zoom, dark theme, and the French and Portuguese tables by eye (the text is checked by tests only).
 - **Outcome:** Today Solo has everything except the lead pipeline and inquiry form; Agency equals Professional until CLD-018 is built, and its team rows say "Coming soon". When CLD-056 gates invoices, the invoices row needs `feature: 'invoices'` (a test fails until it has one).
 
+#### REQ-006: Planner sign-up copy follows the founding offer
+
+- **Source:** owner decision 2026-12-07. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-006-signup-copy`, pending merge).
+- **Objective:** the planner button reads "Claim my founding membership" while founding spots are left and "Create my free planner account" once they are gone; say what the discount applies to; "No credit card required" under the button. All four languages.
+- **Implementation:** `src/views/register.ejs` (planner submit button) and `src/views/start.ejs` (planner button) switch on `spotsLeft`, the same count as `start.foundingNote`; new keys `auth.claimFounding`, `auth.createPlannerAccount`, `auth.noCardRequired`, `start.foundingApplies` ("comes off your Forever Planner subscription, on any plan, monthly or yearly, for as long as you keep your account", matching `couponFor` at checkout and the stored `founding_pct`); `.no-card-note` in `public/css/main.css`. Couples' sign-up is unchanged. Docs: billing-and-entitlements.md.
+- **Verification evidence:** new test in `tests/integration/landing.test.js` (both pages with spots left and after they are gone, couples unchanged, Spanish label); `npm run check` with a disposable test database.
+- **Not verified:** the pages in a browser.
+- **Outcome:** the sign-up page makes the founding offer and its scope clear and stops promising it once it has ended.
+
 ### Menu, settings and account
 
 #### CLD-094: Settings > Menu fits a phone screen

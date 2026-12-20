@@ -58,6 +58,7 @@ The landing page and `/billing` show each plan's cards and a comparison table (`
 
 - A database trigger (`users_start_planner_trial`, migration 037) sets `trial_ends_at` to now + 14 days whenever an account becomes a planner. `TRIAL_DAYS = 14` in `constants.js` is the same number for display: change both together, through a new migration.
 - Founding numbers are handed out inside the transaction that creates a planner's first planner wedding (or accepts a handover), locking the single `founding_counter` row; `users.founding_number` is `UNIQUE` and limited to 1–300 by the database, new numbers stop at `FOUNDING_SPOTS` (100). The discount is stored in `users.founding_pct` when claimed, so earlier numbers keep their 40%.
+- The planner sign-up button on `/start` and `/register?as=planner` reads "Claim my founding membership" while `countFoundingSpotsLeft()` is above zero and "Create my free planner account" after (REQ-006), with "No credit card required" under it; the founding note says the discount comes off the subscription on any plan and interval.
 
 Setup steps for the Stripe account are in README "Billing (Stripe)".
 
