@@ -1225,6 +1225,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** Prettier check of the workflow; `npm run check` results are in the pull request.
 - **Not verified:** an issue from an outside account producing no run and no comment, and an owner's issue still getting its summary (both need the merge and a real issue).
 
+#### CLD-026: Inquiry form features (embeddable version, and the planner picks the questions)
+
+- **Source:** REQ-063 follow-ups; owner decision 2026-12-20 (relayed via project chat) to build the embeddable form, with only the inquiry page frameable by other sites. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
+- **Objective:** a planner can put their inquiry form on their own website, and choose which questions it asks.
+- **Implementation:** the embed (`/inquire/:key/embed`, signed form token, frame posture) merged in PR #195; see `authorization-and-tenancy.md`. Question picker: migration `063_inquiry_fields.sql` adds `users.inquiry_fields` (all five optional questions by default, so existing forms are unchanged); a "Ask couples for" checkbox group on the Leads page's inquiry card posts to `POST /leads/form/fields` (`planner` chain and `leadsPlan`, like the rest of the form's settings); `readInquiryFields` keeps only known questions, `askedInquiryFields` reads the stored list defensively, and `validateInquiry(body, asked)` drops answers to questions the form does not ask before validating. Name and email are always asked. Both the full page and the embedded form follow the choice.
+- **Verification evidence:** `tests/integration/inquiry.test.js` (picker defaults, saving a subset with a made-up field ignored, both pages show only the chosen questions, dropped answers including an invalid one, name and email still required, everything unticked still works, a couple cannot reach the route), plus the earlier embed tests and browser check from another origin (PR #195). `npm run check` results are in the pull request.
+- **Not verified:** the picker in a real browser, on a phone, or in the other three languages.
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones

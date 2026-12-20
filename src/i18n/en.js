@@ -3058,5 +3058,10 @@ export default {
     'emails.kind.other': 'Other email',
     'emails.state.sent': 'Sent',
     'emails.state.failed': 'Not sent',
-    'emails.state.pending': 'Sending'
+    'emails.state.pending': 'Sending',
+    'inquiryForm.fieldsLegend': 'Ask couples for',
+    'inquiryForm.fieldsHint':
+        'Name and email are always asked. Untick what you don’t need; the form and its embedded version change at once.',
+    'inquiryForm.fieldsSave': 'Save questions',
+    'inquiryForm.fieldsSaved': 'Your inquiry form’s questions are saved.'
 };

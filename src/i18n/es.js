@@ -3101,5 +3101,10 @@ export default {
     'emails.kind.other': 'Otro correo',
     'emails.state.sent': 'Enviado',
     'emails.state.failed': 'No enviado',
-    'emails.state.pending': 'Enviando'
+    'emails.state.pending': 'Enviando',
+    'inquiryForm.fieldsLegend': 'Pedir a las parejas',
+    'inquiryForm.fieldsHint':
+        'El nombre y el correo siempre se piden. Desmarca lo que no necesites; el formulario y su versión insertada cambian al instante.',
+    'inquiryForm.fieldsSave': 'Guardar preguntas',
+    'inquiryForm.fieldsSaved': 'Se guardaron las preguntas de tu formulario de consultas.'
 };

@@ -219,6 +219,7 @@ import {
 import {
     processInquiry,
     processInquiryEmbed,
+    processInquiryFields,
     processInquiryForm,
     showInquiry,
     showInquiryEmbed
@@ -482,6 +483,7 @@ router.post('/agency/codes/:id/delete', planner, requireAgencyAdmin, processDele
 router.get('/leads', planner, leadsPlan, showLeads);
 router.post('/leads', planner, leadsPlan, processNewLead);
 router.post('/leads/form', planner, leadsPlan, processInquiryForm);
+router.post('/leads/form/fields', planner, leadsPlan, processInquiryFields);
 router.post('/leads/delete-selected', planner, leadsPlan, processDeleteSelectedLeads);
 router.get('/leads/:id', planner, leadsPlan, showLead);
 router.post('/leads/:id/edit', planner, leadsPlan, processEditLead);

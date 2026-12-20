@@ -272,7 +272,7 @@ const createFormLead = (userId, data, today, dailyLimit) =>
 const findInquiryPlanner = async (key) => {
     const result = await db.query(
         `SELECT id, COALESCE(NULLIF(business_name, ''), NULLIF(display_name, '')) AS name,
-                trial_ends_at, plan, subscription_status, ${AGENCY_OF_USER} AS agency
+                trial_ends_at, plan, subscription_status, ${AGENCY_OF_USER} AS agency, inquiry_fields
          FROM users WHERE inquiry_key = $1 AND inquiry_on AND account_type = 'planner';`,
         [key]
     );
@@ -281,6 +281,7 @@ const findInquiryPlanner = async (key) => {
     return {
         id: row.id,
         name: row.name,
+        fields: row.inquiry_fields,
         owner: {
             isPlanner: true,
             trialEndsAt: row.trial_ends_at,
@@ -294,18 +295,19 @@ const findInquiryPlanner = async (key) => {
 /**
  * A planner's inquiry form as their Leads page shows it.
  * @param {string} userId
- * @returns {Promise<{key: string|null, todayCount: number}>} key: null while the form is off;
- *   todayCount: form inquiries in the last day (the daily limit counts these).
+ * @returns {Promise<{key: string|null, todayCount: number, fields: string[]}>} key: null while the form is off;
+ *   todayCount: form inquiries in the last day (the daily limit counts these); fields: the
+ *   optional questions it asks, as stored.
  */
 const findInquiryForm = async (userId) => {
     const result = await db.query(
-        `SELECT CASE WHEN inquiry_on THEN inquiry_key END AS key,
+        `SELECT CASE WHEN inquiry_on THEN inquiry_key END AS key, inquiry_fields AS fields,
                 (SELECT COUNT(*)::int FROM leads
                  WHERE user_id = users.id AND via_form AND created_at > NOW() - INTERVAL '1 day') AS "todayCount"
          FROM users WHERE id = $1;`,
         [userId]
     );
-    return result.rows[0] ?? { key: null, todayCount: 0 };
+    return result.rows[0] ?? { key: null, todayCount: 0, fields: null };
 };
 
 /**
@@ -327,12 +329,26 @@ const setInquiryForm = async (userId, action, newKey) => {
     await db.query(`UPDATE users SET ${changes[action]} WHERE id = $1;`, params);
 };
 
+/**
+ * Saves which optional questions a planner's inquiry form asks (CLD-026).
+ * @param {string} userId
+ * @param {string[]} fields - Already read with readInquiryFields.
+ * @returns {Promise<void>}
+ */
+const setInquiryFields = async (userId, fields) => {
+    await db.query(`UPDATE users SET inquiry_fields = $2::text[] WHERE id = $1 AND account_type = 'planner';`, [
+        userId,
+        fields
+    ]);
+};
+
 export {
     findLeadPipeline,
     createFormLead,
     findInquiryPlanner,
     findInquiryForm,
     setInquiryForm,
+    setInquiryFields,
     findLeads,
     findLead,
     countLeadsDue,

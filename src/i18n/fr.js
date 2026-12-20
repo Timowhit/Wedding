@@ -3093,5 +3093,10 @@ export default {
     'emails.kind.other': 'Autre e-mail',
     'emails.state.sent': 'Envoyé',
     'emails.state.failed': 'Non envoyé',
-    'emails.state.pending': "En cours d'envoi"
+    'emails.state.pending': "En cours d'envoi",
+    'inquiryForm.fieldsLegend': 'Demander aux couples',
+    'inquiryForm.fieldsHint':
+        'Le nom et l’e-mail sont toujours demandés. Décochez ce dont vous n’avez pas besoin ; le formulaire et sa version intégrée changent aussitôt.',
+    'inquiryForm.fieldsSave': 'Enregistrer les questions',
+    'inquiryForm.fieldsSaved': 'Les questions de votre formulaire de demande sont enregistrées.'
 };
