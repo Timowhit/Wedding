@@ -62,8 +62,8 @@ describe('business view (CLD-071)', { skip: skipWithoutDb }, () => {
     ) => {
         invoiceNumber += 1;
         const { id } = await one(
-            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, voided_at)
-             VALUES ($1, $2, $3, 'Planning', $4, CASE WHEN $5 THEN now() END) RETURNING id;`,
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, due_on, voided_at)
+             VALUES ($1, $2, $3, 'Planning', $4, $4::date + 30, CASE WHEN $5 THEN now() END) RETURNING id;`,
             [weddingId, issuerId, invoiceNumber, issuedOn, voided]
         );
         await q(

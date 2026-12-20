@@ -62,7 +62,7 @@ describe('deleting or leaving a wedding', { skip: skipWithoutDb }, () => {
     it('a wedding with invoices is kept: invoice records are never deleted', async () => {
         const { id } = await weddingOf('ana@example.com');
         const invoice = await q(
-            `INSERT INTO invoices (wedding_id, number, title, issued_on) VALUES ($1, 1, 'Deposit', '2026-12-01') RETURNING id;`,
+            `INSERT INTO invoices (wedding_id, number, title, issued_on, due_on) VALUES ($1, 1, 'Deposit', '2026-12-01', '2026-12-31') RETURNING id;`,
             [id]
         );
         const response = await owner.post('/settings/wedding/delete', { confirm_name: 'Ana & Luis' });

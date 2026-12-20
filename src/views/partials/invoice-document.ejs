@@ -5,6 +5,7 @@
     <p><span class="hint"><%= t('invoices.from') %></span><br><strong><%= invoice.issuer_name || t('invoices.formerPlanner') %></strong><% if (invoice.issuer_email) { %><br><%= invoice.issuer_email %><% } %></p>
     <p><span class="hint"><%= t('invoices.to') %></span><br><strong><%= wedding.name %></strong></p>
     <p><span class="hint"><%= t('field.issued_on') %></span><br><%= formatDate(invoice.issued_on) %></p>
+    <% if (invoice.installments.length === 0) { %><p><span class="hint"><%= t('field.due_on') %></span><br><%= formatDate(invoice.due_on) %></p><% } %>
 </div>
 
 <% if (invoice.voided) { %>

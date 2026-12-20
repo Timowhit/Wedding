@@ -17,13 +17,29 @@ const addDays = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 
 
 /**
  * Installments still owed on open invoices that are overdue or fall due within the window, worked
- * out by summarizeInvoice so the email agrees with the invoice page.
+ * out by summarizeInvoice so the email agrees with the invoice page. An invoice with no schedule
+ * counts as one amount, its balance, due on its own due date.
  */
 const invoiceItems = (invoices, today, days) => {
     const last = addDays(today, days);
-    return invoices.flatMap((invoice) =>
-        summarizeInvoice(invoice, today)
-            .schedule.filter((item) => (item.status === 'overdue' || item.status === 'upcoming') && item.due_on <= last)
+    return invoices.flatMap((invoice) => {
+        const summary = summarizeInvoice(invoice, today);
+        // No schedule: the whole balance is due on the invoice's own due date (CLD-036).
+        if (invoice.installments.length === 0) {
+            if (summary.balance <= 0 || invoice.due_on > last) return [];
+            return [
+                {
+                    number: invoiceNumberLabel(invoice.number),
+                    title: invoice.title,
+                    label: invoice.title,
+                    owed: summary.balance,
+                    due_on: invoice.due_on,
+                    overdue: invoice.due_on < today
+                }
+            ];
+        }
+        return summary.schedule
+            .filter((item) => (item.status === 'overdue' || item.status === 'upcoming') && item.due_on <= last)
             .map((item) => ({
                 number: invoiceNumberLabel(invoice.number),
                 title: invoice.title,
@@ -31,8 +47,8 @@ const invoiceItems = (invoices, today, days) => {
                 owed: item.owed,
                 due_on: item.due_on,
                 overdue: item.status === 'overdue'
-            }))
-    );
+            }));
+    });
 };
 
 /**

@@ -2831,6 +2831,9 @@ export default {
     'invoices.from': 'From',
     'invoices.to': 'To',
     'invoices.formerPlanner': 'Your former planner',
+    'invoices.dueHint':
+        'Leave empty for {days} days after the issue date. Used when the invoice has no payment schedule.',
+    'invoices.dueBeforeIssue': "The due date can't be before the issue date.",
     'invoices.confirmDeleteItem': 'Delete “{name}”?',
     'invoices.back': '← All invoices',
     'invoices.backToInvoice': '← Back to the invoice',

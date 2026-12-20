@@ -443,7 +443,7 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
         );
         await insert(
             'invoices',
-            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on) VALUES ($1, $2, 1, $3, '2027-01-01') RETURNING id;`,
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, due_on) VALUES ($1, $2, 1, $3, '2027-01-01', '2027-01-31') RETURNING id;`,
             [w, alphaUserId, `${MARK} invoice`]
         );
         await insert(

@@ -21,6 +21,12 @@
                        <%- fieldState(form.errors, 'issued_on', 'invoice-errors') %>>
             </div>
             <div class="field">
+                <label for="invoice-due"><%= t('field.due_on') %> <span class="optional"><%= t('form.optional') %></span></label>
+                <input type="date" id="invoice-due" name="due_on" min="1900-01-01" max="2100-12-31" value="<%= form.values.due_on %>"
+                       <%- fieldState(form.errors, 'due_on', 'invoice-errors', 'invoice-due-hint') %>>
+                <p class="hint" id="invoice-due-hint"><%= t('invoices.dueHint', { days: dueDays }) %></p>
+            </div>
+            <div class="field">
                 <label for="invoice-package"><%= t('field.package_id') %> <span class="optional"><%= t('form.optional') %></span></label>
                 <select id="invoice-package" name="package_id" <%- fieldState(form.errors, 'package_id', 'invoice-errors', 'package-hint') %>>
                     <option value=""><%= t('invoices.noPackage') %></option>
