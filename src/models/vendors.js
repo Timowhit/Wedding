@@ -75,14 +75,14 @@ const BEFORE_UPDATE = 'FROM vendors prev WHERE prev.id = v.id AND v.id = $1 AND 
  * @param {string} weddingId
  * @param {{name: string, category: string, phone: string|null, email: string|null, website: string|null, status: string, notes: string|null}} values - Already validated.
  * @param {import('pg').PoolClient|typeof db} [client] - A transaction's client (with the booked tasks).
- * @returns {Promise<{id: string, name: string, category: string, status: string, previous_status: string}|null>}
+ * @returns {Promise<{id: string, name: string, category: string, status: string, previous_status: string, previous_name: string}|null>}
  */
 const updateVendor = async (id, weddingId, { name, category, phone, email, website, status, notes }, client = db) => {
     const result = await client.query(
         `UPDATE vendors v
          SET name = $3, category = $4, phone = $5, email = $6, website = $7, status = $8, notes = $9
          ${BEFORE_UPDATE}
-         RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status;`,
+         RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status, prev.name AS previous_name;`,
         [id, weddingId, name, category, phone, email, website, status, notes]
     );
     return result.rows[0] ?? null;

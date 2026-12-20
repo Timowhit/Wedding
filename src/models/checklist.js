@@ -267,9 +267,10 @@ const createTasksIfMissing = async (weddingId, tasks) => {
 
 /**
  * Adds generated tasks (such as a booked vendor's) with their dates and priorities, skipping any
- * whose text the wedding already has, so a vendor booked twice never doubles its tasks.
+ * whose text the wedding already has, and any a vendor already has under the same task key
+ * (CLD-051), so a vendor booked twice, even after a rename, never doubles its tasks.
  * @param {string} weddingId
- * @param {Array<{text: string, category: string, dueDate: string|null, priority: string}>} tasks
+ * @param {Array<{text: string, category: string, dueDate: string|null, priority: string, vendorId?: string, vendorTask?: string}>} tasks
  * @param {import('pg').PoolClient|typeof db} [client] - A transaction's client, so the tasks are
  *   added with the change that caused them.
  * @returns {Promise<number>} How many were added.
@@ -277,17 +278,45 @@ const createTasksIfMissing = async (weddingId, tasks) => {
 const addTasksIfMissing = async (weddingId, tasks, client = db) => {
     if (tasks.length === 0) return 0;
     const result = await client.query(
-        `INSERT INTO checklist_tasks (wedding_id, text, category, due_date, priority)
-         SELECT $1, t.text, t.category, t.due::date, t.priority
-         FROM unnest($2::text[], $3::text[], $4::text[], $5::text[]) AS t(text, category, due, priority)
-         ON CONFLICT (wedding_id, text) DO NOTHING;`,
+        // No conflict target: either the same text or the same vendor's same task skips the row.
+        `INSERT INTO checklist_tasks (wedding_id, text, category, due_date, priority, vendor_id, vendor_task)
+         SELECT $1, t.text, t.category, t.due::date, t.priority, t.vendor::uuid, t.vendor_task
+         FROM unnest($2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[])
+              AS t(text, category, due, priority, vendor, vendor_task)
+         WHERE t.vendor IS NULL OR EXISTS (SELECT 1 FROM vendors v WHERE v.id = t.vendor::uuid AND v.wedding_id = $1)
+         ON CONFLICT DO NOTHING;`,
         [
             weddingId,
             tasks.map((task) => task.text),
             tasks.map((task) => task.category),
             tasks.map((task) => task.dueDate),
-            tasks.map((task) => task.priority)
+            tasks.map((task) => task.priority),
+            tasks.map((task) => task.vendorId ?? null),
+            tasks.map((task) => task.vendorTask ?? null)
         ]
+    );
+    return result.rowCount;
+};
+
+/**
+ * Renames a vendor in the standard tasks booking it added (CLD-051): each linked task's text has
+ * the old name swapped for the new one, unless the wedding already has a task with that text.
+ * A task someone reworded without the name is left alone.
+ * @param {string} weddingId
+ * @param {string} vendorId
+ * @param {string} oldName
+ * @param {string} newName
+ * @param {import('pg').PoolClient|typeof db} [client] - The transaction that renamed the vendor.
+ * @returns {Promise<number>} How many tasks were renamed.
+ */
+const renameVendorTasks = async (weddingId, vendorId, oldName, newName, client = db) => {
+    if (!oldName || oldName === newName) return 0;
+    const result = await client.query(
+        `UPDATE checklist_tasks t SET text = replace(t.text, $3, $4)
+         WHERE t.wedding_id = $1 AND t.vendor_id = $2 AND strpos(t.text, $3) > 0
+           AND NOT EXISTS (SELECT 1 FROM checklist_tasks o
+                           WHERE o.wedding_id = t.wedding_id AND o.text = replace(t.text, $3, $4));`,
+        [weddingId, vendorId, oldName, newName]
     );
     return result.rowCount;
 };
@@ -336,5 +365,6 @@ export {
     createTasksIfMissing,
     addTasksIfMissing,
     findNextTasks,
-    findTaskBadge
+    findTaskBadge,
+    renameVendorTasks
 };
