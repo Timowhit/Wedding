@@ -621,6 +621,7 @@ export default {
     'proposals.hint': 'Quotes to compare. They don’t count toward the budget until you add a contract or payments.',
     'proposals.empty': 'No proposals yet.',
     'proposals.validUntil': 'Valid until {date}',
+    'proposals.expiredOn': 'Expired on {date}',
     'proposalStatus.received': 'Received',
     'proposalStatus.accepted': 'Accepted',
     'proposalStatus.declined': 'Declined',

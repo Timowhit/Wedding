@@ -597,6 +597,7 @@ export default {
         'Des devis à comparer. Ils ne comptent dans le budget qu’une fois un contrat ou des paiements ajoutés.',
     'proposals.empty': 'Aucun devis pour l’instant.',
     'proposals.validUntil': 'Valable jusqu’au {date}',
+    'proposals.expiredOn': 'Expirée depuis le {date}',
     'proposalStatus.received': 'Reçu',
     'proposalStatus.accepted': 'Accepté',
     'proposalStatus.declined': 'Refusé',

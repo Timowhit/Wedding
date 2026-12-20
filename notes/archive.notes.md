@@ -410,6 +410,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Guests, vendors and collaboration
 
+#### CLD-013: Expired proposals say so in words
+
+- **Source:** PR #35 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a received proposal whose "valid until" date has passed was shown only in red; colour alone does not tell everyone.
+- **Implementation:** `src/views/vendor.ejs` and `src/views/vendor-compare.ejs` show "Expired on {date}" (new key `proposals.expiredOn`, all four languages) instead of "Valid until {date}" for a received proposal past its date, still in red. Accepted and declined proposals keep "Valid until".
+- **Verification evidence:** `tests/integration/vendor-proposals.test.js` checks both pages and that an accepted proposal is not called expired; its earlier "Valid until" check now uses 2036 so it does not turn into "Expired on" after 1 February 2027. `npm run check` results are in the pull request.
+
 #### CLD-005: A proposal's file deleted mid-send gives a message
 
 - **Source:** PR #24 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
