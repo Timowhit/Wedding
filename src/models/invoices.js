@@ -1,4 +1,4 @@
-import { MAX_INVOICE_INSTALLMENTS, MAX_INVOICE_LINES, MAX_INVOICE_PAYMENTS } from '../constants.js';
+import { INVOICE_DUE_DAYS, MAX_INVOICE_INSTALLMENTS, MAX_INVOICE_LINES, MAX_INVOICE_PAYMENTS } from '../constants.js';
 import db, { withTransaction } from './db.js';
 import { refundTooLarge } from '../utils/invoices.js';
 
@@ -8,9 +8,11 @@ import { refundTooLarge } from '../utils/invoices.js';
  * worked out by summarizeInvoice (utils/invoices.js), never in SQL.
  */
 
+// The issuer's name and email are the ones kept when the invoice was issued (CLD-036), so a later
+// rename or email change never rewrites an invoice the couple already has.
 const INVOICE_COLUMNS = `i.id, i.wedding_id, i.number, i.title, to_char(i.issued_on, 'YYYY-MM-DD') AS issued_on,
-    i.notes, i.voided_at, i.void_reason, i.issuer_id,
-    COALESCE(NULLIF(u.business_name, ''), u.display_name) AS issuer_name, u.email AS issuer_email`;
+    to_char(i.due_on, 'YYYY-MM-DD') AS due_on, i.notes, i.voided_at, i.void_reason, i.issuer_id,
+    i.issuer_name, i.issuer_email`;
 
 /** Loads the lines, installments and payments of the given invoices and attaches them. */
 const attachItems = async (invoices, client = db) => {
@@ -95,21 +97,22 @@ const findInvoiceIssuer = async (weddingId) => {
  * never share one.
  * @param {string} weddingId
  * @param {string} issuerId
- * @param {{title: string, issuedOn: string, notes: string|null, line: {description: string, quantity: number, unitPrice: number}|null}} invoice
+ * @param {{title: string, issuedOn: string, dueOn: string|null, notes: string|null, line: {description: string, quantity: number, unitPrice: number}|null}} invoice
+ *   dueOn null means INVOICE_DUE_DAYS after the issue date. The issuer's name and email are kept as they are now.
  * @returns {Promise<{id: string, number: number}>}
  */
-const createInvoice = (weddingId, issuerId, { title, issuedOn, notes, line }) =>
+const createInvoice = (weddingId, issuerId, { title, issuedOn, dueOn = null, notes, line }) =>
     withTransaction(async (client) => {
         const counter = await client.query(
             `UPDATE users SET next_invoice_number = next_invoice_number + 1 WHERE id = $1
-             RETURNING next_invoice_number - 1 AS number;`,
+             RETURNING next_invoice_number - 1 AS number, COALESCE(NULLIF(business_name, ''), display_name) AS name, email;`,
             [issuerId]
         );
-        const { number } = counter.rows[0];
+        const { number, name, email } = counter.rows[0];
         const created = await client.query(
-            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, notes)
-             VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;`,
-            [weddingId, issuerId, number, title, issuedOn, notes]
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, due_on, notes, issuer_name, issuer_email)
+             VALUES ($1, $2, $3, $4, $5::date, COALESCE($6::date, $5::date + $9::int), $7, $8, $10) RETURNING id;`,
+            [weddingId, issuerId, number, title, issuedOn, dueOn, notes, name, INVOICE_DUE_DAYS, email]
         );
         const { id } = created.rows[0];
         if (line) {
@@ -122,17 +125,19 @@ const createInvoice = (weddingId, issuerId, { title, issuedOn, notes, line }) =>
     });
 
 /**
- * Changes an open invoice's title, date and notes.
+ * Changes an open invoice's title, dates and notes. The issuer stays as issued.
  * @param {string} id
  * @param {string} weddingId
- * @param {{title: string, issuedOn: string, notes: string|null}} invoice
+ * @param {{title: string, issuedOn: string, dueOn: string|null, notes: string|null}} invoice
+ *   dueOn null means INVOICE_DUE_DAYS after the (new) issue date.
  * @returns {Promise<boolean>} False when it is missing or void.
  */
-const updateInvoice = async (id, weddingId, { title, issuedOn, notes }) => {
+const updateInvoice = async (id, weddingId, { title, issuedOn, dueOn = null, notes }) => {
     const result = await db.query(
-        `UPDATE invoices SET title = $3, issued_on = $4, notes = $5, updated_at = NOW()
+        `UPDATE invoices SET title = $3, issued_on = $4::date, due_on = COALESCE($6::date, $4::date + $7::int),
+                notes = $5, updated_at = NOW()
          WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL;`,
-        [id, weddingId, title, issuedOn, notes]
+        [id, weddingId, title, issuedOn, notes, dueOn, INVOICE_DUE_DAYS]
     );
     return result.rowCount > 0;
 };

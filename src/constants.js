@@ -204,6 +204,8 @@ const COST_CODE_NAME_MAX = 80;
 const MAX_INVOICE_LINES = 50;
 const MAX_INVOICE_INSTALLMENTS = 24;
 const MAX_INVOICE_PAYMENTS = 100;
+/** Days after the issue date an invoice is due when the planner picks no date (owner decision, CLD-036). */
+const INVOICE_DUE_DAYS = 30;
 /** How a planner was paid (or refunded); stored in invoice_payments.method. */
 const INVOICE_PAYMENT_METHODS = Object.freeze(['bank', 'card', 'check', 'cash', 'other']);
 /** A recorded payment adds to what the couple paid; a refund takes it back. */
@@ -374,6 +376,12 @@ const MAX_TEMPLATE_ITEMS = 300;
 
 /** email_log rows are deleted after this many months (CLD-057): long enough to cover a booking's invoices. */
 const EMAIL_LOG_RETENTION_MONTHS = 12;
+/** How many of a wedding's sent emails its Sent emails page lists, newest first (CLD-050). */
+const SENT_EMAILS_SHOWN = 100;
+/** Kinds of email_log row named on that page (emails.kind.*); any other kind shows as 'other'. */
+const SENT_EMAIL_KINDS = Object.freeze(['rsvp', 'decision', 'invoice', 'invite', 'inquiry', 'other']);
+/** email_log.status values (CHECK in migration 042), shown as emails.state.*. */
+const EMAIL_LOG_STATUSES = Object.freeze(['pending', 'sent', 'failed']);
 /** The summary lists what is overdue or due within this many days, unless the person picks another choice. */
 const REMINDER_WINDOW_DAYS = 7;
 const REMINDER_DAY_CHOICES = Object.freeze([1, 3, 7, 14, 30]);
@@ -703,6 +711,7 @@ export {
     MAX_INVOICE_LINES,
     MAX_INVOICE_INSTALLMENTS,
     MAX_INVOICE_PAYMENTS,
+    INVOICE_DUE_DAYS,
     INVOICE_PAYMENT_METHODS,
     INVOICE_PAYMENT_KINDS,
     MAX_SENT_QUESTIONNAIRES,
@@ -766,6 +775,9 @@ export {
     LAYOUT_FIXTURES,
     MAX_TEMPLATE_ITEMS,
     EMAIL_LOG_RETENTION_MONTHS,
+    SENT_EMAILS_SHOWN,
+    SENT_EMAIL_KINDS,
+    EMAIL_LOG_STATUSES,
     REMINDER_WINDOW_DAYS,
     REMINDER_DAY_CHOICES,
     REMINDER_FREQUENCIES,

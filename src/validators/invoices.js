@@ -52,21 +52,28 @@ const validatePackage = (body = {}) => {
 };
 
 /**
- * Validates a new invoice (or a change to one): title, issue date, notes and an optional package
- * to start from (looked up by id on the server, never trusted from the form).
+ * Validates a new invoice (or a change to one): title, issue date, an optional due date (empty
+ * means INVOICE_DUE_DAYS after the issue date; never before it), notes and an optional package to
+ * start from (looked up by id on the server, never trusted from the form).
  * @param {object} [body] - req.body
- * @returns {{values: {title: string, issued_on: string, notes: string, package_id: string}, data: {title: string, issuedOn: string, notes: string|null, packageId: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ * @returns {{values: {title: string, issued_on: string, due_on: string, notes: string, package_id: string}, data: {title: string, issuedOn: string, dueOn: string|null, notes: string|null, packageId: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
  */
 const validateInvoice = (body = {}) => {
     const values = {
         title: readText(body.title),
         issued_on: readText(body.issued_on),
+        due_on: readText(body.due_on),
         notes: readText(body.notes),
         package_id: readText(body.package_id)
     };
     const { errors, fail } = collectErrors();
     checkText(fail, 'title', values.title, { required: true, max: INVOICE_LIMITS.title });
     requiredDate(fail, 'issued_on', values.issued_on);
+    if (values.due_on !== '') {
+        if (!isValidDate(values.due_on)) fail('due_on', 'validation.date');
+        else if (isValidDate(values.issued_on) && values.due_on < values.issued_on)
+            fail('due_on', 'invoices.dueBeforeIssue');
+    }
     checkText(fail, 'notes', values.notes, { max: INVOICE_LIMITS.notes });
     if (values.package_id !== '' && !isUuid(values.package_id)) fail('package_id', 'validation.choice');
     return {
@@ -74,6 +81,7 @@ const validateInvoice = (body = {}) => {
         data: {
             title: values.title,
             issuedOn: values.issued_on,
+            dueOn: orNull(values.due_on),
             notes: orNull(values.notes),
             packageId: orNull(values.package_id)
         },

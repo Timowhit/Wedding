@@ -100,6 +100,49 @@ describe('music and inspiration search', { skip: skipWithoutDb }, () => {
         assert.match((await owner.get('/music')).body, /1 songs removed from First dance/);
     });
 
+    it('shows song results while typing from a results-only page, and points to links when Spotify is busy (REQ-085)', async () => {
+        const page = (await owner.get('/music')).body;
+        assert.match(page, /data-live-search="\/music\/search" data-live-target="music-results"/);
+        assert.match(page, /<div id="music-results" data-live-results aria-live="polite">/);
+
+        const fragment = await owner.get('/music/search?q=perf');
+        assert.equal(fragment.status, 200);
+        assert.match(fragment.body, /Perfect/);
+        assert.doesNotMatch(fragment.body, /<html|<header/, 'only the results, not a whole page');
+        assert.match(fragment.body, /name="_csrf"/, 'its add forms work');
+        assert.match(fragment.body, /name="return_to" value="\/music\?q=perf"/, 'and come back to the full page');
+
+        const searches = () => calls.filter((url) => url.pathname === '/v1/search').length;
+        const before = searches();
+        await owner.get('/music/search?q=PERF');
+        assert.equal(searches(), before, 'the same search again is answered from memory');
+
+        const empty = await owner.get('/music/search?q=');
+        assert.equal(empty.status, 200);
+        assert.doesNotMatch(empty.body, /Perfect/);
+        assert.equal((await owner.get(`/music/search?q=${'x'.repeat(101)}`)).status, 400);
+
+        globalThis.fetch = async (input, options) => {
+            const url = new URL(String(input));
+            if (url.host === 'api.spotify.com') return new Response('{}', { status: 429 });
+            return fakeApis(calls)(input, options);
+        };
+        try {
+            const busy = await owner.get('/music/search?q=quota');
+            assert.match(busy.body, /Song search is busy right now\. Add songs by their Spotify link/);
+            assert.match((await owner.get('/music?q=quota2')).body, /Song search is busy right now/);
+        } finally {
+            globalThis.fetch = fakeApis(calls);
+        }
+
+        const stranger = new TestClient(app.baseUrl);
+        assert.equal(
+            (await stranger.get('/music/search?q=perf')).status,
+            302,
+            'signed-out visitors are sent to log in'
+        );
+    });
+
     it('searches Unsplash, keeps only safe image hosts and saves server-side details', async () => {
         const page = await owner.get('/inspiration?q=arch');
         assert.match(page.body, /images.unsplash.com\/small/);

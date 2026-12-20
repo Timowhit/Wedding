@@ -354,4 +354,78 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         await planner.post(`${base}/lines/${line}/delete`, {});
         assert.equal(await count('invoice_lines', 'id = $1', [line]), 1);
     });
+
+    it('an invoice is due 30 days after issue unless the planner picks a day, and reminders use it (CLD-036)', async () => {
+        const { findReminderDigest } = await import('../../src/models/reminders.js');
+        const coraId = (await q(`SELECT id FROM users WHERE email = 'cora@example.com';`)).rows[0].id;
+        const early = await planner.post('/invoices', {
+            title: 'Day-of extras',
+            package_id: '',
+            issued_on: '2027-03-01',
+            due_on: '2027-02-27'
+        });
+        assert.equal(early.status, 400);
+        assert.match(textOf(early.body), /can't be before the issue date/);
+        assert.equal(await count('invoices', `title = 'Day-of extras'`), 0);
+
+        await planner.post('/invoices', {
+            title: 'Day-of extras',
+            package_id: '',
+            issued_on: '2027-03-01',
+            due_on: ''
+        });
+        const id = (await q(`SELECT id FROM invoices WHERE title = 'Day-of extras';`)).rows[0].id;
+        const stored = async () =>
+            (await q(`SELECT to_char(due_on, 'YYYY-MM-DD') AS d FROM invoices WHERE id = $1;`, [id])).rows[0].d;
+        assert.equal(await stored(), '2027-03-31');
+        await planner.post(`/invoices/${id}/lines`, { description: 'Extra hour', quantity: '2', unit_price: '100' });
+        assert.match(textOf((await planner.get(`/invoices/${id}`)).body), /Due on Wednesday, March 31, 2027/);
+
+        const items = async (today) =>
+            (await findReminderDigest(coraId, today, { days: 7, kinds: ['invoices'] }))
+                .flatMap((w) => w.invoices)
+                .filter((i) => i.title === 'Day-of extras')
+                .map((i) => [i.label, i.owed, i.due_on, i.overdue]);
+        assert.deepEqual(await items('2027-03-20'), [], 'not yet within the window');
+        assert.deepEqual(await items('2027-03-28'), [['Day-of extras', 200, '2027-03-31', false]]);
+        assert.deepEqual(await items('2027-04-02'), [['Day-of extras', 200, '2027-03-31', true]]);
+
+        // The planner picks another day; clearing it again goes back to 30 days after issue.
+        await planner.post(`/invoices/${id}/edit`, {
+            title: 'Day-of extras',
+            issued_on: '2027-03-01',
+            due_on: '2027-04-15',
+            notes: ''
+        });
+        assert.equal(await stored(), '2027-04-15');
+        assert.deepEqual(await items('2027-04-02'), []);
+        await planner.post(`/invoices/${id}/edit`, {
+            title: 'Day-of extras',
+            issued_on: '2027-03-10',
+            due_on: '',
+            notes: ''
+        });
+        assert.equal(await stored(), '2027-04-09');
+    });
+
+    it('an invoice keeps the issuer name and email it was issued with (CLD-036)', async () => {
+        await q(
+            `UPDATE users SET business_name = 'Renamed Co', email = 'new@example.com' WHERE email = 'pat@example.com';`
+        );
+        try {
+            const page = textOf((await client.get(`/invoices/${invoiceId}`)).body);
+            assert.match(page, /Pat Plans/);
+            assert.match(page, /pat@example\.com/);
+            assert.doesNotMatch(page, /Renamed Co/);
+            // A new invoice is issued with the planner's details as they are now.
+            await planner.post('/invoices', { title: 'After rename', package_id: '', issued_on: '2027-03-02' });
+            const later = (await q(`SELECT issuer_name, issuer_email FROM invoices WHERE title = 'After rename';`))
+                .rows[0];
+            assert.deepEqual(later, { issuer_name: 'Renamed Co', issuer_email: 'new@example.com' });
+        } finally {
+            await q(
+                `UPDATE users SET business_name = 'Pat Plans', email = 'pat@example.com' WHERE email = 'new@example.com';`
+            );
+        }
+    });
 });

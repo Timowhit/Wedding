@@ -2249,19 +2249,11 @@ select.status-select {
     font-size: 0.8125rem;
 }
 
-.track__preview {
-    flex: 1 1 100%;
-    order: 1;
-}
-
-.track__preview summary {
-    color: var(--primary);
-    font-size: 0.875rem;
-    cursor: pointer;
-}
-
-.track__preview iframe {
-    margin-top: var(--space-2);
+.track__player {
+    /* Beside reorder and Remove on wide screens; the row wraps them under it on phones. */
+    flex: 1 1 18rem;
+    min-width: 0;
+    height: 80px;
     border: 0;
     border-radius: var(--radius-sm);
 }
@@ -4760,7 +4752,7 @@ input[type='file'] {
     .disclosure summary,
     .add-panel__summary,
     .contact-list a,
-    .track__preview summary,
+    .playlist__export summary,
     .brand,
     .category-total__name,
     .step a,
@@ -4781,7 +4773,7 @@ input[type='file'] {
     .due__vendor,
     .link-button,
     .disclosure summary,
-    .track__preview summary,
+    .playlist__export summary,
     .footer-links a {
         display: inline-flex;
         align-items: center;
@@ -5024,6 +5016,10 @@ input[type='file'] {
 /* ---------- Time tracking ---------- */
 .table-scroll {
     overflow-x: auto;
+}
+
+.sent-emails__to {
+    overflow-wrap: anywhere;
 }
 
 .time-totals {
