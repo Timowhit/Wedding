@@ -6,6 +6,7 @@
  */
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
+import pg from 'pg';
 import { assertDisposableTestDb } from './test-db.js';
 
 const TEST_DB_URL = process.env.TEST_DB_URL;
@@ -16,6 +17,30 @@ const skipWithoutDb = TEST_DB_URL ? false : 'TEST_DB_URL is not set (see README:
 // The client below always talks to the test server with the real fetch, even when a test
 // replaces globalThis.fetch to fake Spotify or Unsplash.
 const realFetch = globalThis.fetch;
+
+/**
+ * Connects once before the app's pool does, so a refused database (no server, wrong or missing
+ * password) fails the file at once with the reason. When the client stops a login itself (a
+ * password the server asks for but the URL lacks), pg leaves the socket open; this probe closes it,
+ * where the pool's would keep the process alive until the server's authentication_timeout (a
+ * minute) and every test would be reported as cancelled instead (CLD-055).
+ * @param {string} url - The database to try.
+ * @param {object|false} ssl - The app's SSL options.
+ * @returns {Promise<void>}
+ * @throws {Error} "Cannot connect to TEST_DB_URL: …" with the driver's reason.
+ */
+const probeConnection = async (url, ssl) => {
+    const client = new pg.Client({ connectionString: url, ssl });
+    try {
+        await client.connect();
+    } catch (error) {
+        client.connection?.stream?.destroy();
+        // "localhost" tries ::1 and 127.0.0.1; both refusing gives an AggregateError with an empty message.
+        const reason = error.message || error.code || String(error);
+        throw new Error(`Cannot connect to TEST_DB_URL: ${reason}`, { cause: error });
+    }
+    await client.end();
+};
 
 /**
  * Starts the app. Environment is set before the app modules load, because db.js reads it at import.
@@ -33,7 +58,8 @@ const startTestApp = async (extraEnv = {}) => {
         ...extraEnv
     });
 
-    const { pool } = await import('../../src/models/db.js');
+    const { pool, buildSslOptions } = await import('../../src/models/db.js');
+    await probeConnection(TEST_DB_URL, buildSslOptions());
     const { migrate } = await import('../../src/db/migrate.js');
     const { createApp } = await import('../../src/app.js');
 
@@ -114,4 +140,4 @@ const registeredClient = async (baseUrl, name, email) => {
     return client;
 };
 
-export { skipWithoutDb, startTestApp, TestClient, registeredClient, realFetch };
+export { skipWithoutDb, startTestApp, probeConnection, TestClient, registeredClient, realFetch };

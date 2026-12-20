@@ -15,6 +15,17 @@ const formatCurrency = (amount, lang) =>
     );
 
 /**
+ * A whole count in the person's language, always grouped ("1,200", "1.200", "1 200").
+ * @param {number} value
+ * @param {string} lang
+ * @returns {string}
+ */
+const formatNumber = (value, lang) =>
+    new Intl.NumberFormat(LOCALES[lang] ?? LOCALES.en, { useGrouping: 'always', maximumFractionDigits: 0 }).format(
+        Number(value ?? 0)
+    );
+
+/**
  * Formats a DATE column. pg returns DATE as a JS Date at local midnight; to avoid timezone
  * shifts the date is rebuilt from its local parts and formatted in UTC.
  * @param {Date|string|null} value
@@ -108,4 +119,4 @@ const formatMonth = (month, lang) =>
         new Date(`${month}-01T00:00:00Z`)
     );
 
-export { formatCurrency, formatDate, formatShortDate, formatMonth, formatTime, toIsoDate, daysUntil };
+export { formatCurrency, formatNumber, formatDate, formatShortDate, formatMonth, formatTime, toIsoDate, daysUntil };

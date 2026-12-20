@@ -42,7 +42,7 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         const html = (await ana.get('/settings')).body;
         assert.deepEqual(arrangement(html), [
             'wedding:details,members,invite,delete',
-            'account:profile,password,becomePlanner',
+            'account:profile,password,becomePlanner,deleteAccount',
             'preferences:reminders,notifications,appearance,menu',
             'weddings:weddings'
         ]);
