@@ -852,6 +852,7 @@ export default {
     'errors.tooManyPasswordChanges': 'Trop de mots de passe erronés. Attendez 15 minutes et réessayez.',
     'errors.tooManyInvites': 'Trop d’invitations. Attendez une heure et réessayez.',
     'errors.tooManySearches': 'Trop de recherches. Attendez quelques minutes et réessayez.',
+    'errors.tooManyExports': 'Trop de téléchargements. Attendez un moment et réessayez.',
     'errors.backHome': 'Aller au tableau de bord',
     'action.saveShort': 'Enregistrer',
     'action.opensNewTab': 's’ouvre dans un nouvel onglet',
@@ -1686,6 +1687,13 @@ export default {
     'settings.emailNeedsPassword': 'Pour changer d’e-mail, définissez d’abord un mot de passe.',
     'settings.emailSame': 'C’est déjà votre e-mail.',
     'settings.emailSaved': 'E-mail changé. Connectez-vous désormais avec la nouvelle adresse.',
+    'settings.exportWedding': 'Télécharger les données de ce mariage',
+    'settings.exportWeddingHint':
+        'Un zip de tableurs (CSV) : invités, prestataires, budget, programme, factures et le reste, plus tous les fichiers envoyés.',
+    'settings.exportAccount': 'Télécharger vos données',
+    'settings.exportAccountHint':
+        'Un zip de tableurs (CSV) : votre profil et ce que garde votre compte, comme les prospects, le temps, les modèles, les forfaits et les événements d’agenda.',
+    'settings.exportFirst': 'Vous voulez d’abord une copie ?',
     'settings.deleteAccount': 'Supprimer votre compte',
     'settings.deleteAccountHelp':
         'Cela supprime votre compte, vos modèles, votre bibliothèque, vos prospects et vos préférences, ainsi que les mariages dont vous êtes le seul membre. Dans les mariages partagés, vous en êtes retiré et les autres gardent le mariage. Un mariage avec des factures est conservé, sans vous, comme justificatif de facturation. Action irréversible.',

@@ -29,5 +29,11 @@
         </dl>
         <p class="notice"><%= t('settings.ownerEditsDetails') %></p>
     <% } %>
+    <% if (isOwner || (wedding.planLapsed && wedding.lapsedRole === 'owner')) { %>
+        <div class="settings-export" id="wedding-export">
+            <p class="hint" id="wedding-export-hint"><%= t('settings.exportWeddingHint') %></p>
+            <a href="/settings/export/wedding.zip" class="btn btn-ghost btn-small" download aria-describedby="wedding-export-hint"><%= t('settings.exportWedding') %></a>
+        </div>
+    <% } %>
     <%- include('../partials/resize-handle', { name: t(cardTitles.details), width: cardWidths.details }) %>
 </section>

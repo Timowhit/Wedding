@@ -173,7 +173,8 @@ import {
     uploadLimiter,
     inquiryLimiter,
     inquiryViewLimiter,
-    calendarFeedLimiter
+    calendarFeedLimiter,
+    exportLimiter
 } from '../middleware/rateLimit.js';
 import {
     loadActiveWedding,
@@ -185,7 +186,8 @@ import {
     requireEditor,
     requireEditorOrVendor,
     requireEmailLogReader,
-    requireOwner
+    requireOwner,
+    requireOwnerEvenLapsed
 } from '../middleware/wedding.js';
 import { showLanding } from '../controllers/home.js';
 import {
@@ -322,6 +324,7 @@ import {
 } from '../controllers/colors.js';
 import { showOffline } from '../controllers/offline.js';
 import { processEmergency, showEmergency } from '../controllers/emergency.js';
+import { downloadAccountExport, downloadWeddingExport } from '../controllers/export.js';
 import { processUnsubscribe, showUnsubscribe } from '../controllers/reminders.js';
 import {
     processApplyTemplate,
@@ -780,6 +783,9 @@ router.post('/settings/email', account, requireRealAccount, passwordLimiter, pro
 // Deleting one's own account (models/accounts.js): password-checked, so the same limiter.
 router.post('/settings/account/delete', account, requireRealAccount, passwordLimiter, processDeleteAccount);
 router.post('/settings/leave', team, processLeaveWedding);
+// Data export (CLD-060): the wedding's to its owner (even with a lapsed plan), a person's own data to them.
+router.get('/settings/export/wedding.zip', ...member, requireOwnerEvenLapsed, exportLimiter, downloadWeddingExport);
+router.get('/settings/export/account.zip', account, exportLimiter, downloadAccountExport);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);
 router.post('/settings/invites', owner, requireRealAccount, inviteLimiter, processInvite);

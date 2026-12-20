@@ -70,8 +70,6 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.5 Accounts, legal text and the homepage
 
-- [ ] **CLD-060** — Data export before launch (owner decision 2026-12-07): let a person download their data, and a wedding's owner the wedding's data, in an open format (for example CSV files in a zip), scoped like every other read. What exactly is included (guests, budget, vendors, schedule, files, invoices, account-owned data) is part of the plan. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: [notes.md](notes.md) "SaaS readiness"; CLD-029 (account deletion); [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md)
-
 ### 2.6 Menu, settings and search engines
 
 - [ ] **CLD-038** — Menu customization leftovers. Remaining: shortcuts navigate away from unsaved form changes and lead to `/offline` on a saved copy; after a validation error a row stays in its stored group while its select shows the new one; shortcuts have no `aria-keyshortcuts` (ARIA has no way to write a two-key sequence, so this needs a decision on what to announce instead, such as the shortcut in the link's description). Possible next steps from the same note: a "?" list of shortcuts, showing each page's shortcut in the menu, drag to reorder on the Menu page. Done 2026-12-20 in the CLD-038 pull request: a taken shortcut names the page that has it (also one not on the form); hidden plus pinned is refused; letters are read from the key's place on non-Latin layouts (`event.code`); French "Vous seul" is now "Vous seul·e". Already done before: a shortcut on a hidden page works (the header lists hidden pages' shortcuts). | Owner: Claude | Status: In Progress | Priority: Unprioritized | Refs: PR #53, REQ-069 (archived), `tests/integration/nav-settings.test.js`
@@ -94,7 +92,7 @@ None open. CLD-061 to CLD-066 are in the archive.
 
 ### 2.9 Roadmap Priority 1 (owner approved the order on 2026-12-08)
 
-Done: every item of the band (CLD-068 to CLD-074, with CLD-007, CLD-010 and CLD-048) is archived. CLD-058 and CLD-060, recorded with item 1, stay open in sections 2.1 and 2.5.
+Done: every item of the band (CLD-068 to CLD-074, with CLD-007, CLD-010 and CLD-048) is archived. CLD-058, recorded with item 1, stays open in section 2.1; CLD-060 is archived.
 
 ### 2.10 Owner requests of 2026-12-09 (second priority after the notes audit)
 

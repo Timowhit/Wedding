@@ -14,6 +14,7 @@ const MARK = 'ALPHASECRET';
 const GUARD_ROLES = {
     'requireWeddingRole:editor': ['owner', 'editor', 'client'],
     'requireWeddingRole:owner': ['owner'],
+    requireOwnerEvenLapsed: ['owner'],
     'requireDecisionRight:ask': ['owner', 'editor'],
     'requireDecisionRight:answer': ['client'],
     'requireInvoiceRight:view': ['owner', 'editor', 'client'],
@@ -39,6 +40,7 @@ const PINNED_RULES = {
         'POST /settings/members/:userId/role',
         'POST /settings/members/:userId/delete'
     ],
+    requireOwnerEvenLapsed: ['GET /settings/export/wedding.zip'],
     requireEmailLogReader: ['GET /emails'],
     'requireDecisionRight:ask': [
         'POST /decisions',
