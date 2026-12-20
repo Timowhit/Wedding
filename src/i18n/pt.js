@@ -3057,6 +3057,11 @@ export default {
     'invoices.cannotRemove': 'Só o planejador anula ou exclui faturas.',
     'invoices.removeByPlanner': 'Só o planejador pode anular ou excluir esta fatura.',
     'billing.needsInvoices': 'As faturas fazem parte dos planos Professional e Agency.',
+    'inquiryForm.fieldsLegend': 'Perguntar aos casais',
+    'inquiryForm.fieldsHint':
+        'Nome e e-mail são sempre pedidos. Desmarque o que não precisar; o formulário e a versão incorporada mudam na hora.',
+    'inquiryForm.fieldsSave': 'Salvar perguntas',
+    'inquiryForm.fieldsSaved': 'As perguntas do seu formulário de contato foram salvas.',
     'music.sectionsHeading': 'Seções',
     'music.sectionsHint':
         'Adicione, renomeie, reordene ou exclua os momentos do dia para os quais você escolhe músicas (até {max}).',

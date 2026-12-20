@@ -32,30 +32,40 @@
                     <input type="email" id="inquiry-email" name="email" required maxlength="255" autocomplete="email" value="<%= values.email %>"
                            <%- fieldState(errors, 'email', 'inquiry-errors') %>>
                 </div>
+                <% if (asked.includes('phone')) { %>
                 <div class="field">
                     <label for="inquiry-phone"><%= t('field.phone') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <input type="tel" id="inquiry-phone" name="phone" maxlength="<%= limits.phone %>" autocomplete="tel" value="<%= values.phone %>"
                            <%- fieldState(errors, 'phone', 'inquiry-errors') %>>
                 </div>
+                <% } %>
+                <% if (asked.includes('wedding_date')) { %>
                 <div class="field">
                     <label for="inquiry-wedding_date"><%= t('field.wedding_date') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <input type="date" id="inquiry-wedding_date" name="wedding_date" min="1900-01-01" max="2100-12-31" value="<%= values.wedding_date %>"
                            <%- fieldState(errors, 'wedding_date', 'inquiry-errors') %>>
                 </div>
+                <% } %>
+                <% if (asked.includes('guests')) { %>
                 <div class="field">
                     <label for="inquiry-guests"><%= t('field.lead_guests') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <input type="text" inputmode="numeric" id="inquiry-guests" name="guests" maxlength="5" value="<%= values.guests %>"
                            <%- fieldState(errors, 'guests', 'inquiry-errors') %>>
                 </div>
+                <% } %>
+                <% if (asked.includes('budget')) { %>
                 <div class="field">
                     <label for="inquiry-budget"><%= t('field.lead_budget') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <input type="text" inputmode="decimal" id="inquiry-budget" name="budget" maxlength="16" value="<%= values.budget %>"
                            <%- fieldState(errors, 'budget', 'inquiry-errors') %>>
                 </div>
+                <% } %>
+                <% if (asked.includes('message')) { %>
                 <div class="field field--wide">
                     <label for="inquiry-message"><%= t('field.inquiry_message') %> <span class="optional"><%= t('form.optional') %></span></label>
                     <textarea id="inquiry-message" name="message" rows="4" maxlength="<%= limits.notes %>" <%- fieldState(errors, 'message', 'inquiry-errors') %>><%= values.message %></textarea>
                 </div>
+                <% } %>
                 <%# A trap for bots: hidden from people and screen readers, so only a bot fills it in. %>
                 <div class="trap-field" aria-hidden="true">
                     <label for="inquiry-extra"><%= t('inquiry.trap') %></label>

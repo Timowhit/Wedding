@@ -3100,6 +3100,11 @@ export default {
     'invoices.cannotRemove': 'Seul l’organisateur annule ou supprime les factures.',
     'invoices.removeByPlanner': 'Seul l’organisateur peut annuler ou supprimer cette facture.',
     'billing.needsInvoices': 'Les factures font partie des offres Professional et Agency.',
+    'inquiryForm.fieldsLegend': 'Demander aux couples',
+    'inquiryForm.fieldsHint':
+        'Le nom et l’e-mail sont toujours demandés. Décochez ce dont vous n’avez pas besoin ; le formulaire et sa version intégrée changent aussitôt.',
+    'inquiryForm.fieldsSave': 'Enregistrer les questions',
+    'inquiryForm.fieldsSaved': 'Les questions de votre formulaire de demande sont enregistrées.',
     'music.sectionsHeading': 'Sections',
     'music.sectionsHint':
         'Ajoutez, renommez, réordonnez ou supprimez les moments de la journée pour lesquels vous choisissez des chansons (jusqu’à {max}).',

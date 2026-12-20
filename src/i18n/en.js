@@ -3065,6 +3065,11 @@ export default {
     'invoices.cannotRemove': 'Only the planner voids or deletes invoices.',
     'invoices.removeByPlanner': 'Only the planner can void or delete this invoice.',
     'billing.needsInvoices': 'Invoices are part of Professional and Agency.',
+    'inquiryForm.fieldsLegend': 'Ask couples for',
+    'inquiryForm.fieldsHint':
+        'Name and email are always asked. Untick what you don’t need; the form and its embedded version change at once.',
+    'inquiryForm.fieldsSave': 'Save questions',
+    'inquiryForm.fieldsSaved': 'Your inquiry form’s questions are saved.',
     'music.sectionsHeading': 'Sections',
     'music.sectionsHint': 'Add, rename, reorder or delete the parts of the day you choose songs for (up to {max}).',
     'music.sectionNameFor': 'Name of {section}',

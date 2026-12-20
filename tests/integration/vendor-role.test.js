@@ -371,6 +371,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /time',
             'POST /leads',
             'POST /leads/form',
+            'POST /leads/form/fields',
             'POST /leads/delete-selected',
             'POST /leads/:id/book',
             'POST /leads/:id/delete',
