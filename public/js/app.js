@@ -8,6 +8,7 @@
  * - forms marked [data-confirm] ask for confirmation before submitting
  * - after a form posts, the page that comes back keeps its scroll position (public/js/scroll-keep.js)
  * - buttons marked [data-copy] copy the value of the input they name
+ * - search forms marked [data-live-search] show results while typing (the song search)
  * - the mobile navigation toggle
  * - menu shortcuts: "g" then the key a person chose for a page in Settings > Menu
  *   ([data-nav-shortcuts], read by public/js/nav-shortcuts.js)
@@ -594,6 +595,46 @@
             });
         }
     }
+
+    // Search while typing (REQ-085): after a short pause and at least two characters, the results
+    // fragment from the form's [data-live-search] URL replaces its [data-live-target] list. Enter
+    // still submits the form, which is all there is without JavaScript.
+    const LIVE_SEARCH_DELAY_MS = 350;
+    const LIVE_SEARCH_MIN_CHARS = 2;
+    document.querySelectorAll('form[data-live-search]').forEach(function (form) {
+        const input = form.querySelector('input[type="search"]');
+        const target = document.getElementById(form.getAttribute('data-live-target'));
+        if (!input || !target || !window.fetch || !window.AbortController) return;
+        let timer = null;
+        let pending = null;
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            const query = input.value.trim();
+            if (query.length < LIVE_SEARCH_MIN_CHARS) return;
+            timer = setTimeout(function () {
+                if (pending) pending.abort();
+                pending = new AbortController();
+                const params = new URLSearchParams({ q: query });
+                fetch(form.getAttribute('data-live-search') + '?' + params.toString(), {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'text/html' },
+                    signal: pending.signal
+                })
+                    .then(function (response) {
+                        return response.ok || response.status === 400 ? response.text() : null;
+                    })
+                    .then(function (html) {
+                        if (html === null) return;
+                        target.innerHTML = html;
+                        // Reloading or going back shows the same search.
+                        history.replaceState(history.state, '', form.getAttribute('action') + '?' + params.toString());
+                    })
+                    .catch(function () {
+                        // Aborted by newer typing, or offline: the form still submits.
+                    });
+            }, LIVE_SEARCH_DELAY_MS);
+        });
+    });
 
     document.querySelectorAll('button[data-copy]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('data-copy'));

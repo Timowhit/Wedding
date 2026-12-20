@@ -26,6 +26,7 @@ Every call to a third party (Stripe, Google sign-in, Spotify, Unsplash, SMTP), e
 
 - Services call APIs with `fetchJson`, which times out after 5 seconds and turns network errors, non-2xx and non-JSON into `ServiceError`; controllers turn the reason into a translated message, and log details server-side only.
 - Forms that save songs and photos send only an id. The server looks the details up (Spotify, Unsplash) and keeps image URLs only on the expected hosts (`httpsUrlOnHost`), which are the hosts the CSP allows. API keys never reach the browser.
+- The song search runs as the person types (REQ-085): `app.js` fetches GET `/music/search?q=`, which renders only `partials/music-results.ejs`. `searchTracks` answers a repeated search from memory for 5 minutes (at most 200 searches, no personal data), and a Spotify 429 shows `music.searchBusy`, which points to adding songs by link.
 - Each optional integration has an `is…Configured()` check; without its settings the feature is hidden or answers `not-configured`, and nothing crashes.
 - Google sign-in links an existing account only when Google reports the email as verified.
 

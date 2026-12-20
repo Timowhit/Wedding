@@ -702,6 +702,8 @@ export default {
     'music.search': 'Search songs',
     'music.searchPlaceholder': 'Song or artist',
     'music.notConfigured': 'Song search is turned off on this site, so there is nothing to search yet.',
+    'music.searchBusy':
+        'Song search is busy right now. Add songs by their Spotify link for now, or try again in a few minutes.',
     'music.searchFailed': 'Song search is not responding right now. Please try again in a moment.',
     'music.trackMissing': 'That song could not be found. Search again and pick it from the results.',
     'music.openInSpotify': 'Open in Spotify',

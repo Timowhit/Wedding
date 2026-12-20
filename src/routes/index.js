@@ -72,7 +72,8 @@ import {
     processClearSection,
     processDeleteTrack,
     processMoveTrack,
-    showMusic
+    showMusic,
+    showMusicSearch
 } from '../controllers/music.js';
 import {
     processHandover,
@@ -718,6 +719,7 @@ router.post('/payments/:id/delete', editor, processDeletePayment);
 
 /* Music --------------------------------------------------------------------------------------- */
 router.get('/music', member, searchLimiter, showMusic);
+router.get('/music/search', member, searchLimiter, showMusicSearch);
 router.post('/music/tracks', editor, processAddTrack);
 router.post('/music/links', editor, processAddLink);
 router.post('/music/tracks/:id/move', editor, processMoveTrack);

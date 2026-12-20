@@ -703,6 +703,8 @@ export default {
     'music.searchPlaceholder': 'Canción o artista',
     'music.notConfigured':
         'La búsqueda de canciones está desactivada en este sitio, así que aún no hay nada que buscar.',
+    'music.searchBusy':
+        'La búsqueda de canciones está saturada ahora. Por ahora añade las canciones con su enlace de Spotify, o inténtalo de nuevo en unos minutos.',
     'music.searchFailed': 'La búsqueda de canciones no responde ahora. Inténtalo de nuevo en un momento.',
     'music.trackMissing': 'No encontramos esa canción. Busca de nuevo y elígela de los resultados.',
     'music.openInSpotify': 'Abrir en Spotify',
