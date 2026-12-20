@@ -2636,6 +2636,11 @@ input[type='color'] {
     font-weight: 400;
 }
 
+/* "(next day)" stays on the line of its time in the narrow time column. */
+.timeline__next-day {
+    white-space: nowrap;
+}
+
 .timeline__plan-b {
     margin-top: var(--space-2);
     padding: var(--space-2) var(--space-3);

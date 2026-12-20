@@ -1155,6 +1155,7 @@ export default {
     'emergency.edit': 'Editar informações de emergência',
     'emergency.add': 'Adicione o contato do local e o hospital mais próximo',
     'emergency.saved': 'Informações de emergência salvas.',
+    'schedule.endHint': 'Um horário de término antes do início significa o dia seguinte.',
     'schedule.endTooLate': 'Um horário de término antes do início é do dia seguinte, até 12 horas depois do início.',
     'schedule.nextDay': 'dia seguinte',
     'field.phase': 'Parte do dia',
