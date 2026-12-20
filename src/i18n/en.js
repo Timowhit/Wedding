@@ -1643,6 +1643,12 @@ export default {
     'settings.liveHint': 'Changes show straight away and save themselves.',
     'settings.liveSaving': 'Saving…',
     'settings.liveSaved': 'Saved.',
+    'settings.changeEmail': 'Change email',
+    'settings.changeEmailHint':
+        'You will sign in with the new email. We let your current address know about the change.',
+    'settings.emailNeedsPassword': 'To change your email, set a password first.',
+    'settings.emailSame': 'That is already your email.',
+    'settings.emailSaved': 'Email changed. Sign in with the new address from now on.',
     'autosave.hint': 'Changes here save themselves.',
     'autosave.failed': 'Couldn’t save. Check your connection, then press Save changes to try again.',
     'autosave.refused': 'Not saved:',
@@ -2840,6 +2846,12 @@ export default {
         'Your subscription has ended, so your clients’ weddings are read-only for now. Nothing has been deleted, and you can subscribe again at any time.',
     'notify.choosePlan': 'Choose a plan',
     'notify.updatePayment': 'Update payment',
+    'notify.emailChangedSubject': 'Your Forever Planner email was changed',
+    'notify.emailChangedBody':
+        'The email for your Forever Planner account was changed to {email}. You will sign in with that address from now on.',
+    'notify.emailChangedNotYou':
+        'If you did not make this change, reply to this email or sign in and change your password straight away.',
+    'notify.openSettings': 'Open Settings',
     'invoices.emailHeading': 'Email to clients',
     'invoices.emailHint':
         'Sends this invoice’s total, balance and next payment to every client of this wedding, with a link to view it. Replies come to you.',
@@ -2861,6 +2873,7 @@ export default {
     'field.trigger': 'When',
     'field.title_contains': 'Title contains',
     'field.template_id': 'Template',
+    'field.new_email': 'New email',
     'billing.needsBusiness': 'The business view is part of Professional and Agency.',
     'billing.needsAutomations': 'Automations are part of Professional and Agency.',
     'billing.compare.row.automations':

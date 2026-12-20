@@ -1606,6 +1606,11 @@ export default {
     'settings.liveHint': 'As alterações aparecem na hora e são salvas sozinhas.',
     'settings.liveSaving': 'Salvando…',
     'settings.liveSaved': 'Salvo.',
+    'settings.changeEmail': 'Alterar e-mail',
+    'settings.changeEmailHint': 'Você vai entrar com o novo e-mail. Avisamos o seu endereço atual sobre a alteração.',
+    'settings.emailNeedsPassword': 'Para alterar seu e-mail, crie uma senha primeiro.',
+    'settings.emailSame': 'Esse já é o seu e-mail.',
+    'settings.emailSaved': 'E-mail alterado. A partir de agora, entre com o novo endereço.',
     'autosave.hint': 'As alterações aqui são salvas sozinhas.',
     'autosave.failed':
         'Não foi possível salvar. Verifique sua conexão e toque em Salvar alterações para tentar de novo.',
@@ -2828,6 +2833,12 @@ export default {
         'Sua assinatura terminou, então os casamentos dos seus clientes ficam somente para leitura por enquanto. Nada foi apagado e você pode assinar de novo quando quiser.',
     'notify.choosePlan': 'Escolher um plano',
     'notify.updatePayment': 'Atualizar pagamento',
+    'notify.emailChangedSubject': 'O e-mail da sua conta Forever Planner foi alterado',
+    'notify.emailChangedBody':
+        'O e-mail da sua conta Forever Planner foi alterado para {email}. A partir de agora, você vai entrar com esse endereço.',
+    'notify.emailChangedNotYou':
+        'Se não foi você que fez essa alteração, responda a este e-mail ou entre e altere sua senha imediatamente.',
+    'notify.openSettings': 'Abrir Configurações',
     'invoices.emailHeading': 'Enviar aos clientes',
     'invoices.emailHint':
         'Envia o total, o saldo e o próximo pagamento desta fatura para cada cliente deste casamento, com um link para vê-la. As respostas chegam para você.',
@@ -2849,6 +2860,7 @@ export default {
     'field.trigger': 'Quando',
     'field.title_contains': 'O título contém',
     'field.template_id': 'Modelo',
+    'field.new_email': 'Novo e-mail',
     'billing.needsBusiness': 'A visão do negócio faz parte do Professional e do Agency.',
     'billing.needsAutomations': 'As automações fazem parte do Professional e do Agency.',
     'billing.compare.row.automations':

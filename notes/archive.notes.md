@@ -845,6 +845,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,187 of 1,187 passed. New cases in `tests/integration/wedding-delete.test.js`: a wedding with vendors, payments, guests on tables and in a hotel block, linked tasks, budget, schedule, appointments, gifts, decisions, colours, emergency info and activity is deleted, and every table with a foreign key to weddings is checked for leftovers; a second submit held behind the first one's lock says "already deleted" and not "You deleted" (this test fails without the fix).
 - **Not verified:** native-speaker review of the new es, fr and pt text.
 
+#### CLD-030: Change the account email in Settings
+
+- **Source:** REQ-066 (the privacy policy says people can correct their information in Settings). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-030-change-email`, pending merge).
+- **Objective:** let a person change the email they sign in with.
+- **Implementation:** `POST /settings/email` (`processEmail` in `src/controllers/settings.js`; `account`, `requireRealAccount`, `passwordLimiter`), `validateEmailChange` (`src/validators/auth.js`), `updateEmail` (`src/models/users.js`), `notifyEmailChanged` (`src/services/notifications.js`), a form in the Profile card (`src/views/settings/profile.ejs`). It needs the current password (accounts without one are asked to set one first), lowercases the address, treats the UNIQUE violation as "already used" (409), and emails the old address about the change when email is set up. New keys in all four languages. Docs: authorization-and-tenancy.md ("Changing the account email"), integrations-and-notifications.md.
+- **Verification evidence:** `tests/integration/change-email.test.js` (6 tests: the form; wrong password 401, bad, same and taken addresses refused with the value kept; CSRF and signed-out refused; success lowercased, sign-in with the new address only, notice to the old address logged; works without email set up; a Google-only account is asked to set a password). `tests/integration/vendor-role.test.js` lists the route as an account route. `npm run check` with a disposable test database.
+- **Not verified:** the form in a browser on a phone; the Stripe customer's email is not updated (billing uses the stored customer ID, so payment still works).
+- **Outcome:** people change their own email instead of asking by email.
+
 ### Engineering process and tooling
 
 #### CLD-054: Engineering contract, architecture documentation, skills and guardrails

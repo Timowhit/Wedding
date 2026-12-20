@@ -26,6 +26,10 @@ How Forever Planner decides who may read or change which data: sessions, route a
 
 `loadActiveWedding` reads the person's memberships (`findWeddingsForUser`), keeps the session's `activeWeddingId` only if they are still a member, and exposes `req.wedding` with the member's **current** role (after `applyPlanAccess`). Removing a member or deleting an account therefore takes effect on the next request. Settings pages use the `account` chain (`loadOptionalWedding`) so they work for a planner with no wedding yet.
 
+### Changing the account email
+
+`POST /settings/email` (`processEmail`, CLD-030; `account`, `requireRealAccount`, `passwordLimiter`) needs the current password, so an account that signs in only with Google sets a password first. The address is lowercased as at sign-up and `users.email` UNIQUE decides a clash (409, `auth.emailTaken`, as sign-up already says). The old address gets an `email-changed` notice (`notifyEmailChanged`) when email is set up. The new address is not verified by a link, the same as at sign-up; pending email invites follow the address, so ones sent to the old address no longer show on the dashboard.
+
 ### Roles
 
 `ROLE_RANK = { vendor: 0, viewer: 1, client: 2, editor: 2, owner: 3 }`. Compare ranks; never test role strings for "can edit". `client` (the couple in a planner wedding) ranks with `editor`. Offer roles through `assignableRoles(wedding)`, so `client` only appears in planner weddings. Who asks and answers decisions comes from `decisionPermissions(wedding)`, which depends on `weddings.planner_managed`; who sees and manages invoices from `invoicePermissions(wedding)`.

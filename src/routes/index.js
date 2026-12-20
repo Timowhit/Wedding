@@ -88,6 +88,7 @@ import {
     processResetSettingsLayout,
     processMemberRole,
     processPassword,
+    processEmail,
     processProfile,
     processRemoveMember,
     processRevokeInvite,
@@ -758,6 +759,7 @@ router.post('/reminders/unsubscribe', processUnsubscribe);
 router.post('/settings/business', account, processBusiness);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
+router.post('/settings/email', account, requireRealAccount, passwordLimiter, processEmail);
 router.post('/settings/leave', team, processLeaveWedding);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);

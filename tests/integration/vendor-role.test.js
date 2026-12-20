@@ -351,6 +351,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/navigation/icons/:id/delete',
             'POST /settings/sidebar',
             'POST /settings/password',
+            'POST /settings/email',
             'POST /settings/profile',
             'POST /settings/reminders',
             'POST /templates/:id/default',

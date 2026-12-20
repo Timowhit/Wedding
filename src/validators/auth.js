@@ -97,6 +97,26 @@ const validatePasswordChange = (body = {}, hasPassword = true) => {
 };
 
 /**
+ * A change of the account's email address, confirmed with the current password (CLD-030).
+ * @param {object} [body] - req.body
+ * @returns {{values: {email: string}, currentPassword: string, errors: Array}} email is lowercased,
+ *     as at sign-up, so the UNIQUE index and sign-in see one spelling.
+ */
+const validateEmailChange = (body = {}) => {
+    const values = { email: readText(body.email).toLowerCase() };
+    const currentPassword = readSecret(body.current_password);
+    const { errors, fail } = collectErrors();
+
+    if (checkText(fail, 'email', values.email, { required: true, max: EMAIL_MAX }) && !isEmail(values.email))
+        fail('email', 'validation.email');
+    if (currentPassword.length === 0) fail('current_password', 'validation.required');
+    else if (currentPassword.length > PASSWORD_MAX)
+        fail('current_password', 'validation.tooLong', { max: PASSWORD_MAX });
+
+    return { values, currentPassword, errors };
+};
+
+/**
  * Which kind of account a sign-up creates ("Start now" as a planner or as a couple).
  * @param {unknown} value - req.query.as or req.body.as
  * @returns {'planner'|'couple'}
@@ -164,5 +184,6 @@ export {
     validateLogin,
     validateRegistration,
     validateProfile,
-    validatePasswordChange
+    validatePasswordChange,
+    validateEmailChange
 };

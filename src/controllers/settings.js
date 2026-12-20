@@ -6,6 +6,7 @@ import {
     setReminderPreferences,
     updateAppearance,
     updateBusiness,
+    updateEmail,
     updatePasswordHash,
     updateProfile,
     updateSettingsLayout,
@@ -40,12 +41,20 @@ import {
     updateWedding
 } from '../models/weddings.js';
 import { toSessionUser } from '../middleware/auth.js';
-import { isEmailConfigured, sendInviteEmail } from '../services/email.js';
+import { isEmailConfigured, sendInBackground, sendInviteEmail } from '../services/email.js';
+import { notifyEmailChanged } from '../services/notifications.js';
+import { PG_ERRORS } from '../models/db.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { appTimeZone, timeZoneNames } from '../utils/today.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
-import { validateAppearance, validateBusiness, validatePasswordChange, validateProfile } from '../validators/auth.js';
+import {
+    validateAppearance,
+    validateBusiness,
+    validateEmailChange,
+    validatePasswordChange,
+    validateProfile
+} from '../validators/auth.js';
 import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
@@ -88,6 +97,7 @@ const FORM_CARDS = Object.freeze({
     invite: 'invite',
     handover: 'invite',
     profile: 'profile',
+    email: 'profile',
     password: 'password',
     reminders: 'reminders',
     appearance: 'appearance',
@@ -207,6 +217,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
             errors: []
         },
         passwordForm: forms.password ?? { errors: [] },
+        emailForm: forms.email ?? { values: { email: '' }, errors: [] },
         remindersForm: forms.reminders ?? {
             values: {
                 on: req.session.user.reminderEmails,
@@ -279,6 +290,42 @@ const processProfile = async (req, res) => {
     req.session.language = updated.language;
     if (wantsJson(req)) return res.json({ saved: true, reload: updated.language !== previousLanguage });
     setFlash(req, 'success', 'settings.profileSaved');
+    backToCard(req, res, 'profile');
+};
+
+/**
+ * POST /settings/email: changes the sign-in email, confirmed with the current password (an account
+ * that signs in only with Google sets a password first). The old address is told about the change.
+ */
+const processEmail = async (req, res) => {
+    const user = req.session.user;
+    const currentHash = await findPasswordHash(user.id);
+    const { values, currentPassword, errors } = validateEmailChange(req.body);
+    if (!currentHash) errors.unshift({ field: 'email', key: 'settings.emailNeedsPassword' });
+    if (errors.length === 0 && values.email === user.email) errors.push({ field: 'email', key: 'settings.emailSame' });
+    if (errors.length === 0 && !(await verifyPassword(currentPassword, currentHash))) {
+        errors.push({ field: 'current_password', key: 'settings.wrongPassword' });
+    }
+    if (errors.length > 0) {
+        // A 401 lets the password rate limiter count wrong guesses (it skips successful requests).
+        const status = errors.some((e) => e.key === 'settings.wrongPassword') ? 401 : 400;
+        return renderSettings(req, res, { status, forms: { email: { values, errors } } });
+    }
+
+    let updated;
+    try {
+        updated = await updateEmail(user.id, values.email);
+    } catch (err) {
+        if (err.code !== PG_ERRORS.UNIQUE_VIOLATION) throw err;
+        return renderSettings(req, res, {
+            status: 409,
+            forms: { email: { values, errors: [{ field: 'email', key: 'auth.emailTaken' }] } }
+        });
+    }
+    if (!updated) throw new Error('Current user disappeared during update');
+    req.session.user = toSessionUser(updated);
+    sendInBackground(() => notifyEmailChanged(updated, user.email, updated.email));
+    setFlash(req, 'success', 'settings.emailSaved');
     backToCard(req, res, 'profile');
 };
 
@@ -611,6 +658,7 @@ export {
     processWeddingDetails,
     processProfile,
     processPassword,
+    processEmail,
     processInvite,
     processRevokeInvite,
     processMemberRole,

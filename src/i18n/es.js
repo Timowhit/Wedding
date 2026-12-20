@@ -1665,6 +1665,11 @@ export default {
     'settings.liveHint': 'Los cambios se ven al momento y se guardan solos.',
     'settings.liveSaving': 'Guardando…',
     'settings.liveSaved': 'Guardado.',
+    'settings.changeEmail': 'Cambiar correo',
+    'settings.changeEmailHint': 'Iniciarás sesión con el nuevo correo. Avisaremos del cambio a tu dirección actual.',
+    'settings.emailNeedsPassword': 'Para cambiar tu correo, primero crea una contraseña.',
+    'settings.emailSame': 'Ese ya es tu correo.',
+    'settings.emailSaved': 'Correo cambiado. A partir de ahora inicia sesión con la nueva dirección.',
     'autosave.hint': 'Los cambios aquí se guardan solos.',
     'autosave.failed': 'No se pudo guardar. Revisa tu conexión y pulsa Guardar cambios para intentarlo de nuevo.',
     'autosave.refused': 'No se guardó:',
@@ -2880,6 +2885,12 @@ export default {
         'Tu suscripción ha terminado, así que las bodas de tus clientes quedan en solo lectura por ahora. No se ha borrado nada y puedes volver a suscribirte cuando quieras.',
     'notify.choosePlan': 'Elegir un plan',
     'notify.updatePayment': 'Actualizar el pago',
+    'notify.emailChangedSubject': 'Se cambió tu correo de Forever Planner',
+    'notify.emailChangedBody':
+        'El correo de tu cuenta de Forever Planner se cambió a {email}. A partir de ahora iniciarás sesión con esa dirección.',
+    'notify.emailChangedNotYou':
+        'Si no hiciste este cambio, responde a este correo o inicia sesión y cambia tu contraseña de inmediato.',
+    'notify.openSettings': 'Abrir Ajustes',
     'invoices.emailHeading': 'Enviar a los clientes',
     'invoices.emailHint':
         'Envía el total, el saldo y el próximo pago de esta factura a cada cliente de esta boda, con un enlace para verla. Las respuestas te llegan a ti.',
@@ -2901,6 +2912,7 @@ export default {
     'field.trigger': 'Cuándo',
     'field.title_contains': 'El título contiene',
     'field.template_id': 'Plantilla',
+    'field.new_email': 'Nuevo correo',
     'billing.needsBusiness': 'La vista de negocio forma parte de Professional y Agency.',
     'billing.needsAutomations': 'Las automatizaciones forman parte de Professional y Agency.',
     'billing.compare.row.automations':

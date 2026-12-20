@@ -220,6 +220,27 @@ const notifyBilling = async (notice, userId, { dedupeKey, date = null }) => {
 };
 
 /**
+ * Tells a person, at their old address, that their account's email was changed (CLD-030), so a
+ * change they did not make does not go unnoticed. Not optional: it is about their own account.
+ * @param {{id: string, language: string}} user - The account after the change.
+ * @param {string} oldEmail
+ * @param {string} newEmail
+ * @returns {Promise<string>} sendLoggedEmail's status (`off` when email is not set up).
+ */
+const notifyEmailChanged = (user, oldEmail, newEmail) => {
+    const { t } = speaker(user.language);
+    return sendTo(
+        { id: user.id, email: oldEmail },
+        {
+            kind: 'email-changed',
+            subject: t('notify.emailChangedSubject'),
+            lines: [t('notify.emailChangedBody', { email: newEmail }), t('notify.emailChangedNotYou')],
+            button: { label: t('notify.openSettings'), url: `${appUrl()}/settings` }
+        }
+    );
+};
+
+/**
  * The daily trial check: tells each planner whose trial ends within TRIAL_NOTICE_DAYS, once per
  * trial end date (running twice in a day, or every day of the window, sends one email).
  * @param {{now?: Date, log?: Pick<Console, 'info'|'error'>}} [options]
@@ -246,4 +267,12 @@ const runTrialNotices = async ({ now = new Date(), log = console } = {}) => {
     return result;
 };
 
-export { notifyInquiry, notifyRsvp, notifyDecisionAnswered, sendInvoice, notifyBilling, runTrialNotices };
+export {
+    notifyInquiry,
+    notifyRsvp,
+    notifyDecisionAnswered,
+    sendInvoice,
+    notifyBilling,
+    notifyEmailChanged,
+    runTrialNotices
+};
