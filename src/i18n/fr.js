@@ -2623,6 +2623,10 @@ export default {
     'inquiryForm.onHint':
         'Partagez ce lien sur votre site ou vos réseaux. Chaque demande est ajoutée ici comme nouveau prospect, à relancer le jour même.',
     'inquiryForm.link': 'Lien de votre formulaire',
+    'inquiryForm.embedLabel': 'Code pour mettre le formulaire sur votre propre site',
+    'inquiryForm.embedHint':
+        'Collez-le dans une page de votre site (un bloc « intégrer » ou « HTML »). Les couples remplissent le formulaire là-bas, et leurs demandes arrivent ici comme avant.',
+    'inquiryForm.embedFrameTitle': 'Formulaire de demande',
     'inquiryForm.turnOn': 'Activer le formulaire',
     'inquiryForm.newLink': 'Créer un nouveau lien',
     'inquiryForm.newLinkConfirm': 'Créer un nouveau lien ? Le lien actuel ne fonctionnera plus.',

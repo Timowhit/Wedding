@@ -2611,6 +2611,10 @@ export default {
     'inquiryForm.onHint':
         'Share this link on your website or social profiles. Each inquiry is added here as a new lead, due for follow-up the same day.',
     'inquiryForm.link': 'Your form’s link',
+    'inquiryForm.embedLabel': 'Code to put the form on your own website',
+    'inquiryForm.embedHint':
+        'Paste this into a page of your website (an "embed" or "HTML" block). Couples fill in the form there, and their inquiries arrive here as before.',
+    'inquiryForm.embedFrameTitle': 'Inquiry form',
     'inquiryForm.turnOn': 'Turn on the form',
     'inquiryForm.newLink': 'Make a new link',
     'inquiryForm.newLinkConfirm': 'Make a new link? The current link will stop working.',

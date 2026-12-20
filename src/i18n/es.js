@@ -2642,6 +2642,10 @@ export default {
     'inquiryForm.onHint':
         'Comparte este enlace en tu web o tus redes. Cada consulta se añade aquí como un nuevo cliente potencial, con seguimiento para el mismo día.',
     'inquiryForm.link': 'Enlace de tu formulario',
+    'inquiryForm.embedLabel': 'Código para poner el formulario en tu propio sitio web',
+    'inquiryForm.embedHint':
+        'Pégalo en una página de tu sitio (un bloque "insertar" o "HTML"). Las parejas rellenan el formulario allí y sus consultas llegan aquí como siempre.',
+    'inquiryForm.embedFrameTitle': 'Formulario de consulta',
     'inquiryForm.turnOn': 'Activar el formulario',
     'inquiryForm.newLink': 'Crear un enlace nuevo',
     'inquiryForm.newLinkConfirm': '¿Crear un enlace nuevo? El enlace actual dejará de funcionar.',
