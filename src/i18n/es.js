@@ -1958,6 +1958,8 @@ export default {
     'fileKindPlural.other': 'Otros',
     'files.busy': 'Ahora mismo hay muchas subidas. Inténtalo de nuevo en un momento.',
     'files.userFull': 'Has subido {max} GB de archivos entre tus bodas. Elimina algunos para subir más.',
+    'files.vendorFull':
+        'Tus archivos en esta boda han llegado a {max} MB. Pide al organizador que elimine algunos para subir más.',
     'files.tooMany': 'Son muchas subidas en poco tiempo. Espera un rato e inténtalo de nuevo.',
     'files.pages': 'Páginas',
     'nav.library': 'Biblioteca',

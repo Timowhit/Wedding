@@ -1903,6 +1903,8 @@ export default {
     'fileKindPlural.other': 'Outros',
     'files.busy': 'Muitos envios acontecendo agora. Tente novamente em instantes.',
     'files.userFull': 'Você já enviou {max} GB de arquivos nos seus casamentos. Exclua alguns para enviar mais.',
+    'files.vendorFull':
+        'Seus arquivos neste casamento chegaram a {max} MB. Peça ao organizador para excluir alguns para enviar mais.',
     'files.tooMany': 'São muitos envios em pouco tempo. Aguarde um pouco e tente novamente.',
     'files.pages': 'Páginas',
     'nav.library': 'Biblioteca',

@@ -5,6 +5,7 @@ import {
     FILES_PER_PAGE,
     MAX_FILE_MB,
     MAX_USER_FILES_GB,
+    MAX_VENDOR_FILES_MB,
     MAX_WEDDING_FILES_MB
 } from '../constants.js';
 import {
@@ -101,13 +102,15 @@ const processUpload = async (req, res) => {
         note: data.note,
         vendorId: data.vendorId,
         uploadedBy: req.session.user.id,
+        byVendorMember: req.wedding.role === 'vendor',
         data: data.buffer
     });
     if (added.full) {
-        const full =
-            added.full === 'wedding'
-                ? { field: 'file', key: 'files.full', vars: { max: MAX_WEDDING_FILES_MB } }
-                : { field: 'file', key: 'files.userFull', vars: { max: MAX_USER_FILES_GB } };
+        const full = {
+            wedding: { field: 'file', key: 'files.full', vars: { max: MAX_WEDDING_FILES_MB } },
+            user: { field: 'file', key: 'files.userFull', vars: { max: MAX_USER_FILES_GB } },
+            vendor: { field: 'file', key: 'files.vendorFull', vars: { max: MAX_VENDOR_FILES_MB } }
+        }[added.full];
         return renderUploadErrors(req, res, { values, errors: [full] });
     }
     setFlash(req, 'success', 'files.uploaded', { name: data.name });
