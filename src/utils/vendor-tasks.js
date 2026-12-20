@@ -6,14 +6,15 @@ import { dueDateFrom } from '../validators/templates.js';
  * and confirm their arrival time (BOOKED_VENDOR_TASKS). Dates count back from the wedding day,
  * and never fall before today (a late booking gets tasks due now, not already overdue) or after
  * the wedding day. Without a wedding date only the deposit gets a date. A wedding that is already
- * over gets no tasks.
+ * over gets no tasks, and a vendor already paid (depositPaid) gets no deposit task.
  * @param {{name: string, category: string|null}} vendor
- * @param {{weddingIso: string|null, today: string, t: (key: string, vars?: object) => string}} context
+ * @param {{weddingIso: string|null, today: string, t: (key: string, vars?: object) => string, depositPaid?: boolean}} context
  *   weddingIso and today as YYYY-MM-DD (todayIso()); t translates in the language of the person
- *   booking, since the tasks are stored as text.
+ *   booking, since the tasks are stored as text; depositPaid: a payment to this vendor is
+ *   already marked paid.
  * @returns {Array<{text: string, category: string, dueDate: string|null, priority: string}>}
  */
-const bookedVendorTasks = (vendor, { weddingIso, today, t }) => {
+const bookedVendorTasks = (vendor, { weddingIso, today, t, depositPaid = false }) => {
     if (weddingIso && weddingIso < today) return [];
     const category = VENDOR_TASK_CATEGORY[vendor.category] ?? 'Other';
     const clamp = (due) => {
@@ -21,7 +22,8 @@ const bookedVendorTasks = (vendor, { weddingIso, today, t }) => {
         if (due < today) return today;
         return weddingIso && due > weddingIso ? weddingIso : due;
     };
-    return BOOKED_VENDOR_TASKS.map(({ key, daysBefore, daysAfterBooking, priority }) => ({
+    const wanted = BOOKED_VENDOR_TASKS.filter(({ key }) => !(depositPaid && key === 'deposit'));
+    return wanted.map(({ key, daysBefore, daysAfterBooking, priority }) => ({
         text: t(`vendorTasks.${key}`, { name: vendor.name }),
         category,
         dueDate: clamp(

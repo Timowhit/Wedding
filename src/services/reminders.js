@@ -11,6 +11,7 @@ const GROUP_HEADINGS = Object.freeze({
     payments: 'reminders.payments',
     appointments: 'reminders.appointments',
     hotels: 'reminders.hotels',
+    holds: 'reminders.holds',
     tasks: 'reminders.tasks',
     decisions: 'reminders.decisions',
     invoices: 'reminders.invoices'
@@ -45,6 +46,14 @@ const linesFor = (wedding, t, lang) => [
         group: 'hotels',
         overdue: false,
         text: t('reminders.hotelLine', { name: hotel.name, date: formatDate(hotel.book_by, lang) })
+    })),
+    ...(wedding.holds ?? []).map((hold) => ({
+        group: 'holds',
+        overdue: hold.ended,
+        text: t(hold.ended ? 'reminders.holdEnded' : 'reminders.holdEnds', {
+            name: hold.name,
+            date: formatDate(hold.hold_until, lang)
+        })
     })),
     ...wedding.tasks.map((task) => ({
         group: 'tasks',

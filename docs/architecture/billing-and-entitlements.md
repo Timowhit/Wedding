@@ -31,7 +31,7 @@ How planners pay (Stripe), what a planner may do at each subscription state, how
 | `trial`    | `users.trial_ends_at` in the future | yes        | Professional                              |
 | `lapsed`   | anything else                       | **no**     | none; reads stay open, nothing is deleted |
 
-A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
+A planner whose plan lapsed reads but changes nothing on the planner side: `requirePlannerWrite` on the `planner` chain sends non-GET requests to `/billing`; `applyPlanAccess` demotes them to viewer in planner weddings (`planLapsed: true`); cross-wedding writes such as the calendar pass `plannerSideWrites`. The couple (clients) keeps full use of a planner wedding. A planner whose plan ended starts no new weddings (`POST /weddings` has `requirePlannerWrite`). Their own library (messages, questionnaires, as well as packages on the `planner` chain) and business settings are read-only too (`accountWrite` in `src/routes/index.js`: `requirePlannerWrite` passes couples), and their public inquiry form takes nothing while their plan has no `leads` (Solo, or lapsed): `/inquire/:key` answers 404 as if the form were off and works again with the same link once they have a plan with leads (CLD-021). Billing pages use `billingPage` (no write check) so a lapsed planner can pay.
 
 Features above Solo go in `PLAN_FEATURES` and are checked with `requireFeature` (today: `leads` for the lead pipeline and inquiry form, `business` for the business view and `automations` for a planner's own rules, all Professional and Agency; `team` for a planning company, Agency only). `requireFeature` names the smallest plan that has the feature when it sends a planner to `/billing`, or says what the feature is when given a message key (`requireFeature('automations', 'billing.needsAutomations')`, `requireFeature('business', 'billing.needsBusiness')`). Automations also check their owner's plan when they run, since the person who books a vendor or approves a decision is usually someone else. A lapsed planner may still read what they have.
 
@@ -58,6 +58,7 @@ The landing page and `/billing` show each plan's cards and a comparison table (`
 
 - A database trigger (`users_start_planner_trial`, migration 037) sets `trial_ends_at` to now + 14 days whenever an account becomes a planner. `TRIAL_DAYS = 14` in `constants.js` is the same number for display: change both together, through a new migration.
 - Founding numbers are handed out inside the transaction that creates a planner's first planner wedding (or accepts a handover), locking the single `founding_counter` row; `users.founding_number` is `UNIQUE` and limited to 1–300 by the database, new numbers stop at `FOUNDING_SPOTS` (100). The discount is stored in `users.founding_pct` when claimed, so earlier numbers keep their 40%.
+- The planner sign-up button on `/start` and `/register?as=planner` reads "Claim my founding membership" while `countFoundingSpotsLeft()` is above zero and "Create my free planner account" after (REQ-006), with "No credit card required" under it; the founding note says the discount comes off the subscription on any plan and interval.
 
 Setup steps for the Stripe account are in README "Billing (Stripe)".
 
@@ -82,14 +83,14 @@ Planning companies (`user.agency` from `findUserById`, see [authorization-and-te
 
 ## 7. Failure scenarios and recovery
 
-| Failure                                | Behaviour                                                                                                |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Stripe down or slow (5 s timeout)      | `ServiceError` → flash `billing.unavailable` on `/billing`; nothing saved                                |
-| Bad webhook signature or JSON          | 400; nothing saved                                                                                       |
-| Duplicate or out-of-order webhook      | skipped by `stripe_events` and the `reportedAt` comparison                                               |
-| Customer id already on another account | logged, event recorded, nothing changed                                                                  |
-| Price not configured                   | warning logged; the planner gets Solo features                                                           |
-| Known gaps                             | CLD-021 (same-second events, inquiry leads while lapsed, concurrent checkouts), CLD-019 (billing emails) |
+| Failure                                | Behaviour                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| Stripe down or slow (5 s timeout)      | `ServiceError` → flash `billing.unavailable` on `/billing`; nothing saved |
+| Bad webhook signature or JSON          | 400; nothing saved                                                        |
+| Duplicate or out-of-order webhook      | skipped by `stripe_events` and the `reportedAt` comparison                |
+| Customer id already on another account | logged, event recorded, nothing changed                                   |
+| Price not configured                   | warning logged; the planner gets Solo features                            |
+| Known gaps                             | CLD-021 (same-second webhook events), CLD-019 (billing emails)            |
 
 ## 8. Tests and verification
 

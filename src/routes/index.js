@@ -44,6 +44,7 @@ import {
     processJoinByLink,
     processNewWedding,
     processSwitchWedding,
+    showWeddingLink,
     processWeddingDate,
     showDashboard,
     showWelcome
@@ -84,6 +85,7 @@ import {
     processInvite,
     processLeaveWedding,
     processDeleteWedding,
+    processDeleteAccount,
     processSettingsLayout,
     processResetSettingsLayout,
     processMemberRole,
@@ -359,6 +361,8 @@ const editor = [...member, requireEditor];
 const owner = [...member, requireOwner];
 // Account pages work with or without an active wedding (a new planner has none yet).
 const account = [requireLogin, loadOptionalWedding];
+// A person's own things that a lapsed planner keeps reading but no longer changes (couples always can).
+const accountWrite = [requireLogin, requirePlannerWrite, loadOptionalWedding];
 const planner = [requireLogin, requirePlanner, requirePlannerWrite, loadOptionalWedding];
 // Billing itself must work for a planner whose trial or plan has ended.
 const leadsPlan = requireFeature('leads');
@@ -405,6 +409,8 @@ router.get('/welcome', requireLogin, showWelcome);
 // requirePlannerWrite only limits planners: a planner whose plan ended starts no new weddings.
 router.post('/weddings', requireLogin, requirePlannerWrite, processNewWedding);
 router.post('/wedding/switch', requireLogin, processSwitchWedding);
+// Links in emails: open a page of one wedding, asking first when another wedding is open.
+router.get('/wedding/:id/go', requireLogin, loadOptionalWedding, showWeddingLink);
 router.post('/invites/join', requireLogin, requireRealAccount, processJoinByLink);
 router.post('/invite/:token/accept', requireLogin, requireRealAccount, processAcceptInvite);
 router.post('/invite/:token/decline', requireLogin, processDeclineInvite);
@@ -645,13 +651,14 @@ router.get('/templates', account, showTemplates);
 router.post('/templates/wedding', editor, processSaveWeddingTemplate);
 router.post('/templates/:id/apply', editor, processApplyWeddingTemplate);
 
-/* Messages and questionnaires library (account: a person's own; using one needs a wedding).
+/* Messages and questionnaires library (account: a person's own; using one needs a wedding; a
+   lapsed planner reads but changes nothing, CLD-021).
    Sending and removing questionnaires is asking (the planner); answering is the couple's. ---- */
 router.get('/library', account, showLibrary);
-router.post('/library/messages', account, processNewMessage);
+router.post('/library/messages', accountWrite, processNewMessage);
 router.get('/library/messages/:id/edit', account, showEditMessage);
-router.post('/library/messages/:id/edit', account, processEditMessage);
-router.post('/library/messages/:id/delete', account, processDeleteMessage);
+router.post('/library/messages/:id/edit', accountWrite, processEditMessage);
+router.post('/library/messages/:id/delete', accountWrite, processDeleteMessage);
 router.get('/library/messages/:id/use', editor, showUseMessage);
 // Service packages are a planner's own (the planner chain: a lapsed plan changes nothing).
 router.post('/library/packages', planner, processNewPackage);
@@ -659,10 +666,10 @@ router.get('/library/packages/:id/edit', planner, showEditPackage);
 router.post('/library/packages/:id/edit', planner, processEditPackage);
 router.post('/library/packages/:id/delete', planner, processDeletePackage);
 router.get('/library/questionnaires/new', account, showNewQuestionnaire);
-router.post('/library/questionnaires', account, processNewQuestionnaire);
+router.post('/library/questionnaires', accountWrite, processNewQuestionnaire);
 router.get('/library/questionnaires/:id/edit', account, showEditQuestionnaire);
-router.post('/library/questionnaires/:id/edit', account, processEditQuestionnaire);
-router.post('/library/questionnaires/:id/delete', account, processDeleteQuestionnaire);
+router.post('/library/questionnaires/:id/edit', accountWrite, processEditQuestionnaire);
+router.post('/library/questionnaires/:id/delete', accountWrite, processDeleteQuestionnaire);
 router.get('/questionnaires', member, showQuestionnaires);
 router.post('/questionnaires/send', asker, processSendQuestionnaire);
 router.get('/questionnaires/:id', member, showSentQuestionnaire);
@@ -756,10 +763,12 @@ router.post('/settings/notifications', account, processNotifications);
 /* Reminder emails: the link is signed (utils/unsubscribe.js), so no sign-in and no CSRF token */
 router.get('/reminders/unsubscribe', showUnsubscribe);
 router.post('/reminders/unsubscribe', processUnsubscribe);
-router.post('/settings/business', account, processBusiness);
+router.post('/settings/business', accountWrite, processBusiness);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
 router.post('/settings/email', account, requireRealAccount, passwordLimiter, processEmail);
+// Deleting one's own account (models/accounts.js): password-checked, so the same limiter.
+router.post('/settings/account/delete', account, requireRealAccount, passwordLimiter, processDeleteAccount);
 router.post('/settings/leave', team, processLeaveWedding);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);

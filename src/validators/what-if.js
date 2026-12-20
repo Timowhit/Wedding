@@ -2,6 +2,11 @@ import { collectErrors, parseMoney, readText } from './common.js';
 
 /** More guests than any wedding plans for. */
 const MAX_WHAT_IF_GUESTS = 10_000;
+/**
+ * The most a cost per guest can be. With MAX_WHAT_IF_GUESTS it keeps guests × cost (worked out in
+ * cents) far inside the numbers JavaScript adds exactly, and the result fits a saved plan.
+ */
+const MAX_WHAT_IF_PER_GUEST = 100_000;
 const WHOLE_NUMBER = /^\d+$/;
 
 /** The form field holding a category's tried plan. */
@@ -41,10 +46,14 @@ const validateWhatIf = (input = {}, categoryIds = [], { defaults = {} } = {}) =>
     if (values.per_guest !== '') {
         perGuest = parseMoney(values.per_guest);
         if (perGuest === null) fail('per_guest', 'validation.amount');
+        else if (perGuest > MAX_WHAT_IF_PER_GUEST)
+            fail('per_guest', 'whatIf.perGuestMax', { max: MAX_WHAT_IF_PER_GUEST });
+        // A cost per guest needs a number of guests to multiply; without one it would be ignored.
+        if (values.guests === '') fail('guests', 'whatIf.guestsNeeded');
     }
     // Which category's plan the guest cost stands in for; anything but one of the wedding's own is "on top".
     const perGuestFor = categoryIds.includes(values.per_guest_for) ? values.per_guest_for : null;
     return { values, data: { guests, perGuest, perGuestFor, plans }, errors };
 };
 
-export { validateWhatIf, planField, MAX_WHAT_IF_GUESTS };
+export { validateWhatIf, planField, MAX_WHAT_IF_GUESTS, MAX_WHAT_IF_PER_GUEST };

@@ -34,6 +34,16 @@ const speaker = (lang) => ({
 /** The footer of an optional email: where to turn it off. */
 const settingsFooter = (t) => ({ text: t('notify.footer'), url: `${appUrl()}/settings` });
 
+/**
+ * A link to a page of one wedding (CLD-050). It goes through /wedding/:id/go, which opens that
+ * wedding first (asking when another is open), so a planner with several weddings never lands
+ * on another wedding's page. `path` is always one of the app's own paths, never user input.
+ */
+const weddingLink = (weddingId, path) => `${appUrl()}/wedding/${weddingId}/go?to=${path}`;
+
+/** The footer of a billing notice: why it arrives although it cannot be turned off. */
+const billingFooter = (t) => ({ text: t('notify.billingFooter'), url: `${appUrl()}/billing` });
+
 /** Builds and sends one email to one recipient. */
 const sendTo = (recipient, { kind, subject, lines, button, footer = null, weddingId, refId, dedupeKey, replyTo }) => {
     const { text, html } = renderEmail({ lines, button, footer });
@@ -95,7 +105,7 @@ const notifyRsvp = async (guest, answer) => {
             kind: 'rsvp',
             subject: sentence,
             lines,
-            button: { label: t('notify.rsvpButton'), url: `${appUrl()}/guests` },
+            button: { label: t('notify.rsvpButton'), url: weddingLink(guest.wedding_id, '/guests') },
             footer: settingsFooter(t),
             weddingId: guest.wedding_id,
             refId: guest.id
@@ -131,7 +141,7 @@ const notifyDecisionAnswered = async (wedding, decision, answer, answerer) => {
         kind: 'decision',
         subject: sentence,
         lines,
-        button: { label: t('notify.decisionButton'), url: `${appUrl()}/decisions` },
+        button: { label: t('notify.decisionButton'), url: weddingLink(wedding.id, '/decisions') },
         footer: settingsFooter(t),
         weddingId: wedding.id,
         refId: decision.id
@@ -171,7 +181,7 @@ const sendInvoice = async (wedding, invoice) => {
             kind: 'invoice',
             subject: t('notify.invoiceSubject', { number, issuer }),
             lines,
-            button: { label: t('notify.invoiceButton'), url: `${appUrl()}/invoices/${invoice.id}` },
+            button: { label: t('notify.invoiceButton'), url: weddingLink(wedding.id, `/invoices/${invoice.id}`) },
             weddingId: wedding.id,
             refId: invoice.id,
             replyTo: invoice.issuer_email
@@ -215,6 +225,7 @@ const notifyBilling = async (notice, userId, { dedupeKey, date = null }) => {
         subject: t(keys.subject, vars),
         lines: [t(keys.body, vars)],
         button: { label: t(keys.button), url: `${appUrl()}/billing` },
+        footer: billingFooter(t),
         dedupeKey
     });
 };

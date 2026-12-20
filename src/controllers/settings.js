@@ -51,16 +51,18 @@ import { hashPassword, verifyPassword } from '../utils/password.js';
 import {
     validateAppearance,
     validateBusiness,
+    validateDeleteAccount,
     validateEmailChange,
     validatePasswordChange,
     validateProfile
 } from '../validators/auth.js';
+import { deleteAccount } from '../models/accounts.js';
 import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
 import { notifyKindsFor, validateNotifyKinds } from '../validators/notifications.js';
 import { setNotifyKinds } from '../models/notifications.js';
-import { isLocalPath } from '../utils/session.js';
+import { isLocalPath, regenerateSession } from '../utils/session.js';
 import { navContext, navItemsFor } from '../utils/nav.js';
 import {
     readAssignableRole,
@@ -102,7 +104,8 @@ const FORM_CARDS = Object.freeze({
     reminders: 'reminders',
     appearance: 'appearance',
     business: 'business',
-    delete: 'delete'
+    delete: 'delete',
+    deleteAccount: 'deleteAccount'
 });
 
 /**
@@ -126,6 +129,8 @@ const availableCards = (req, res) => {
         profile: true,
         password: true,
         becomePlanner: !user.isPlanner,
+        // Trials are cleared on their own (cleanup-trials); the route refuses them too.
+        deleteAccount: !user.isTrial,
         reminders: true,
         notifications: true,
         appearance: true,
@@ -218,6 +223,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         },
         passwordForm: forms.password ?? { errors: [] },
         emailForm: forms.email ?? { values: { email: '' }, errors: [] },
+        deleteAccountForm: forms.deleteAccount ?? { values: { confirm_email: '' }, errors: [] },
         remindersForm: forms.reminders ?? {
             values: {
                 on: req.session.user.reminderEmails,
@@ -607,6 +613,51 @@ const processDeleteWedding = async (req, res) => {
     res.redirect('/');
 };
 
+/** What each refusal of deleteAccount tells the person, and the values its message needs. */
+const DELETE_ACCOUNT_REFUSALS = Object.freeze({
+    subscription: () => ({ key: 'settings.deleteAccountSubscription' }),
+    soleOwner: (result) => ({ key: 'settings.deleteAccountSoleOwner', vars: { names: result.weddings.join(', ') } }),
+    companyAdmin: (result) => ({ key: 'settings.deleteAccountCompany', vars: { name: result.company } })
+});
+
+/**
+ * POST /settings/account/delete: deletes the signed-in person's account and the weddings only they
+ * belong to (models/accounts.js), after the email is typed and the password given. Then signs out.
+ */
+const processDeleteAccount = async (req, res) => {
+    const user = req.session.user;
+    const currentHash = await findPasswordHash(user.id);
+    const { values, currentPassword, errors } = validateDeleteAccount(req.body, {
+        email: user.email,
+        hasPassword: Boolean(currentHash)
+    });
+    if (errors.length === 0 && currentHash && !(await verifyPassword(currentPassword, currentHash))) {
+        errors.push({ field: 'current_password', key: 'settings.wrongPassword' });
+    }
+    if (errors.length > 0) {
+        // A 401 lets the password rate limiter count wrong guesses (it skips successful requests).
+        const status = errors.some((e) => e.key === 'settings.wrongPassword') ? 401 : 400;
+        return renderSettings(req, res, { status, forms: { deleteAccount: { values, errors } } });
+    }
+
+    const result = await deleteAccount(user.id);
+    const refusal = DELETE_ACCOUNT_REFUSALS[result.outcome];
+    if (refusal) {
+        const { key, vars } = refusal(result);
+        return renderSettings(req, res, {
+            status: 409,
+            forms: { deleteAccount: { values, errors: [{ field: 'confirm_email', key, vars }] } }
+        });
+    }
+    const { lang } = req;
+    await regenerateSession(req);
+    req.session.language = lang;
+    setFlash(req, 'info', result.weddingsKept > 0 ? 'settings.accountDeletedKept' : 'settings.accountDeleted');
+    // The sign-in page clears this device's offline copies, as after signing out.
+    req.session.signedOut = true;
+    res.redirect('/login');
+};
+
 /**
  * POST /settings/layout: the arrange form, or the page's drag and drop (which fills that form in
  * and gets JSON back). Saves where each section and card goes on this person's Settings page.
@@ -665,6 +716,7 @@ export {
     processRemoveMember,
     processLeaveWedding,
     processDeleteWedding,
+    processDeleteAccount,
     processSettingsLayout,
     processResetSettingsLayout
 };

@@ -110,6 +110,10 @@ Pictures a person uploads for their menu groups (Settings > Menu) are account-ow
 
 Only its owner, after typing its name (`validateDeleteWedding`, case and spacing ignored; no JavaScript needed), through `deleteWedding`, which keeps any wedding with invoices or anyone's time entries (records kept for billing are never deleted; archive it instead) and locks the wedding row while it checks. Everything else in it goes with it (`ON DELETE CASCADE`; leads keep a NULL `wedding_id`). Other members leave with `POST /settings/leave`; the owner cannot leave.
 
+### Deleting your own account
+
+`POST /settings/account/delete` (CLD-029; `account`, `requireRealAccount`, `passwordLimiter`) needs the account's email typed and, when the account has one, the current password. `deleteAccount` (`models/accounts.js`) locks the user and their weddings, then refuses while the subscription still charges (not ended and not set to cancel), while they are the only owner of a wedding others belong to (hand it over or delete it first), or while they administer a company with other planners in it. Otherwise it deletes the user row (account-owned records, memberships and time entries go with it through `ON DELETE` rules; `created_by`, `issuer_id` and similar become NULL) and then the weddings only they belonged to, except a wedding holding invoices, which stays with no members as a billing record, as the privacy policy says. The session is regenerated and the person lands on the sign-in page. Operators run the same rules with `npm run delete-account -- <email> --yes`.
+
 ## 4. Rules and invariants
 
 1. Every model query on wedding data has `wedding_id = $n` from `req.wedding.id`; child rows are reached through a parent of that wedding (for example payments through a vendor of the wedding, invoice lines through an invoice of the wedding). A forged id from another wedding must change nothing and answer 404 or 400.
