@@ -1210,6 +1210,7 @@ export default {
     'emergency.edit': 'Editar la información de emergencia',
     'emergency.add': 'Agrega el contacto del lugar y el hospital más cercano',
     'emergency.saved': 'Información de emergencia guardada.',
+    'schedule.endHint': 'Una hora de fin anterior al inicio significa el día siguiente.',
     'schedule.endTooLate':
         'Una hora de fin anterior al inicio es del día siguiente, hasta 12 horas después del inicio.',
     'schedule.nextDay': 'al día siguiente',
