@@ -24,7 +24,7 @@ import { assetUrl } from './utils/assets.js';
 import { appUrl as requestAppUrl } from './utils/app-url.js';
 import { findTaskBadge } from './models/checklist.js';
 import { takeFlash } from './utils/flash.js';
-import { emphasize, fieldState } from './utils/view-helpers.js';
+import { emphasize, fieldState, mailtoHref } from './utils/view-helpers.js';
 import { appTimeZone } from './utils/today.js';
 import { SUPPORTED_LANGUAGES } from './i18n/index.js';
 
@@ -146,6 +146,7 @@ const createApp = (env = process.env) => {
         res.locals.errors = [];
         res.locals.emphasize = emphasize;
         res.locals.fieldState = fieldState;
+        res.locals.mailtoHref = mailtoHref;
         // Optional features without API keys are left out of the navigation and dashboard.
         res.locals.features = { inspiration: isUnsplashConfigured() };
         // A function, because the wedding is only loaded later by the route's own middleware.

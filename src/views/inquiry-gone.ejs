@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <header class="page-header">
+        <h1><%= t('inquiry.goneTitle') %></h1>
+    </header>
+
+    <section class="card" aria-labelledby="inquiry-gone-heading">
+        <h2 class="card-title" id="inquiry-gone-heading"><%= t('inquiry.goneHeading') %></h2>
+        <p class="notice" role="alert"><%= t('inquiry.gone') %></p>
+        <dl class="details-list">
+            <% [['name', 'field.inquiry_name'], ['email', 'field.email'], ['phone', 'field.phone'], ['wedding_date', 'field.wedding_date'], ['guests', 'field.lead_guests'], ['budget', 'field.lead_budget']].forEach(([field, label]) => { %>
+                <% if (values[field]) { %><div><dt><%= t(label) %></dt><dd><%= values[field] %></dd></div><% } %>
+            <% }); %>
+        </dl>
+        <% if (values.message) { %>
+            <div class="field field--wide">
+                <label for="inquiry-gone-message"><%= t('field.inquiry_message') %></label>
+                <textarea id="inquiry-gone-message" rows="6" readonly><%= values.message %></textarea>
+            </div>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>
