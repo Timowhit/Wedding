@@ -397,6 +397,8 @@ export default {
     'hotels.bookingLink': 'Página de reserva',
     'hotels.guestsStaying': '{count} convidados hospedados',
     'hotels.guestsStayingOne': '1 convidado hospedado',
+    'hotels.overRooms':
+        'Mais convidados ({guests}) do que quartos reservados ({rooms}). Confira quem vai dividir quarto ou peça mais quartos ao hotel.',
     'hotels.removeGuestNamed': 'Tirar {name} de {hotel}',
     'hotels.addGuestTo': 'Adicionar um convidado a {hotel}',
     'hotels.addGuest': 'Adicionar convidado',

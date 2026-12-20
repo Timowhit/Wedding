@@ -434,6 +434,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Guests, vendors and collaboration
 
+#### CLD-009: Hotels say when more guests are placed than rooms held
+
+- **Source:** PR #32 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
+- **Objective:** a hotel block with more guests placed in it than rooms held gave no sign.
+- **Implementation:** `src/views/hotels.ejs` shows a notice under "guests staying" when a block has a room count and more guests than rooms ("More guests (3) than rooms held (2). Check who is sharing, or ask the hotel for more rooms."; new key `hotels.overRooms`, all four languages). It is a hint, not a limit: guests often share rooms, so placing them is never refused.
+- **Verification evidence:** `tests/integration/hotels.test.js` checks the notice with 2 guests in 1 room, and none with 2 rooms or no room count. `npm run check` results are in the pull request.
+
 #### CLD-013: Expired proposals say so in words
 
 - **Source:** PR #35 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-17.
