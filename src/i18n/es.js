@@ -16,11 +16,11 @@ export default {
     'meta.start':
         'Empieza con Forever Planner: una cuenta de organizador para las bodas de tus clientes, o una cuenta gratis para tu propia boda.',
     'meta.try':
-        'Prueba Forever Planner sin registrarte: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda si no te registras.',
+        'Prueba Forever Planner sin crear una cuenta: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda sin registro.',
     'meta.login':
         'Inicia sesión en Forever Planner para seguir planificando: tus bodas, tareas, presupuesto, invitados, proveedores y programa del día te esperan.',
     'meta.registerCouple':
-        'Creen una cuenta gratis en Forever Planner y planifiquen su boda juntos: presupuesto, invitados, proveedores, tareas, música e inspiración.',
+        'Crea una cuenta gratis en Forever Planner y planifica tu boda en pareja: presupuesto, invitados, proveedores, tareas, música e inspiración.',
     'meta.registerPlanner':
         'Crea tu cuenta de organizador en Forever Planner y añade la boda de tu primer cliente: plazos, decisiones, presupuestos, invitados y mesas.',
     // Date and time pickers (public/js/date-picker.js)
