@@ -58,5 +58,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+      # Report only: prints warnings about notes/actions.md and never fails the run (CLD-077).
+      - name: Records check
+        run: npm run check:notes
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
