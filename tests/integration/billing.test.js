@@ -213,6 +213,47 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         );
     });
 
+    it('a lapsed or Solo planner takes no inquiries and changes no library or business settings (CLD-021)', async () => {
+        // Pia's trial ended in the test above. Her inquiry form is on, with a link couples kept.
+        const key = 'k'.repeat(22);
+        await q(`UPDATE users SET inquiry_key = $2, inquiry_on = true WHERE id = $1;`, [piaId, key]);
+        const visitor = new TestClient(app.baseUrl);
+        const inquiry = { name: 'Late couple', email: 'late.couple@example.com', fp_extra: '', website: '' };
+        assert.equal((await visitor.get(`/inquire/${key}`)).status, 404, 'as if the form were off');
+        assert.equal((await visitor.post(`/inquire/${key}`, inquiry)).status, 404);
+        assert.equal((await q(`SELECT count(*)::int AS n FROM leads WHERE name = 'Late couple';`)).rows[0].n, 0);
+
+        const message = { kind: 'follow_up', name: 'Lapsed note', subject: 'Hi', body: 'Hello {couple}' };
+        assert.equal((await pia.post('/library/messages', message)).location, '/billing');
+        assert.equal(
+            (await pia.post('/settings/business', { business_name: 'Changed', monthly_hours: '' })).location,
+            '/billing'
+        );
+        const kept = (await q(`SELECT business_name FROM users WHERE id = $1;`, [piaId])).rows[0].business_name;
+        assert.notEqual(kept, 'Changed');
+        assert.equal(
+            (await q(`SELECT count(*)::int AS n FROM message_templates WHERE name = 'Lapsed note';`)).rows[0].n,
+            0
+        );
+        assert.equal((await pia.get('/library')).status, 200, 'still readable');
+        // The couple's own library is never limited.
+        await cora.get('/library');
+        assert.equal((await cora.post('/library/messages', { ...message, name: 'Couple note' })).location, '/library');
+
+        // Solo has no lead pipeline, so no inquiry form either.
+        await q(`UPDATE users SET subscription_status = 'active', plan = 'solo' WHERE id = $1;`, [piaId]);
+        assert.equal((await visitor.get(`/inquire/${key}`)).status, 404);
+        assert.equal((await pia.post('/library/messages', message)).location, '/library', 'Solo can write');
+
+        // With a plan that has leads, the same link works again.
+        await q(`UPDATE users SET plan = 'professional' WHERE id = $1;`, [piaId]);
+        assert.equal((await visitor.get(`/inquire/${key}`)).status, 200);
+        await q(
+            `UPDATE users SET subscription_status = NULL, plan = NULL, inquiry_on = false WHERE id = $1;
+             DELETE FROM message_templates WHERE name IN ('Lapsed note', 'Couple note');`.replaceAll('$1', `'${piaId}'`)
+        );
+    });
+
     it('Subscribe opens Stripe Checkout with the plan, the user and the founding coupon', async () => {
         fakeStripe({
             'POST /v1/checkout/sessions': { id: 'cs_test_1', url: 'https://checkout.stripe.com/c/pay/cs_test_1' }
