@@ -21,5 +21,26 @@
         <p class="hint"><%= t('settings.signedInAs', { email: user.email }) %></p>
         <%- include('../partials/autosave-status', { buttonClass: 'btn-primary' }) %>
     </form>
+    <h4 class="subheading" id="email-heading"><%= t('settings.changeEmail') %></h4>
+    <% if (!hasPassword) { %>
+        <p class="hint"><%= t('settings.emailNeedsPassword') %></p>
+    <% } else { %>
+        <%- include('../partials/form-errors', { errors: emailForm.errors, id: 'email-errors' }) %>
+        <form method="post" action="/settings/email" class="form-stack" aria-labelledby="email-heading">
+            <%- include('../partials/csrf-field') %>
+            <div class="field">
+                <label for="settings-new-email"><%= t('field.new_email') %></label>
+                <input type="email" id="settings-new-email" name="email" required maxlength="254" autocomplete="email"
+                       value="<%= emailForm.values.email %>" <%- fieldState(emailForm.errors, 'email', 'email-errors') %>>
+            </div>
+            <div class="field">
+                <label for="email-current-password"><%= t('field.current_password') %></label>
+                <input type="password" id="email-current-password" name="current_password" required maxlength="200" autocomplete="current-password"
+                       <%- fieldState(emailForm.errors, 'current_password', 'email-errors') %>>
+            </div>
+            <p class="hint"><%= t('settings.changeEmailHint') %></p>
+            <button type="submit" class="btn btn-secondary"><%= t('settings.changeEmail') %></button>
+        </form>
+    <% } %>
     <%- include('../partials/resize-handle', { name: t(cardTitles.profile), width: cardWidths.profile }) %>
 </section>

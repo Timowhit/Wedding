@@ -131,6 +131,21 @@ const updateLanguage = async (id, language) => {
 };
 
 /**
+ * Changes the email a person signs in with and receives mail at (CLD-030).
+ * @param {string} id
+ * @param {string} email - Already validated and lowercased.
+ * @returns {Promise<Object|null>} The updated user (public columns), or null if it no longer exists.
+ * @throws {Error} PG_ERRORS.UNIQUE_VIOLATION when another account has that email.
+ */
+const updateEmail = async (id, email) => {
+    const result = await db.query(`UPDATE users SET email = $2 WHERE id = $1 RETURNING ${PUBLIC_COLUMNS};`, [
+        id,
+        email
+    ]);
+    return result.rows[0] ?? null;
+};
+
+/**
  * @param {string} id
  * @param {string} passwordHash - From utils/password.js hashPassword.
  * @returns {Promise<void>}
@@ -283,6 +298,7 @@ const setReminderPreferences = async (id, { on, days, frequency, kinds }) => {
 };
 
 export {
+    updateEmail,
     AGENCY_OF_USER,
     setReminderEmails,
     setReminderPreferences,

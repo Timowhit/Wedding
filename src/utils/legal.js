@@ -1,10 +1,13 @@
+import { TRIAL_DAYS } from '../constants.js';
+import { isEmail } from '../validators/common.js';
+
 /**
  * The business details the Terms and Privacy pages name, in one place. Each one can be set in
  * the environment; until all three are, the pages show a placeholder and say they are a draft.
  */
 
 /** When the Terms or Privacy text last changed; shown on both pages. Update with the text. */
-const LEGAL_UPDATED_ON = '2026-12-19';
+const LEGAL_UPDATED_ON = '2026-12-20';
 
 const LEGAL_SETTINGS = Object.freeze([
     { key: 'businessName', env: 'LEGAL_BUSINESS_NAME', placeholder: '[Business name]' },
@@ -37,16 +40,31 @@ const legalDetails = () => {
     const details = {};
     let isDraft = false;
     for (const { key, env, placeholder } of LEGAL_SETTINGS) {
-        const value = process.env[env]?.trim();
+        let value = process.env[env]?.trim();
+        // A contact address that is not an email (a typo, a name) would be shown as a broken mailto link.
+        if (key === 'contactEmail' && value && !isEmail(value.toLowerCase())) value = '';
         details[key] = value || placeholder;
         if (!value) isDraft = true;
     }
     return {
         ...details,
-        hasEmail: Boolean(process.env.LEGAL_CONTACT_EMAIL?.trim()),
+        hasEmail: details.contactEmail !== LEGAL_SETTINGS[1].placeholder,
         isDraft,
+        trialDays: TRIAL_DAYS,
         updatedOn: LEGAL_UPDATED_ON
     };
 };
 
-export { LEGAL_SECTIONS, LEGAL_UPDATED_ON, legalDetails };
+/**
+ * What to warn about at startup while the legal pages are still a draft (a missing or invalid
+ * business name, contact email or jurisdiction), so production does not run on placeholder terms.
+ * @returns {string|null} A warning naming the settings to fix, or null when the pages are complete.
+ */
+const legalDraftWarning = () => {
+    const legal = legalDetails();
+    if (!legal.isDraft) return null;
+    const missing = LEGAL_SETTINGS.filter(({ key, placeholder }) => legal[key] === placeholder).map(({ env }) => env);
+    return `The Terms and Privacy pages are a draft: set ${missing.join(', ')} (LEGAL_CONTACT_EMAIL must be an email address).`;
+};
+
+export { LEGAL_SECTIONS, LEGAL_UPDATED_ON, legalDetails, legalDraftWarning };

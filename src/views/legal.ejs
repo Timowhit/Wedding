@@ -1,6 +1,8 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
-<% const vars = { business: legal.businessName, email: legal.contactEmail, jurisdiction: legal.jurisdiction }; %>
+<% const vars = { business: legal.businessName, email: legal.contactEmail, jurisdiction: legal.jurisdiction, days: legal.trialDays }; %>
+<%# The contact email inside a section becomes a link: the text is split where the email goes, so it stays escaped. %>
+<% const EMAIL_MARK = '\u0000'; %>
 
 <main id="main-content" class="legal">
     <%- include('partials/page-header', { heading: `legal.${page}.heading` }) %>
@@ -14,7 +16,8 @@
         <% sections.forEach((section) => { %>
             <section aria-labelledby="legal-<%= section %>">
                 <h2 class="section-heading" id="legal-<%= section %>"><%= t(`legal.${page}.${section}.heading`) %></h2>
-                <p><%= t(`legal.${page}.${section}.body`, vars) %></p>
+                <% const parts = legal.hasEmail ? t(`legal.${page}.${section}.body`, { ...vars, email: EMAIL_MARK }).split(EMAIL_MARK) : [t(`legal.${page}.${section}.body`, vars)]; %>
+                <p><% parts.forEach((part, index) => { %><% if (index > 0) { %><a href="mailto:<%= legal.contactEmail %>"><%= legal.contactEmail %></a><% } %><%= part %><% }); %></p>
             </section>
         <% }); %>
         <section aria-labelledby="legal-contact">
