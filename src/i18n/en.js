@@ -1656,6 +1656,21 @@ export default {
     'settings.liveHint': 'Changes show straight away and save themselves.',
     'settings.liveSaving': 'Saving…',
     'settings.liveSaved': 'Saved.',
+    'settings.deleteAccount': 'Delete your account',
+    'settings.deleteAccountHelp':
+        'This deletes your account, your own templates, library, leads and preferences, and the weddings only you belong to. In weddings you share, you are removed and the others keep the wedding. A wedding with invoices is kept, without you, as a billing record. This cannot be undone.',
+    'settings.deleteAccountConfirmLabel': 'Type your email ({email}) to confirm',
+    'settings.deleteAccountSubmit': 'Delete my account',
+    'settings.deleteAccountMismatch': 'Type your email, {email}, to confirm.',
+    'settings.deleteAccountSubscription':
+        'Your plan is still active. Cancel it in Billing first, so you are not charged again.',
+    'settings.deleteAccountSoleOwner':
+        'You are the only owner of {names}, which others belong to. Hand each one over or delete it first.',
+    'settings.deleteAccountCompany':
+        'Other planners are in your company {name}. Remove them first, or they would lose it.',
+    'settings.accountDeleted': 'Your account was deleted.',
+    'settings.accountDeletedKept':
+        'Your account was deleted. Weddings with invoices were kept as billing records, without you.',
     'autosave.hint': 'Changes here save themselves.',
     'autosave.failed': 'Couldn’t save. Check your connection, then press Save changes to try again.',
     'autosave.refused': 'Not saved:',

@@ -1678,6 +1678,20 @@ export default {
     'settings.liveHint': 'Los cambios se ven al momento y se guardan solos.',
     'settings.liveSaving': 'Guardando…',
     'settings.liveSaved': 'Guardado.',
+    'settings.deleteAccount': 'Eliminar tu cuenta',
+    'settings.deleteAccountHelp':
+        'Esto elimina tu cuenta, tus plantillas, biblioteca, contactos y preferencias, y las bodas a las que solo perteneces tú. En las bodas que compartes, se te quita y los demás conservan la boda. Una boda con facturas se conserva, sin ti, como registro de facturación. No se puede deshacer.',
+    'settings.deleteAccountConfirmLabel': 'Escribe tu correo ({email}) para confirmar',
+    'settings.deleteAccountSubmit': 'Eliminar mi cuenta',
+    'settings.deleteAccountMismatch': 'Escribe tu correo, {email}, para confirmar.',
+    'settings.deleteAccountSubscription':
+        'Tu plan sigue activo. Cancélalo primero en Facturación para que no se te cobre de nuevo.',
+    'settings.deleteAccountSoleOwner':
+        'Eres el único propietario de {names}, a la que pertenecen otras personas. Transfiere o elimina cada una primero.',
+    'settings.deleteAccountCompany': 'Hay otros organizadores en tu empresa {name}. Quítalos primero o la perderían.',
+    'settings.accountDeleted': 'Tu cuenta se eliminó.',
+    'settings.accountDeletedKept':
+        'Tu cuenta se eliminó. Las bodas con facturas se conservaron como registros de facturación, sin ti.',
     'autosave.hint': 'Los cambios aquí se guardan solos.',
     'autosave.failed': 'No se pudo guardar. Revisa tu conexión y pulsa Guardar cambios para intentarlo de nuevo.',
     'autosave.refused': 'No se guardó:',

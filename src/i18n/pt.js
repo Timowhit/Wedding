@@ -1619,6 +1619,21 @@ export default {
     'settings.liveHint': 'As alterações aparecem na hora e são salvas sozinhas.',
     'settings.liveSaving': 'Salvando…',
     'settings.liveSaved': 'Salvo.',
+    'settings.deleteAccount': 'Excluir sua conta',
+    'settings.deleteAccountHelp':
+        'Isso exclui sua conta, seus modelos, biblioteca, leads e preferências, e os casamentos dos quais só você participa. Nos casamentos compartilhados, você é removido e os demais ficam com o casamento. Um casamento com faturas é mantido, sem você, como registro de cobrança. Não é possível desfazer.',
+    'settings.deleteAccountConfirmLabel': 'Digite seu e-mail ({email}) para confirmar',
+    'settings.deleteAccountSubmit': 'Excluir minha conta',
+    'settings.deleteAccountMismatch': 'Digite seu e-mail, {email}, para confirmar.',
+    'settings.deleteAccountSubscription':
+        'Seu plano ainda está ativo. Cancele-o primeiro em Cobrança para não ser cobrado de novo.',
+    'settings.deleteAccountSoleOwner':
+        'Você é o único proprietário de {names}, do qual outras pessoas participam. Transfira ou exclua cada um primeiro.',
+    'settings.deleteAccountCompany':
+        'Há outros organizadores na sua empresa {name}. Remova-os primeiro, ou eles a perderiam.',
+    'settings.accountDeleted': 'Sua conta foi excluída.',
+    'settings.accountDeletedKept':
+        'Sua conta foi excluída. Os casamentos com faturas foram mantidos como registros de cobrança, sem você.',
     'autosave.hint': 'As alterações aqui são salvas sozinhas.',
     'autosave.failed':
         'Não foi possível salvar. Verifique sua conexão e toque em Salvar alterações para tentar de novo.',
