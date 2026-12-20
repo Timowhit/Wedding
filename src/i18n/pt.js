@@ -765,6 +765,7 @@ export default {
     'settings.deleteHasInvoices':
         '“{name}” tem faturas, então foi mantido: faturas nunca são excluídas. Você pode arquivá-lo.',
     'settings.weddingDeleted': 'Você excluiu “{name}”.',
+    'settings.weddingAlreadyDeleted': '“{name}” já tinha sido excluído.',
     'settings.archiveInstead': 'Quer mantê-lo, mas tirá-lo das suas listas? Arquive-o.',
     'settings.passwordTitle': 'Senha',
     'settingsSection.wedding': 'Casamento',

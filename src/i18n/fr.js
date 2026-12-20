@@ -772,6 +772,7 @@ export default {
     'settings.deleteHasInvoices':
         '« {name} » a des factures, il a donc été conservé : les factures ne sont jamais supprimées. Vous pouvez l’archiver.',
     'settings.weddingDeleted': '« {name} » a été supprimé.',
+    'settings.weddingAlreadyDeleted': '« {name} » avait déjà été supprimé.',
     'settings.archiveInstead': 'Vous voulez le garder sans qu’il apparaisse dans vos listes ? Archivez-le.',
     'settings.passwordTitle': 'Mot de passe',
     'settingsSection.wedding': 'Mariage',

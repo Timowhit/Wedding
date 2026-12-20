@@ -796,6 +796,7 @@ export default {
     'settings.deleteHasInvoices':
         '“{name}” has invoices, so it was kept: invoice records are never deleted. You can archive it instead.',
     'settings.weddingDeleted': 'You deleted “{name}”.',
+    'settings.weddingAlreadyDeleted': '“{name}” was already deleted.',
     'settings.archiveInstead': 'Want to keep it but take it out of your lists? Archive it instead.',
     'settings.passwordTitle': 'Password',
     'settingsSection.wedding': 'Wedding',
