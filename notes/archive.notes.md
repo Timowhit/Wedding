@@ -1225,6 +1225,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** Prettier check of the workflow; `npm run check` results are in the pull request.
 - **Not verified:** an issue from an outside account producing no run and no comment, and an owner's issue still getting its summary (both need the merge and a real issue).
 
+#### CLD-056: Invoices on Professional and Agency, and who may void or delete them
+
+- **Source:** owner decision 2026-12-07 (was SHR-002, thread "Survey open work"): the planner decides whether their assistants may void or delete invoices, and invoices are a Professional and Agency feature, like leads. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
+- **Objective:** a Solo planner does not get invoices, and a planner can keep voiding and deleting invoices to themselves.
+- **Implementation:** `PLAN_FEATURES.invoices` (Professional and Agency) and the pricing comparison row now follow it; the invoice chains end with `invoicesPlan` (`requireFeature('invoices', 'billing.needsInvoices')`), after the role check, so the couple and a lapsed planner still read existing invoices. Migration `062_invoice_assistant_rights.sql` adds `users.assistants_void_invoices` (on by default, so assistants keep what they could do before; Claude's call). It is a checkbox under Settings > Your business (explicit Save, like the rest of that card), read from the wedding owner with the membership (`findWeddingsForUser`, `findWeddingForMember`), and gives `invoicePermissions(...).canRemove`; void and delete use the new `invoiceRemover` chain (`requireInvoiceRight('remove')`), and an assistant without the right sees a line instead of the controls. The setting is in the account data export. Recorded in `billing-and-entitlements.md` and `authorization-and-tenancy.md`.
+- **Verification evidence:** `tests/integration/invoices.test.js` (setting off: an assistant's void and delete are refused and hidden while they still add lines and the planner still deletes; setting on again: the assistant deletes; a Solo planner is sent to `/billing` and creates nothing while the couple still reads; Professional opens them again), `tests/integration/role-matrix.test.js` (void and delete pinned to `requireInvoiceRight:remove`), `tests/unit` pricing comparison. `npm run check` results are in the pull request.
+- **Not verified:** the Settings checkbox on a phone and in the other three languages in a browser. Invoice reminder emails for a Solo planner's existing invoices still go out (unchanged; not part of the decision).
+
 ## 2. Resolved tester findings
 
 #### QA-014: Settings > Menu is cut off on phones

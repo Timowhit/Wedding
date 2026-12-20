@@ -42,6 +42,8 @@ const toSessionUser = (row) => ({
     menuLive: typeof row.menu_live === 'boolean' ? row.menu_live : null,
     // Hours a month the planner can work (business view bandwidth), or null when not set.
     monthlyHours: row.monthly_hours ?? null,
+    // Whether the planner's assistants may void and delete invoices (CLD-056).
+    assistantsVoidInvoices: row.assistants_void_invoices !== false,
     // The planning company they are in (findUserById), or null: {id, name, role, adminPlan, adminStatus}.
     agency: row.agency ?? null
 });

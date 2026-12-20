@@ -181,6 +181,7 @@
             </form>
         </section>
 
+        <% if (canRemoveInvoices) { %>
         <section class="card" aria-labelledby="invoice-close-heading">
             <h2 class="card-title" id="invoice-close-heading"><%= t('invoices.closeHeading') %></h2>
             <p class="hint"><%= t('invoices.voidHint') %></p>
@@ -201,6 +202,9 @@
                 </form>
             <% } %>
         </section>
+        <% } else { %>
+        <p class="hint"><%= t('invoices.removeByPlanner') %></p>
+        <% } %>
     <% } %>
 </main>
 
