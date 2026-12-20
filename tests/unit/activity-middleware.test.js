@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { activityLogger } from '../../src/middleware/activity.js';
+import { activityLogger, loggedChange } from '../../src/middleware/activity.js';
+import { readActivityCursor } from '../../src/validators/activity.js';
 
 const request = () => ({
     method: 'POST',
@@ -39,5 +40,25 @@ describe('activity middleware', () => {
         await new Promise((resolve) => setImmediate(resolve));
         assert.equal(errors.length, 1);
         assert.match(errors[0].message, /headers already sent/);
+    });
+
+    it('a success message that counts nothing is not logged (CLD-011)', () => {
+        const req = request();
+        req.session.flash = { type: 'success', key: 'music.sectionCleared', vars: { count: 0, section: 'Dinner' } };
+        assert.equal(loggedChange(req), null);
+        req.session.flash.vars.count = 3;
+        assert.equal(loggedChange(req)?.key, 'music.sectionCleared');
+    });
+
+    it('reads the paging cursor with its id, and still takes a bare timestamp', () => {
+        const id = '0b7c6a2e-1d3f-4e5a-9b8c-7d6e5f4a3b2c';
+        assert.deepEqual(readActivityCursor(`2026-12-20T10:00:00.123456+00:00~${id}`), {
+            at: '2026-12-20T10:00:00.123456+00:00',
+            id
+        });
+        assert.deepEqual(readActivityCursor('2026-12-20T10:00:00Z'), { at: '2026-12-20T10:00:00Z', id: null });
+        for (const bad of [`2026-12-20T10:00:00Z~nope`, `2026-12-20T10:00:00Z~${id}~x`, `~${id}`, 42, undefined]) {
+            assert.equal(readActivityCursor(bad), null, String(bad));
+        }
     });
 });

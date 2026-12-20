@@ -551,10 +551,28 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/try`, `/start`; `src/models/trials.js`; `scripts/cleanup-trials.js`; `tests/integration/trial.test.js`.
 
+#### REQ-087: Each song row is just Spotify's player
+
+- **Source:** the owner's improvement list, 2026-12-08 ("the music list should just use the iframe, remove the outside portion and just keep the reordering and deletion next to each iframe"); [music spec](future/2026-12-08-music-playlists.md) M3 and M4. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-087-player-rows`, pending merge).
+- **Objective:** each song row is Spotify's embed with ↑, ↓ and Remove beside it (under it on phones), no separate cover, title, artist or "Preview"; a hint that signing in to Spotify Premium in the player plays whole songs (no in-app sign-in, owner decision 2026-12-08).
+- **Implementation:** `src/views/music.ejs` rows hold only `iframe.track__player` (80 px, `loading="lazy"`, `title` "Spotify player for {name}") and the existing reorder and Remove forms, still in an `<ol>`; `.track__player` in `public/css/main.css` replaces the `.track__preview` styles; `music.preview` removed and `music.previewOf` replaced by `music.playerFor` in all four languages. The existing `music.playerHint` above the playlists already says Premium in this browser plays whole songs. The section player and search results are unchanged.
+- **Verification evidence:** `tests/integration/dj.test.js` checks a row starts with the named player, no preview remains and the Premium hint shows; `npm run check` with a disposable test database. In Chromium at 1200 px and 390 px: controls beside the player, and under it on the phone (the players themselves were blank, since this environment cannot reach open.spotify.com).
+- **Not verified:** the players with real Spotify content, and a screen reader on the list.
+- **Outcome:** the song list is the players themselves. Without a connection to Spotify a row shows no song name on screen (the name stays in the player's accessible title), as the spec accepted.
+
 #### REQ-028: DJ page with songs from Spotify links
 
 - **Source:** `notes.txt` Done. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-11-29 (PR #23).
 - **Evidence:** routes `/music`, `/music/links`, `/music/tracks`; `tests/integration/dj.test.js`.
+
+#### REQ-085: Song search shows results while typing
+
+- **Source:** the owner's improvement list, 2026-12-08; [music spec](future/2026-12-08-music-playlists.md) M1. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/req-085-live-song-search`, pending merge).
+- **Objective:** the song search shows results while the person types (debounced, two or more characters), keeps the submit form for use without JavaScript, and a Spotify 429 points to "add by link".
+- **Implementation:** GET `/music/search?q=` (`member`, `searchLimiter`) renders only the new partial `src/views/partials/music-results.ejs`, the same list `/music` shows, with `return_to` set to `/music?q=…` so its add forms come back to the full page; `[data-live-search]` in `public/js/app.js` (350 ms pause, 2 characters, earlier requests aborted, results in an `aria-live` region, the address updated with `history.replaceState`); `searchTracks` in `src/services/spotify.js` answers the same search from memory for 5 minutes (200 searches at most, no personal data); a 429 from Spotify shows the new `music.searchBusy` message in all four languages. Docs: integrations-and-notifications.md.
+- **Verification evidence:** new test in `tests/integration/services.test.js` (the form's hooks, the fragment's results, CSRF field and `return_to`, the cache, empty and too-long searches, the 429 message on the fragment and the full page, signed-out refused); `npm run check` with a disposable test database. In Chromium with a faked Spotify: one character sends nothing, typing "perf" shows its results with one request, the address becomes `/music?q=perf`, and no console errors.
+- **Not verified:** a screen reader announcing the results, and the live search against the real Spotify API (quota behaviour is unpublished).
+- **Outcome:** songs can be found as they are typed without spending Spotify's quota on every keystroke, and the page still works without JavaScript.
 
 #### CLD-046: Role-by-role permission matrix and cross-planner isolation audit
 
@@ -618,6 +636,15 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Objective:** Pipeline at `/leads` with stages and follow-up dates; Book creates the client wedding from the lead.
 - **Evidence:** routes `/leads`, `/leads/:id/book`; `src/models/leads.js` (`bookLead`); `LEAD_STAGES` in `src/constants.js`; `tests/integration/leads.test.js`.
 - **Open follow-ups:** CLD-028.
+
+#### CLD-027: Inquiry form review leftovers
+
+- **Source:** PR #46 review (REQ-063). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (the last item, bulk delete, on branch `claude/cld-027-bulk-delete-leads`, pending merge; the rest in the earlier CLD-027 pull request, 2026-12-19).
+- **Objective:** close the inquiry form review: spam limits that hold under concurrency, kind handling of old links and repeats, safe `mailto:` links, tests, and a way to clear junk form leads in one go.
+- **Implementation:** earlier pull request: the daily cap counted under a lock on the planner's row; the per-address limit counts per address and form, skips failed posts and is 30 an hour, and the view limiter has its own message; a post to a replaced or closed link shows what was typed (404, `inquiry-gone`); `mailtoHref` encodes `?`, `&`, `#` and `%`; the same inquiry within a minute is one lead and one email; the trap field is `fp_extra` and trapped posts are logged. This pull request: a tick box on each form inquiry that was never booked (`src/views/leads.ejs`, linked to one form by its `form` attribute, so it works without JavaScript) and a "Delete selected inquiries" button with a confirmation; `POST /leads/delete-selected` (`planner` chain, `leads` feature), `readLeadIds` (`src/validators/leads.js`), `deleteFormLeads` (`src/models/leads.js`, the rule enforced in SQL), `LEAD_BULK_DELETE_MAX` (200) in `src/constants.js`. New keys in all four languages. Note in [authorization-and-tenancy.md](../docs/architecture/authorization-and-tenancy.md) "Leads".
+- **Verification evidence:** `tests/integration/leads-bulk-delete.test.js` (6 tests: tick boxes only on unbooked form inquiries; no form when nothing can be ticked; ticked ones deleted, others kept, counts in the flash; typed-in, booked, wedding-linked and another planner's leads survive forged ids; the filter is kept, more than the maximum is refused, no CSRF token is refused; a couple gets 404 and a visitor is sent to sign in). `vendor-role.test.js` lists the new account route. In a browser (Playwright, desktop with JavaScript and 390 px without): the boxes, the confirmation and the deletion. `npm run check` with a disposable test database.
+- **Not verified:** native-speaker review of the new Spanish, French and Portuguese text.
+- **Outcome:** the inquiry form review is closed; a planner clears spam inquiries in one step.
 
 #### CLD-028: Leads review leftovers
 
@@ -716,6 +743,24 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** new test in `tests/integration/landing.test.js` (both pages with spots left and after they are gone, couples unchanged, Spanish label); `npm run check` with a disposable test database.
 - **Not verified:** the pages in a browser.
 - **Outcome:** the sign-up page makes the founding offer and its scope clear and stops promising it once it has ended.
+
+#### CLD-021: Billing review leftovers
+
+- **Source:** REQ-064 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (the last item on branch `claude/cld-021-webhook-ties`, pending merge; earlier items in the CLD-021 pull request and audit item AP-16).
+- **Objective:** close the billing review: no inquiries or library changes for a Solo or lapsed planner, no duplicate Stripe customers from two checkouts, and two webhook events in the same second applied in the right order.
+- **Implementation:** earlier: the public inquiry form answers 404 for a Solo or lapsed planner; a lapsed planner's library messages, questionnaires and business settings are read-only (`accountWrite`); identical checkouts share an idempotency key (AP-16). This pull request: `isSameSecondReport` (`src/models/billing.js`) spots a report made in the same second as the saved one; the webhook then reads the subscription back with `retrieveSubscription` (`src/services/stripe.js`) and saves Stripe's current state as of now (`subscriptionReport` in `src/controllers/billing.js`); if Stripe cannot be read the event is applied as before. Docs: billing-and-entitlements.md (Webhook).
+- **Verification evidence:** a new test in `tests/integration/billing.test.js`: two events in the same second arriving in reverse order end in Stripe's state, the first report asks Stripe nothing, and with Stripe unreachable a tied event is still applied. It fails without the change (13 of 14) and passes with it (14 of 14). `npm run check` with a disposable test database.
+- **Not verified:** against Stripe's test mode (no keys in this environment).
+- **Outcome:** the billing review is closed.
+
+#### CLD-032: Landing page compares spreadsheets with Forever Planner
+
+- **Source:** REQ-066 follow-up. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20 (branch `claude/cld-032-landing-comparison`, pending merge).
+- **Objective:** a comparison on the landing page of managing weddings with spreadsheets versus Forever Planner.
+- **Implementation:** a "Spreadsheets or Forever Planner" section between the features and pricing in `src/views/landing.ejs`: a table with five rows (guest replies, payments and deadlines, several weddings, clients and vendors, the wedding day), each claim limited to features that exist (RSVP links, payment totals and overdue flags, the morning email that can be turned off, the planner dashboard and calendar, roles and vendor pages, day-of mode with its offline copy). Rows from `SPREADSHEET_COMPARISON` in `src/controllers/home.js`; `landing.compare*` keys in all four languages; `.landing-compare` styles in `public/css/main.css`, which stack each row with labelled answers on screens under 40rem instead of scrolling sideways.
+- **Verification evidence:** new test in `tests/integration/landing.test.js` (heading, column and row headers, five rows, Spanish heading); `tests/unit/i18n.test.js` checks the keys in every language; `npm run check` with a disposable test database. In Chromium at 1280 px and 390 px wide: the table, and the stacked layout on the phone.
+- **Not verified:** dark theme, 200% zoom, a screen reader on the stacked phone layout, and the French, Spanish and Portuguese text by eye.
+- **Outcome:** visitors see what changes when they move from spreadsheets, in their language.
 
 ### Menu, settings and account
 

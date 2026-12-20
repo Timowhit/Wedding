@@ -670,6 +670,13 @@ export default {
     'music.linkMissing': 'Spotify ne connaît pas cette chanson. Vérifiez le lien et réessayez.',
     'music.linkFailed': 'Spotify ne répond pas pour le moment. Réessayez dans un instant.',
     'music.nowPlaying': 'En cours : {name} ({n} sur {total})',
+    'music.copyForSpotify': 'Copier les chansons pour Spotify',
+    'music.copyForSpotifyNamed': 'Copier les liens des chansons de {section}',
+    'music.exportLabel': 'Liens des chansons de {section}, un par ligne',
+    'music.exportHint':
+        'Dans l’application Spotify pour ordinateur, ouvrez une playlist vide, cliquez dans sa liste de titres et collez (Ctrl+V, ou Cmd+V sur Mac). Les chansons sont ajoutées dans cet ordre. Le collage ne fonctionne pas dans l’application mobile Spotify.',
+    'music.exportText': 'Ouvrir en texte brut',
+    'music.exportAll': 'Tous les liens des chansons en texte brut, pour une playlist Spotify',
     'music.playerHint':
         'Chaque moment se joue dans l’ordre dans le lecteur Spotify, sans publicité. Connecté à Spotify Premium dans ce navigateur, vous entendez les chansons en entier ; sinon des extraits de 30 secondes.',
     'music.heading': 'DJ et *musique*',
@@ -678,14 +685,15 @@ export default {
     'music.searchPlaceholder': 'Chanson ou artiste',
     'music.notConfigured':
         'La recherche de chansons est désactivée sur ce site ; il n’y a donc rien à rechercher pour l’instant.',
+    'music.searchBusy':
+        'La recherche de chansons est saturée pour le moment. Ajoutez les chansons avec leur lien Spotify en attendant, ou réessayez dans quelques minutes.',
     'music.searchFailed': 'La recherche de chansons ne répond pas pour le moment. Réessayez dans un instant.',
     'music.trackMissing': 'Cette chanson est introuvable. Relancez la recherche et choisissez-la dans les résultats.',
     'music.openInSpotify': 'Ouvrir dans Spotify',
     'music.addTo': 'Moment pour {name}',
     'music.playlists': 'Vos playlists',
     'music.empty': 'Aucune chanson pour l’instant. Ajoutez-en à un moment.',
-    'music.preview': 'Écouter un extrait',
-    'music.previewOf': 'Extrait de {name}',
+    'music.playerFor': 'Lecteur Spotify pour {name}',
     'music.clearSection': 'Vider ce moment',
     'music.trackAdded': '« {name} » ajoutée à {section}.',
     'music.trackDuplicate': '« {name} » est déjà dans {section}.',
@@ -726,6 +734,7 @@ export default {
     'settings.noDate': 'Non définie',
     'settings.timeZoneHint':
         "Le lieu du mariage. Les fichiers d'agenda, l'abonnement à l'agenda et les dates comme « aujourd'hui », « en retard » et la clôture des réponses suivent ce fuseau.",
+    'time.zoneNote': 'heure de {zone}',
     'settings.timeZoneApp': "Le même que l'application ({zone})",
     'settings.yourRole': 'Votre rôle',
     'settings.ownerEditsDetails': 'Seul le propriétaire peut modifier ces détails.',
@@ -1351,6 +1360,33 @@ export default {
     'landing.outcome.clients.title': 'Des clients qui se sentent accompagnés',
     'landing.outcome.clients.body':
         'Les couples ont un espace partagé et serein, et voient leur avancement sans avoir à vous le demander.',
+    'landing.compareHeading': 'Tableurs ou Forever Planner',
+    'landing.compareLead':
+        'La plupart des organisateurs commencent avec un tableur. Voici ce qui change quand le mariage tient en un seul endroit.',
+    'landing.compareTopic': 'Tâche',
+    'landing.compareSheets': 'Avec des tableurs',
+    'landing.compareApp': 'Avec Forever Planner',
+    'landing.compare.rsvps.topic': 'Réponses des invités',
+    'landing.compare.rsvps.sheets': 'Vous relancez par message et saisissez chaque réponse à la main.',
+    'landing.compare.rsvps.app':
+        'Les invités répondent depuis leur propre lien de réponse, et la liste se met à jour toute seule.',
+    'landing.compare.money.topic': 'Paiements et échéances',
+    'landing.compare.money.sheets':
+        'Vous surveillez vous-même les échéances, et une ligne déplacée peut fausser les totaux.',
+    'landing.compare.money.app':
+        'Les totaux se calculent seuls, les paiements en retard sont signalés, et un e-mail de rappel, quotidien ou hebdomadaire et facile à désactiver, liste ce qui arrive à échéance.',
+    'landing.compare.weddings.topic': 'Plusieurs mariages',
+    'landing.compare.weddings.sheets': 'Un fichier par mariage, et rien ne montre ce qui est dû sur l’ensemble.',
+    'landing.compare.weddings.app': 'Tous les mariages sur un seul tableau de bord et un seul calendrier.',
+    'landing.compare.sharing.topic': 'Clients et prestataires',
+    'landing.compare.sharing.sheets':
+        'Le partage, c’est tout ou rien : qui peut modifier peut changer ou supprimer n’importe quelle ligne.',
+    'landing.compare.sharing.app': 'Chacun voit ce que son rôle permet, et un prestataire ne voit que sa propre page.',
+    'landing.compare.dayOf.topic': 'Le jour du mariage',
+    'landing.compare.dayOf.sheets':
+        'Un tableau large se lit mal sur un téléphone, et un fichier partagé peut ne pas s’ouvrir sans réseau sur le lieu.',
+    'landing.compare.dayOf.app':
+        'Un déroulé du jour pensé pour le téléphone, dont la dernière copie enregistrée reste lisible hors ligne.',
     'landing.pricingHeading': 'Des tarifs simples pour les organisateurs de mariage',
     'landing.pricingLead':
         'Chaque formule commence par un essai gratuit de {days} jours avec les fonctions Professional. Aucune carte n’est demandée pour commencer.',
@@ -2548,6 +2584,15 @@ export default {
     'leads.moved': 'Déplacé vers « {stage} ».',
     'leads.booked': 'Réservé ! « {name} » fait maintenant partie de vos mariages clients.',
     'leads.deleted': 'Prospect supprimé.',
+    'leads.selectNamed': 'Sélectionner {name} pour le supprimer',
+    'leads.deleteSelected': 'Supprimer les demandes sélectionnées',
+    'leads.deleteSelectedHint':
+        'Cochez les demandes indésirables reçues par votre formulaire, puis supprimez-les ensemble. Les prospects ajoutés par vous et les prospects réservés ne peuvent pas être cochés.',
+    'leads.deleteSelectedConfirm': 'Supprimer les demandes sélectionnées ? Cette action est définitive.',
+    'leads.noneSelected': 'Cochez au moins une demande à supprimer.',
+    'leads.tooManySelected': 'Cochez au plus {max} demandes à la fois.',
+    'leads.deletedOne': '1 demande supprimée.',
+    'leads.deletedMany': '{count} demandes supprimées.',
     'leads.back': '← Tous les prospects',
     'leads.bookedHeading': 'Réservé',
     'leads.bookedHint': 'Ce prospect est maintenant un mariage client. Ses informations s’y trouvent.',

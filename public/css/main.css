@@ -2223,19 +2223,27 @@ select.status-select {
     gap: var(--space-2);
 }
 
-.track__preview {
-    flex: 1 1 100%;
-    order: 1;
+.playlist__export {
+    margin-top: var(--space-3);
 }
 
-.track__preview summary {
+.playlist__export summary {
     color: var(--primary);
     font-size: 0.875rem;
     cursor: pointer;
 }
 
-.track__preview iframe {
-    margin-top: var(--space-2);
+.playlist__export textarea {
+    width: 100%;
+    font-family: ui-monospace, monospace;
+    font-size: 0.8125rem;
+}
+
+.track__player {
+    /* Beside reorder and Remove on wide screens; the row wraps them under it on phones. */
+    flex: 1 1 18rem;
+    min-width: 0;
+    height: 80px;
     border: 0;
     border-radius: var(--radius-sm);
 }
@@ -4748,7 +4756,7 @@ input[type='file'] {
     .disclosure summary,
     .add-panel__summary,
     .contact-list a,
-    .track__preview summary,
+    .playlist__export summary,
     .brand,
     .category-total__name,
     .step a,
@@ -4769,7 +4777,7 @@ input[type='file'] {
     .due__vendor,
     .link-button,
     .disclosure summary,
-    .track__preview summary,
+    .playlist__export summary,
     .footer-links a {
         display: inline-flex;
         align-items: center;
@@ -5541,6 +5549,44 @@ input[type='file'] {
     overflow-wrap: anywhere;
 }
 
+/* "Delete selected" (CLD-027): a tick box in the card's corner, with a finger-sized target. */
+.lead-card:has(.lead-card__pick) {
+    position: relative;
+}
+
+.lead-card:has(.lead-card__pick) .item-name {
+    padding-right: 2rem;
+}
+
+.lead-card__pick {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+}
+
+.lead-card__pick input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+}
+
+.lead-bulk-delete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.lead-bulk-delete .hint {
+    margin: 0;
+}
+
 /* A follow-up that is due: a coloured edge and a tinted note, not colour alone (the note says it). */
 .lead--due {
     border-left: 4px solid var(--danger);
@@ -5644,6 +5690,81 @@ input[type='file'] {
 .outcome p {
     margin: 0;
     color: var(--text-muted);
+}
+
+.landing__compare-lead {
+    max-width: 40rem;
+    color: var(--text-muted);
+}
+
+.landing-compare {
+    width: 100%;
+    min-width: 36rem;
+    border-collapse: collapse;
+}
+
+.landing-compare th,
+.landing-compare td {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.landing-compare tbody th {
+    width: 22%;
+}
+
+.landing-compare__sheets {
+    color: var(--text-muted);
+}
+
+.landing-compare thead th:last-child,
+.landing-compare__app {
+    color: var(--primary);
+}
+
+/* On a phone the two answers stack under each topic, each labelled, instead of scrolling sideways. */
+@media (max-width: 40rem) {
+    .landing-compare {
+        min-width: 0;
+    }
+
+    .landing-compare thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .landing-compare tr,
+    .landing-compare tbody th,
+    .landing-compare td {
+        display: block;
+        width: auto;
+    }
+
+    .landing-compare tbody th {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .landing-compare td {
+        padding-top: var(--space-1);
+        padding-bottom: var(--space-1);
+        border-bottom: 0;
+    }
+
+    .landing-compare tr {
+        padding-bottom: var(--space-2);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .landing-compare td::before {
+        content: attr(data-label) ': ';
+        font-weight: 600;
+    }
 }
 
 .landing__pricing-lead {

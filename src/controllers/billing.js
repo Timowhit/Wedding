@@ -7,7 +7,7 @@ import {
     TRIAL_DAYS,
     WRITABLE_SUBSCRIPTION_STATUSES
 } from '../constants.js';
-import { recordStripeEvent, saveSubscription, stripeEventSeen } from '../models/billing.js';
+import { isSameSecondReport, recordStripeEvent, saveSubscription, stripeEventSeen } from '../models/billing.js';
 import { sendInBackground } from '../services/email.js';
 import { ServiceError } from '../services/http.js';
 import { notifyBilling } from '../services/notifications.js';
@@ -19,6 +19,7 @@ import {
     priceIdFor,
     readSubscription,
     retrieveCheckoutSession,
+    retrieveSubscription,
     verifyStripeSignature
 } from '../services/stripe.js';
 import { appUrl } from '../utils/app-url.js';
@@ -58,6 +59,34 @@ const billingNoticeFor = (values, previousStatus) => {
         return { notice: 'subscriptionEnded', dedupeKey: `subscriptionEnded:${values.subscriptionId}` };
     }
     return null;
+};
+
+/**
+ * What to save for a subscription event, and as of when. Normally the event itself, at the second
+ * Stripe made it. When the saved state came from a report in that same second, the two cannot be
+ * put in order, so the subscription is read back from Stripe and saved as of now (CLD-021). If
+ * Stripe cannot be reached the event is applied as before; a later event corrects it.
+ */
+const subscriptionReport = async (eventId, values, reportedAt) => {
+    if (!values.subscriptionId || !(await isSameSecondReport(values, reportedAt))) return { values, reportedAt };
+    try {
+        const current = subscriptionValues(await retrieveSubscription(values.subscriptionId));
+        // The planner is found as the event found them; Stripe's copy only supplies the state.
+        return {
+            values: {
+                ...current,
+                userId: current.userId ?? values.userId,
+                customerId: current.customerId ?? values.customerId
+            },
+            reportedAt: new Date()
+        };
+    } catch (error) {
+        if (!(error instanceof ServiceError)) throw error;
+        console.warn(
+            `Stripe event ${eventId}: tied with the last report and Stripe could not be read (${error.reason})`
+        );
+        return { values, reportedAt };
+    }
 };
 
 /** Turns a Stripe failure into a message on /billing; anything else is a real error. */
@@ -186,11 +215,16 @@ const processWebhook = async (req, res, next) => {
     if (!id || (await stripeEventSeen(id))) return res.json({ received: true });
 
     if (SUBSCRIPTION_EVENTS.has(type) && Number.isInteger(event.created)) {
-        const values = subscriptionValues(event.data?.object);
+        const report = await subscriptionReport(
+            id,
+            subscriptionValues(event.data?.object),
+            new Date(event.created * MS_PER_SECOND)
+        );
+        const { values } = report;
         // A price the app has no setting for still counts as a paid plan (Solo); see planAccess.
         if (!values.plan) console.warn(`Stripe event ${id}: price is not one of the configured plans`);
         try {
-            const saved = await saveSubscription(values, new Date(event.created * MS_PER_SECOND));
+            const saved = await saveSubscription(values, report.reportedAt);
             const notice = saved ? billingNoticeFor(values, saved.previousStatus) : null;
             // Stripe only needs a quick answer; the email goes out after it.
             if (notice) {

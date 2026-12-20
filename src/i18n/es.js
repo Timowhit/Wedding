@@ -695,6 +695,13 @@ export default {
     'music.linkMissing': 'Spotify no conoce esa canción. Revisa el enlace e inténtalo de nuevo.',
     'music.linkFailed': 'Spotify no responde ahora mismo. Inténtalo de nuevo en un momento.',
     'music.nowPlaying': 'Sonando: {name} ({n} de {total})',
+    'music.copyForSpotify': 'Copiar canciones para Spotify',
+    'music.copyForSpotifyNamed': 'Copiar los enlaces de las canciones de {section}',
+    'music.exportLabel': 'Enlaces de las canciones de {section}, uno por línea',
+    'music.exportHint':
+        'En la aplicación de escritorio de Spotify, abre una lista vacía, haz clic en su lista de canciones y pega (Ctrl+V, o Cmd+V en un Mac). Las canciones se añaden en este orden. Pegar no funciona en la aplicación móvil de Spotify.',
+    'music.exportText': 'Abrir como texto sin formato',
+    'music.exportAll': 'Todos los enlaces de canciones como texto sin formato, para una lista de Spotify',
     'music.playerHint':
         'Cada sección suena en orden en el reproductor de Spotify, sin anuncios. Con Spotify Premium iniciado en este navegador oyes las canciones enteras; si no, avances de 30 segundos.',
     'music.heading': 'DJ y *música*',
@@ -703,14 +710,15 @@ export default {
     'music.searchPlaceholder': 'Canción o artista',
     'music.notConfigured':
         'La búsqueda de canciones está desactivada en este sitio, así que aún no hay nada que buscar.',
+    'music.searchBusy':
+        'La búsqueda de canciones está saturada ahora. Por ahora añade las canciones con su enlace de Spotify, o inténtalo de nuevo en unos minutos.',
     'music.searchFailed': 'La búsqueda de canciones no responde ahora. Inténtalo de nuevo en un momento.',
     'music.trackMissing': 'No encontramos esa canción. Busca de nuevo y elígela de los resultados.',
     'music.openInSpotify': 'Abrir en Spotify',
     'music.addTo': 'Sección para {name}',
     'music.playlists': 'Tus listas',
     'music.empty': 'Aún no hay canciones. Busca arriba y agrégalas a una sección.',
-    'music.preview': 'Escuchar',
-    'music.previewOf': 'Vista previa de {name}',
+    'music.playerFor': 'Reproductor de Spotify de {name}',
     'music.clearSection': 'Vaciar sección',
     'music.trackAdded': '«{name}» se agregó a {section}.',
     'music.trackDuplicate': '«{name}» ya está en {section}.',
@@ -754,6 +762,7 @@ export default {
     'settings.noDate': 'Sin fecha',
     'settings.timeZoneHint':
         'Donde se celebra la boda. Los archivos de calendario, la suscripción al calendario y fechas como «hoy», «vencido» y el cierre de las respuestas siguen esta zona.',
+    'time.zoneNote': 'hora de {zone}',
     'settings.timeZoneApp': 'La misma que la app ({zone})',
     'settings.yourRole': 'Tu rol',
     'settings.ownerEditsDetails': 'Solo el propietario puede cambiar estos detalles.',
@@ -1394,6 +1403,32 @@ export default {
     'landing.outcome.clients.title': 'Clientes que se sienten cuidados',
     'landing.outcome.clients.body':
         'Las parejas tienen un espacio compartido y tranquilo, y ven su progreso sin tener que preguntarte.',
+    'landing.compareHeading': 'Hojas de cálculo o Forever Planner',
+    'landing.compareLead':
+        'La mayoría de los organizadores empiezan con una hoja de cálculo. Esto es lo que cambia cuando la boda está en un solo lugar.',
+    'landing.compareTopic': 'Tarea',
+    'landing.compareSheets': 'Con hojas de cálculo',
+    'landing.compareApp': 'Con Forever Planner',
+    'landing.compare.rsvps.topic': 'Respuestas de invitados',
+    'landing.compare.rsvps.sheets': 'Persigues las respuestas por mensaje y las escribes una a una.',
+    'landing.compare.rsvps.app':
+        'Los invitados responden desde su propio enlace de confirmación y la lista se actualiza sola.',
+    'landing.compare.money.topic': 'Pagos y plazos',
+    'landing.compare.money.sheets': 'Revisas tú las fechas de vencimiento, y una fila movida puede romper los totales.',
+    'landing.compare.money.app':
+        'Los totales se calculan solos, los pagos vencidos se marcan y un correo de recordatorio, diario o semanal y fácil de desactivar, lista lo que vence pronto.',
+    'landing.compare.weddings.topic': 'Varias bodas',
+    'landing.compare.weddings.sheets': 'Un archivo por boda, y nada muestra lo que vence en todas ellas.',
+    'landing.compare.weddings.app': 'Todas las bodas en un solo panel y un solo calendario.',
+    'landing.compare.sharing.topic': 'Clientes y proveedores',
+    'landing.compare.sharing.sheets':
+        'Compartir es todo o nada: quien puede editar puede cambiar o borrar cualquier fila.',
+    'landing.compare.sharing.app': 'Cada persona ve lo que su rol permite, y un proveedor solo ve su propia página.',
+    'landing.compare.dayOf.topic': 'El día de la boda',
+    'landing.compare.dayOf.sheets':
+        'Una hoja ancha cuesta leerla en el móvil, y un archivo compartido puede no abrirse sin señal en el lugar.',
+    'landing.compare.dayOf.app':
+        'Un cronograma del día pensado para el móvil, con la última copia guardada legible sin conexión.',
     'landing.pricingHeading': 'Precios sencillos para organizadores',
     'landing.pricingLead':
         'Todos los planes empiezan con una prueba gratuita de {days} días con las funciones de Professional. No hace falta tarjeta para empezar.',
@@ -2568,6 +2603,15 @@ export default {
     'leads.moved': 'Movido a “{stage}”.',
     'leads.booked': '¡Contratado! “{name}” ya es una de las bodas de tus clientes.',
     'leads.deleted': 'Cliente potencial eliminado.',
+    'leads.selectNamed': 'Seleccionar {name} para eliminar',
+    'leads.deleteSelected': 'Eliminar las consultas seleccionadas',
+    'leads.deleteSelectedHint':
+        'Marca las consultas basura de tu formulario y elimínalas juntas. Los contactos que añadiste tú y los reservados no se pueden marcar.',
+    'leads.deleteSelectedConfirm': '¿Eliminar las consultas seleccionadas? No se puede deshacer.',
+    'leads.noneSelected': 'Marca al menos una consulta para eliminar.',
+    'leads.tooManySelected': 'Marca como máximo {max} consultas a la vez.',
+    'leads.deletedOne': '1 consulta eliminada.',
+    'leads.deletedMany': '{count} consultas eliminadas.',
     'leads.back': '← Todos los clientes potenciales',
     'leads.bookedHeading': 'Contratado',
     'leads.bookedHint': 'Este cliente potencial ya es una boda. Sus datos están allí.',

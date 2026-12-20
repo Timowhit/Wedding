@@ -163,6 +163,24 @@ const deleteLead = async (id, userId) => {
 };
 
 /**
+ * Deletes the chosen leads that came in through the inquiry form and were never booked (CLD-027:
+ * clearing junk inquiries). Leads typed in by the planner, booked leads and other planners' ids
+ * are left alone, whatever was sent.
+ * @param {string} userId
+ * @param {string[]} ids
+ * @returns {Promise<number>} How many were deleted.
+ */
+const deleteFormLeads = async (userId, ids) => {
+    if (ids.length === 0) return 0;
+    const result = await db.query(
+        `DELETE FROM leads
+         WHERE user_id = $1 AND id = ANY($2::uuid[]) AND via_form AND stage <> 'booked' AND wedding_id IS NULL;`,
+        [userId, ids]
+    );
+    return result.rowCount;
+};
+
+/**
  * Books a lead: in one transaction, creates the client wedding from its name, date and budget,
  * and marks the lead booked with that wedding. The row lock means two clicks make one wedding.
  * @param {string} id
@@ -322,5 +340,6 @@ export {
     updateLead,
     setLeadStage,
     deleteLead,
+    deleteFormLeads,
     bookLead
 };

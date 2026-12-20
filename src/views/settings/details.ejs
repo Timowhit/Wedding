@@ -15,20 +15,7 @@
                 <input type="date" id="wedding-date" name="wedding_date" min="1900-01-01" max="2100-12-31" value="<%= weddingForm.values.wedding_date %>"
                        <%- fieldState(weddingForm.errors, 'wedding_date', 'wedding-errors') %>>
             </div>
-            <div class="field field--wide">
-                <label for="wedding-time-zone"><%= t('field.time_zone') %></label>
-                <% const zoneLabel = (zone) => zone.replace(/_/g, ' '); %>
-                <% const chosenZone = weddingForm.values.time_zone; %>
-                <select id="wedding-time-zone" name="time_zone"
-                        <%- fieldState(weddingForm.errors, 'time_zone', 'wedding-errors', 'wedding-time-zone-hint') %>>
-                    <option value=""><%= t('settings.timeZoneApp', { zone: zoneLabel(appTimeZone) }) %></option>
-                    <% if (chosenZone && !timeZones.includes(chosenZone)) { %><option value="<%= chosenZone %>" selected><%= zoneLabel(chosenZone) %></option><% } %>
-                    <% timeZones.forEach((zone) => { %>
-                        <option value="<%= zone %>"<%= zone === chosenZone ? ' selected' : '' %>><%= zoneLabel(zone) %></option>
-                    <% }) %>
-                </select>
-                <p class="hint" id="wedding-time-zone-hint"><%= t('settings.timeZoneHint') %></p>
-            </div>
+            <%- include('../partials/time-zone-field', { id: 'wedding-time-zone', value: weddingForm.values.time_zone, errors: weddingForm.errors }) %>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
             </div>

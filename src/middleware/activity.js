@@ -4,7 +4,8 @@ import { recordActivity } from '../models/activity.js';
 /**
  * The change a request made to its wedding, read from the success message it set, or null.
  * Only messages from the wedding's own sections count: personal pages (settings, templates,
- * library, time) never reach the log, and neither do messages that changed nothing.
+ * library, time) never reach the log, and neither do messages that changed nothing (skipped
+ * keys, or a `count` of 0).
  * @param {import('express').Request} req
  * @returns {{key: string, vars: object}|null}
  */
@@ -13,6 +14,8 @@ const loggedChange = (req) => {
     if (!req.wedding || !req.session?.user || flash?.type !== 'success') return null;
     const section = flash.key.split('.')[0];
     if (!(section in ACTIVITY_SECTIONS) || ACTIVITY_SKIPPED_KEYS.includes(flash.key)) return null;
+    // "0 songs removed" and the like: a count of nothing means nothing changed.
+    if (flash.vars?.count === 0) return null;
     return { key: flash.key, vars: flash.vars ?? {} };
 };
 

@@ -35,50 +35,17 @@
     <section class="card" aria-labelledby="search-heading">
         <h2 class="card-title" id="search-heading"><%= t('music.search') %></h2>
             <%- include('partials/form-errors', { errors, id: 'search-errors' }) %>
-            <form method="get" action="/music" class="search-row" role="search">
+            <form method="get" action="/music" class="search-row" role="search" data-live-search="/music/search" data-live-target="music-results">
                 <label class="visually-hidden" for="q"><%= t('music.search') %></label>
                 <input type="search" id="q" name="q" maxlength="100" value="<%= query %>"
                        placeholder="<%= t('music.searchPlaceholder') %>" <%- fieldState(errors, 'q', 'search-errors') %>>
                 <button type="submit" class="btn btn-primary"><%= t('action.search') %></button>
             </form>
 
-            <% if (searchError) { %>
-                <p class="notice notice--error" role="alert"><%= t(searchError) %></p>
-            <% } else if (query && results.length === 0) { %>
-                <p class="empty-state"><%= t('search.noResults', { q: query }) %></p>
-            <% } else if (results.length > 0) { %>
-                <h3 class="visually-hidden"><%= t('search.results', { q: query }) %></h3>
-                <ul class="music-results">
-                    <% results.forEach((track) => { %>
-                        <li class="music-card">
-                            <% if (track.artworkUrl) { %>
-                                <img class="music-artwork" src="<%= track.artworkUrl %>" alt="" width="64" height="64" loading="lazy">
-                            <% } else { %>
-                                <span class="music-artwork music-artwork--empty" aria-hidden="true">🎵</span>
-                            <% } %>
-                            <div class="music-info">
-                                <p class="music-title"><%= track.trackName %></p>
-                                <p class="music-artist"><%= track.artistName %><% if (track.albumName) { %> · <%= track.albumName %><% } %></p>
-                                <a class="music-link" href="https://open.spotify.com/track/<%= track.trackId %>" rel="noopener noreferrer" target="_blank"><%= t('music.openInSpotify') %></a>
-                            </div>
-                            <% if (canEdit) { %>
-                                <form method="post" action="/music/tracks" class="music-add">
-                                    <%- include('partials/csrf-field') %>
-                                    <%- include('partials/return-to') %>
-                                    <input type="hidden" name="track_id" value="<%= track.trackId %>">
-                                    <label class="visually-hidden" for="section-<%= track.trackId %>"><%= t('music.addTo', { name: track.trackName }) %></label>
-                                    <select id="section-<%= track.trackId %>" name="section">
-                                        <% sections.forEach((section) => { %>
-                                            <option value="<%= section.slug %>"><%= t(`music.section.${section.slug}`) %></option>
-                                        <% }); %>
-                                    </select>
-                                    <button type="submit" class="btn btn-secondary btn-small"><%= t('action.add') %></button>
-                                </form>
-                            <% } %>
-                        </li>
-                    <% }); %>
-                </ul>
-            <% } %>
+            <%# Replaced as the person types (REQ-085, public/js/app.js) with the same partial from GET /music/search. %>
+            <div id="music-results" data-live-results aria-live="polite">
+                <%- include('partials/music-results') %>
+            </div>
     </section>
     <% } else if (query) { %>
         <p class="notice"><%= t('music.notConfigured') %></p>
@@ -90,6 +57,7 @@
             <p class="empty-state"><span aria-hidden="true">🎶</span> <%= t('music.empty') %></p>
         <% } else { %>
             <p class="hint"><%= t('music.playerHint') %></p>
+            <p><a href="/music/export.txt"><%= t('music.exportAll') %></a></p>
         <% } %>
         <% playlists.filter((p) => p.tracks.length > 0).forEach((playlist) => { %>
             <section class="card playlist" aria-labelledby="playlist-<%= playlist.slug %>">
@@ -116,17 +84,10 @@
                 </div>
                 <ol class="track-list">
                     <% playlist.tracks.forEach((track, index) => { %>
+                        <%# Each song is just Spotify's player (REQ-087): it shows the cover, title and artist itself. %>
                         <li class="track" id="track-<%= track.id %>" data-track-name="<%= track.track_name %>">
-                            <% if (track.artwork_url) { %><img class="music-artwork music-artwork--small" src="<%= track.artwork_url %>" alt="" width="40" height="40" loading="lazy"><% } %>
-                            <div class="music-info">
-                                <p class="music-title"><%= track.track_name %></p>
-                                <% if (track.artist_name) { %><p class="music-artist"><%= track.artist_name %></p><% } %>
-                            </div>
-                            <details class="track__preview">
-                                <summary><%= t('music.preview') %></summary>
-                                <iframe src="https://open.spotify.com/embed/track/<%= encodeURIComponent(track.track_id) %>" width="100%" height="80"
-                                        loading="lazy" allow="encrypted-media" title="<%= t('music.previewOf', { name: track.track_name }) %>"></iframe>
-                            </details>
+                            <iframe class="track__player" src="https://open.spotify.com/embed/track/<%= encodeURIComponent(track.track_id) %>" width="100%" height="80"
+                                    loading="lazy" allow="encrypted-media" title="<%= t('music.playerFor', { name: track.track_name }) %>"></iframe>
                             <% if (canEdit) { %>
                                 <div class="track__order">
                                     <% if (index > 0) { %>
@@ -153,6 +114,19 @@
                         </li>
                     <% }); %>
                 </ol>
+                <%# Spotify has no link that builds a playlist; pasting these links into one in the desktop app does (REQ-088). %>
+                <details class="playlist__export">
+                    <summary><%= t('music.copyForSpotify') %></summary>
+                    <label for="music-links-<%= playlist.slug %>"><%= t('music.exportLabel', { section: t(`music.section.${playlist.slug}`) }) %></label>
+                    <textarea id="music-links-<%= playlist.slug %>" rows="<%= Math.min(playlist.tracks.length, 8) %>" readonly
+                              aria-describedby="music-links-<%= playlist.slug %>-hint"><%= playlist.links %></textarea>
+                    <p class="hint" id="music-links-<%= playlist.slug %>-hint"><%= t('music.exportHint') %></p>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary btn-small" data-copy="music-links-<%= playlist.slug %>" data-copied-label="<%= t('action.copied') %>"
+                                aria-label="<%= t('music.copyForSpotifyNamed', { section: t(`music.section.${playlist.slug}`) }) %>" hidden><%= t('action.copy') %></button>
+                        <a href="/music/export.txt?section=<%= encodeURIComponent(playlist.slug) %>"><%= t('music.exportText') %></a>
+                    </div>
+                </details>
             </section>
         <% }); %>
     </section>

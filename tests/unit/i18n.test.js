@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DICTIONARIES, PLACE_MARK, languageFromHeader, translate } from '../../src/i18n/index.js';
 import { PLACES } from '../../src/utils/places.js';
-import { COMING_NEXT, FEATURES, OUTCOMES } from '../../src/controllers/home.js';
+import { COMING_NEXT, FEATURES, OUTCOMES, SPREADSHEET_COMPARISON } from '../../src/controllers/home.js';
 import { LEGAL_SECTIONS } from '../../src/utils/legal.js';
 import { MILESTONES } from '../../src/utils/celebrate.js';
 import { NAV_ICON_NAMES } from '../../src/utils/nav-icons.js';
@@ -164,6 +164,9 @@ const dynamicKeys = () => [
     ...FEATURES.flatMap(({ key }) => ['title', 'body', 'alt'].map((part) => `landing.feature.${key}.${part}`)),
     ...COMING_NEXT.map((item) => `landing.coming.${item}`),
     ...OUTCOMES.flatMap((key) => ['title', 'body'].map((part) => `landing.outcome.${key}.${part}`)),
+    ...SPREADSHEET_COMPARISON.flatMap((key) =>
+        ['topic', 'sheets', 'app'].map((part) => `landing.compare.${key}.${part}`)
+    ),
     ...Object.entries(LEGAL_SECTIONS).flatMap(([page, sections]) => [
         `meta.${page}`,
         `legal.${page}.title`,

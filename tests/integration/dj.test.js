@@ -119,6 +119,15 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
     it('each section has a player that plays its songs in order, allowed by the page policy', async () => {
         const response = await owner.get('/music');
         assert.match(response.body, new RegExp(`data-dj-player[^>]*data-tracks="${id(3)},${id(1)},${id(2)}"`));
+        assert.match(
+            response.body,
+            new RegExp(
+                `<li class="track"[^>]*>\\s*<iframe class="track__player" src="https:\\/\\/open\\.spotify\\.com\\/embed\\/track\\/${id(1)}"[^>]*title="Spotify player for First Light"`
+            ),
+            'each song row is Spotify’s player, named for the song (REQ-087)'
+        );
+        assert.doesNotMatch(response.body, /track__preview|<summary>Preview<\/summary>/, 'no separate preview');
+        assert.match(response.body, /Signed in to Spotify Premium in this browser, you hear whole songs/);
         const policy = response.headers.get('content-security-policy');
         assert.match(policy, /script-src[^;]*https:\/\/open\.spotify\.com\/embed\//, 'only Spotify’s embed scripts');
         assert.doesNotMatch(policy, /script-src[^;]*https:\/\/open\.spotify\.com[ ;]/, 'not the whole host');
@@ -126,5 +135,27 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
             response.headers.get('content-security-policy'),
             /img-src[^;]*https:\/\/image-cdn-ak\.spotifycdn\.com/
         );
+    });
+
+    it('copies a section’s songs as Spotify links in the app’s order, also as plain text (REQ-088)', async () => {
+        const link = (n) => `https://open.spotify.com/track/${id(n)}`;
+        const page = (await owner.get('/music')).body;
+        assert.match(
+            page,
+            new RegExp(`<textarea id="music-links-reception"[^>]*>${link(3)}\n${link(1)}\n${link(2)}</textarea>`)
+        );
+        assert.match(page, /data-copy="music-links-reception"/);
+        assert.match(page, /href="\/music\/export\.txt\?section=reception"/);
+
+        const text = await viewer.get('/music/export.txt?section=reception');
+        assert.equal(text.status, 200, 'any member can read it');
+        assert.match(text.headers.get('content-type'), /^text\/plain; charset=utf-8/);
+        assert.equal(text.body, `${link(3)}\n${link(1)}\n${link(2)}\n`);
+        assert.equal((await owner.get('/music/export.txt')).body, `${link(3)}\n${link(1)}\n${link(2)}\n`);
+        assert.equal((await owner.get('/music/export.txt?section=first-dance')).body, '', 'an empty section');
+        assert.equal((await owner.get('/music/export.txt?section=nope')).status, 404);
+
+        const stranger = await registeredClient(app.baseUrl, 'Sam', 'sam@example.com');
+        assert.equal((await stranger.get('/music/export.txt')).body, '', 'only the active wedding’s songs');
     });
 });

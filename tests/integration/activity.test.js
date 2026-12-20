@@ -1,6 +1,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { ACTIVITY_PAGE_SIZE } from '../../src/constants.js';
 
 const textOf = (html) =>
     html
@@ -93,6 +94,28 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.equal((await ana.get('/activity?before=nonsense')).status, 200);
     });
 
+    it('entries with the same time are never dropped between pages, and an old-style link still works (CLD-011)', async () => {
+        await q(`DELETE FROM activity_log WHERE wedding_id = $1;`, [weddingId]);
+        await q(
+            `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars, created_at)
+             SELECT $1, NULL, 'Twin', 'guests.added', jsonb_build_object('name', 'Same ' || n),
+                    TIMESTAMPTZ '2026-06-01 12:00:00+00'
+             FROM generate_series(1, 150) AS n;`,
+            [weddingId]
+        );
+        const seen = new Set();
+        let path = '/activity';
+        for (let pages = 0; path && pages < 5; pages += 1) {
+            const body = (await ana.get(path)).body;
+            for (const m of textOf(body).matchAll(/Same (\d+) added/g)) seen.add(m[1]);
+            path = body.match(/href="(\/activity\?before=[^"]+)"/)?.[1].replace(/&amp;/g, '&') ?? null;
+        }
+        assert.equal(seen.size, 150, 'every entry on some page (a page holds 100)');
+        const oldStyle = await ana.get(`/activity?before=${encodeURIComponent('2026-06-02T00:00:00Z')}`);
+        assert.equal(oldStyle.status, 200);
+        assert.match(textOf(oldStyle.body), /Same \d+ added/);
+    });
+
     it('an entry whose message or section no longer exists still shows, as a plain change', async () => {
         await q(
             `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars)
@@ -105,6 +128,29 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.doesNotMatch(text, /oldsection|renamedLater/);
         assert.match(text, /Other Something was changed\. Ana/);
         assert.match(text, /Guests Something was changed\. Ana/);
+    });
+
+    it('someone who cannot see invoices still gets full pages, never an empty one with "Older"', async () => {
+        // A page's worth of invoice entries newer than everything else (CLD-036): left out after
+        // the query, they used to leave the viewer an empty first page.
+        await q(
+            `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars, created_at)
+             SELECT $1, NULL, 'Ana', 'invoices.created', jsonb_build_object('number', n), NOW() + (n || ' seconds')::interval
+             FROM generate_series(1, $2::int) AS n;`,
+            [weddingId, ACTIVITY_PAGE_SIZE + 5]
+        );
+        // Invoices belong to planner weddings: there the owner sees them and a viewer does not.
+        await q('UPDATE weddings SET planner_managed = true WHERE id = $1;', [weddingId]);
+        const viewerPage = await vik.get('/activity');
+        assert.equal(viewerPage.status, 200);
+        const entries = viewerPage.body.match(/<li class="activity">/g) ?? [];
+        assert.equal(entries.length, ACTIVITY_PAGE_SIZE, 'a full page of what the viewer may see');
+        assert.doesNotMatch(textOf(viewerPage.body), /Invoice \d+ created/);
+        const ownerPage = await ana.get('/activity');
+        assert.equal((ownerPage.body.match(/<li class="activity">/g) ?? []).length, ACTIVITY_PAGE_SIZE);
+        assert.match(textOf(ownerPage.body), /Invoice 105 created/);
+        await q(`DELETE FROM activity_log WHERE key = 'invoices.created';`);
+        await q('UPDATE weddings SET planner_managed = false WHERE id = $1;', [weddingId]);
     });
 
     it('a “before” value the database would reject is ignored', async () => {
