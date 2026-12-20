@@ -370,6 +370,77 @@ describe('public inquiry form: couples ask a planner, and a lead appears', { ski
         await q(`DELETE FROM leads WHERE name = 'Framed pair';`);
     });
 
+    it('the planner picks which questions the form asks; name and email always stay (CLD-026)', async () => {
+        await pia.post('/leads/form', { action: 'new' });
+        const path = await formPathOf(pia);
+        const picker = (await pia.get('/leads')).body;
+        for (const field of ['phone', 'wedding_date', 'guests', 'budget', 'message']) {
+            assert.match(picker, new RegExp(`name="ask_${field}" value="on" checked`), field);
+        }
+
+        // Keep only the date and the message; a made-up field in the post is ignored.
+        const saved = await pia.post('/leads/form/fields', {
+            ask_wedding_date: 'on',
+            ask_message: 'on',
+            ask_password: 'on'
+        });
+        assert.equal(saved.location, '/leads');
+        const stored = (await one(`SELECT inquiry_fields FROM users WHERE email = 'pia@example.com';`)).inquiry_fields;
+        assert.deepEqual(stored, ['wedding_date', 'message']);
+        assert.match((await pia.get('/leads')).body, /name="ask_phone" value="on" >/);
+
+        const visitor = new TestClient(app.baseUrl);
+        for (const page of [path, `${path}/embed`]) {
+            const html = (await visitor.get(page)).body;
+            assert.match(html, /name="name"/, page);
+            assert.match(html, /name="email"/, page);
+            assert.match(html, /name="wedding_date"/, page);
+            assert.match(html, /name="message"/, page);
+            assert.doesNotMatch(html, /name="(phone|guests|budget)"/, page);
+        }
+
+        // Answers to questions the form no longer asks are dropped, even wrong ones.
+        const sent = await visitor.post(
+            path,
+            inquiry({
+                name: 'Picked pair',
+                email: 'picked@example.com',
+                phone: '555 0199',
+                guests: 'lots',
+                budget: '9000',
+                wedding_date: '2028-05-06',
+                message: 'Garden party'
+            })
+        );
+        assert.equal(sent.location, `${path}?sent=1`);
+        const lead = await leadNamed('Picked pair');
+        assert.equal(lead.phone, null);
+        assert.equal(lead.guests, null);
+        assert.equal(lead.budget, null);
+        assert.equal(lead.notes, 'Garden party');
+        // Name and email are still required.
+        assert.equal((await visitor.post(path, inquiry({ name: '', email: '' }))).status, 400);
+
+        // Unticking everything still leaves a working form with name and email.
+        await pia.post('/leads/form/fields', {});
+        const bare = (await visitor.get(path)).body;
+        assert.match(bare, /name="email"/);
+        assert.doesNotMatch(bare, /name="(phone|wedding_date|guests|budget|message)"/);
+        await pia.post('/leads/form/fields', {
+            ask_phone: 'on',
+            ask_wedding_date: 'on',
+            ask_guests: 'on',
+            ask_budget: 'on',
+            ask_message: 'on'
+        });
+        await q(`DELETE FROM leads WHERE name = 'Picked pair';`);
+    });
+
+    it('only a planner with leads chooses the questions (CLD-026)', async () => {
+        await cora.get('/');
+        assert.equal((await cora.post('/leads/form/fields', { ask_phone: 'on' })).status, 404);
+    });
+
     it('only planners have an inquiry form', async () => {
         await cora.get('/');
         assert.equal((await cora.post('/leads/form', { action: 'on' })).status, 404);

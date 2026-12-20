@@ -3056,5 +3056,10 @@ export default {
         'Seus assistentes são os editores dos seus casamentos. Desativado, só você pode anular ou excluir uma fatura; eles ainda podem criá-las e enviá-las.',
     'invoices.cannotRemove': 'Só o planejador anula ou exclui faturas.',
     'invoices.removeByPlanner': 'Só o planejador pode anular ou excluir esta fatura.',
-    'billing.needsInvoices': 'As faturas fazem parte dos planos Professional e Agency.'
+    'billing.needsInvoices': 'As faturas fazem parte dos planos Professional e Agency.',
+    'inquiryForm.fieldsLegend': 'Perguntar aos casais',
+    'inquiryForm.fieldsHint':
+        'Nome e e-mail são sempre pedidos. Desmarque o que não precisar; o formulário e a versão incorporada mudam na hora.',
+    'inquiryForm.fieldsSave': 'Salvar perguntas',
+    'inquiryForm.fieldsSaved': 'As perguntas do seu formulário de contato foram salvas.'
 };

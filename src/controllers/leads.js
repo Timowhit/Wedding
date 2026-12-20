@@ -2,6 +2,7 @@ import { foundingDiscountPct } from '../utils/billing.js';
 import {
     INQUIRY_DAILY_LIMIT,
     INQUIRY_EMBED_HEIGHT,
+    INQUIRY_OPTIONAL_FIELDS,
     LEAD_BULK_DELETE_MAX,
     LEAD_PICKABLE_STAGES,
     LEAD_STAGES
@@ -28,6 +29,7 @@ import { backTo } from '../utils/redirect.js';
 import { todayIso } from '../utils/today.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
 import { LEAD_LIMITS, MAX_LEAD_GUESTS, readLeadIds, validateLead } from '../validators/leads.js';
+import { INQUIRY_FIELD_LABELS, askedInquiryFields } from '../validators/inquiry.js';
 
 const EMPTY_LEAD = Object.freeze({
     name: '',
@@ -82,6 +84,9 @@ const renderLeads = async (req, res, { status = 200, leadForm } = {}) => {
             ? `<iframe src="${appUrl(req)}/inquire/${inquiryForm.key}/embed" title="${req.t('inquiryForm.embedFrameTitle')}" width="100%" height="${INQUIRY_EMBED_HEIGHT}" style="border:0" loading="lazy"></iframe>`
             : null,
         inquiryFull: inquiryForm.todayCount >= INQUIRY_DAILY_LIMIT,
+        inquiryOptionalFields: INQUIRY_OPTIONAL_FIELDS,
+        inquiryAsked: askedInquiryFields(inquiryForm.fields),
+        inquiryFieldLabels: INQUIRY_FIELD_LABELS,
         inquiryLimit: INQUIRY_DAILY_LIMIT,
         leadForm: leadForm ?? { values: EMPTY_LEAD, errors: [] }
     });

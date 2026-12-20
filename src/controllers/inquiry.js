@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { FORM_TOKEN_FIELD, INQUIRY_DAILY_LIMIT, INQUIRY_EMBED_TOKEN_MS } from '../constants.js';
-import { createFormLead, findInquiryPlanner, setInquiryForm } from '../models/leads.js';
+import { createFormLead, findInquiryPlanner, setInquiryFields, setInquiryForm } from '../models/leads.js';
 import { isStripeConfigured } from '../services/stripe.js';
 import { sendInBackground } from '../services/email.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
@@ -11,27 +11,20 @@ import { todayIso } from '../utils/today.js';
 import { readChoice, readText } from '../validators/common.js';
 import { MAX_LEAD_GUESTS } from '../validators/leads.js';
 import {
+    INQUIRY_FIELD_LABELS,
     INQUIRY_KEY_BYTES,
     INQUIRY_LIMITS,
     TRAP_FIELD,
+    askedInquiryFields,
     isInquiryKey,
     isTrapped,
+    readInquiryFields,
     validateInquiry
 } from '../validators/inquiry.js';
 
 const HTTP_FORBIDDEN = 403;
 const HTTP_NOT_FOUND = 404;
 const HTTP_TOO_MANY_REQUESTS = 429;
-/** Each field's label on the form, for the error summary. */
-const FIELD_LABELS = Object.freeze({
-    name: 'field.inquiry_name',
-    email: 'field.email',
-    phone: 'field.phone',
-    wedding_date: 'field.wedding_date',
-    guests: 'field.lead_guests',
-    budget: 'field.lead_budget',
-    message: 'field.inquiry_message'
-});
 const FORM_ACTIONS = ['on', 'new', 'off'];
 const ACTION_FLASH = { on: 'inquiryForm.turnedOn', new: 'inquiryForm.replaced', off: 'inquiryForm.turnedOff' };
 
@@ -64,7 +57,8 @@ const renderInquiry = (
         full,
         expired,
         values,
-        errors: errors.map((error) => ({ ...error, label: req.t(FIELD_LABELS[error.field]) })),
+        asked: askedInquiryFields(planner.fields),
+        errors: errors.map((error) => ({ ...error, label: req.t(INQUIRY_FIELD_LABELS[error.field]) })),
         limits: INQUIRY_LIMITS,
         maxGuests: MAX_LEAD_GUESTS,
         trapField: TRAP_FIELD,
@@ -127,11 +121,12 @@ const saveInquiry = async (req, res, next, { embed }) => {
     }
     // The page sat open too long (or cookies are blocked on the full page): nothing is saved without
     // a valid token, but the couple gets their form back, with a fresh token, instead of a dead end.
+    const asked = askedInquiryFields(planner.fields);
     const tokenFailed = embed
         ? !isFormToken(embedPurpose(req.params.key), req.body?.[FORM_TOKEN_FIELD], INQUIRY_EMBED_TOKEN_MS)
         : req.csrfFailed;
     if (tokenFailed) {
-        const { values } = validateInquiry(req.body);
+        const { values } = validateInquiry(req.body, asked);
         return renderInquiry(req, res, planner, { status: HTTP_FORBIDDEN, values, expired: true, embed });
     }
     const thanks = `/inquire/${req.params.key}${embed ? '/embed' : ''}?sent=1`;
@@ -141,7 +136,7 @@ const saveInquiry = async (req, res, next, { embed }) => {
         console.info('Inquiry form: a post that filled the trap field was dropped.');
         return res.redirect(thanks);
     }
-    const { values, data, errors } = validateInquiry(req.body);
+    const { values, data, errors } = validateInquiry(req.body, asked);
     if (errors.length > 0) return renderInquiry(req, res, planner, { status: 400, values, errors, embed });
     const lead = await createFormLead(planner.id, data, todayIso(), INQUIRY_DAILY_LIMIT);
     if (!lead) return renderInquiry(req, res, planner, { status: HTTP_TOO_MANY_REQUESTS, values, full: true, embed });
@@ -174,4 +169,11 @@ const processInquiryForm = async (req, res, next) => {
     res.redirect('/leads');
 };
 
-export { showInquiry, showInquiryEmbed, processInquiry, processInquiryEmbed, processInquiryForm };
+/** POST /leads/form/fields (planner): which optional questions the inquiry form asks (CLD-026). */
+const processInquiryFields = async (req, res) => {
+    await setInquiryFields(req.session.user.id, readInquiryFields(req.body));
+    setFlash(req, 'success', 'inquiryForm.fieldsSaved');
+    res.redirect('/leads');
+};
+
+export { showInquiry, showInquiryEmbed, processInquiry, processInquiryEmbed, processInquiryForm, processInquiryFields };

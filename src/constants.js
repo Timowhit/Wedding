@@ -341,6 +341,8 @@ const INQUIRY_DAILY_LIMIT = 50;
 const INQUIRY_EMBED_TOKEN_MS = 6 * 60 * 60 * 1000;
 /** The hidden field holding that token. */
 const FORM_TOKEN_FIELD = '_form_token';
+/** The inquiry form's optional questions a planner can choose to ask (CLD-026); name and email are always asked. */
+const INQUIRY_OPTIONAL_FIELDS = Object.freeze(['phone', 'wedding_date', 'guests', 'budget', 'message']);
 /** Height (px) in the embed code planners paste; they can change it on their site. */
 const INQUIRY_EMBED_HEIGHT = 1100;
 /** The same inquiry sent again within this many seconds (a double click on Send) is not a new lead. */
@@ -642,6 +644,7 @@ export {
     INQUIRY_EMBED_TOKEN_MS,
     FORM_TOKEN_FIELD,
     INQUIRY_EMBED_HEIGHT,
+    INQUIRY_OPTIONAL_FIELDS,
     INQUIRY_REPEAT_SECONDS,
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,

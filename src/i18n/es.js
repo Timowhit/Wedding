@@ -3107,5 +3107,10 @@ export default {
         'Tus asistentes son los editores de tus bodas. Si está desactivado, solo tú puedes anular o eliminar una factura; ellos aún pueden crearlas y enviarlas.',
     'invoices.cannotRemove': 'Solo el planificador anula o elimina facturas.',
     'invoices.removeByPlanner': 'Solo el planificador puede anular o eliminar esta factura.',
-    'billing.needsInvoices': 'Las facturas forman parte de Professional y Agency.'
+    'billing.needsInvoices': 'Las facturas forman parte de Professional y Agency.',
+    'inquiryForm.fieldsLegend': 'Pedir a las parejas',
+    'inquiryForm.fieldsHint':
+        'El nombre y el correo siempre se piden. Desmarca lo que no necesites; el formulario y su versión insertada cambian al instante.',
+    'inquiryForm.fieldsSave': 'Guardar preguntas',
+    'inquiryForm.fieldsSaved': 'Se guardaron las preguntas de tu formulario de consultas.'
 };

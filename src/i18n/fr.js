@@ -3099,5 +3099,10 @@ export default {
         'Vos assistants sont les éditeurs de vos mariages. Si cette option est désactivée, vous seul pouvez annuler ou supprimer une facture ; ils peuvent toujours en rédiger et en envoyer.',
     'invoices.cannotRemove': 'Seul l’organisateur annule ou supprime les factures.',
     'invoices.removeByPlanner': 'Seul l’organisateur peut annuler ou supprimer cette facture.',
-    'billing.needsInvoices': 'Les factures font partie des offres Professional et Agency.'
+    'billing.needsInvoices': 'Les factures font partie des offres Professional et Agency.',
+    'inquiryForm.fieldsLegend': 'Demander aux couples',
+    'inquiryForm.fieldsHint':
+        'Le nom et l’e-mail sont toujours demandés. Décochez ce dont vous n’avez pas besoin ; le formulaire et sa version intégrée changent aussitôt.',
+    'inquiryForm.fieldsSave': 'Enregistrer les questions',
+    'inquiryForm.fieldsSaved': 'Les questions de votre formulaire de demande sont enregistrées.'
 };

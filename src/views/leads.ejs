@@ -51,6 +51,20 @@
                 <button type="submit" class="btn btn-secondary"><%= t('inquiryForm.turnOn') %></button>
             </form>
         <% } %>
+        <form method="post" action="/leads/form/fields" class="form-stack">
+            <%- include('partials/csrf-field') %>
+            <fieldset class="choice-group" aria-describedby="inquiry-fields-hint">
+                <legend><%= t('inquiryForm.fieldsLegend') %></legend>
+                <% inquiryOptionalFields.forEach((field) => { %>
+                    <label class="choice">
+                        <input type="checkbox" name="ask_<%= field %>" value="on" <%= inquiryAsked.includes(field) ? 'checked' : '' %>>
+                        <%= t(inquiryFieldLabels[field]) %>
+                    </label>
+                <% }); %>
+            </fieldset>
+            <p class="hint" id="inquiry-fields-hint"><%= t('inquiryForm.fieldsHint') %></p>
+            <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('inquiryForm.fieldsSave') %></button></div>
+        </form>
     </section>
 
     <% if (!hasLeads) { %>
