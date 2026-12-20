@@ -2,9 +2,9 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
 
-// CLD-050: a wedding's Sent emails page. The owner and, in a planner wedding, the planner's team
-// (editors) see what went out about that wedding only; the couple's clients, viewers, vendors and
-// editors in a couple's own wedding do not.
+// CLD-050: a wedding's Sent emails page. The owner and the editors (the planner's team, or a
+// partner in a couple's own wedding) see what went out about that wedding only; a planner
+// wedding's clients, viewers and vendors do not.
 
 describe('sent emails (CLD-050)', { skip: skipWithoutDb }, () => {
     let app;
@@ -90,8 +90,12 @@ describe('sent emails (CLD-050)', { skip: skipWithoutDb }, () => {
         }
     });
 
-    it("keeps an editor in a couple's own wedding and signed-out visitors out", async () => {
-        assert.equal((await members.editor.get('/emails')).status, 404);
+    it("lets a partner (editor) in a couple's own wedding see them, and keeps signed-out visitors out", async () => {
+        const partner = await members.editor.get('/emails');
+        assert.equal(partner.status, 200);
+        assert.match(partner.body, /cora@example\.com/);
+        assert.match((await members.editor.get('/activity')).body, /href="\/emails"/);
+        assert.equal((await members.viewer.get('/emails')).status, 404);
         const visitor = new TestClient(app.baseUrl);
         const response = await visitor.get('/emails');
         assert.equal(response.status, 302);

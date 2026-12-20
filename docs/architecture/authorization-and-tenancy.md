@@ -43,7 +43,7 @@ How Forever Planner decides who may read or change which data: sessions, route a
 | Answer decisions / questionnaires (`answerer`)                                                  | clients in planner weddings; owner and editors in a couple's own wedding                                 |
 | See invoices (`invoiceReader`)                                                                  | planner weddings only: planner side, clients, and a lapsed planner (read-only)                           |
 | Manage invoices (`invoiceManager`)                                                              | planner side only (owner and editors, not clients)                                                       |
-| Browse sent emails (`GET /emails`, `requireEmailLogReader`)                                     | owner; editors too in planner weddings (`canBrowseEmailLog`, CLD-050); never clients, viewers, vendors   |
+| Browse sent emails (`GET /emails`, `requireEmailLogReader`)                                     | owner and editors in every wedding (`canBrowseEmailLog`, CLD-050); never clients, viewers, vendors       |
 | Event-day pages, own vendor page, own files and proposals, leave (`team` chain)                 | yes                                                                                                      | yes    | yes    | yes    | yes, limited to their own vendor |
 
 A planner whose plan lapsed is demoted to `viewer` (with `planLapsed: true`) in planner weddings by `applyPlanAccess`, so every editor guard refuses them with the "read-only" message; the couple keeps full use.

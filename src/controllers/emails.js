@@ -7,7 +7,7 @@ const KNOWN_KINDS = new Set(SENT_EMAIL_KINDS);
 
 /**
  * GET /emails: the emails the app sent about the active wedding, newest first (CLD-050). Only the
- * wedding's owner and, in a planner wedding, the planner's team reach it (requireEmailLogReader).
+ * wedding's owner and its editors reach it (requireEmailLogReader).
  */
 const showSentEmails = async (req, res) => {
     const timeZone = weddingTimeZone(req.wedding);
