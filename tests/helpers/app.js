@@ -35,7 +35,9 @@ const probeConnection = async (url, ssl) => {
         await client.connect();
     } catch (error) {
         client.connection?.stream?.destroy();
-        throw new Error(`Cannot connect to TEST_DB_URL: ${error.message}`, { cause: error });
+        // "localhost" tries ::1 and 127.0.0.1; both refusing gives an AggregateError with an empty message.
+        const reason = error.message || error.code || String(error);
+        throw new Error(`Cannot connect to TEST_DB_URL: ${reason}`, { cause: error });
     }
     await client.end();
 };
