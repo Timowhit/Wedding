@@ -44,27 +44,33 @@ const recordActivity = async (weddingId, { userId, actorName, key, vars = {} }) 
 
 /**
  * A page of a wedding's log, newest first, with each day and time in `timeZone` (the wedding's).
+ * Pages on (created_at, id), so entries written in the same microsecond are never skipped.
  * @param {string} weddingId
- * @param {{before?: string|null, limit: number, timeZone?: string, hiddenSections?: string[]}} options -
- *   before: an ISO timestamp; only older entries are returned. hiddenSections: key prefixes (such as
- *   "invoices") left out in the query, so a page is full even for someone who cannot see them.
+ * @param {{before?: {at: string, id: string|null}|null, limit: number, timeZone?: string, hiddenSections?: string[]}} options -
+ *   before: the cursor from the previous page (readActivityCursor); only older entries are returned.
+ *   An `id` of null (a link from before CLD-011) pages on the timestamp alone. hiddenSections: key
+ *   prefixes (such as "invoices") left out in the query, so a page is full even for someone who cannot see them.
  * @returns {Promise<{entries: Array<{actor_name: string, key: string, vars: object, day: string, time: string}>, nextBefore: string|null}>}
- *   nextBefore: the cursor for the next (older) page, or null when this is the last.
+ *   nextBefore: the cursor for the next (older) page, `<timestamp>~<id>`, or null when this is the last.
  */
 const findActivity = async (weddingId, { before = null, limit, timeZone = appTimeZone(), hiddenSections = [] }) => {
     const result = await db.query(
-        `SELECT actor_name, key, vars, created_at, to_json(created_at) #>> '{}' AS at
+        `SELECT id, actor_name, key, vars, created_at, to_json(created_at) #>> '{}' AS at
          FROM activity_log
-         WHERE wedding_id = $1 AND ($2::timestamptz IS NULL OR created_at < $2)
-           AND NOT (split_part(key, '.', 1) = ANY($4::text[]))
-         ORDER BY created_at DESC
-         LIMIT $3;`,
-        [weddingId, before, limit + 1, hiddenSections]
+         WHERE wedding_id = $1
+           AND ($2::timestamptz IS NULL
+                OR ($3::uuid IS NULL AND created_at < $2)
+                OR ($3::uuid IS NOT NULL AND (created_at, id) < ($2::timestamptz, $3::uuid)))
+           AND NOT (split_part(key, '.', 1) = ANY($5::text[]))
+         ORDER BY created_at DESC, id DESC
+         LIMIT $4;`,
+        [weddingId, before?.at ?? null, before?.id ?? null, limit + 1, hiddenSections]
     );
     const entries = withLocalTimes(result.rows.slice(0, limit), timeZone);
+    const last = entries.at(-1);
     return {
         entries,
-        nextBefore: result.rows.length > limit ? entries[entries.length - 1].at : null
+        nextBefore: result.rows.length > limit ? `${last.at}~${last.id}` : null
     };
 };
 

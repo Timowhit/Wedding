@@ -94,6 +94,28 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.equal((await ana.get('/activity?before=nonsense')).status, 200);
     });
 
+    it('entries with the same time are never dropped between pages, and an old-style link still works (CLD-011)', async () => {
+        await q(`DELETE FROM activity_log WHERE wedding_id = $1;`, [weddingId]);
+        await q(
+            `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars, created_at)
+             SELECT $1, NULL, 'Twin', 'guests.added', jsonb_build_object('name', 'Same ' || n),
+                    TIMESTAMPTZ '2026-06-01 12:00:00+00'
+             FROM generate_series(1, 150) AS n;`,
+            [weddingId]
+        );
+        const seen = new Set();
+        let path = '/activity';
+        for (let pages = 0; path && pages < 5; pages += 1) {
+            const body = (await ana.get(path)).body;
+            for (const m of textOf(body).matchAll(/Same (\d+) added/g)) seen.add(m[1]);
+            path = body.match(/href="(\/activity\?before=[^"]+)"/)?.[1].replace(/&amp;/g, '&') ?? null;
+        }
+        assert.equal(seen.size, 150, 'every entry on some page (a page holds 100)');
+        const oldStyle = await ana.get(`/activity?before=${encodeURIComponent('2026-06-02T00:00:00Z')}`);
+        assert.equal(oldStyle.status, 200);
+        assert.match(textOf(oldStyle.body), /Same \d+ added/);
+    });
+
     it('an entry whose message or section no longer exists still shows, as a plain change', async () => {
         await q(
             `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars)
