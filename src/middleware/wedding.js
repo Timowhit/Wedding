@@ -69,7 +69,7 @@ const PLANNER_SIDE_ROLES = new Set(['owner', 'editor']);
 const applyPlanAccess = (wedding, access) => {
     if (!wedding?.planner_managed || access?.canWrite !== false || !PLANNER_SIDE_ROLES.has(wedding.role))
         return wedding;
-    return { ...wedding, role: 'viewer', planLapsed: true };
+    return { ...wedding, role: 'viewer', planLapsed: true, lapsedRole: wedding.role };
 };
 
 /** Exposes the wedding (or its absence) and what the member may do in it to `req` and the views. */
@@ -188,6 +188,17 @@ const requireEditor = requireWeddingRole('editor');
 const requireOwner = requireWeddingRole('owner');
 
 /**
+ * The owner guard for reading the whole wedding out (CLD-060 data export): an owner whose
+ * planner plan lapsed is a viewer everywhere else, but may still take their weddings' data with
+ * them (owner decision, 2026-12-20). Everyone else gets the owner-only refusal.
+ * @type {import('express').RequestHandler}
+ */
+const requireOwnerEvenLapsed = named('requireOwnerEvenLapsed', (req, res, next) => {
+    if (req.wedding?.planLapsed && req.wedding.lapsedRole === 'owner') return next();
+    return requireOwner(req, res, next);
+});
+
+/**
  * Deny by default: every route that loads a wedding refuses vendors with a 404 (as if the page
  * did not exist) unless the route is one of the few written for them. Must run after
  * loadActiveWedding. Its name is checked by the tests, so keep it.
@@ -230,6 +241,7 @@ export {
     requireEditor,
     requireEditorOrVendor,
     requireOwner,
+    requireOwnerEvenLapsed,
     refuseVendor,
     ownVendorOnly,
     switchActiveWedding

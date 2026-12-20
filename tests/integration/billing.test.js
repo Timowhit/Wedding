@@ -191,6 +191,12 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         );
         assert.match(textOf((await pia.get('/checklist')).body), /subscribe to make changes/i);
 
+        // She can still take the wedding's data with her (CLD-060, owner decision 2026-12-20).
+        assert.match((await pia.get('/settings')).body, /href="\/settings\/export\/wedding\.zip"/);
+        const exported = await pia.get('/settings/export/wedding.zip');
+        assert.equal(exported.status, 200);
+        assert.equal(exported.headers.get('content-type'), 'application/zip');
+
         // The calendar can't be used to change a client wedding either.
         await pia.get('/calendar');
         const event = await pia.post('/calendar/events', {

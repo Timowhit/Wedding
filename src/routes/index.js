@@ -182,7 +182,8 @@ import {
     refuseVendor,
     requireEditor,
     requireEditorOrVendor,
-    requireOwner
+    requireOwner,
+    requireOwnerEvenLapsed
 } from '../middleware/wedding.js';
 import { showLanding } from '../controllers/home.js';
 import {
@@ -772,8 +773,8 @@ router.post('/settings/email', account, requireRealAccount, passwordLimiter, pro
 // Deleting one's own account (models/accounts.js): password-checked, so the same limiter.
 router.post('/settings/account/delete', account, requireRealAccount, passwordLimiter, processDeleteAccount);
 router.post('/settings/leave', team, processLeaveWedding);
-// Data export (CLD-060): the wedding's to its owner, a person's own data to them.
-router.get('/settings/export/wedding.zip', owner, exportLimiter, downloadWeddingExport);
+// Data export (CLD-060): the wedding's to its owner (even with a lapsed plan), a person's own data to them.
+router.get('/settings/export/wedding.zip', ...member, requireOwnerEvenLapsed, exportLimiter, downloadWeddingExport);
 router.get('/settings/export/account.zip', account, exportLimiter, downloadAccountExport);
 router.post('/settings/wedding', owner, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);
