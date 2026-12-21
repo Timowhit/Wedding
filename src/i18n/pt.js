@@ -740,6 +740,14 @@ export default {
     'settings.roleSaved': 'Função atualizada.',
     'settings.memberRemoved': 'Membro removido.',
     'settings.memberMissing': 'Não encontramos esse membro.',
+    'settings.fromCompany': 'cocerimonialista da sua empresa',
+    'settings.addColleague': 'Adicionar um cocerimonialista da sua empresa',
+    'settings.addColleagueButton': 'Adicionar',
+    'settings.addColleagueHint':
+        'Ele poderá editar este casamento, como editor. Perde o acesso se um de vocês sair da empresa.',
+    'settings.colleagueAdded': 'Seu colega agora é cocerimonialista deste casamento.',
+    'settings.colleagueMissing':
+        'Não foi possível adicionar esse colega. Talvez ele já esteja neste casamento ou não faça mais parte da sua empresa.',
     'settings.invite': 'Convidar um colaborador',
     'settings.inviteHelp':
         'Digite um e-mail para enviar um convite pessoal, ou deixe vazio para criar um link de compartilhamento que qualquer pessoa pode usar.',
@@ -2706,7 +2714,7 @@ export default {
     'billing.feature.professional.3': 'Um formulário de contato para o seu site que alimenta o seu funil',
     'billing.feature.agency.1': 'Tudo do Professional',
     'billing.feature.agency.2':
-        'Até {seats} contas de cerimonialista em uma mesma empresa; casamentos compartilhados em breve',
+        'Até {seats} contas de cerimonialista em uma mesma empresa, com casamentos de clientes compartilhados',
     'billing.feature.agency.3': 'Carga de trabalho da equipe (em breve)',
     'billing.compare.heading': 'Compare os planos em detalhe',
     'billing.compare.hint':

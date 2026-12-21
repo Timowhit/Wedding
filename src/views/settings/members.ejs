@@ -8,7 +8,7 @@
                 <span class="avatar" aria-hidden="true"><%= label.charAt(0).toUpperCase() %></span>
                 <div class="item-info">
                     <p class="item-name"><%= label %><% if (isMe) { %> <span class="tag"><%= t('settings.you') %></span><% } %></p>
-                    <p class="item-meta"><%= member.email %></p>
+                    <p class="item-meta"><%= member.email %><% if (member.agency_id) { %> · <%= t('settings.fromCompany') %><% } %></p>
                 </div>
                 <% if (member.role === 'vendor') { %>
                     <span class="role role--vendor"><%= t('role.vendorOf', { name: member.vendor_name }) %></span>
@@ -41,5 +41,18 @@
             </li>
         <% }); %>
     </ul>
+    <% if (colleagues.length > 0) { %>
+        <form method="post" action="/settings/members/colleague" class="inline-form colleague-share">
+            <%- include('../partials/csrf-field') %>
+            <label for="share-colleague"><%= t('settings.addColleague') %></label>
+            <select id="share-colleague" name="colleague" aria-describedby="share-colleague-hint">
+                <% colleagues.forEach((colleague) => { %>
+                    <option value="<%= colleague.user_id %>"><%= colleague.display_name || colleague.email %></option>
+                <% }); %>
+            </select>
+            <button type="submit" class="btn btn-ghost btn-small"><%= t('settings.addColleagueButton') %></button>
+            <p class="hint" id="share-colleague-hint"><%= t('settings.addColleagueHint') %></p>
+        </form>
+    <% } %>
     <%- include('../partials/resize-handle', { name: t(cardTitles.members), width: cardWidths.members }) %>
 </section>

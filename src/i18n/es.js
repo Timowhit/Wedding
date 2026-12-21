@@ -774,6 +774,14 @@ export default {
     'settings.roleSaved': 'Rol actualizado.',
     'settings.memberRemoved': 'Miembro quitado.',
     'settings.memberMissing': 'No encontramos a ese miembro.',
+    'settings.fromCompany': 'coorganizador de tu empresa',
+    'settings.addColleague': 'Añadir un coorganizador de tu empresa',
+    'settings.addColleagueButton': 'Añadir',
+    'settings.addColleagueHint':
+        'Podrá editar esta boda como editor. Pierde el acceso si cualquiera de los dos deja la empresa.',
+    'settings.colleagueAdded': 'Tu colega ya es coorganizador de esta boda.',
+    'settings.colleagueMissing':
+        'No pudimos añadir a ese colega. Puede que ya esté en esta boda o que ya no forme parte de tu empresa.',
     'settings.invite': 'Invitar a un colaborador',
     'settings.inviteHelp':
         'Escribe un correo para enviar una invitación personal, o déjalo vacío para crear un enlace que cualquiera puede usar.',
@@ -2762,7 +2770,7 @@ export default {
     'billing.feature.professional.3': 'Un formulario de consultas para tu web que alimenta tu embudo',
     'billing.feature.agency.1': 'Todo lo de Professional',
     'billing.feature.agency.2':
-        'Hasta {seats} cuentas de organizador en una misma empresa; bodas compartidas próximamente',
+        'Hasta {seats} cuentas de organizador en una misma empresa, con bodas de clientes compartidas',
     'billing.feature.agency.3': 'Carga de trabajo del equipo (próximamente)',
     'billing.compare.heading': 'Compara los planes en detalle',
     'billing.compare.hint':

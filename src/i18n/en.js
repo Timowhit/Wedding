@@ -772,6 +772,14 @@ export default {
     'settings.roleSaved': 'Role updated.',
     'settings.memberRemoved': 'Member removed.',
     'settings.memberMissing': 'That member could not be found.',
+    'settings.fromCompany': 'co-planner from your company',
+    'settings.addColleague': 'Add a co-planner from your company',
+    'settings.addColleagueButton': 'Add',
+    'settings.addColleagueHint':
+        'They can edit this wedding, as an editor. They lose access if either of you leaves the company.',
+    'settings.colleagueAdded': 'Your colleague is now a co-planner on this wedding.',
+    'settings.colleagueMissing':
+        'That colleague could not be added. They may already be in this wedding, or no longer in your company.',
     'settings.invite': 'Invite a collaborator',
     'settings.inviteHelp':
         'Enter an email to send a personal invite, or leave it empty to create a share link anyone can use.',
@@ -2724,7 +2732,7 @@ export default {
     'billing.feature.professional.2': 'Lead pipeline: every inquiry from first contact to booked wedding',
     'billing.feature.professional.3': 'An inquiry form for your website that feeds your pipeline',
     'billing.feature.agency.1': 'Everything in Professional',
-    'billing.feature.agency.2': 'Up to {seats} planner accounts under one company; shared client weddings coming soon',
+    'billing.feature.agency.2': 'Up to {seats} planner accounts under one company, sharing client weddings',
     'billing.feature.agency.3': 'Team workload across your planners (coming soon)',
     'billing.compare.heading': 'Compare plans in detail',
     'billing.compare.hint':
