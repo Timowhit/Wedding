@@ -187,9 +187,10 @@ const processEditCalendarAppointment = async (req, res, next) => {
 /** POST /calendar/appointments/:id/delete */
 const processDeleteCalendarAppointment = async (req, res, next) => {
     const appointment = await ownAppointment(req);
-    if (!appointment || !(await deleteAppointment(appointment.id, appointment.wedding_id))) return next();
+    const name = appointment ? await deleteAppointment(appointment.id, appointment.wedding_id) : null;
+    if (name === null) return next();
     logAgainst(req, appointment.wedding_id);
-    setFlash(req, 'success', 'appointments.removed');
+    setFlash(req, 'success', 'appointments.removed', { name });
     res.redirect(backTo(req, '/calendar'));
 };
 

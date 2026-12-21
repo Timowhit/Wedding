@@ -120,7 +120,7 @@ const processNewTask = async (req, res) => {
         try {
             const task = await createTask(req.wedding.id, data);
             await saveCustomValues('task', task.id, req.wedding.id, custom);
-            setFlash(req, 'success', 'checklist.taskAdded');
+            setFlash(req, 'success', 'checklist.taskAdded', { name: data.text });
             return res.redirect(backTo(req, '/checklist'));
         } catch (err) {
             if (err.code !== PG_ERRORS.UNIQUE_VIOLATION) throw err;
@@ -169,7 +169,7 @@ const processEditTask = async (req, res, next) => {
             if (outcome === 'missing') return next();
             if (outcome === 'saved') {
                 await saveCustomValues('task', id, req.wedding.id, form.custom);
-                setFlash(req, 'success', 'checklist.taskSaved');
+                setFlash(req, 'success', 'checklist.taskSaved', { name: form.data.text });
                 return res.redirect(backTo(req, '/checklist'));
             }
             errors.push(CYCLE_ERROR);
@@ -212,8 +212,9 @@ const processToggleTask = async (req, res, next) => {
 };
 
 const processDeleteTask = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteTask(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'checklist.taskRemoved');
+    const name = isUuid(req.params.id) ? await deleteTask(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'checklist.taskRemoved', { name });
     // The dashboard lists the next tasks with a delete button too; send that person back there.
     const fromDashboard = readText(req.body?.return_to) === DASHBOARD_PATH;
     res.redirect(fromDashboard ? DASHBOARD_PATH : backTo(req, '/checklist'));

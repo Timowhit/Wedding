@@ -47,8 +47,9 @@ const processThanked = async (req, res, next) => {
 
 /** POST /gifts/:id/delete (editor) */
 const processDeleteGift = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteGift(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'gifts.removed');
+    const name = isUuid(req.params.id) ? await deleteGift(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'gifts.removed', { name });
     res.redirect('/gifts');
 };
 

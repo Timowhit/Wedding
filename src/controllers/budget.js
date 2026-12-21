@@ -195,8 +195,9 @@ const processEditExpense = async (req, res, next) => {
 };
 
 const processDeleteExpense = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteExpense(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'budget.expenseRemoved');
+    const name = isUuid(req.params.id) ? await deleteExpense(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'budget.expenseRemoved', { name });
     res.redirect(backTo(req, '/budget'));
 };
 

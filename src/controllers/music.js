@@ -179,8 +179,9 @@ const processAddTrack = async (req, res) => {
 };
 
 const processDeleteTrack = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteTrack(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'music.trackRemoved');
+    const name = isUuid(req.params.id) ? await deleteTrack(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'music.trackRemoved', { name });
     res.redirect(backTo(req, '/music'));
 };
 
