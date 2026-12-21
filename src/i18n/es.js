@@ -2136,6 +2136,7 @@ export default {
     'nav.group.planning': 'Planificación',
     'nav.group.money': 'Dinero',
     'nav.group.guests': 'Invitados y lugar',
+    'nav.group.style': 'Estilo',
     'nav.group.day': 'Día de la boda',
     'nav.group.planner': 'Organizador',
     'nav.group.pinned': 'Fijadas',

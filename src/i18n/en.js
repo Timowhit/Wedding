@@ -2113,6 +2113,7 @@ export default {
     'nav.group.planning': 'Planning',
     'nav.group.money': 'Money',
     'nav.group.guests': 'Guests & venue',
+    'nav.group.style': 'Style',
     'nav.group.day': 'Event day',
     'nav.group.planner': 'Planner',
     'nav.group.pinned': 'Pinned',

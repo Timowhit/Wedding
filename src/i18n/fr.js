@@ -2108,6 +2108,7 @@ export default {
     'nav.group.planning': 'Organisation',
     'nav.group.money': 'Argent',
     'nav.group.guests': 'Invités et lieu',
+    'nav.group.style': 'Style',
     'nav.group.day': 'Jour J',
     'nav.group.planner': 'Organisateur',
     'nav.group.pinned': 'Épinglées',
