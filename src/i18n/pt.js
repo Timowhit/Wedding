@@ -2073,6 +2073,7 @@ export default {
     'nav.group.planning': 'Planejar',
     'nav.group.money': 'Dinheiro',
     'nav.group.guests': 'Convidados',
+    'nav.group.style': 'Estilo',
     'nav.group.day': 'Grande dia',
     'nav.group.planner': 'Cerimonialista',
     'nav.group.pinned': 'Fixadas',

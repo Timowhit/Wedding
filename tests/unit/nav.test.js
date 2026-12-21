@@ -33,12 +33,15 @@ describe("menu shortcuts: a default for every page, the person's own keys first"
         const defaults = defaultShortcuts({ prefs: {}, context: couple, groupName: english });
         assert.equal(defaults.dashboard, 'p1', 'Planning');
         assert.equal(defaults.calendar, 'p2');
-        assert.equal(defaults.fields, 'p7');
+        assert.equal(defaults.files, 'p6', 'Files sits in Planning (REQ-093)');
+        assert.equal(defaults.fields, 'p8');
         assert.equal(defaults.budget, 'm1', 'Money');
         assert.equal(defaults.vendors, 'm2');
         assert.equal(defaults.guests, 'g1', 'Guests & venue');
         assert.equal(defaults.schedule, 'e1', 'Event day');
-        assert.equal(defaults.music, 'e5');
+        assert.equal(defaults.layout, 'e2');
+        assert.equal(defaults.website, 's1', 'Style (REQ-093)');
+        assert.equal(defaults.music, 's3');
     });
 
     it('a group whose first letter is taken uses the next letter of its name', () => {
@@ -116,7 +119,7 @@ describe("the menu: built from the defaults and the person's choices", () => {
         const nav = buildNav({ prefs: {}, context: couple, currentPath: '/budget' });
         assert.deepEqual(
             nav.map((group) => group.id),
-            ['planning', 'money', 'guests', 'day']
+            ['planning', 'money', 'guests', 'style', 'day']
         );
         assert.deepEqual(ids(nav[1]), ['budget', 'vendors']);
         assert.equal(nav[0].items[0].href, '/');
@@ -127,6 +130,31 @@ describe("the menu: built from the defaults and the person's choices", () => {
         const plannerNav = buildNav({ prefs: {}, context: planner, currentPath: '/' });
         assert.deepEqual(ids(plannerNav.find((group) => group.id === 'money')), ['budget', 'vendors', 'invoices']);
         assert.ok(plannerNav.some((group) => group.id === 'planner'));
+    });
+
+    it('the Style group (REQ-093) does not move pages a person already placed', () => {
+        // Choices saved before Style existed: every page placed, Files and Website in Event day.
+        const saved = {
+            layout: {
+                planning: ['dashboard', 'calendar', 'checklist', 'appointments', 'decisions', 'activity', 'fields'],
+                money: ['budget', 'vendors'],
+                guests: ['guests', 'seating', 'gifts', 'layout', 'hotels'],
+                day: ['schedule', 'website', 'files', 'colors', 'music']
+            }
+        };
+        const nav = buildNav({ prefs: saved, context: couple, currentPath: '/' });
+        assert.deepEqual(
+            nav.map((group) => group.id),
+            ['planning', 'money', 'guests', 'day'],
+            'Style stays empty, so it is not shown'
+        );
+        assert.deepEqual(ids(nav[3]), ['schedule', 'website', 'files', 'colors', 'music']);
+        assert.ok(ids(nav[2]).includes('layout'));
+
+        const fresh = buildNav({ prefs: {}, context: couple, currentPath: '/' });
+        assert.deepEqual(ids(fresh.find((group) => group.id === 'style')), ['website', 'colors', 'music']);
+        assert.deepEqual(ids(fresh.find((group) => group.id === 'day')), ['schedule', 'layout']);
+        assert.ok(ids(fresh[0]).includes('files'));
     });
 
     it('hidden pages are left out, except the page being shown, and an empty group goes', () => {
@@ -150,7 +178,7 @@ describe("the menu: built from the defaults and the person's choices", () => {
         const nav = buildNav({ prefs, context: couple, currentPath: '/' });
         assert.deepEqual(
             nav.map((group) => group.id),
-            ['money', 'planning', 'guests', 'day']
+            ['money', 'planning', 'guests', 'style', 'day']
         );
         assert.deepEqual(ids(nav[0]), ['vendors', 'checklist', 'budget']);
         assert.equal(nav[0].label, 'Spending');
@@ -665,7 +693,7 @@ describe('menu group icons', () => {
         const nav = buildNav({ prefs: { pinned: ['budget'] }, context: couple, currentPath: '/' });
         assert.deepEqual(
             nav.map((group) => group.icon.name),
-            ['pin', 'list', 'wallet', 'users', 'clock']
+            ['pin', 'list', 'wallet', 'users', 'palette', 'clock']
         );
         assert.ok(nav.every((group) => group.icon.paths.length > 0));
     });

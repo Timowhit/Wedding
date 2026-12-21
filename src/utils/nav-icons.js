@@ -80,6 +80,7 @@ const DEFAULT_NAV_ICONS = Object.freeze({
     planning: 'list',
     money: 'wallet',
     guests: 'users',
+    style: 'palette',
     day: 'clock',
     planner: 'briefcase',
     pinned: 'pin',

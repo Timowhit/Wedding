@@ -517,6 +517,7 @@ const NAV_GROUPS = [
             { id: 'checklist', href: '/checklist', needs: 'wedding' },
             { id: 'appointments', href: '/appointments', needs: 'wedding' },
             { id: 'decisions', href: '/decisions', needs: 'wedding' },
+            { id: 'files', href: '/files', needs: 'wedding' },
             { id: 'activity', href: '/activity', needs: 'wedding' },
             { id: 'fields', href: '/fields', needs: 'wedding' },
             { id: 'questionnaires', href: '/questionnaires', needs: 'questionnaires' }
@@ -536,19 +537,24 @@ const NAV_GROUPS = [
             { id: 'guests', href: '/guests', needs: 'wedding' },
             { id: 'seating', href: '/seating', needs: 'wedding' },
             { id: 'gifts', href: '/gifts', needs: 'wedding' },
-            { id: 'layout', href: '/layout', needs: 'wedding' },
             { id: 'hotels', href: '/hotels', needs: 'wedding' }
+        ]
+    },
+    // Style (REQ-093, owner's choice 2026-12-21): how the wedding looks and sounds.
+    {
+        id: 'style',
+        items: [
+            { id: 'website', href: '/website', needs: 'wedding' },
+            { id: 'colors', href: '/colors', needs: 'wedding' },
+            { id: 'music', href: '/music', needs: 'wedding' },
+            { id: 'inspiration', href: '/inspiration', needs: 'inspiration' }
         ]
     },
     {
         id: 'day',
         items: [
             { id: 'schedule', href: '/schedule', needs: 'wedding' },
-            { id: 'website', href: '/website', needs: 'wedding' },
-            { id: 'files', href: '/files', needs: 'wedding' },
-            { id: 'colors', href: '/colors', needs: 'wedding' },
-            { id: 'music', href: '/music', needs: 'wedding' },
-            { id: 'inspiration', href: '/inspiration', needs: 'inspiration' }
+            { id: 'layout', href: '/layout', needs: 'wedding' }
         ]
     },
     {

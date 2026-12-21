@@ -781,6 +781,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Verification evidence:** `tests/integration/nav-settings.test.js` (six column names per page row); Chromium at 390 px (iPhone 13 emulation, French) and 1280 px: no sideways scroll on the page or inside any group. `npm run check`: see the pull request.
 - **Not verified:** a real phone, Safari.
 
+#### REQ-093: New default menu groups, with a Style group
+
+- **Source:** the owner in the project chat, 2026-12-09: "reorganizing what pages go in what groups by default". **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-21.
+- **Decision:** the owner chose "Add a 6th group, Style" on a card (2026-12-21) over moving pages within the five groups or keeping them.
+- **Implementation:** `NAV_GROUPS` in `src/constants.js`: a new `style` group (Website, Colours, Music, Inspiration) between Guests & venue and Event day; Event day keeps Schedule and gains Layout (from Guests & venue); Files moves to Planning, after Decisions. Group name `nav.group.style` in all four languages (Style, Estilo, Style, Estilo); default icon `palette` (`DEFAULT_NAV_ICONS`). No page or group id was renamed. People's saved arrangements are kept: a page someone placed (every page, once Settings > Menu was saved) stays where they put it, and the new group stays empty and hidden for them until they move a page into it. Default shortcuts follow the new groups (Style pages get S1…, Files P6, so later Planning pages move up one), except where a person typed their own.
+- **Verification evidence:** `tests/unit/nav.test.js` (default groups and order, default shortcuts including S and E, icons, and a test that choices saved before Style keep every page where it was); `npm run check` results are in the pull request.
+- **Not verified:** real phones; the minimized rail and the Style group menu were checked in Chromium at 1280 px (a couple with no planner pages).
+
 #### REQ-096: Hide menu shortcuts on phones
 
 - **Source:** the owner in the project chat, 2026-12-09, through the design review: "On mobile, hide features that can't be used, such as keyboard shortcuts." **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-09.
