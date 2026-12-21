@@ -41,7 +41,7 @@ A planner on the Agency plan can start one planning company (`agencies`, `agency
 
 ### What the pricing pages promise
 
-The landing page and `/billing` show each plan's cards and a comparison table (`partials/plan-compare.ejs`) built by `planComparison()` from `PLAN_COMPARISON`. A row with `feature` is marked from `PLAN_FEATURES`, so the table always matches `requireFeature`; a row with `comingSoon` is an unbuilt feature (today only Agency's team workload row, CLD-018 release 3); every other row is in every plan. Unit tests fail if a `PLAN_FEATURES` key has no row or a row names an unknown feature.
+The landing page and `/billing` show each plan's cards and a comparison table (`partials/plan-compare.ejs`) built by `planComparison()` from `PLAN_COMPARISON`. A row with `feature` is marked from `PLAN_FEATURES`, so the table always matches `requireFeature`; a row with `comingSoon` is an unbuilt feature (none today: all three Agency team rows are built, CLD-018); every other row is in every plan. Unit tests fail if a `PLAN_FEATURES` key has no row or a row names an unknown feature.
 
 ### Stripe
 

@@ -348,6 +348,36 @@ const weddingsPerMonth = (weddings, fromMonth, months) => {
     return [...counts].map(([month, ids]) => ({ month, weddings: ids.size }));
 };
 
+/**
+ * One row of the agency Team page (CLD-018 release 3, decision D2): a planner's, or the company's,
+ * figures as totals only. Built from the same figures the business view uses (summarizeRevenue,
+ * weddingsPerMonth, findWeddingRiskCounts, findLeadPipeline), so a planner's row matches their
+ * own /business page. Nothing in it names a wedding, a lead or a time entry.
+ * @param {{revenue: ReturnType<typeof summarizeRevenue>, weddings: Array<{id: string, wedding_date: string|null}>, risks: Array<{overdue_tasks: number}>, minutes: number, pipeline: {byStage: Object<string, number>, booked: number}}} figures
+ * @param {string} thisMonth - YYYY-MM.
+ * @param {number} months - How many months ahead count as "the next months", this one included.
+ * @returns {{weddingsThisMonth: number, weddingsAhead: number, overdueTasks: number, minutes: number, invoicedMonth: number, collectedMonth: number, invoicedYear: number, collectedYear: number, outstanding: number, openLeads: number, bookedLeads: number}}
+ */
+const teamRow = ({ revenue, weddings, risks, minutes, pipeline }, thisMonth, months) => {
+    const perMonth = weddingsPerMonth(weddings, thisMonth, months);
+    return {
+        weddingsThisMonth: perMonth[0]?.weddings ?? 0,
+        weddingsAhead: perMonth.reduce((sum, row) => sum + row.weddings, 0),
+        overdueTasks: risks.reduce((sum, row) => sum + row.overdue_tasks, 0),
+        minutes,
+        invoicedMonth: revenue.thisMonth.invoiced,
+        collectedMonth: revenue.thisMonth.collected,
+        invoicedYear: revenue.thisYear.invoiced,
+        collectedYear: revenue.thisYear.collected,
+        outstanding: revenue.outstanding,
+        // Open: every stage still being worked on (not booked, not lost).
+        openLeads: Object.entries(pipeline.byStage)
+            .filter(([stage]) => stage !== 'booked' && stage !== 'lost')
+            .reduce((sum, [, total]) => sum + total, 0),
+        bookedLeads: pipeline.booked
+    };
+};
+
 export {
     shiftMonth,
     monthRange,
@@ -359,5 +389,6 @@ export {
     hoursAgainstBudget,
     assessBandwidth,
     assessTeamBandwidth,
-    weddingsPerMonth
+    weddingsPerMonth,
+    teamRow
 };
