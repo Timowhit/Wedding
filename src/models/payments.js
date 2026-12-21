@@ -1,6 +1,7 @@
 import db from './db.js';
 import { COUNTED_STATUS, PAID_ONLY_STATUS, PAYMENT_DUE_WINDOW_DAYS, VENDOR_BUDGET_CATEGORY } from '../constants.js';
 import { todayIso } from '../utils/today.js';
+import { findMemberZoneDays, weddingDaySql } from './weddings.js';
 
 /*
  * Every money figure for vendors is worked out here, so the vendor page, the budget, the
@@ -216,9 +217,11 @@ const findDuplicateExpenseHints = async (weddingId) => {
 };
 
 /** Unpaid, dated payments of booked vendors, with their wedding. $1 counted status, $2 today. */
-const DUE_SELECT = `
+// `day` is the SQL for "today": the app's ($2) for one wedding's lists, where the caller passes
+// that wedding's day, or each wedding's own day across weddings (CLD-098).
+const dueSelect = (day = '$2::date') => `
     SELECT p.id, p.wedding_id, w.name AS wedding_name, p.vendor_id, v.name AS vendor_name,
-           p.label, p.amount::float AS amount, p.due_date, p.due_date < $2::date AS overdue
+           p.label, p.amount::float AS amount, p.due_date, p.due_date < ${day} AS overdue
     FROM vendor_payments p
     JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
     JOIN weddings w ON w.id = p.wedding_id
@@ -238,7 +241,7 @@ const DUE_SELECT = `
 const findBudgetOverview = async (weddingId, { today = todayIso(), days = PAYMENT_DUE_WINDOW_DAYS } = {}) => {
     const result = await db.query(
         `WITH due AS (
-                  -- The rows DUE_SELECT lists, with the amount kept NUMERIC so the sums are exact.
+                  -- The rows dueSelect lists, with the amount kept NUMERIC so the sums are exact.
                   SELECT p.amount, p.due_date
                   FROM vendor_payments p JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
                   WHERE p.paid_on IS NULL AND p.due_date IS NOT NULL AND v.status = $1 AND p.wedding_id = $3),
@@ -278,18 +281,24 @@ const findBudgetOverview = async (weddingId, { today = todayIso(), days = PAYMEN
  */
 const findPaymentsDue = async (weddingId, { today = todayIso(), days = PAYMENT_DUE_WINDOW_DAYS } = {}) => {
     const result = await db.query(
-        `${DUE_SELECT} AND p.wedding_id = $3 AND p.due_date <= $2::date + $4::int
+        `${dueSelect()} AND p.wedding_id = $3 AND p.due_date <= $2::date + $4::int
          ORDER BY p.due_date ASC, v.name ASC, p.id ASC;`,
         [COUNTED_STATUS, today, weddingId, days]
     );
     return result.rows;
 };
 
-/** Latest due date (exclusive or inclusive) per planner filter; overdue payments are always included. */
+// Across weddings each payment is overdue by the day where its wedding is; zones are $4 and $5.
+const PLANNER_DAY = weddingDaySql('p.wedding_id', '$4', '$5', '$2');
+
+/**
+ * Latest due date (exclusive or inclusive) per planner filter; overdue payments are always
+ * included. The month and the 30 days are counted from the app's day.
+ */
 const PLANNER_DUE_LIMITS = Object.freeze({
     month: `p.due_date < (date_trunc('month', $2::date) + INTERVAL '1 month')::date`,
     next30: `p.due_date <= $2::date + ${PAYMENT_DUE_WINDOW_DAYS}`,
-    overdue: 'p.due_date < $2::date'
+    overdue: `p.due_date < ${PLANNER_DAY}`
 });
 
 /**
@@ -301,12 +310,13 @@ const PLANNER_DUE_LIMITS = Object.freeze({
  */
 const findPlannerPaymentsDue = async (userId, { filter = 'month', today = todayIso() } = {}) => {
     const limit = PLANNER_DUE_LIMITS[filter] ?? PLANNER_DUE_LIMITS.month;
+    const { zones, days } = await findMemberZoneDays(userId, today);
     const result = await db.query(
-        `${DUE_SELECT} AND ${limit}
+        `${dueSelect(PLANNER_DAY)} AND ${limit}
            AND p.wedding_id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $3 AND role <> 'vendor')
            AND w.archived_at IS NULL
          ORDER BY p.due_date ASC, w.name ASC, v.name ASC, p.id ASC;`,
-        [COUNTED_STATUS, today, userId]
+        [COUNTED_STATUS, today, userId, zones, days]
     );
     return result.rows;
 };
@@ -318,11 +328,12 @@ const findPlannerPaymentsDue = async (userId, { filter = 'month', today = todayI
  * @returns {Promise<number>}
  */
 const countPlannerOverdue = async (userId, today = todayIso()) => {
+    const { zones, days } = await findMemberZoneDays(userId, today);
     const result = await db.query(
-        `SELECT COUNT(*)::int AS count FROM (${DUE_SELECT} AND ${PLANNER_DUE_LIMITS.overdue}
+        `SELECT COUNT(*)::int AS count FROM (${dueSelect(PLANNER_DAY)} AND ${PLANNER_DUE_LIMITS.overdue}
            AND p.wedding_id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $3 AND role <> 'vendor')
            AND w.archived_at IS NULL) due;`,
-        [COUNTED_STATUS, today, userId]
+        [COUNTED_STATUS, today, userId, zones, days]
     );
     return result.rows[0].count;
 };

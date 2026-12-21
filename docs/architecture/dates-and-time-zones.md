@@ -23,7 +23,8 @@ Which calendar day "today" is, and which moment a wedding's times mean, for ever
 - Calendar exports: an appointment's `.ics` and the wedding's appointments in the personal feed are sent as UTC from the wedding's wall-clock times in its zone (`buildCalendarFeed` takes a `timeZone` per event). A person's own calendar events stay in the app zone.
 - The activity log and day-of "last-minute changes" give each entry's day and time in the wedding's zone, worked out in Node (`withLocalTimes` in `models/activity.js`), not with PostgreSQL's `AT TIME ZONE`, because the zone list comes from Node and PostgreSQL's may differ.
 - `<body data-time-zone>` is the wedding's zone on its pages (`exposeWedding`), otherwise the app zone; offline status times use it (CLD-047).
-- Views across weddings and account pages use the app zone: planner dashboard, business view, calendar page, payments due across weddings, leads, time tracking, the inquiry form's daily limit and the reminder and trial jobs.
+- Views across weddings call an item overdue (or due within a window) by the day where its wedding is (CLD-098, 2026-12-21): the daily reminder digest, the planner dashboard (overdue tasks, deadlines, next appointment, upcoming/past split, overdue payments), the business view's weddings at risk (overdue tasks, decisions, vendor payments and client installments, and "in N days") and payments due across weddings. They take the app's day and shift it per zone (`zoneDays`/`zoneDayOf` in `utils/today.js`); SQL reads each wedding's day through `weddingDaySql` and `findMemberZoneDays` in `models/weddings.js`, or a `unnest(ids, days)` join in the digest. Month and window figures ("this month", the next 30 days, revenue), and when the reminder job runs, stay on the app's day.
+- Account pages and the rest use the app zone: calendar page, leads, time tracking, the inquiry form's daily limit and the trial job.
 
 ## Rules and invariants
 
@@ -46,7 +47,7 @@ Which calendar day "today" is, and which moment a wedding's times mean, for ever
 
 ## Tests and verification
 
-`tests/integration/wedding-time-zone.test.js` (setting, refusal, roles, DST in Lisbon, midnight and the date line in Auckland, the feed with two zones, the activity log, RSVP closing), `tests/unit/utils.test.js` ("wedding time zones"), `tests/unit/validators.test.js`, `tests/unit/ics.test.js`, `tests/integration/rsvp.test.js`, `tests/integration/planner.test.js` (app zone across weddings), `tests/integration/appointments.test.js` (when an appointment leaves "Coming up").
+`tests/integration/wedding-time-zone.test.js` (setting, refusal, roles, DST in Lisbon, midnight and the date line in Auckland, the feed with two zones, the activity log, RSVP closing), `tests/unit/utils.test.js` ("wedding time zones"), `tests/unit/validators.test.js`, `tests/unit/ics.test.js`, `tests/integration/rsvp.test.js`, `tests/integration/planner.test.js` (app zone across weddings), `tests/integration/wedding-time-zone.test.js` and `tests/unit/utils.test.js` (each wedding's day across weddings, CLD-098), `tests/integration/appointments.test.js` (when an appointment leaves "Coming up").
 
 ## Related documentation
 

@@ -14,7 +14,9 @@ import {
     todayIso,
     weddingNow,
     weddingTimeZone,
-    weddingToday
+    weddingToday,
+    zoneDayOf,
+    zoneDays
 } from '../../src/utils/today.js';
 import { groupByPhase } from '../../src/utils/schedule-phases.js';
 
@@ -188,6 +190,25 @@ describe('wedding time zones (CLD-082)', () => {
         const names = timeZoneNames();
         assert.ok(names.includes('UTC') && names.includes('America/New_York'));
         assert.deepEqual(names, [...names].sort());
+    });
+
+    it('views across weddings shift the app day to each wedding’s day (CLD-098)', (t) => {
+        withAppZone(t, 'UTC');
+        // 10:30 UTC: still the 31st in Auckland, already the 1st in Kiritimati, the 30th nowhere.
+        t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-31T10:30:00Z') });
+        const table = zoneDays(['Pacific/Kiritimati', 'Pacific/Auckland', null, 'Gone/Zone', 'Pacific/Kiritimati']);
+        assert.deepEqual(table, {
+            zones: ['Pacific/Kiritimati', 'Pacific/Auckland'],
+            days: ['2027-01-01', '2026-12-31']
+        });
+        // A fixed day (a test, a job re-run) moves by the same amount, across a month end too.
+        assert.deepEqual(zoneDays(['Pacific/Kiritimati', 'Pacific/Pago_Pago'], '2027-02-28').days, [
+            '2027-03-01',
+            '2027-02-27'
+        ]);
+        assert.equal(zoneDayOf(table, 'Pacific/Kiritimati', '2026-12-31'), '2027-01-01');
+        assert.equal(zoneDayOf(table, null, '2026-12-31'), '2026-12-31', 'no zone: the app day');
+        assert.equal(zoneDayOf(table, 'Gone/Zone', '2026-12-31'), '2026-12-31', 'unknown zone: the app day');
     });
 });
 

@@ -270,4 +270,88 @@ describe('each wedding has its own time zone (CLD-082)', { skip: skipWithoutDb }
         await ana.post('/settings/wedding', { name: 'Ana & Luis', wedding_date: '2027-06-12', time_zone: '' });
         assert.equal((await one('SELECT time_zone FROM weddings WHERE id = $1;', [weddingId])).time_zone, null);
     });
+
+    it('views across weddings call an item overdue by the day where its wedding is (CLD-098)', async () => {
+        const today = todayIso(APP_ZONE);
+        const anaId = (await one(`SELECT id FROM users WHERE email = 'ana@example.com';`)).id;
+        const island = (
+            await one(
+                `INSERT INTO weddings (name, time_zone, planner_managed) VALUES ('Island wedding', 'Pacific/Kiritimati', true)
+                 RETURNING id;`
+            )
+        ).id;
+        await q(`INSERT INTO wedding_members (wedding_id, user_id, role) VALUES ($1, $2, 'owner');`, [island, anaId]);
+        // The same items, due on the app's today, in a wedding at home and one already on tomorrow.
+        for (const [wedding, label] of [
+            [weddingId, 'Home'],
+            [island, 'Island']
+        ]) {
+            await q('INSERT INTO checklist_tasks (wedding_id, text, due_date) VALUES ($1, $2, $3);', [
+                wedding,
+                `${label} task`,
+                today
+            ]);
+            await q(`INSERT INTO decisions (wedding_id, title, status, due_date) VALUES ($1, $2, 'open', $3);`, [
+                wedding,
+                `${label} decision`,
+                today
+            ]);
+            const vendor = (
+                await one(`INSERT INTO vendors (wedding_id, name, status) VALUES ($1, $2, 'Booked') RETURNING id;`, [
+                    wedding,
+                    `${label} florist`
+                ])
+            ).id;
+            await q('INSERT INTO vendor_payments (wedding_id, vendor_id, amount, due_date) VALUES ($1, $2, 100, $3);', [
+                wedding,
+                vendor,
+                today
+            ]);
+        }
+        const { findReminderDigest } = await import('../../src/models/reminders.js');
+        const planner = await import('../../src/models/planner.js');
+        const payments = await import('../../src/models/payments.js');
+
+        const digest = await findReminderDigest(anaId, today);
+        const byName = Object.fromEntries(digest.map((w) => [w.name, w]));
+        assert.deepEqual(
+            byName['Island wedding'].tasks.map((task) => task.overdue),
+            [true]
+        );
+        assert.deepEqual(
+            byName['Island wedding'].payments.map((p) => p.overdue),
+            [true]
+        );
+        assert.deepEqual(
+            byName['Ana & Luis'].tasks.filter((task) => task.text === 'Home task').map((task) => task.overdue),
+            [false]
+        );
+        assert.deepEqual(
+            byName['Ana & Luis'].payments.map((p) => p.overdue),
+            [false]
+        );
+
+        const due = await payments.findPlannerPaymentsDue(anaId, { filter: 'overdue', today });
+        assert.deepEqual(
+            due.map((p) => p.vendor_name),
+            ['Island florist']
+        );
+        assert.equal(await payments.countPlannerOverdue(anaId, today), 1);
+
+        const risks = Object.fromEntries((await planner.findWeddingRiskCounts(anaId, today)).map((w) => [w.name, w]));
+        assert.equal(risks['Island wedding'].overdue_tasks, 1);
+        assert.equal(risks['Island wedding'].overdue_decisions, 1);
+        assert.ok(risks['Island wedding'].today > today, 'the island is already on a later day');
+        assert.equal(risks['Ana & Luis'].overdue_tasks, 0);
+        assert.equal(risks['Ana & Luis'].today, today);
+
+        const overview = Object.fromEntries(
+            (await planner.findPlannerOverview(anaId, { when: 'all' }, today)).map((w) => [w.name, w])
+        );
+        assert.equal(overview['Island wedding'].overdue_tasks, 1);
+        assert.ok(overview['Island wedding'].deadlines.every((d) => d.overdue));
+        assert.equal(overview['Ana & Luis'].overdue_tasks, 0);
+        assert.ok(overview['Ana & Luis'].deadlines.every((d) => !d.overdue));
+        assert.equal((await planner.findPlannerWorkload(anaId, today)).overdueTasks, 1);
+    });
 });
