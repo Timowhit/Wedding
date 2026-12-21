@@ -26,7 +26,7 @@
                         <label class="visually-hidden" for="section-<%= track.trackId %>"><%= t('music.addTo', { name: track.trackName }) %></label>
                         <select id="section-<%= track.trackId %>" name="section">
                             <% sections.forEach((section) => { %>
-                                <option value="<%= section.slug %>"><%= t(`music.section.${section.slug}`) %></option>
+                                <option value="<%= section.id %>"><%= section.label %></option>
                             <% }); %>
                         </select>
                         <button type="submit" class="btn btn-secondary btn-small"><%= t('action.add') %></button>

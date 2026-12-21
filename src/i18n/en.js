@@ -3070,5 +3070,21 @@ export default {
     'inquiryForm.fieldsHint':
         'Name and email are always asked. Untick what you don’t need; the form and its embedded version change at once.',
     'inquiryForm.fieldsSave': 'Save questions',
-    'inquiryForm.fieldsSaved': 'Your inquiry form’s questions are saved.'
+    'inquiryForm.fieldsSaved': 'Your inquiry form’s questions are saved.',
+    'music.sectionsHeading': 'Sections',
+    'music.sectionsHint': 'Add, rename, reorder or delete the parts of the day you choose songs for (up to {max}).',
+    'music.sectionNameFor': 'Name of {section}',
+    'music.renameSection': 'Rename',
+    'music.renameSectionNamed': 'Rename {section}',
+    'music.sectionSongs': 'Songs: {count}',
+    'music.confirmDeleteSection': 'Delete the section {section}?',
+    'music.confirmDeleteSectionSongs': 'Delete the section {section} and its {count} songs?',
+    'music.newSection': 'New section',
+    'music.addSection': 'Add section',
+    'music.sectionsFull': 'A wedding can have up to {max} sections.',
+    'music.sectionTaken': 'Another section already has that name.',
+    'music.sectionAdded': 'Section {section} added.',
+    'music.sectionRenamed': '{from} is now called {section}.',
+    'music.sectionDeleted': 'Section {section} deleted, with {count} songs.',
+    'music.sectionLast': 'Keep at least one section.'
 };
