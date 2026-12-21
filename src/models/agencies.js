@@ -6,10 +6,23 @@ import { AGENCY_INVITE_TOKEN_BYTES, AGENCY_SEATS } from '../constants.js';
  * Planning companies (Agency plan, CLD-018). Every query starts from the signed-in person's own
  * membership: no function takes a company id from a request. Being in a company never gives
  * access to anyone's weddings, leads or time; those stay scoped by wedding membership and user_id.
+ * The one link is a wedding its owner shares with a colleague (shareWeddingWithColleague), which
+ * makes an ordinary editor membership.
  */
 
 // The company the person administers, as a subquery on $1 (their user id).
 const ADMINISTERED = `(SELECT agency_id FROM agency_members WHERE user_id = $1 AND role = 'admin')`;
+
+// Run with the company row a planner just left (CTE `gone`): the co-planner memberships that came
+// through that company end with it, both theirs in colleagues' weddings and colleagues' in the
+// weddings they own. Memberships from an ordinary invite are not touched (agency_id is null).
+const DROP_SHARED = `dropped AS (
+   DELETE FROM wedding_members wm USING gone
+    WHERE wm.agency_id = gone.agency_id AND wm.role <> 'owner'
+      AND (wm.user_id = gone.user_id
+           OR wm.wedding_id IN (SELECT o.wedding_id FROM wedding_members o
+                                 WHERE o.user_id = gone.user_id AND o.role = 'owner'))
+ )`;
 
 /**
  * The person's company and their role in it, or null.
@@ -228,25 +241,81 @@ const acceptAgencyInvite = async (token, user) => {
 
 /**
  * The administrator removes a planner from their company. The administrator cannot be removed.
+ * Co-planner memberships that came through the company go too (DROP_SHARED).
  * @param {string} adminUserId
  * @param {string} memberUserId
  * @returns {Promise<boolean>} False for someone not a planner in their company.
  */
 const removeAgencyMember = async (adminUserId, memberUserId) => {
     const result = await db.query(
-        `DELETE FROM agency_members WHERE agency_id = ${ADMINISTERED} AND user_id = $2 AND role = 'planner';`,
+        `WITH gone AS (
+           DELETE FROM agency_members WHERE agency_id = ${ADMINISTERED} AND user_id = $2 AND role = 'planner'
+           RETURNING agency_id, user_id
+         ), ${DROP_SHARED}
+         SELECT count(*)::int AS n FROM gone;`,
         [adminUserId, memberUserId]
     );
-    return result.rowCount > 0;
+    return result.rows[0].n > 0;
 };
 
 /**
  * A planner leaves their company. The administrator cannot leave (they pay for it).
+ * Co-planner memberships that came through the company go too (DROP_SHARED).
  * @param {string} userId
  * @returns {Promise<boolean>} False when they are in none or are its administrator.
  */
 const leaveAgency = async (userId) => {
-    const result = await db.query(`DELETE FROM agency_members WHERE user_id = $1 AND role = 'planner';`, [userId]);
+    const result = await db.query(
+        `WITH gone AS (
+           DELETE FROM agency_members WHERE user_id = $1 AND role = 'planner' RETURNING agency_id, user_id
+         ), ${DROP_SHARED}
+         SELECT count(*)::int AS n FROM gone;`,
+        [userId]
+    );
+    return result.rows[0].n > 0;
+};
+
+/**
+ * Colleagues from the person's company who could be added to one of their weddings as co-planners:
+ * everyone else in the company who is not in that wedding yet. Empty when they are in no company.
+ * @param {string} userId - The wedding's owner (the route checked the role).
+ * @param {string} weddingId
+ * @returns {Promise<Array<{user_id: string, display_name: string|null, email: string}>>}
+ */
+const findShareableColleagues = async (userId, weddingId) => {
+    const result = await db.query(
+        `SELECT u.id AS user_id, u.display_name, u.email
+           FROM agency_members me
+           JOIN agency_members c ON c.agency_id = me.agency_id AND c.user_id <> me.user_id
+           JOIN users u ON u.id = c.user_id
+          WHERE me.user_id = $1
+            AND NOT EXISTS (SELECT 1 FROM wedding_members wm WHERE wm.wedding_id = $2 AND wm.user_id = c.user_id)
+          ORDER BY lower(coalesce(u.display_name, u.email)), u.id;`,
+        [userId, weddingId]
+    );
+    return result.rows;
+};
+
+/**
+ * Adds a colleague to one of the person's weddings as a co-planner (editor), recording the company
+ * it came through. The colleague must be in the same company, checked in the same statement that
+ * adds them, so a forged id from anywhere else changes nothing. Someone already in the wedding
+ * keeps their role.
+ * @param {string} userId - The wedding's owner (the route checked the role).
+ * @param {string} weddingId
+ * @param {string} colleagueId
+ * @returns {Promise<boolean>} True when the colleague was added.
+ */
+const shareWeddingWithColleague = async (userId, weddingId, colleagueId) => {
+    const result = await db.query(
+        `INSERT INTO wedding_members (wedding_id, user_id, role, agency_id)
+         SELECT $2, c.user_id, 'editor', c.agency_id
+           FROM agency_members me
+           JOIN agency_members c ON c.agency_id = me.agency_id AND c.user_id <> me.user_id
+          WHERE me.user_id = $1 AND c.user_id = $3
+         ON CONFLICT (wedding_id, user_id) DO NOTHING;`,
+        [userId, weddingId, colleagueId]
+    );
     return result.rowCount > 0;
 };
 
@@ -262,5 +331,7 @@ export {
     findAgencyInviteByToken,
     acceptAgencyInvite,
     removeAgencyMember,
-    leaveAgency
+    leaveAgency,
+    findShareableColleagues,
+    shareWeddingWithColleague
 };

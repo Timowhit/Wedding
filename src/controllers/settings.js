@@ -57,6 +57,8 @@ import {
     validateProfile
 } from '../validators/auth.js';
 import { deleteAccount } from '../models/accounts.js';
+import { findShareableColleagues, shareWeddingWithColleague } from '../models/agencies.js';
+import { hasFeature } from '../utils/billing.js';
 import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
@@ -166,6 +168,14 @@ const backToCard = (req, res, card) => {
     res.redirect(`/settings#card-${card}`);
 };
 
+// Shared client weddings (CLD-018): the owner of a planner wedding, covered by an Agency plan,
+// may add colleagues from their company as co-planners.
+const canShareWithColleagues = (req) =>
+    req.wedding?.role === 'owner' &&
+    req.wedding.planner_managed &&
+    Boolean(req.planAccess) &&
+    hasFeature(req.planAccess, 'team');
+
 /**
  * Renders the settings page. Every form on the page can be re-rendered with its own errors;
  * `forms` holds the values/errors for each one.
@@ -174,11 +184,12 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     // A planner may have no wedding yet; then only the account sections are shown.
     const wedding = req.wedding;
     const isOwner = wedding?.role === 'owner';
-    const [members, invites, passwordHash, storedLayout] = await Promise.all([
+    const [members, invites, passwordHash, storedLayout, colleagues] = await Promise.all([
         wedding && wedding.role !== 'vendor' ? findMembers(wedding.id) : [],
         isOwner ? findInvitesForWedding(wedding.id) : [],
         findPasswordHash(req.session.user.id),
-        findSettingsLayout(req.session.user.id)
+        findSettingsLayout(req.session.user.id),
+        canShareWithColleagues(req) ? findShareableColleagues(req.session.user.id, wedding.id) : []
     ]);
     const layout = buildSettingsLayout({ prefs: storedLayout, available: availableCards(req, res) });
     const chosenWidths = normaliseSettingsLayout(storedLayout).widths;
@@ -204,6 +215,7 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         sectionIds: SETTINGS_SECTIONS.map((section) => section.id),
         title: req.t('settings.title'),
         members,
+        colleagues,
         invites: invites.map((invite) => ({ ...invite, url: inviteUrlFor(req, invite.token) })),
         hasPassword: Boolean(passwordHash),
         emailEnabled: isEmailConfigured(),
@@ -592,6 +604,19 @@ const processRemoveMember = async (req, res) => {
 };
 
 /**
+ * POST /settings/members/colleague: the owner of a planner wedding adds a colleague from their
+ * company as a co-planner (CLD-018 release 2). The model checks the colleague is in the same company.
+ */
+const processShareWithColleague = async (req, res, next) => {
+    if (!req.wedding.planner_managed) return next();
+    const colleagueId = readText(req.body.colleague);
+    const added =
+        isUuid(colleagueId) && (await shareWeddingWithColleague(req.session.user.id, req.wedding.id, colleagueId));
+    setFlash(req, added ? 'success' : 'error', added ? 'settings.colleagueAdded' : 'settings.colleagueMissing');
+    backToCard(req, res, 'members');
+};
+
+/**
  * POST /settings/wedding/delete: the owner deletes the wedding for everyone, after typing its name
  * (a confirmation that works without JavaScript). A wedding with invoices is kept.
  */
@@ -715,6 +740,7 @@ export {
     processRevokeInvite,
     processMemberRole,
     processRemoveMember,
+    processShareWithColleague,
     processLeaveWedding,
     processDeleteWedding,
     processDeleteAccount,

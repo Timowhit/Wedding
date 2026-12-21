@@ -1435,6 +1435,17 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     gap: var(--space-2) var(--space-3);
 }
 
+/* Adding a co-planner from the company (Settings > Members): left-aligned under the member list. */
+.colleague-share {
+    justify-content: flex-start;
+    margin-top: var(--space-3);
+}
+
+.colleague-share .hint {
+    flex-basis: 100%;
+    margin: 0;
+}
+
 .inline-form input,
 .inline-form select {
     width: auto;
