@@ -22,7 +22,7 @@
                     <label for="link-section"><%= t('field.section') %></label>
                     <select id="link-section" name="section" <%- fieldState(linkForm.errors, 'section', 'link-errors') %>>
                         <% sections.forEach((section) => { %>
-                            <option value="<%= section.slug %>" <%= section.slug === linkForm.values.section ? 'selected' : '' %>><%= t(`music.section.${section.slug}`) %></option>
+                            <option value="<%= section.id %>" <%= section.id === linkForm.values.section || section.preset === linkForm.values.section ? 'selected' : '' %>><%= section.label %></option>
                         <% }); %>
                     </select>
                 </div>
@@ -51,6 +51,65 @@
         <p class="notice"><%= t('music.notConfigured') %></p>
     <% } %>
 
+    <% if (canEdit) { %>
+        <section class="card" id="music-sections" aria-labelledby="music-sections-heading">
+            <h2 class="card-title" id="music-sections-heading"><%= t('music.sectionsHeading') %></h2>
+            <p class="hint"><%= t('music.sectionsHint', { max: sectionLimits.count }) %></p>
+            <ol class="music-sections">
+                <% sections.forEach((section, index) => { const renaming = renameForm && renameForm.id === section.id; const errorsId = `section-${section.id}-errors`; %>
+                    <li class="music-section" id="section-<%= section.id %>">
+                        <% if (renaming) { %><%- include('partials/form-errors', { errors: renameForm.errors, id: errorsId }) %><% } %>
+                        <form method="post" action="/music/sections/<%= section.id %>/rename" class="music-section__rename">
+                            <%- include('partials/csrf-field') %>
+                            <label class="visually-hidden" for="section-name-<%= section.id %>"><%= t('music.sectionNameFor', { section: section.label }) %></label>
+                            <input type="text" id="section-name-<%= section.id %>" name="name" required maxlength="<%= sectionLimits.name %>"
+                                   value="<%= renaming ? renameForm.values.name : section.label %>" <%- renaming ? fieldState(renameForm.errors, 'name', errorsId) : '' %>>
+                            <button type="submit" class="btn btn-secondary btn-small" aria-label="<%= t('music.renameSectionNamed', { section: section.label }) %>"><%= t('music.renameSection') %></button>
+                        </form>
+                        <span class="count"><%= t('music.sectionSongs', { count: section.track_count }) %></span>
+                        <div class="track__order">
+                            <% if (index > 0) { %>
+                                <form method="post" action="/music/sections/<%= section.id %>/move">
+                                    <%- include('partials/csrf-field') %>
+                                    <input type="hidden" name="direction" value="up">
+                                    <button type="submit" class="icon-button" aria-label="<%= t('music.moveUpNamed', { name: section.label }) %>">↑</button>
+                                </form>
+                            <% } %>
+                            <% if (index < sections.length - 1) { %>
+                                <form method="post" action="/music/sections/<%= section.id %>/move">
+                                    <%- include('partials/csrf-field') %>
+                                    <input type="hidden" name="direction" value="down">
+                                    <button type="submit" class="icon-button" aria-label="<%= t('music.moveDownNamed', { name: section.label }) %>">↓</button>
+                                </form>
+                            <% } %>
+                        </div>
+                        <% if (sections.length > 1) { %>
+                            <form method="post" action="/music/sections/<%= section.id %>/delete"
+                                  data-confirm="<%= t(section.track_count > 0 ? 'music.confirmDeleteSectionSongs' : 'music.confirmDeleteSection', { section: section.label, count: section.track_count }) %>">
+                                <%- include('partials/csrf-field') %>
+                                <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: section.label }) %>"><%= t('action.delete') %></button>
+                            </form>
+                        <% } %>
+                    </li>
+                <% }); %>
+            </ol>
+            <% if (sections.length < sectionLimits.count) { %>
+                <%- include('partials/form-errors', { errors: sectionForm.errors, id: 'new-section-errors' }) %>
+                <form method="post" action="/music/sections" class="form-grid">
+                    <%- include('partials/csrf-field') %>
+                    <div class="field field--wide">
+                        <label for="new-section-name"><%= t('music.newSection') %></label>
+                        <input type="text" id="new-section-name" name="name" required maxlength="<%= sectionLimits.name %>" value="<%= sectionForm.values.name %>"
+                               <%- fieldState(sectionForm.errors, 'name', 'new-section-errors') %>>
+                    </div>
+                    <div class="form-actions"><button type="submit" class="btn btn-secondary"><%= t('music.addSection') %></button></div>
+                </form>
+            <% } else { %>
+                <p class="notice" role="status"><%= t('music.sectionsFull', { max: sectionLimits.count }) %></p>
+            <% } %>
+        </section>
+    <% } %>
+
     <section aria-labelledby="playlists-heading">
         <h2 class="section-heading" id="playlists-heading"><%= t('music.playlists') %></h2>
         <% if (trackCount === 0) { %>
@@ -60,11 +119,11 @@
             <p><a href="/music/export.txt"><%= t('music.exportAll') %></a></p>
         <% } %>
         <% playlists.filter((p) => p.tracks.length > 0).forEach((playlist) => { %>
-            <section class="card playlist" aria-labelledby="playlist-<%= playlist.slug %>">
+            <section class="card playlist" aria-labelledby="playlist-<%= playlist.id %>">
                 <div class="playlist__header">
-                    <h3 class="card-title" id="playlist-<%= playlist.slug %>"><%= t(`music.section.${playlist.slug}`) %> <span class="count">(<%= playlist.tracks.length %>)</span></h3>
+                    <h3 class="card-title" id="playlist-<%= playlist.id %>"><%= playlist.label %> <span class="count">(<%= playlist.tracks.length %>)</span></h3>
                     <% if (canEdit) { %>
-                        <form method="post" action="/music/sections/<%= playlist.slug %>/clear" data-confirm="<%= t('confirm.clearSection', { section: t(`music.section.${playlist.slug}`) }) %>">
+                        <form method="post" action="/music/sections/<%= playlist.id %>/clear" data-confirm="<%= t('confirm.clearSection', { section: playlist.label }) %>">
                             <%- include('partials/csrf-field') %>
                             <%- include('partials/return-to') %>
                             <button type="submit" class="link-action link-action--danger"><%= t('music.clearSection') %></button>
@@ -75,9 +134,9 @@
                 <div class="dj-player" data-dj-player data-tracks="<%= playlist.tracks.map((track) => track.track_id).join(',') %>"
                      data-now-template="<%= t('music.nowPlaying', { name: '{name}', n: '{n}', total: '{total}' }) %>" hidden>
                     <div class="dj-player__controls">
-                        <button type="button" class="btn btn-primary btn-small" data-dj-play aria-label="<%= t('music.playSectionNamed', { section: t(`music.section.${playlist.slug}`) }) %>"><%= t('music.playSection') %></button>
-                        <button type="button" class="btn btn-ghost btn-small" data-dj-prev aria-label="<%= t('music.previousIn', { section: t(`music.section.${playlist.slug}`) }) %>">⏮</button>
-                        <button type="button" class="btn btn-ghost btn-small" data-dj-next aria-label="<%= t('music.nextIn', { section: t(`music.section.${playlist.slug}`) }) %>">⏭</button>
+                        <button type="button" class="btn btn-primary btn-small" data-dj-play aria-label="<%= t('music.playSectionNamed', { section: playlist.label }) %>"><%= t('music.playSection') %></button>
+                        <button type="button" class="btn btn-ghost btn-small" data-dj-prev aria-label="<%= t('music.previousIn', { section: playlist.label }) %>">⏮</button>
+                        <button type="button" class="btn btn-ghost btn-small" data-dj-next aria-label="<%= t('music.nextIn', { section: playlist.label }) %>">⏭</button>
                     </div>
                     <p class="hint" data-dj-now aria-live="polite"></p>
                     <div class="dj-player__embed"><div data-dj-embed></div></div>
@@ -117,14 +176,14 @@
                 <%# Spotify has no link that builds a playlist; pasting these links into one in the desktop app does (REQ-088). %>
                 <details class="playlist__export">
                     <summary><%= t('music.copyForSpotify') %></summary>
-                    <label for="music-links-<%= playlist.slug %>"><%= t('music.exportLabel', { section: t(`music.section.${playlist.slug}`) }) %></label>
-                    <textarea id="music-links-<%= playlist.slug %>" rows="<%= Math.min(playlist.tracks.length, 8) %>" readonly
-                              aria-describedby="music-links-<%= playlist.slug %>-hint"><%= playlist.links %></textarea>
-                    <p class="hint" id="music-links-<%= playlist.slug %>-hint"><%= t('music.exportHint') %></p>
+                    <label for="music-links-<%= playlist.id %>"><%= t('music.exportLabel', { section: playlist.label }) %></label>
+                    <textarea id="music-links-<%= playlist.id %>" rows="<%= Math.min(playlist.tracks.length, 8) %>" readonly
+                              aria-describedby="music-links-<%= playlist.id %>-hint"><%= playlist.links %></textarea>
+                    <p class="hint" id="music-links-<%= playlist.id %>-hint"><%= t('music.exportHint') %></p>
                     <div class="form-actions">
-                        <button type="button" class="btn btn-secondary btn-small" data-copy="music-links-<%= playlist.slug %>" data-copied-label="<%= t('action.copied') %>"
-                                aria-label="<%= t('music.copyForSpotifyNamed', { section: t(`music.section.${playlist.slug}`) }) %>" hidden><%= t('action.copy') %></button>
-                        <a href="/music/export.txt?section=<%= encodeURIComponent(playlist.slug) %>"><%= t('music.exportText') %></a>
+                        <button type="button" class="btn btn-secondary btn-small" data-copy="music-links-<%= playlist.id %>" data-copied-label="<%= t('action.copied') %>"
+                                aria-label="<%= t('music.copyForSpotifyNamed', { section: playlist.label }) %>" hidden><%= t('action.copy') %></button>
+                        <a href="/music/export.txt?section=<%= encodeURIComponent(playlist.id) %>"><%= t('music.exportText') %></a>
                     </div>
                 </details>
             </section>

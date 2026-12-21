@@ -137,7 +137,7 @@ const PARAM_TABLES = [
     [/^\/layout\/items\/:id/, 'id', 'layout_items'],
     [/^\/layout\/rooms\/:id/, 'id', 'venue_rooms'],
     [/^\/music\/tracks\/:id/, 'id', 'music_tracks'],
-    [/^\/music\/sections\/:slug/, 'slug', 'music_section'],
+    [/^\/music\/sections\/:section/, 'section', 'music_section'],
     [/^\/planner\/weddings\/:id/, 'id', 'weddings'],
     [/^\/wedding\/:id/, 'id', 'weddings'],
     [/^\/proposals\/:id/, 'id', 'vendor_proposals'],
@@ -432,12 +432,15 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             `INSERT INTO layout_items (wedding_id, kind, label, x, y, width, depth, room_id) VALUES ($1, 'fixture', $2, 1, 1, 4, 4, $3) RETURNING id;`,
             [w, `${MARK} bar`, ids.venue_rooms]
         );
+        await insert('music_section', `INSERT INTO music_sections (wedding_id, name) VALUES ($1, $2) RETURNING id;`, [
+            w,
+            `${MARK} set`
+        ]);
         await insert(
             'music_tracks',
-            `INSERT INTO music_tracks (wedding_id, section, track_id, track_name) VALUES ($1, 'ceremony', 't1', $2) RETURNING id;`,
-            [w, `${MARK} song`]
+            `INSERT INTO music_tracks (wedding_id, section_id, track_id, track_name) VALUES ($1, $2, 't1', $3) RETURNING id;`,
+            [w, ids.music_section, `${MARK} song`]
         );
-        ids.music_section = 'ceremony';
         await insert(
             'wedding_files',
             `INSERT INTO wedding_files (wedding_id, vendor_id, kind, name, content_type, size, data) VALUES ($1, $2, 'contract', $3, 'application/pdf', 4, '\\x25504446') RETURNING id;`,
