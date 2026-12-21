@@ -3104,5 +3104,22 @@ export default {
     'inquiryForm.fieldsHint':
         'Le nom et l’e-mail sont toujours demandés. Décochez ce dont vous n’avez pas besoin ; le formulaire et sa version intégrée changent aussitôt.',
     'inquiryForm.fieldsSave': 'Enregistrer les questions',
-    'inquiryForm.fieldsSaved': 'Les questions de votre formulaire de demande sont enregistrées.'
+    'inquiryForm.fieldsSaved': 'Les questions de votre formulaire de demande sont enregistrées.',
+    'music.sectionsHeading': 'Sections',
+    'music.sectionsHint':
+        'Ajoutez, renommez, réordonnez ou supprimez les moments de la journée pour lesquels vous choisissez des chansons (jusqu’à {max}).',
+    'music.sectionNameFor': 'Nom de {section}',
+    'music.renameSection': 'Renommer',
+    'music.renameSectionNamed': 'Renommer {section}',
+    'music.sectionSongs': 'Chansons : {count}',
+    'music.confirmDeleteSection': 'Supprimer la section {section} ?',
+    'music.confirmDeleteSectionSongs': 'Supprimer la section {section} et ses {count} chansons ?',
+    'music.newSection': 'Nouvelle section',
+    'music.addSection': 'Ajouter la section',
+    'music.sectionsFull': 'Un mariage peut avoir jusqu’à {max} sections.',
+    'music.sectionTaken': 'Une autre section porte déjà ce nom.',
+    'music.sectionAdded': 'Section {section} ajoutée.',
+    'music.sectionRenamed': '{from} s’appelle maintenant {section}.',
+    'music.sectionDeleted': 'Section {section} supprimée, avec {count} chansons.',
+    'music.sectionLast': 'Gardez au moins une section.'
 };

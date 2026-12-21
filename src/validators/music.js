@@ -1,5 +1,5 @@
-import { MUSIC_SECTIONS } from '../constants.js';
-import { collectErrors, readText } from './common.js';
+import { MUSIC_SECTIONS, MUSIC_SECTION_NAME_MAX } from '../constants.js';
+import { checkText, collectErrors, isUuid, readText } from './common.js';
 
 /** Validators for the music (DJ) page. */
 
@@ -23,18 +23,42 @@ const parseTrackLink = (text) => {
 };
 
 /**
+ * A reference to one of the wedding's sections from a form or URL: its id, or a default's slug
+ * (forms and links from before sections could change). Whether it is this wedding's is for the
+ * model to say.
+ * @param {unknown} text
+ * @returns {string|null}
+ */
+const readSectionRef = (text) => {
+    const value = readText(text);
+    return isUuid(value) || MUSIC_SECTIONS.some((section) => section.slug === value) ? value : null;
+};
+
+/**
  * "Add a song by its Spotify link": the link and the section to add it to.
  * @param {object} [body] - req.body
- * @returns {{values: {link: string, section: string}, data: {trackId: string|null, section: {name: string, slug: string}|null}, errors: Array}}
+ * @returns {{values: {link: string, section: string}, data: {trackId: string|null, sectionRef: string|null}, errors: Array}}
  */
 const validateTrackLink = (body = {}) => {
     const values = { link: readText(body.link), section: readText(body.section) };
     const { errors, fail } = collectErrors();
     const trackId = parseTrackLink(values.link);
     if (!trackId) fail('link', 'music.badLink');
-    const section = MUSIC_SECTIONS.find((item) => item.slug === values.section) ?? null;
-    if (!section) fail('section', 'validation.choice');
-    return { values, data: { trackId, section }, errors };
+    const sectionRef = readSectionRef(values.section);
+    if (!sectionRef) fail('section', 'validation.choice');
+    return { values, data: { trackId, sectionRef }, errors };
 };
 
-export { parseTrackLink, validateTrackLink };
+/**
+ * A music section's name, typed when adding or renaming one (REQ-086).
+ * @param {object} [body] - req.body
+ * @returns {{values: {name: string}, data: {name: string}, errors: Array}}
+ */
+const validateSectionName = (body = {}) => {
+    const values = { name: readText(body.name) };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'name', values.name, { required: true, max: MUSIC_SECTION_NAME_MAX });
+    return { values, data: { name: values.name }, errors };
+};
+
+export { parseTrackLink, readSectionRef, validateSectionName, validateTrackLink };
