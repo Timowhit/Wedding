@@ -134,6 +134,7 @@ const dynamicKeys = () => [
     ...['existing', 'repeated'].map((k) => `guestImport.why.${k}`),
     ...VENDOR_AVAILABILITY.map((k) => `availability.${k}`),
     ...BOOKED_VENDOR_TASKS.map((task) => `vendorTasks.${task.key}`),
+    ...BOOKED_VENDOR_TASKS.map((task) => `vendorTaskPrefs.task.${task.key}`),
     ...PROPOSAL_STATUSES.flatMap((k) => [
         `proposalStatus.${k}`,
         `proposals.mark.${k}`,

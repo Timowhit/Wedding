@@ -86,6 +86,7 @@ import {
     processAppearance,
     processReminders,
     processNotifications,
+    processVendorTasks,
     processVendorInvite,
     processBusiness,
     processInvite,
@@ -800,6 +801,7 @@ router.post('/settings/navigation/icons/:id/delete', account, processDeleteNavIc
 router.post('/settings/sidebar', account, processSidebar);
 router.post('/settings/reminders', account, processReminders);
 router.post('/settings/notifications', account, processNotifications);
+router.post('/settings/vendor-tasks', account, processVendorTasks);
 
 /* Reminder emails: the link is signed (utils/unsubscribe.js), so no sign-in and no CSRF token */
 router.get('/reminders/unsubscribe', showUnsubscribe);

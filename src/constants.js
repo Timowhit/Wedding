@@ -265,6 +265,12 @@ const BOOKED_VENDOR_TASKS = Object.freeze([
     Object.freeze({ key: 'finalPayment', daysBefore: 30, priority: 'high' }),
     Object.freeze({ key: 'confirmArrival', daysBefore: 7, priority: 'normal' })
 ]);
+/**
+ * Limits for a person's own version of the booked-vendor tasks (users.vendor_task_prefs, CLD-051):
+ * the wording may hold {name} for the vendor's name, and days count as in BOOKED_VENDOR_TASKS.
+ */
+const VENDOR_TASK_TEXT_MAX = 200;
+const VENDOR_TASK_DAYS_MAX = 365;
 /** The checklist category (TASK_CATEGORIES) a booked vendor's tasks go under. */
 const VENDOR_TASK_CATEGORY = Object.freeze({
     Photographer: 'Photography',
@@ -523,7 +529,7 @@ const SETTINGS_SECTIONS = Object.freeze([
     Object.freeze({ id: 'account', cards: Object.freeze(['profile', 'password', 'becomePlanner', 'deleteAccount']) }),
     Object.freeze({
         id: 'preferences',
-        cards: Object.freeze(['reminders', 'notifications', 'appearance', 'menu', 'business'])
+        cards: Object.freeze(['reminders', 'notifications', 'vendorTasks', 'appearance', 'menu', 'business'])
     }),
     Object.freeze({ id: 'weddings', cards: Object.freeze(['weddings']) })
 ]);
@@ -539,6 +545,7 @@ const SETTINGS_CARD_TITLES = Object.freeze({
     deleteAccount: 'settings.deleteAccount',
     reminders: 'settings.reminders',
     notifications: 'notify.cardTitle',
+    vendorTasks: 'vendorTaskPrefs.cardTitle',
     appearance: 'settings.appearance',
     menu: 'navSettings.cardTitle',
     business: 'settings.business',
@@ -785,6 +792,8 @@ export {
     VENDOR_BUDGET_CATEGORY,
     COUNTED_STATUS,
     BOOKED_VENDOR_TASKS,
+    VENDOR_TASK_TEXT_MAX,
+    VENDOR_TASK_DAYS_MAX,
     VENDOR_TASK_CATEGORY,
     PAID_ONLY_STATUS,
     PAYMENT_DUE_WINDOW_DAYS,

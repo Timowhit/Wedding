@@ -45,6 +45,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** advisor feedback (REQ-064). **Owner:** Engineer decided. **Final status:** Decided. **Completed:** 2026-12-22.
 - **Outcome:** trial stays 14 days (2026-12-07). Program terms (owner decisions 2026-12-22, confirmed in the project chat): 30 days of Professional free for founding planners, plus a feedback channel. Building it is CLD-105.
 
+#### CLD-051: Booked-vendor tasks follow-ups
+
+- **Source:** REQ-077 follow-ups; the last point approved as an editable default (owner decisions 2026-12-22, version W2 of the [planner automations spec](future/2026-12-09-planner-automations.md) for this point). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-22.
+- **Objective:** link the tasks to their vendor, add them in the vendor change's transaction and skip a deposit already paid (done 2026-12-20); then let a planner turn the automatic tasks off or change their wording and days.
+- **Implementation:** done 2026-12-22 (branch `claude/cld-051-editable-tasks`): migration `069_vendor_task_prefs.sql` adds `users.vendor_task_prefs`; a Settings card "Tasks for booked vendors" (`src/views/settings/vendorTasks.ejs`, `POST /settings/vendor-tasks`, explicit Save because the tasks land on checklists other members see) with a box, wording (`{name}` for the vendor) and days per task; `validateVendorTaskPrefs` (`src/validators/vendor-tasks.js`); `vendorTaskSettings` and `bookedVendorTasks` in `src/utils/vendor-tasks.js`; `findWeddingVendorTaskPrefs` in `src/models/users.js` picks the booker's own choices when they own the wedding, otherwise its first owner's. Open to everyone but vendors (couples planning alone too), not only paid plans. [financial-calculations.md](../docs/architecture/financial-calculations.md) and [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md) updated.
+- **Verification:** new tests in `tests/unit/vendor-tasks.test.js` (own version, fallbacks, the form's validator) and `tests/integration/vendor-tasks.test.js` (the card, a refused day count keeps what was typed, booking follows the owner's version, an editor booking gets the owner's version). `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,364 passed and 3 failed (the Settings arrangement and vendor route lists did not know the new card and route); after adding them, `tests/integration/settings-layout.test.js` and `tests/integration/vendor-role.test.js` passed (29 of 29).
+- **Outcome:** closed.
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
