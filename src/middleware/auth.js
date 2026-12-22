@@ -44,6 +44,7 @@ const toSessionUser = (row) => ({
     monthlyHours: row.monthly_hours ?? null,
     // Whether the planner's assistants may void and delete invoices (CLD-056).
     assistantsVoidInvoices: row.assistants_void_invoices !== false,
+    invoiceCurrency: row.invoice_currency ?? 'USD',
     // The planning company they are in (findUserById), or null: {id, name, role, adminPlan, adminStatus}.
     agency: row.agency ?? null
 });

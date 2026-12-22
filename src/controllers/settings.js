@@ -20,6 +20,7 @@ import {
     REMINDER_DAY_CHOICES,
     REMINDER_FREQUENCIES,
     REMINDER_KINDS,
+    INVOICE_CURRENCIES,
     SETTINGS_CARD_TITLES,
     SETTINGS_SECTIONS,
     THEME_MODES
@@ -258,12 +259,14 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
             values: {
                 business_name: req.session.user.businessName ?? '',
                 monthly_hours: req.session.user.monthlyHours === null ? '' : String(req.session.user.monthlyHours),
-                assistants_void_invoices: req.session.user.assistantsVoidInvoices
+                assistants_void_invoices: req.session.user.assistantsVoidInvoices,
+                invoice_currency: req.session.user.invoiceCurrency ?? INVOICE_CURRENCIES[0]
             },
             errors: []
         },
         defaultMonthlyHours: DEFAULT_MONTHLY_HOURS,
         monthlyHoursMax: MONTHLY_HOURS_MAX,
+        invoiceCurrencies: INVOICE_CURRENCIES,
         inviteForm: forms.invite ?? { values: { email: '', role: 'editor' }, errors: [] },
         handoverForm: forms.handover ?? { values: { email: '' }, errors: [] },
         deleteForm: forms.delete ?? { values: { confirm_name: '' }, errors: [] },
@@ -485,7 +488,9 @@ const processBecomePlanner = async (req, res) => {
 /** Planner accounts only; anyone else gets a 404, as if the page did not exist. */
 const processBusiness = async (req, res, next) => {
     if (!req.session.user.isPlanner) return next();
-    const { values, data, errors } = validateBusiness(req.body);
+    const { values, data, errors } = validateBusiness(req.body, {
+        currentCurrency: req.session.user.invoiceCurrency
+    });
     if (errors.length > 0) return renderSettings(req, res, { status: 400, forms: { business: { values, errors } } });
 
     const updated = await updateBusiness(req.session.user.id, data);

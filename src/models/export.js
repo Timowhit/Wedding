@@ -106,7 +106,7 @@ const WEDDING_TABLES = Object.freeze([
     },
     {
         name: 'invoices',
-        sql: `SELECT id, number, title, ${day('issued_on')}, ${day('due_on')}, issuer_name, issuer_email, notes, voided_at, void_reason, created_at
+        sql: `SELECT id, number, title, ${day('issued_on')}, ${day('due_on')}, issuer_name, issuer_email, currency, notes, voided_at, void_reason, created_at
               FROM invoices WHERE wedding_id = $1 ORDER BY number`
     },
     {
@@ -156,7 +156,7 @@ const ACCOUNT_TABLES = Object.freeze([
     {
         name: 'profile',
         sql: `SELECT email, display_name, business_name, language, account_type, plan, subscription_status,
-                     reminder_emails, reminder_days, reminder_frequency, monthly_hours, assistants_void_invoices, created_at
+                     reminder_emails, reminder_days, reminder_frequency, monthly_hours, assistants_void_invoices, invoice_currency, created_at
               FROM users WHERE id = $1`
     },
     {

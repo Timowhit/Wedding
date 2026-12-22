@@ -940,6 +940,18 @@ export default {
     'field.mode': 'Claro ou escuro',
     'field.business_name': 'Nome da empresa',
     'field.monthly_hours': 'Horas que você pode trabalhar por mês',
+    'field.invoice_currency': 'Moeda das faturas',
+    'settings.invoiceCurrencyHint':
+        'As novas faturas são emitidas nesta moeda. As já emitidas mantêm a delas. Sua visão do negócio soma apenas as faturas nesta moeda.',
+    'currency.USD': 'Dólar americano',
+    'currency.CAD': 'Dólar canadense',
+    'currency.MXN': 'Peso mexicano',
+    'currency.BRL': 'Real',
+    'currency.EUR': 'Euro',
+    'currency.GBP': 'Libra esterlina',
+    'currency.CHF': 'Franco suíço',
+    'currency.AUD': 'Dólar australiano',
+    'currency.NZD': 'Dólar neozelandês',
     'settings.monthlyHoursHint':
         'Usado em Seu negócio para saber se você tem espaço para mais casamentos. Em branco, consideramos {hours} horas.',
     'settings.monthlyHoursFormat': 'Digite horas inteiras de 1 a {max}, ou deixe em branco.',
@@ -2485,6 +2497,8 @@ export default {
     'business.risk.noDate': 'Ainda sem data de casamento',
     'business.drillHint':
         'Abra um mês para ver como os cerimonialistas usaram as horas, o que o trabalho rendeu e se a empresa pode aceitar mais.',
+    'business.otherCurrencyOne': '1 fatura em outra moeda não entra aqui: estes valores estão em {currency}.',
+    'business.otherCurrency': '{count} faturas em outras moedas não entram aqui: estes valores estão em {currency}.',
     'business.drill.heading': 'Uso dos cerimonialistas em {month}',
     'business.drill.planners': 'Por cerimonialista',
     'business.drill.planner': 'Cerimonialista',

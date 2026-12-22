@@ -27,7 +27,7 @@
                                 <td><%= payment.receipt %><% if (payment.kind === 'refund') { %> (<%= t('invoices.kind.refund') %>)<% } %></td>
                                 <td><%= formatShortDate(payment.received_on) %></td>
                                 <td><%= t(`invoices.method.${payment.method}`) %></td>
-                                <td class="num"><%= payment.kind === 'refund' ? '−' : '' %><%= formatCurrency(payment.amount) %></td>
+                                <td class="num"><%= payment.kind === 'refund' ? '−' : '' %><%= formatCurrency(payment.amount, invoice.currency) %></td>
                             </tr>
                         <% }); %>
                     </tbody>

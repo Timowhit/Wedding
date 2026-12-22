@@ -13,7 +13,7 @@ import {
 /**
  * Chooses the page language and exposes translation/format helpers to every view:
  * `lang`, `t(key, vars)`, `placeText(key, vars)` (safe HTML: a translation's marked places as
- * links, see utils/places.js), `formatCurrency(amount)`, `formatDate(date)`, `formatMonth('YYYY-MM')`,
+ * links, see utils/places.js), `formatCurrency(amount, currency?)`, `formatDate(date)`, `formatMonth('YYYY-MM')`,
  * `formatDuration(minutes)`, `toIsoDate(date)`.
  *
  * Order: the logged-in user's saved language, then the visitor's choice for this session,
@@ -30,7 +30,7 @@ const setLanguage = (req, res, next) => {
     res.locals.t = req.t;
     // Read at render time, so the signed-in person decides which places become links.
     res.locals.placeText = (key, vars) => placeText(lang, key, vars, res.locals);
-    res.locals.formatCurrency = (amount) => formatCurrency(amount, lang);
+    res.locals.formatCurrency = (amount, currency) => formatCurrency(amount, lang, currency);
     res.locals.formatNumber = (value) => formatNumber(value, lang);
     res.locals.formatDate = (value) => formatDate(value, lang);
     res.locals.formatShortDate = (value) => formatShortDate(value, lang);

@@ -87,6 +87,10 @@ describe('formatting', () => {
 
     it('formats currency from pg NUMERIC strings', () => {
         assert.equal(formatCurrency('1250.5', 'en'), '$1,250.50');
+        // An invoice's own currency (CLD-035); no currency still means US dollars.
+        assert.equal(formatCurrency('1250.5', 'en', 'EUR'), '€1,250.50');
+        assert.equal(formatCurrency(10, 'pt', 'BRL'), 'R$\u00a010,00');
+        assert.equal(formatCurrency(10, 'en', null), '$10.00');
     });
 });
 

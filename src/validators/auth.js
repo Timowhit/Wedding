@@ -1,4 +1,11 @@
-import { CUSTOM_BACKGROUNDS, CUSTOM_PALETTE, MONTHLY_HOURS_MAX, PALETTES, THEME_MODES } from '../constants.js';
+import {
+    CUSTOM_BACKGROUNDS,
+    CUSTOM_PALETTE,
+    INVOICE_CURRENCIES,
+    MONTHLY_HOURS_MAX,
+    PALETTES,
+    THEME_MODES
+} from '../constants.js';
 import { colorsKey } from '../themes.js';
 import { isSupportedLanguage } from '../i18n/index.js';
 import { EMAIL_MAX, checkText, collectErrors, isEmail, readChoice, readHex, readText } from './common.js';
@@ -178,19 +185,22 @@ const validateAppearance = (body = {}) => {
 };
 
 /**
- * A planner's business details.
+ * A planner's business details, including the currency new invoices are issued in (CLD-035).
  * @param {object} [body] - req.body
- * @returns {{values: {business_name: string, monthly_hours: string, assistants_void_invoices: boolean}, data: {businessName: string|null, monthlyHours: number|null, assistantsVoidInvoices: boolean}, errors: Array}}
+ * @param {{currentCurrency?: string}} [current] - Kept when the form sends no currency.
+ * @returns {{values: {business_name: string, monthly_hours: string, assistants_void_invoices: boolean, invoice_currency: string}, data: {businessName: string|null, monthlyHours: number|null, assistantsVoidInvoices: boolean, invoiceCurrency: string}, errors: Array}}
  */
-const validateBusiness = (body = {}) => {
+const validateBusiness = (body = {}, { currentCurrency = INVOICE_CURRENCIES[0] } = {}) => {
     const values = {
         business_name: readText(body.business_name),
         monthly_hours: readText(body.monthly_hours),
         // A checkbox: present when ticked, absent otherwise.
-        assistants_void_invoices: body.assistants_void_invoices === 'on'
+        assistants_void_invoices: body.assistants_void_invoices === 'on',
+        invoice_currency: body.invoice_currency === undefined ? currentCurrency : readText(body.invoice_currency)
     };
     const { errors, fail } = collectErrors();
     checkText(fail, 'business_name', values.business_name, { max: BUSINESS_NAME_MAX });
+    if (!readChoice(values.invoice_currency, INVOICE_CURRENCIES)) fail('invoice_currency', 'validation.choice');
     const monthlyHours = values.monthly_hours === '' ? null : Number(values.monthly_hours);
     if (
         monthlyHours !== null &&
@@ -202,7 +212,8 @@ const validateBusiness = (body = {}) => {
         data: {
             businessName: values.business_name || null,
             monthlyHours,
-            assistantsVoidInvoices: values.assistants_void_invoices
+            assistantsVoidInvoices: values.assistants_void_invoices,
+            invoiceCurrency: values.invoice_currency
         },
         errors
     };

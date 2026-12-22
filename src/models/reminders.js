@@ -31,6 +31,7 @@ const invoiceItems = (invoices, today, days) => {
             return [
                 {
                     number: invoiceNumberLabel(invoice.number),
+                    currency: invoice.currency,
                     title: invoice.title,
                     label: invoice.title,
                     owed: summary.balance,
@@ -43,6 +44,7 @@ const invoiceItems = (invoices, today, days) => {
             .filter((item) => (item.status === 'overdue' || item.status === 'upcoming') && item.due_on <= last)
             .map((item) => ({
                 number: invoiceNumberLabel(invoice.number),
+                currency: invoice.currency,
                 title: invoice.title,
                 label: item.label,
                 owed: item.owed,
@@ -91,7 +93,7 @@ const findReminderCandidates = async (today) => {
  * @param {string} today - YYYY-MM-DD in APP_TIME_ZONE.
  * @param {{days?: number, kinds?: string[]}} [prefs] - The person's choices: days ahead (the
  *        window) and which kinds to list; kinds left out come back as empty lists.
- * @returns {Promise<Array<{id: string, name: string, payments: Array<{vendor_name: string, label: string|null, amount: number, due_date: Date, overdue: boolean}>, tasks: Array<{text: string, due_date: Date, overdue: boolean}>, decisions: Array<{title: string, status: string}>, appointments: Array<{title: string, starts_on: Date, starts_at: string|null, location: string|null}>, hotels: Array<{name: string, book_by: Date}>, invoices: Array<{number: string, title: string, label: string, owed: number, due_on: string, overdue: boolean}>, holds: Array<{name: string, hold_until: Date, ended: boolean}>}>>}
+ * @returns {Promise<Array<{id: string, name: string, payments: Array<{vendor_name: string, label: string|null, amount: number, due_date: Date, overdue: boolean}>, tasks: Array<{text: string, due_date: Date, overdue: boolean}>, decisions: Array<{title: string, status: string}>, appointments: Array<{title: string, starts_on: Date, starts_at: string|null, location: string|null}>, hotels: Array<{name: string, book_by: Date}>, invoices: Array<{number: string, currency: string, title: string, label: string, owed: number, due_on: string, overdue: boolean}>, holds: Array<{name: string, hold_until: Date, ended: boolean}>}>>}
  *   Only weddings with at least one item, by name.
  */
 const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, kinds = REMINDER_KINDS } = {}) => {

@@ -71,7 +71,7 @@ const linesFor = (wedding, t, lang) => [
         text: t('reminders.invoiceLine', {
             number: item.number,
             label: item.label,
-            amount: formatCurrency(item.owed, lang),
+            amount: formatCurrency(item.owed, lang, item.currency),
             date: formatDate(item.due_on, lang)
         })
     }))

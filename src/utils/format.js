@@ -7,10 +7,11 @@ const LOCALES = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
 /**
  * @param {number|string|null} amount - NUMERIC columns arrive from pg as strings.
  * @param {string} lang
- * @returns {string} e.g. "$1,250.00"
+ * @param {string} [currency] - ISO 4217 code; an invoice's own currency (CLD-035), otherwise US dollars.
+ * @returns {string} e.g. "$1,250.00", or "€1,250.00" for EUR in English
  */
-const formatCurrency = (amount, lang) =>
-    new Intl.NumberFormat(LOCALES[lang] ?? LOCALES.en, { style: 'currency', currency: 'USD' }).format(
+const formatCurrency = (amount, lang, currency = 'USD') =>
+    new Intl.NumberFormat(LOCALES[lang] ?? LOCALES.en, { style: 'currency', currency: currency || 'USD' }).format(
         Number(amount ?? 0)
     );
 

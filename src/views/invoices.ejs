@@ -31,7 +31,7 @@
                 <select id="invoice-package" name="package_id" <%- fieldState(form.errors, 'package_id', 'invoice-errors', 'package-hint') %>>
                     <option value=""><%= t('invoices.noPackage') %></option>
                     <% packages.forEach((pkg) => { %>
-                        <option value="<%= pkg.id %>" <%= pkg.id === form.values.package_id ? 'selected' : '' %>><%= pkg.name %> · <%= formatCurrency(pkg.price) %></option>
+                        <option value="<%= pkg.id %>" <%= pkg.id === form.values.package_id ? 'selected' : '' %>><%= pkg.name %> · <%= formatCurrency(pkg.price, user.invoiceCurrency) %></option>
                     <% }); %>
                 </select>
                 <p class="hint" id="package-hint"><a href="/library#packages-heading"><%= t('invoices.packagesHint') %></a></p>
@@ -65,11 +65,11 @@
                         <tr>
                             <th scope="row"><a href="/invoices/<%= invoice.id %>"><%= invoice.label %></a></th>
                             <td><%= invoice.title %></td>
-                            <td class="num"><%= formatCurrency(s.total) %></td>
-                            <td class="num"><%= formatCurrency(s.balance) %></td>
+                            <td class="num"><%= formatCurrency(s.total, invoice.currency) %></td>
+                            <td class="num"><%= formatCurrency(s.balance, invoice.currency) %></td>
                             <td>
                                 <% if (invoice.voided) { %><span class="status status--void"><%= t('invoices.status.void') %></span>
-                                <% } else if (s.nextDue) { %><%= formatShortDate(s.nextDue.due_on) %> · <%= formatCurrency(s.nextDue.owed) %><% if (s.nextDue.status === 'overdue') { %> <span class="status status--overdue"><%= t('invoices.status.overdue') %></span><% } %>
+                                <% } else if (s.nextDue) { %><%= formatShortDate(s.nextDue.due_on) %> · <%= formatCurrency(s.nextDue.owed, invoice.currency) %><% if (s.nextDue.status === 'overdue') { %> <span class="status status--overdue"><%= t('invoices.status.overdue') %></span><% } %>
                                 <% } else if (s.total > 0 && s.balance <= 0) { %><span class="status status--paid"><%= t('invoices.status.paid') %></span>
                                 <% } else { %>—<% } %>
                             </td>
