@@ -36,6 +36,7 @@ export default {
     'picker.period': 'a. m. o p. m.',
     'nav.skip': 'Saltar al contenido principal',
     'nav.label': 'Principal',
+    'nav.shortcutLeave': 'Hay cambios en esta página que no se han guardado. ¿Salir de todos modos?',
     'nav.menu': 'Menú',
     'nav.hideMenu': 'Ocultar menú',
     'nav.showMenu': 'Mostrar menú',

@@ -39,6 +39,7 @@ export default {
     'picker.period': 'AM or PM',
     'nav.skip': 'Skip to main content',
     'nav.label': 'Main',
+    'nav.shortcutLeave': 'You have changes on this page that are not saved. Leave anyway?',
     'nav.menu': 'Menu',
     'nav.hideMenu': 'Hide menu',
     'nav.showMenu': 'Show menu',
