@@ -44,8 +44,9 @@ const processNewField = async (req, res) => {
 
 /** POST /fields/:id/delete: the field and its values go. */
 const processDeleteField = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteCustomField(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'fields.deleted');
+    const name = isUuid(req.params.id) ? await deleteCustomField(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'fields.deleted', { name });
     res.redirect('/fields');
 };
 

@@ -147,11 +147,11 @@ const acceptProposal = (id, weddingId, { book }, outer = null) => {
  * Deletes a proposal, if it belongs to the wedding (its file stays).
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<{vendor_id: string}|null>} The deleted proposal's vendor, or null.
+ * @returns {Promise<{vendor_id: string, title: string}|null>} The deleted proposal's vendor and title, or null.
  */
 const deleteProposal = async (id, weddingId) => {
     const result = await db.query(
-        'DELETE FROM vendor_proposals WHERE id = $1 AND wedding_id = $2 RETURNING vendor_id;',
+        'DELETE FROM vendor_proposals WHERE id = $1 AND wedding_id = $2 RETURNING vendor_id, title;',
         [id, weddingId]
     );
     return result.rows[0] ?? null;

@@ -37,11 +37,15 @@ const addWeddingColor = async (weddingId, { hex, name }) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>} False when no such swatch exists in this wedding.
+ * @returns {Promise<string|null>} The swatch's name, or its hex when it has none (for the activity
+ *   log), or null when no such swatch exists in this wedding.
  */
 const deleteWeddingColor = async (id, weddingId) => {
-    const result = await db.query(`DELETE FROM wedding_colors WHERE id = $1 AND wedding_id = $2;`, [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query(
+        `DELETE FROM wedding_colors WHERE id = $1 AND wedding_id = $2 RETURNING COALESCE(NULLIF(name, ''), hex) AS name;`,
+        [id, weddingId]
+    );
+    return result.rows[0]?.name ?? null;
 };
 
 /**

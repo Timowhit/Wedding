@@ -410,11 +410,13 @@ const setPaymentPaid = async (id, weddingId, paidOn) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<{vendor_id: string}|null>} The deleted payment's vendor, or null if nothing was deleted.
+ * @returns {Promise<{vendor_id: string, vendor_name: string}|null>} The deleted payment's vendor (its name
+ *   for the activity log), or null if nothing was deleted.
  */
 const deletePayment = async (id, weddingId) => {
     const result = await db.query(
-        'DELETE FROM vendor_payments WHERE id = $1 AND wedding_id = $2 RETURNING vendor_id;',
+        `DELETE FROM vendor_payments p WHERE p.id = $1 AND p.wedding_id = $2
+         RETURNING p.vendor_id, (SELECT v.name FROM vendors v WHERE v.id = p.vendor_id) AS vendor_name;`,
         [id, weddingId]
     );
     return result.rows[0] ?? null;

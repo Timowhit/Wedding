@@ -44,8 +44,9 @@ const processNewColor = async (req, res) => {
 
 /** POST /colors/:id/delete */
 const processDeleteColor = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteWeddingColor(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'colors.deleted');
+    const name = isUuid(req.params.id) ? await deleteWeddingColor(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'colors.deleted', { name });
     res.redirect('/colors');
 };
 
