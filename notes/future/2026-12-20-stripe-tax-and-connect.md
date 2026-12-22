@@ -74,6 +74,8 @@ Stripe Tax fits CLD-020, where Forever Planner is the seller and holds the tax r
 
 ## 5. Decisions for the owner
 
+Answered by the owner on 2026-12-22 (confirmed in the project chat): T1 not yet; T2 included (EU-style); P3 keep USD; C1 no platform fee; C2 yes, when building CLD-033, tested in Stripe test mode first; X1 planner default copied to each invoice.
+
 | ID  | Question                                                             | Options                                                     | Suggested                                            |
 | --- | -------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
 | T1  | Where should Forever Planner collect sales tax/VAT on subscriptions? | US states where required / also EU-UK / not yet             | Ask your accountant; build the switch either way     |

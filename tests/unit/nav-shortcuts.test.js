@@ -12,7 +12,7 @@ const load = () => {
     return window.FPNavShortcuts;
 };
 
-const { WINDOW_MS, keyOf, createReader } = load();
+const { WINDOW_MS, keyOf, createReader, createLeaveGuard } = load();
 const SHORTCUTS = { gl: '/guests', gb: '/budget', g2: '/checklist', p1: '/', m2: '/vendors', ab: '/hotels' };
 
 /** A keydown as the browser reports it: `key` is the character, `code` the key's place. */
@@ -111,5 +111,47 @@ describe('menu shortcuts (public/js/nav-shortcuts.js)', () => {
         assert.equal(type([press('g'), { key: 'Enter', code: 'Enter' }]), null);
         assert.equal(type([press('g'), press('l')], { shortcuts: {} }), null);
         assert.equal(type([press('g'), { key: 'constructor', code: '' }]), null);
+    });
+});
+
+describe('shortcuts ask before leaving unsent changes (CLD-038)', () => {
+    const asker = (answer) => {
+        const asked = [];
+        return { asked, ask: (message) => (asked.push(message), answer) };
+    };
+
+    it('leaves without asking when no form was changed', () => {
+        const { asked, ask } = asker(false);
+        assert.equal(createLeaveGuard(ask, 'Leave?').mayLeave(), true);
+        assert.deepEqual(asked, []);
+    });
+
+    it('asks once a form has changes, and follows the answer', () => {
+        const form = {};
+        const no = asker(false);
+        const stay = createLeaveGuard(no.ask, 'Leave?');
+        stay.changed(form);
+        assert.equal(stay.mayLeave(), false);
+        assert.deepEqual(no.asked, ['Leave?']);
+        const yes = asker(true);
+        const go = createLeaveGuard(yes.ask, 'Leave?');
+        go.changed(form);
+        assert.equal(go.mayLeave(), true);
+    });
+
+    it('a form that was sent or reset no longer counts; another changed one still does', () => {
+        const { asked, ask } = asker(false);
+        const guard = createLeaveGuard(ask, 'Leave?');
+        const first = {};
+        const second = {};
+        guard.changed(first);
+        guard.changed(first);
+        guard.done(first);
+        assert.equal(guard.mayLeave(), true);
+        guard.changed(first);
+        guard.changed(second);
+        guard.done(first);
+        assert.equal(guard.mayLeave(), false);
+        assert.equal(asked.length, 1);
     });
 });
