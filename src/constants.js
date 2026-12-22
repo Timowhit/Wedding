@@ -637,7 +637,7 @@ const PLAN_COMPARISON = Object.freeze([
         rows: Object.freeze([
             Object.freeze({ key: 'teamAccounts', feature: 'team', vars: Object.freeze({ seats: AGENCY_SEATS }) }),
             Object.freeze({ key: 'sharedWeddings', feature: 'team' }),
-            Object.freeze({ key: 'workload', comingSoon: Object.freeze(['agency']) })
+            Object.freeze({ key: 'workload', feature: 'team' })
         ])
     })
 ]);

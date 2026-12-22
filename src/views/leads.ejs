@@ -3,6 +3,7 @@
 
 <main id="main-content">
     <%- include('partials/page-header', { heading: 'leads.heading', subtitle: 'leads.subtitle' }) %>
+    <%- include('partials/agency-notice') %>
     <%- include('partials/flash') %>
 
     <%- include('partials/add-panel-start', { id: 'add-lead', labelKey: 'leads.add', open: !hasLeads || leadForm.errors.length > 0 }) %>

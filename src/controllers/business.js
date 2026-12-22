@@ -22,6 +22,7 @@ import {
     readDrillMonth,
     shiftMonth,
     summarizeRevenue,
+    teamRow,
     weddingRisks,
     weddingsPerMonth
 } from '../utils/business.js';
@@ -238,4 +239,58 @@ const showBusiness = async (req, res) => {
     });
 };
 
-export { showBusiness };
+/**
+ * GET /agency/team: the agency administrator's Team page (CLD-018 release 3, decision D2). One row
+ * of totals per planner of the company they administer, themselves first, and a company row
+ * where a wedding or invoice two planners share counts once. Only numbers and each planner's name
+ * reach the page: never a wedding, lead or time entry. The company comes from the administrator's
+ * own membership (requireAgencyAdmin, findAdministeredPlanners), never from the request.
+ */
+const showTeam = async (req, res) => {
+    const user = req.session.user;
+    const today = todayIso();
+    const thisMonth = today.slice(0, 7);
+    const since = `${shiftMonth(thisMonth, 1 - BUSINESS_MONTHS)}-01`;
+    const [agency, members] = await Promise.all([findAgencyForUser(user.id), findAdministeredPlanners(user.id)]);
+    const loaded = await Promise.all(
+        members.map(async (member) => {
+            const [invoices, weddings, risks, time, pipeline] = await Promise.all([
+                findPlannerInvoices(member.user_id),
+                findCurrentWeddingDates(member.user_id),
+                findWeddingRiskCounts(member.user_id, today),
+                findTimeTotalsByMonth(member.user_id, thisMonth, thisMonth),
+                findLeadPipeline(member.user_id, since)
+            ]);
+            const minutes = time.reduce((sum, row) => sum + row.minutes, 0);
+            return { member, invoices, weddings, risks, minutes, pipeline };
+        })
+    );
+    const rowOf = (figures) => teamRow(figures, thisMonth, BUSINESS_MONTHS);
+    const rows = loaded.map((p) => ({
+        name: p.member.display_name || p.member.email,
+        isSelf: p.member.user_id === user.id,
+        ...rowOf({ ...p, revenue: summarizeRevenue(p.invoices, today, BUSINESS_MONTHS) })
+    }));
+    const total = rowOf({
+        revenue: summarizeRevenue(uniqueById(loaded.flatMap((p) => p.invoices)), today, BUSINESS_MONTHS),
+        weddings: uniqueById(loaded.flatMap((p) => p.weddings)),
+        risks: uniqueById(loaded.flatMap((p) => p.risks)),
+        minutes: loaded.reduce((sum, p) => sum + p.minutes, 0),
+        pipeline: {
+            byStage: Object.fromEntries(
+                LEAD_STAGES.map((stage) => [stage, loaded.reduce((sum, p) => sum + p.pipeline.byStage[stage], 0)])
+            ),
+            booked: loaded.reduce((sum, p) => sum + p.pipeline.booked, 0)
+        }
+    });
+    res.render('agency-team', {
+        title: req.t('agencyTeam.title'),
+        agencyName: agency?.name ?? '',
+        rows,
+        total,
+        thisMonth,
+        months: BUSINESS_MONTHS
+    });
+};
+
+export { showBusiness, showTeam };

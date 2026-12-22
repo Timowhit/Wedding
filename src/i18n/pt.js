@@ -2336,6 +2336,25 @@ export default {
     'agency.title': 'Empresa',
     'agency.heading': 'Sua *empresa*',
     'agency.subtitle': 'Cerimonialistas que trabalham juntos com um mesmo plano Agency.',
+    'agencyTeam.title': 'Equipe',
+    'agencyTeam.heading': 'Sua *equipe*',
+    'agencyTeam.subtitle': 'Como está cada um dos seus cerimonialistas, em totais.',
+    'agencyTeam.totalsOnly':
+        'Apenas totais: você vê os números de cada cerimonialista, nunca os leads, os registros de horas nem os casamentos um a um.',
+    'agencyTeam.caption': 'Totais de cada cerimonialista em {month} e da empresa',
+    'agencyTeam.planner': 'Cerimonialista',
+    'agencyTeam.weddingsThisMonth': 'Casamentos neste mês',
+    'agencyTeam.weddingsAhead': 'Casamentos nos próximos {months} meses',
+    'agencyTeam.overdueTasks': 'Tarefas atrasadas',
+    'agencyTeam.hours': 'Horas neste mês',
+    'agencyTeam.openLeads': 'Leads em aberto',
+    'agencyTeam.bookedLeads': 'Leads fechados (últimos {months} meses)',
+    'agencyTeam.company': 'Empresa',
+    'agencyTeam.companyHint':
+        'Na linha da empresa, um casamento ou uma fatura que dois cerimonialistas compartilham conta uma vez só.',
+    'agencyTeam.businessLink': 'Mês a mês, em Negócio',
+    'agencyTeam.back': 'Voltar para a empresa',
+    'agencyTeam.link': 'Ver a carga de trabalho e os totais da sua equipe',
     'agency.startHeading': 'Crie uma empresa de cerimonial',
     'agency.startIntro':
         'Com o plano Agency, até {seats} cerimonialistas, incluindo você, trabalham na mesma empresa com uma só assinatura. Cada cerimonialista mantém seus casamentos, leads e horas.',
@@ -2715,7 +2734,7 @@ export default {
     'billing.feature.agency.1': 'Tudo do Professional',
     'billing.feature.agency.2':
         'Até {seats} contas de cerimonialista em uma mesma empresa, com casamentos de clientes compartilhados',
-    'billing.feature.agency.3': 'Carga de trabalho da equipe (em breve)',
+    'billing.feature.agency.3': 'Carga de trabalho e totais dos seus cerimonialistas',
     'billing.compare.heading': 'Compare os planos em detalhe',
     'billing.compare.hint':
         'Todo plano dá a cada casamento de cliente todas as ferramentas de planejamento. O seu teste grátis de {days} dias inclui tudo do Professional.',

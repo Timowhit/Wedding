@@ -16,6 +16,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 
 ### Navigation, shell and look
 
+#### CLD-018: Agency-only features (companies, shared client weddings, team workload)
+
+- **Source:** the owner's Agency plan card, 2026-12-08 ("Build Agency-only features now"), and the approved [agency teams plan](future/2026-12-08-agency-teams.md) with 5 planners per Agency subscription; decision D2 of the roadmap audit (the administrator sees totals only). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-21 (release 3, pending merge).
+- **Release 1** (PR #98, 2026-12-09, migration `052_agencies.sql`): companies, email invites, `AGENCY_SEATS`, the administrator's Agency plan covering the team. Tests: `tests/integration/agency.test.js`.
+- **Release 2** (PR #202, merged 2026-12-21, migration `067_shared_weddings.sql`): a planner wedding's owner adds a colleague from the company as a co-planner (editor, `wedding_members.agency_id`); leaving or removal ends those seats both ways (confirmed by the owner on a card, 2026-12-21). Tests: `tests/integration/shared-weddings.test.js`.
+- **Release 3** (this pull request, no migration): the administrator's Team page `GET /agency/team` (`showTeam` in `controllers/business.js`, `teamRow` in `utils/business.js`, `views/agency-team.ejs`): per planner and for the company, weddings this month and in the next 12 months, overdue tasks, hours logged this month, invoiced and collected this month and this year, still owed, open leads and leads booked in the last 12 months; a shared wedding or invoice counts once in the company row. The D2 notice on `/leads`, `/time` and `/business` for a company's planners (`partials/agency-notice.ejs`), a link from `/agency`, and the pricing comparison's last "coming soon" row (`workload`) now follows `PLAN_FEATURES.team`. Also: the per-planner totals on the business view's month dropdowns (CLD-084).
+- **Verification evidence:** `tests/integration/agency-team.test.js` (each row's figures, a shared wedding once, no lead, time note or wedding of a planner in the HTML, planner / other company / Professional / couple kept out, readable while lapsed, the notice where it should and should not be, four languages); `tests/unit/business.test.js` (`teamRow`), `tests/unit/billing.test.js` (no row is coming soon), `vendor-role.test.js` (route listed). `npm run check` results are in the pull request.
+- **Not verified:** real phones (the Team table scrolls sideways at phone width, checked in Chromium).
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.

@@ -2391,6 +2391,25 @@ export default {
     'agency.title': 'Empresa',
     'agency.heading': 'Tu *empresa*',
     'agency.subtitle': 'Organizadores que trabajan juntos con un mismo plan Agency.',
+    'agencyTeam.title': 'Equipo',
+    'agencyTeam.heading': 'Tu *equipo*',
+    'agencyTeam.subtitle': 'Cómo le va a cada uno de tus organizadores, en totales.',
+    'agencyTeam.totalsOnly':
+        'Solo totales: ves las cifras de cada organizador, nunca sus contactos, registros de horas ni bodas uno a uno.',
+    'agencyTeam.caption': 'Totales de cada organizador en {month} y de la empresa',
+    'agencyTeam.planner': 'Organizador',
+    'agencyTeam.weddingsThisMonth': 'Bodas este mes',
+    'agencyTeam.weddingsAhead': 'Bodas en los próximos {months} meses',
+    'agencyTeam.overdueTasks': 'Tareas vencidas',
+    'agencyTeam.hours': 'Horas este mes',
+    'agencyTeam.openLeads': 'Contactos abiertos',
+    'agencyTeam.bookedLeads': 'Contactos contratados (últimos {months} meses)',
+    'agencyTeam.company': 'Empresa',
+    'agencyTeam.companyHint':
+        'En la fila de la empresa, una boda o una factura que comparten dos organizadores cuenta una sola vez.',
+    'agencyTeam.businessLink': 'Mes a mes, en Negocio',
+    'agencyTeam.back': 'Volver a la empresa',
+    'agencyTeam.link': 'Ver la carga de trabajo y los totales de tu equipo',
     'agency.startHeading': 'Crea una empresa de organización',
     'agency.startIntro':
         'Con el plan Agency, hasta {seats} organizadores, tú incluido, trabajan en una misma empresa con una sola suscripción. Cada organizador conserva sus bodas, contactos y horas.',
@@ -2771,7 +2790,7 @@ export default {
     'billing.feature.agency.1': 'Todo lo de Professional',
     'billing.feature.agency.2':
         'Hasta {seats} cuentas de organizador en una misma empresa, con bodas de clientes compartidas',
-    'billing.feature.agency.3': 'Carga de trabajo del equipo (próximamente)',
+    'billing.feature.agency.3': 'Carga de trabajo y totales de tus organizadores',
     'billing.compare.heading': 'Compara los planes en detalle',
     'billing.compare.hint':
         'Todos los planes dan a cada boda de cliente todas las herramientas de organización. Tu prueba gratis de {days} días incluye todo lo de Professional.',

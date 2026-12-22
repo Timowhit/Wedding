@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="business">
+    <%- include('partials/page-header', { heading: 'agencyTeam.heading', subtitle: 'agencyTeam.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <section class="card" aria-labelledby="team-heading">
+        <h2 class="card-title" id="team-heading"><%= agencyName %></h2>
+        <p class="notice"><%= t('agencyTeam.totalsOnly') %></p>
+        <div class="table-scroll">
+            <table class="time-totals business__table team-table">
+                <caption class="visually-hidden"><%= t('agencyTeam.caption', { month: formatMonth(thisMonth) }) %></caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><%= t('agencyTeam.planner') %></th>
+                        <th scope="col"><%= t('agencyTeam.weddingsThisMonth') %></th>
+                        <th scope="col"><%= t('agencyTeam.weddingsAhead', { months }) %></th>
+                        <th scope="col"><%= t('agencyTeam.overdueTasks') %></th>
+                        <th scope="col"><%= t('agencyTeam.hours') %></th>
+                        <th scope="col"><%= t('business.invoicedThisMonth') %></th>
+                        <th scope="col"><%= t('business.collectedThisMonth') %></th>
+                        <th scope="col"><%= t('business.invoicedThisYear') %></th>
+                        <th scope="col"><%= t('business.collectedThisYear') %></th>
+                        <th scope="col"><%= t('business.outstanding') %></th>
+                        <th scope="col"><%= t('agencyTeam.openLeads') %></th>
+                        <th scope="col"><%= t('agencyTeam.bookedLeads', { months }) %></th>
+                    </tr>
+                </thead>
+                <% const cells = (row) => [String(row.weddingsThisMonth), String(row.weddingsAhead), String(row.overdueTasks), formatDuration(row.minutes), formatCurrency(row.invoicedMonth), formatCurrency(row.collectedMonth), formatCurrency(row.invoicedYear), formatCurrency(row.collectedYear), formatCurrency(row.outstanding), String(row.openLeads), String(row.bookedLeads)]; %>
+                <tbody>
+                    <% rows.forEach((row) => { %>
+                        <tr>
+                            <th scope="row"><%= row.name %><% if (row.isSelf) { %> <span class="tag"><%= t('settings.you') %></span><% } %></th>
+                            <% cells(row).forEach((cell) => { %><td><%= cell %></td><% }); %>
+                        </tr>
+                    <% }); %>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row"><%= t('agencyTeam.company') %></th>
+                        <% cells(total).forEach((cell) => { %><td><%= cell %></td><% }); %>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="hint"><%= t('agencyTeam.companyHint') %></p>
+        <p><a href="/business"><%= t('agencyTeam.businessLink') %></a> · <a href="/agency"><%= t('agencyTeam.back') %></a></p>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -2369,6 +2369,25 @@ export default {
     'agency.title': 'Entreprise',
     'agency.heading': 'Votre *entreprise*',
     'agency.subtitle': 'Des organisateurs qui travaillent ensemble avec un même plan Agency.',
+    'agencyTeam.title': 'Équipe',
+    'agencyTeam.heading': 'Votre *équipe*',
+    'agencyTeam.subtitle': 'Où en est chacun de vos organisateurs, en totaux.',
+    'agencyTeam.totalsOnly':
+        'Totaux seulement : vous voyez les chiffres de chaque organisateur, jamais ses prospects, ses saisies d’heures ni ses mariages un par un.',
+    'agencyTeam.caption': 'Totaux de chaque organisateur pour {month}, et de l’entreprise',
+    'agencyTeam.planner': 'Organisateur',
+    'agencyTeam.weddingsThisMonth': 'Mariages ce mois-ci',
+    'agencyTeam.weddingsAhead': 'Mariages dans les {months} prochains mois',
+    'agencyTeam.overdueTasks': 'Tâches en retard',
+    'agencyTeam.hours': 'Heures ce mois-ci',
+    'agencyTeam.openLeads': 'Prospects en cours',
+    'agencyTeam.bookedLeads': 'Prospects signés ({months} derniers mois)',
+    'agencyTeam.company': 'Entreprise',
+    'agencyTeam.companyHint':
+        'Dans la ligne de l’entreprise, un mariage ou une facture que deux organisateurs partagent compte une seule fois.',
+    'agencyTeam.businessLink': 'Mois par mois, dans Activité',
+    'agencyTeam.back': 'Retour à l’entreprise',
+    'agencyTeam.link': 'Voir la charge de travail et les totaux de votre équipe',
     'agency.startHeading': 'Créer une entreprise d’organisation',
     'agency.startIntro':
         'Avec le plan Agency, jusqu’à {seats} organisateurs, vous compris, travaillent dans une même entreprise avec un seul abonnement. Chaque organisateur garde ses mariages, ses prospects et ses heures.',
@@ -2754,7 +2773,7 @@ export default {
     'billing.feature.agency.1': 'Tout Professional',
     'billing.feature.agency.2':
         'Jusqu’à {seats} comptes d’organisateur dans une même entreprise, avec des mariages clients partagés',
-    'billing.feature.agency.3': 'Charge de travail de l’équipe (bientôt)',
+    'billing.feature.agency.3': 'Charge de travail et totaux de vos organisateurs',
     'billing.compare.heading': 'Comparer les formules en détail',
     'billing.compare.hint':
         'Chaque formule donne à chaque mariage client tous les outils d’organisation. Votre essai gratuit de {days} jours inclut tout Professional.',

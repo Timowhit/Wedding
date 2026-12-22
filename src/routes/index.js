@@ -133,7 +133,7 @@ import {
 import { processTry, showTry } from '../controllers/trial.js';
 import { processDeleteField, processNewField, showFields } from '../controllers/custom-fields.js';
 import { processNewClientWedding, processOpenWedding, showPlannerDashboard } from '../controllers/planner.js';
-import { showBusiness } from '../controllers/business.js';
+import { showBusiness, showTeam } from '../controllers/business.js';
 import {
     processAcceptAgencyJoin,
     processAgencyInvite,
@@ -454,6 +454,9 @@ router.get('/business', planner, businessPlan, showBusiness);
 // A planning company (Agency plan): its members, invites and seats. Joining one gives no access
 // to anyone's weddings; every query starts from the signed-in planner's own membership.
 router.get('/agency', billingPage, showAgency);
+// The administrator's Team page (decision D2): each planner's totals, never their leads, time or weddings.
+// Reads work while the plan has lapsed, like the business view's figures.
+router.get('/agency/team', billingPage, teamPlan, requireAgencyAdmin, showTeam);
 router.post('/agency', planner, teamPlan, requireRealAccount, processCreateAgency);
 router.post('/agency/name', planner, teamPlan, requireAgencyAdmin, processRenameAgency);
 router.post(
