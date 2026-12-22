@@ -723,6 +723,19 @@
     }
     if (window.FPNavShortcuts && Object.keys(shortcuts).length > 0) {
         const readShortcut = window.FPNavShortcuts.createReader(shortcuts);
+        // A link click is a choice made on the page; a shortcut can be typed by mistake after
+        // leaving a field, so it asks before dropping changes that were never sent.
+        const guard = window.FPNavShortcuts.createLeaveGuard(
+            (message) => window.confirm(message),
+            shortcutList.getAttribute('data-nav-leave') || ''
+        );
+        document.querySelectorAll('form').forEach(function (form) {
+            if (form.hasAttribute('data-autosave') || (form.method || '').toLowerCase() !== 'post') return;
+            form.addEventListener('input', () => guard.changed(form));
+            form.addEventListener('change', () => guard.changed(form));
+            form.addEventListener('submit', () => guard.done(form));
+            form.addEventListener('reset', () => guard.done(form));
+        });
         document.addEventListener('keydown', function (event) {
             if (event.defaultPrevented) return;
             const target = event.target;
@@ -730,6 +743,7 @@
             const href = readShortcut(event, Date.now());
             if (!href) return;
             event.preventDefault();
+            if (!guard.mayLeave()) return;
             window.location.href = href;
         });
     }

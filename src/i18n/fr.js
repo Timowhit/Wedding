@@ -35,6 +35,7 @@ export default {
     'picker.period': 'Matin ou après-midi',
     'nav.skip': 'Aller au contenu principal',
     'nav.label': 'Principal',
+    'nav.shortcutLeave': 'Cette page a des modifications non enregistrées. Partir quand même ?',
     'nav.menu': 'Menu',
     'nav.hideMenu': 'Masquer le menu',
     'nav.showMenu': 'Afficher le menu',

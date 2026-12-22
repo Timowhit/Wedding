@@ -65,5 +65,22 @@
         };
     };
 
-    root.FPNavShortcuts = { WINDOW_MS, keyOf, createReader };
+    /**
+     * Keeps track of forms with changes not yet sent, so a shortcut asks before leaving them
+     * (CLD-038). A form counts from its first change until it is sent or reset. Forms that save
+     * themselves ([data-autosave]) are left out: they save, or warn, as the page unloads.
+     * @param {(message: string) => boolean} ask - window.confirm, or a stand-in in tests.
+     * @param {string} message - The question, already translated.
+     * @returns {{changed: (form: object) => void, done: (form: object) => void, mayLeave: () => boolean}}
+     */
+    const createLeaveGuard = (ask, message) => {
+        const changed = new Set();
+        return {
+            changed: (form) => changed.add(form),
+            done: (form) => changed.delete(form),
+            mayLeave: () => changed.size === 0 || ask(message) === true
+        };
+    };
+
+    root.FPNavShortcuts = { WINDOW_MS, keyOf, createReader, createLeaveGuard };
 })(typeof window === 'undefined' ? globalThis : window);
