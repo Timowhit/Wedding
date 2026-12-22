@@ -177,8 +177,9 @@ const processSetRsvp = async (req, res, next) => {
 };
 
 const processDeleteGuest = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteGuest(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'guests.removed');
+    const name = isUuid(req.params.id) ? await deleteGuest(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'guests.removed', { name });
     res.redirect(backTo(req, '/guests'));
 };
 

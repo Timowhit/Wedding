@@ -75,11 +75,14 @@ const setGiftThanked = async (id, weddingId, thankedOn) => {
  * Deletes a gift, if it belongs to the wedding.
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The deleted row's description (for the activity log), or null when it is not in this wedding.
  */
 const deleteGift = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM gifts WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM gifts WHERE id = $1 AND wedding_id = $2 RETURNING description;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.description ?? null;
 };
 
 export { findGifts, countThanksToSend, createGift, setGiftThanked, deleteGift };

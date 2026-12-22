@@ -122,11 +122,14 @@ const reopenDecision = async (id, weddingId) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The deleted row's title (for the activity log), or null when it is not in this wedding.
  */
 const deleteDecision = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM decisions WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM decisions WHERE id = $1 AND wedding_id = $2 RETURNING title;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.title ?? null;
 };
 
 /**

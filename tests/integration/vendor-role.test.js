@@ -341,6 +341,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /business',
             // A planning company: its members and invites, never anyone's weddings.
             'GET /agency',
+            'GET /agency/team',
             'POST /agency',
             'POST /agency/name',
             'POST /agency/invites',

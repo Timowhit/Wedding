@@ -75,8 +75,9 @@ const processEditHotel = async (req, res, next) => {
 
 /** POST /hotels/:id/delete (editor): its guests stay on the list, with no hotel. */
 const processDeleteHotel = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteHotelBlock(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'hotels.removed');
+    const name = isUuid(req.params.id) ? await deleteHotelBlock(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'hotels.removed', { name });
     res.redirect('/hotels');
 };
 

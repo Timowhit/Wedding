@@ -195,8 +195,9 @@ const processSetStatus = async (req, res, next) => {
 };
 
 const processDeleteVendor = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteVendor(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'vendors.removed');
+    const name = isUuid(req.params.id) ? await deleteVendor(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'vendors.removed', { name });
     res.redirect(backTo(req, '/vendors'));
 };
 

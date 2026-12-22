@@ -10,6 +10,7 @@ import {
     readDrillMonth,
     shiftMonth,
     summarizeRevenue,
+    teamRow,
     weddingRisks,
     weddingsPerMonth
 } from '../../src/utils/business.js';
@@ -422,6 +423,52 @@ describe('weddingsPerMonth', () => {
             { month: '2027-04', weddings: 0 },
             { month: '2027-05', weddings: 1 }
         ]);
+    });
+});
+
+describe('teamRow (agency Team page, CLD-018 release 3)', () => {
+    it('turns a planner’s figures into totals only: weddings, overdue tasks, hours, money and leads', () => {
+        const revenue = {
+            thisMonth: { invoiced: 1200, collected: 300 },
+            thisYear: { invoiced: 5000, collected: 4100.5 },
+            outstanding: 900,
+            overdue: 0,
+            months: [],
+            largest: 0
+        };
+        const row = teamRow(
+            {
+                revenue,
+                weddings: [
+                    { id: 'a', name: 'Secret', wedding_date: '2027-03-20' },
+                    { id: 'b', wedding_date: '2027-08-01' },
+                    { id: 'c', wedding_date: '2028-03-01' },
+                    { id: 'd', wedding_date: null }
+                ],
+                risks: [{ overdue_tasks: 2 }, { overdue_tasks: 0 }, { overdue_tasks: 3 }],
+                minutes: 95,
+                pipeline: {
+                    byStage: { inquiry: 2, consultation: 1, proposal: 0, contract: 1, booked: 7, lost: 4 },
+                    booked: 3,
+                    lost: 1
+                }
+            },
+            '2027-03',
+            12
+        );
+        assert.deepEqual(row, {
+            weddingsThisMonth: 1,
+            weddingsAhead: 2,
+            overdueTasks: 5,
+            minutes: 95,
+            invoicedMonth: 1200,
+            collectedMonth: 300,
+            invoicedYear: 5000,
+            collectedYear: 4100.5,
+            outstanding: 900,
+            openLeads: 4,
+            bookedLeads: 3
+        });
     });
 });
 

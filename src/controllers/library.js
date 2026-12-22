@@ -372,7 +372,7 @@ const processAnswers = async (req, res, next) => {
         // Someone saved in the meantime: keep this person's answers on the page, save nothing.
         return renderSent(req, res, latest, { status: 409, values, conflict: true });
     }
-    setFlash(req, 'success', 'questionnaires.answered');
+    setFlash(req, 'success', 'questionnaires.answered', { title: sent.title });
     res.redirect(`/questionnaires/${sent.id}`);
 };
 

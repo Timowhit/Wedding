@@ -47,6 +47,7 @@
             <% } %>
             <p class="notice"><%= t('agency.privacyNotice') %></p>
             <% if (isAdmin) { %>
+                <p><a href="/agency/team"><%= t('agencyTeam.link') %></a></p>
                 <%- include('partials/form-errors', { errors: nameForm.errors, id: 'agency-name-errors' }) %>
                 <form method="post" action="/agency/name" class="inline-form">
                     <%- include('partials/csrf-field') %>

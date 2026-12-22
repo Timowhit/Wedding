@@ -145,8 +145,9 @@ const downloadFile = async (req, res, next) => {
 
 /** POST /files/:id/delete: back to the page it was deleted from (the files page or a vendor's). */
 const processDeleteFile = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteFile(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'files.deleted');
+    const name = isUuid(req.params.id) ? await deleteFile(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'files.deleted', { name });
     const target = readText(req.body?.return_to);
     res.redirect(/^\/vendors\/[0-9a-f-]{36}$/i.test(target) ? target : backTo(req, '/files'));
 };

@@ -130,11 +130,14 @@ const addFile = async (weddingId, { kind, name, contentType, note, vendorId, upl
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>} False when no such file exists in this wedding.
+ * @returns {Promise<string|null>} The deleted row's name (for the activity log), or null when it is not in this wedding.
  */
 const deleteFile = async (id, weddingId) => {
-    const result = await db.query(`DELETE FROM wedding_files WHERE id = $1 AND wedding_id = $2;`, [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM wedding_files WHERE id = $1 AND wedding_id = $2 RETURNING name;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.name ?? null;
 };
 
 export { findFiles, countFiles, findFileForDownload, readFileChunk, findStorageUsed, addFile, deleteFile };
