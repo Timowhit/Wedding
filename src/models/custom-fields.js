@@ -48,21 +48,21 @@ const addCustomField = async (weddingId, { entity, label, type, options }) => {
  * Deletes a field and its values on every row of its entity.
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The field's label (for the activity log), or null when it is not in this wedding.
  */
 const deleteCustomField = async (id, weddingId) =>
     withTransaction(async (client) => {
         const deleted = await client.query(
-            `DELETE FROM custom_fields WHERE id = $1 AND wedding_id = $2 RETURNING entity;`,
+            `DELETE FROM custom_fields WHERE id = $1 AND wedding_id = $2 RETURNING entity, label;`,
             [id, weddingId]
         );
-        if (deleted.rowCount === 0) return false;
+        if (deleted.rowCount === 0) return null;
         const table = ENTITY_TABLES[deleted.rows[0].entity];
         await client.query(
             `UPDATE ${table} SET custom = custom - $2::text WHERE wedding_id = $1 AND custom ? $2::text;`,
             [weddingId, id]
         );
-        return true;
+        return deleted.rows[0].label;
     });
 
 /**

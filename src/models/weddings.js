@@ -1,4 +1,5 @@
 import db, { withTransaction } from './db.js';
+import { zoneDays } from '../utils/today.js';
 
 /** Roles a member can have. Must match the CHECK constraint on wedding_members.role. */
 const MEMBER_ROLES = Object.freeze(['owner', 'editor', 'client', 'viewer']);
@@ -230,7 +231,41 @@ const setWeddingArchived = async (weddingId, archived) => {
     );
 };
 
+/**
+ * SQL for the day it is where a wedding is (CLD-098), for queries across weddings: the day listed
+ * for the wedding's zone in a zoneDays table, or the app's day for a wedding without one.
+ * @param {string} weddingId - SQL expression for the wedding's id, such as `p.wedding_id`.
+ * @param {string} zones - Placeholder of the zones list, such as `$5`.
+ * @param {string} days - Placeholder of the days list.
+ * @param {string} today - Placeholder of the app's day.
+ * @returns {string}
+ */
+const weddingDaySql = (weddingId, zones, days, today) =>
+    `COALESCE((SELECT z.day FROM weddings zw
+               JOIN unnest(${zones}::text[], ${days}::date[]) AS z(zone, day) ON z.zone = zw.time_zone
+               WHERE zw.id = ${weddingId}), ${today}::date)`;
+
+/**
+ * The day it is in each zone used by a person's weddings, as zoneDays gives it, for weddingDaySql.
+ * @param {string} userId
+ * @param {string} today - YYYY-MM-DD in the app's zone.
+ * @returns {Promise<{zones: string[], days: string[]}>}
+ */
+const findMemberZoneDays = async (userId, today) => {
+    const result = await db.query(
+        `SELECT DISTINCT w.time_zone FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
+         WHERE wm.user_id = $1 AND w.time_zone IS NOT NULL;`,
+        [userId]
+    );
+    return zoneDays(
+        result.rows.map((row) => row.time_zone),
+        today
+    );
+};
+
 export {
+    weddingDaySql,
+    findMemberZoneDays,
     deleteWedding,
     setWeddingArchived,
     MEMBER_ROLES,

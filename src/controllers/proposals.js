@@ -128,7 +128,7 @@ const processDeleteProposal = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const deleted = await deleteProposal(req.params.id, req.wedding.id);
     if (!deleted) return next();
-    setFlash(req, 'success', 'proposals.removed');
+    setFlash(req, 'success', 'proposals.removed', { name: deleted.title });
     res.redirect(`/vendors/${deleted.vendor_id}`);
 };
 

@@ -122,7 +122,43 @@ const weddingNow = (wedding) => {
     return { today: dayIso(moment, zone), time: timeOfDay(moment, zone) };
 };
 
+/**
+ * The day it is in each of several zones at the moment it is `today` in the app's zone, for views
+ * that span weddings (CLD-098): a far-away wedding can already be on tomorrow, or still on
+ * yesterday. Each zone's day is `today` shifted by how far that zone's date is from the app
+ * zone's date right now, so a fixed `today` (tests, a re-run job) shifts the same way.
+ * Unknown zones are left out: like weddingTimeZone, they fall back to the app's day.
+ * @param {Array<string|null|undefined>} zones - Wedding `time_zone` values; duplicates are fine.
+ * @param {string} [today] - YYYY-MM-DD in the app's zone.
+ * @returns {{zones: string[], days: string[]}} Two lists of the same length, for SQL `unnest`.
+ */
+const zoneDays = (zones, today = todayIso()) => {
+    const appDay = Date.parse(`${todayIso(appTimeZone())}T00:00:00Z`);
+    const base = Date.parse(`${today}T00:00:00Z`);
+    const known = [...new Set(zones)].filter(isValidTimeZone);
+    return {
+        zones: known,
+        days: known.map((zone) =>
+            new Date(base + (Date.parse(`${todayIso(zone)}T00:00:00Z`) - appDay)).toISOString().slice(0, 10)
+        )
+    };
+};
+
+/**
+ * The day for one wedding from a zoneDays result, or `today` when its zone is not listed.
+ * @param {{zones: string[], days: string[]}} table - From zoneDays.
+ * @param {string|null|undefined} zone - The wedding's `time_zone`.
+ * @param {string} today - YYYY-MM-DD in the app's zone.
+ * @returns {string}
+ */
+const zoneDayOf = (table, zone, today) => {
+    const index = table.zones.indexOf(zone);
+    return index === -1 ? today : table.days[index];
+};
+
 export {
+    zoneDays,
+    zoneDayOf,
     weddingNow,
     isValidTimeZone,
     timeOfDay,

@@ -25,6 +25,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/integration/agency-team.test.js` (each row's figures, a shared wedding once, no lead, time note or wedding of a planner in the HTML, planner / other company / Professional / couple kept out, readable while lapsed, the notice where it should and should not be, four languages); `tests/unit/business.test.js` (`teamRow`), `tests/unit/billing.test.js` (no row is coming soon), `vendor-role.test.js` (route listed). `npm run check` results are in the pull request.
 - **Not verified:** real phones (the Team table scrolls sideways at phone width, checked in Chromium).
 
+#### CLD-098: Per-wedding time zone follow-ups
+
+- **Source:** CLD-082 follow-ups. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-21.
+- **Objective:** (1) choose the zone when creating a wedding; (2) views across weddings use each wedding's own "today"; (3) appointment times say the wedding's zone when the device's clock differs.
+- **Implementation:** (1) and (3) done 2026-12-20 (branch `claude/cld-098-zone-follow-ups`). (2) done 2026-12-21 (branch `claude/cld-098-zone-today`): `zoneDays`/`zoneDayOf` in `src/utils/today.js` shift the app's day to each zone's day; `weddingDaySql` and `findMemberZoneDays` in `src/models/weddings.js`. The reminder digest (`findReminderDigest`: payments, tasks, appointments, hotels, holds, invoices), the planner dashboard (`findPlannerOverview`, `findPlannerWorkload`), payments due across weddings (`findPlannerPaymentsDue`, `countPlannerOverdue`) and the business view's weddings at risk (`findWeddingRiskCounts` returns each wedding's `today`; `overdueByWedding` and `weddingRisks` use it) count overdue and windows from the day where each wedding is. Months, the 30-day filter, revenue and when the reminder job runs stay on the app's day. [dates-and-time-zones.md](../docs/architecture/dates-and-time-zones.md) updated.
+- **Verification:** new tests in `tests/integration/wedding-time-zone.test.js` (a Kiritimati wedding's items due on the app's today are overdue in the digest, payments due, risk counts, dashboard and workload; a wedding without a zone is unchanged) and `tests/unit/utils.test.js` (`zoneDays` across the date line and a month end, unknown zones). `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,343 of 1,343 passed.
+- **Outcome:** closed.
+
 #### CLD-058: Error monitoring before launch
 
 - **Source:** owner 2026-12-07 (wanted before launch); alert channel decision D (2026-12-08). **Owner:** Claude. **Final status:** Completed by decision, no code. **Completed:** 2026-12-22.

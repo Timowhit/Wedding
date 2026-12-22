@@ -228,7 +228,11 @@ const showBusiness = async (req, res) => {
             {
                 weddings: risks,
                 overduePayments: countByWedding(overdueVendor),
-                overdueInstallments: overdueByWedding(planners[0].invoices, today)
+                overdueInstallments: overdueByWedding(
+                    planners[0].invoices,
+                    today,
+                    new Map(risks.map((w) => [w.id, w.today]))
+                )
             },
             today,
             BUSINESS_SOON_DAYS

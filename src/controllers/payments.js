@@ -202,7 +202,7 @@ const processPaid = async (req, res, next) => {
 const processDeletePayment = async (req, res, next) => {
     const deleted = isUuid(req.params.id) ? await deletePayment(req.params.id, req.wedding.id) : null;
     if (!deleted) return next();
-    setFlash(req, 'success', 'payments.deleted');
+    setFlash(req, 'success', 'payments.deleted', { name: deleted.vendor_name });
     res.redirect(`/vendors/${deleted.vendor_id}`);
 };
 

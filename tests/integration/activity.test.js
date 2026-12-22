@@ -150,6 +150,43 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.doesNotMatch(text, /your rating/i);
     });
 
+    it('removed payments, tables, colours and fields are named in the log too (CLD-011)', async () => {
+        const payment = await one(
+            `INSERT INTO vendor_payments (wedding_id, vendor_id, amount, due_date)
+             SELECT $1, id, 120, '2027-05-01' FROM vendors WHERE wedding_id = $1 AND name = 'Flo Flowers' RETURNING id;`,
+            [weddingId]
+        );
+        const table = await one(
+            `INSERT INTO seating_tables (wedding_id, name, seats) VALUES ($1, 'Rose table', 8) RETURNING id;`,
+            [weddingId]
+        );
+        const colour = await one(
+            `INSERT INTO wedding_colors (wedding_id, hex, name) VALUES ($1, '#aabbcc', 'Sage') RETURNING id;`,
+            [weddingId]
+        );
+        const field = await one(
+            `INSERT INTO custom_fields (wedding_id, entity, label, type) VALUES ($1, 'guest', 'Shirt size', 'text') RETURNING id;`,
+            [weddingId]
+        );
+        for (const path of [
+            `/payments/${payment.id}/delete`,
+            `/seating/tables/${table.id}/delete`,
+            `/colors/${colour.id}/delete`,
+            `/fields/${field.id}/delete`
+        ])
+            assert.equal((await ana.post(path, {})).status, 302, path);
+        const text = textOf((await ana.get('/activity')).body);
+        assert.match(text, /Payment to Flo Flowers deleted\. Ana/);
+        assert.match(text, /Table “Rose table” deleted\./);
+        assert.match(text, /Colour Sage removed\. Ana/);
+        assert.match(text, /Field Shirt size deleted, with its values\. Ana/);
+        // A second delete of the same rows finds nothing and logs nothing.
+        const before = await count();
+        assert.equal((await ana.post(`/seating/tables/${table.id}/delete`, {})).status, 404);
+        assert.equal((await ana.post(`/fields/${field.id}/delete`, {})).status, 404);
+        assert.equal(await count(), before);
+    });
+
     it('a removal of something already gone, or in another wedding, is still refused', async () => {
         const before = await count();
         const missing = await ana.post('/guests/00000000-0000-4000-8000-000000000000/delete', {});

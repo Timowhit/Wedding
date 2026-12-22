@@ -355,7 +355,8 @@ const processMovePiece = async (req, res, next) => {
 const processDeletePiece = async (req, res, next) => {
     const item = await loadItem(req);
     if (!item || !(await deleteLayoutItem(item.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'layout.deleted');
+    // A piece without a label of its own has no name to log: its kind is a word in the author's language.
+    setFlash(req, 'success', 'layout.deleted', { name: item.table_name ?? item.label ?? '' });
     const rooms = await findRooms(req.wedding.id);
     const room = rooms.find((other) => other.id === item.room_id);
     res.redirect(room ? roomUrl(room, rooms) : '/layout');
