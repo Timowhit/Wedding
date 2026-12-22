@@ -106,12 +106,14 @@ const summarizeRevenue = (invoices, today, months) => {
  * What each wedding's clients owe the planner past an installment's due date, from summarizeInvoice.
  * @param {Array<Object>} invoices - As for summarizeRevenue, each with `wedding_id`.
  * @param {string} today - YYYY-MM-DD.
+ * @param {Map<string, string>} [dayOf] - The day where each wedding is (CLD-098), by wedding id;
+ *        weddings not in it use `today`.
  * @returns {Map<string, number>} Weddings with nothing overdue are absent.
  */
-const overdueByWedding = (invoices, today) => {
+const overdueByWedding = (invoices, today, dayOf = new Map()) => {
     const cents = new Map();
     for (const invoice of invoices) {
-        const overdue = toCents(summarizeInvoice(invoice, today).overdue);
+        const overdue = toCents(summarizeInvoice(invoice, dayOf.get(invoice.wedding_id) ?? today).overdue);
         if (overdue > 0) cents.set(invoice.wedding_id, (cents.get(invoice.wedding_id) ?? 0) + overdue);
     }
     return new Map([...cents].map(([id, total]) => [id, toAmount(total)]));
@@ -129,10 +131,10 @@ const conversionPct = ({ booked, lost }) => (booked + lost === 0 ? null : Math.r
  * tasks, decisions waiting past their due date, overdue vendor payments, overdue client
  * installments, or more committed than its budget limit. Being within `soonDays` adds a reason of
  * its own, and so does having no date. Reasons are shown, never turned into a score.
- * @param {{weddings: Array<{id: string, name: string, wedding_date: string|null, overdue_tasks: number, overdue_decisions: number, budget_limit: number, committed: number}>, overduePayments: Map<string, number>, overdueInstallments: Map<string, number>}} facts
+ * @param {{weddings: Array<{id: string, name: string, wedding_date: string|null, today?: string, overdue_tasks: number, overdue_decisions: number, budget_limit: number, committed: number}>, overduePayments: Map<string, number>, overdueInstallments: Map<string, number>}} facts
  *   overduePayments: number of overdue vendor payments per wedding id; overdueInstallments: amount
  *   overdue on the planner's invoices per wedding id.
- * @param {string} today - YYYY-MM-DD.
+ * @param {string} today - YYYY-MM-DD; a wedding's own `today` (the day where it is) wins.
  * @param {number} soonDays
  * @returns {Array<{id: string, name: string, wedding_date: string|null, reasons: Array<{key: string, vars: Object}>}>}
  *   In the order given (soonest wedding first, undated last).
@@ -156,7 +158,7 @@ const weddingRisks = ({ weddings, overduePayments, overdueInstallments }, today,
             const reasons = [...problems];
             if (wedding.wedding_date === null) reasons.push({ key: 'business.risk.noDate', vars: {} });
             else if (problems.length > 0) {
-                const days = daysBetween(today, wedding.wedding_date);
+                const days = daysBetween(wedding.today ?? today, wedding.wedding_date);
                 if (days >= 0 && days <= soonDays) reasons.unshift({ key: 'business.risk.soon', vars: { days } });
             }
             return { id: wedding.id, name: wedding.name, wedding_date: wedding.wedding_date, reasons };

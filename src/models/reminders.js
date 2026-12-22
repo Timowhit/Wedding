@@ -11,6 +11,7 @@ import {
 import { decisionPermissions, invoicePermissions } from '../middleware/wedding.js';
 import { invoiceNumberLabel, summarizeInvoice } from '../utils/invoices.js';
 import { findOpenInvoicesFor } from './invoices.js';
+import { zoneDayOf, zoneDays } from '../utils/today.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const addDays = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
@@ -84,7 +85,8 @@ const findReminderCandidates = async (today) => {
  * appointments from today to the end of the window, vendor holds that end within it or have ended
  * (vendors neither booked nor declined), and the decisions waiting on them (open ones for whoever answers, sent-back ones for whoever
  * asks, as decisionPermissions decides). Weddings that ended more than REMINDER_PAST_WEDDING_DAYS
- * ago are left out.
+ * ago are left out. Overdue and the window are counted from the day where each wedding is
+ * (CLD-098), so a far-away wedding's task is not called overdue a few hours early or late.
  * @param {string} userId
  * @param {string} today - YYYY-MM-DD in APP_TIME_ZONE.
  * @param {{days?: number, kinds?: string[]}} [prefs] - The person's choices: days ahead (the
@@ -95,7 +97,7 @@ const findReminderCandidates = async (today) => {
 const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, kinds = REMINDER_KINDS } = {}) => {
     const weddings = (
         await db.query(
-            `SELECT w.id, w.name, w.planner_managed, wm.role
+            `SELECT w.id, w.name, w.planner_managed, w.time_zone, wm.role
              FROM weddings w JOIN wedding_members wm ON wm.wedding_id = w.id
              WHERE wm.user_id = $1 AND wm.role = ANY($2)
                AND (w.wedding_date IS NULL OR w.wedding_date >= $3::date - $4::int)
@@ -106,6 +108,15 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
     ).rows;
     if (weddings.length === 0) return [];
     const ids = weddings.map((w) => w.id);
+    const table = zoneDays(
+        weddings.map((w) => w.time_zone),
+        today
+    );
+    const dayOf = new Map(weddings.map((w) => [w.id, zoneDayOf(table, w.time_zone, today)]));
+    // Each query joins every wedding to its own day as d.today.
+    const daysOf = ids.map((id) => dayOf.get(id));
+    const withDay = (column) =>
+        `JOIN unnest($1::uuid[], $2::date[]) AS d(wedding_id, today) ON d.wedding_id = ${column}`;
     const invoiceWeddings = kinds.includes('invoices')
         ? weddings.filter((w) => invoicePermissions(w).canView).map((w) => w.id)
         : [];
@@ -113,19 +124,19 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
     const [payments, tasks, decisions, appointments, hotels, invoices, holds] = await Promise.all([
         db.query(
             `SELECT p.wedding_id, v.name AS vendor_name, p.label, p.amount::float AS amount, p.due_date,
-                    p.due_date < $2::date AS overdue
+                    p.due_date < d.today AS overdue
              FROM vendor_payments p JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
-             WHERE p.wedding_id = ANY($1) AND p.paid_on IS NULL AND v.status = $3
-               AND p.due_date <= $2::date + $4::int
+             ${withDay('p.wedding_id')}
+             WHERE p.paid_on IS NULL AND v.status = $3 AND p.due_date <= d.today + $4::int
              ORDER BY p.due_date ASC, v.name ASC;`,
-            [ids, today, COUNTED_STATUS, days]
+            [ids, daysOf, COUNTED_STATUS, days]
         ),
         db.query(
-            `SELECT wedding_id, text, due_date, due_date < $2::date AS overdue
-             FROM checklist_tasks
-             WHERE wedding_id = ANY($1) AND NOT done AND due_date <= $2::date + $3::int
-             ORDER BY due_date ASC, text ASC;`,
-            [ids, today, days]
+            `SELECT t.wedding_id, t.text, t.due_date, t.due_date < d.today AS overdue
+             FROM checklist_tasks t ${withDay('t.wedding_id')}
+             WHERE NOT t.done AND t.due_date <= d.today + $3::int
+             ORDER BY t.due_date ASC, t.text ASC;`,
+            [ids, daysOf, days]
         ),
         db.query(
             `SELECT wedding_id, title, status, created_by FROM decisions
@@ -135,28 +146,29 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
         ),
         // Only ones still to come: a missed meeting can't be helped by a reminder.
         db.query(
-            `SELECT wedding_id, title, starts_on, to_char(starts_at, 'HH24:MI') AS starts_at, location
-             FROM appointments
-             WHERE wedding_id = ANY($1) AND starts_on BETWEEN $2::date AND $2::date + $3::int
-             ORDER BY starts_on ASC, starts_at ASC NULLS LAST, title ASC;`,
-            [ids, today, days]
+            `SELECT a.wedding_id, a.title, a.starts_on, to_char(a.starts_at, 'HH24:MI') AS starts_at, a.location
+             FROM appointments a ${withDay('a.wedding_id')}
+             WHERE a.starts_on BETWEEN d.today AND d.today + $3::int
+             ORDER BY a.starts_on ASC, a.starts_at ASC NULLS LAST, a.title ASC;`,
+            [ids, daysOf, days]
         ),
         // A booking deadline still to come within the window: guests can still be told.
         db.query(
-            `SELECT wedding_id, name, book_by FROM hotel_blocks
-             WHERE wedding_id = ANY($1) AND book_by BETWEEN $2::date AND $2::date + $3::int
-             ORDER BY book_by ASC, name ASC;`,
-            [ids, today, days]
+            `SELECT h.wedding_id, h.name, h.book_by FROM hotel_blocks h ${withDay('h.wedding_id')}
+             WHERE h.book_by BETWEEN d.today AND d.today + $3::int
+             ORDER BY h.book_by ASC, h.name ASC;`,
+            [ids, daysOf, days]
         ),
         invoiceWeddings.length > 0 ? findOpenInvoicesFor(invoiceWeddings) : [],
         // A vendor keeping the date free only until a day: book them or lose it (CLD-006). Listed
         // until the vendor is booked, declined or no longer on hold, like an overdue task.
         db.query(
-            `SELECT wedding_id, name, hold_until, hold_until < $2::date AS ended FROM vendors
-             WHERE wedding_id = ANY($1) AND availability = 'hold' AND hold_until <= $2::date + $3::int
-               AND status <> ALL($4::text[])
-             ORDER BY hold_until ASC, name ASC;`,
-            [ids, today, days, [COUNTED_STATUS, PAID_ONLY_STATUS]]
+            `SELECT v.wedding_id, v.name, v.hold_until, v.hold_until < d.today AS ended
+             FROM vendors v ${withDay('v.wedding_id')}
+             WHERE v.availability = 'hold' AND v.hold_until <= d.today + $3::int
+               AND v.status <> ALL($4::text[])
+             ORDER BY v.hold_until ASC, v.name ASC;`,
+            [ids, daysOf, days, [COUNTED_STATUS, PAID_ONLY_STATUS]]
         )
     ]);
 
@@ -190,7 +202,7 @@ const findReminderDigest = async (userId, today, { days = REMINDER_WINDOW_DAYS, 
                     mine(hotels.rows).map(({ wedding_id: _id, ...row }) => row)
                 ),
                 // Only the weddings whose invoices this person may see were loaded.
-                invoices: invoiceItems(mine(invoices), today, days),
+                invoices: invoiceItems(mine(invoices), dayOf.get(wedding.id), days),
                 // Holds are something to act on, so they come with the tasks choice.
                 holds: chosen(
                     'tasks',
