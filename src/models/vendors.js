@@ -108,11 +108,14 @@ const updateVendorStatus = async (id, weddingId, status, client = db) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The deleted row's name (for the activity log), or null when it is not in this wedding.
  */
 const deleteVendor = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM vendors WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM vendors WHERE id = $1 AND wedding_id = $2 RETURNING name;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.name ?? null;
 };
 
 /**

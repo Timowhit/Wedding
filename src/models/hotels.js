@@ -96,11 +96,14 @@ const updateHotelBlock = async (id, weddingId, block) => {
  * Deletes a block, if it belongs to the wedding; its guests stay on the list with no hotel.
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The deleted row's name (for the activity log), or null when it is not in this wedding.
  */
 const deleteHotelBlock = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM hotel_blocks WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM hotel_blocks WHERE id = $1 AND wedding_id = $2 RETURNING name;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.name ?? null;
 };
 
 /**

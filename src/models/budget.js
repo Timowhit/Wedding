@@ -85,11 +85,14 @@ const updateExpense = async (id, weddingId, { name, category, amount }) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>} False when no such expense exists in this wedding.
+ * @returns {Promise<string|null>} The deleted row's name (for the activity log), or null when it is not in this wedding.
  */
 const deleteExpense = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM budget_items WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM budget_items WHERE id = $1 AND wedding_id = $2 RETURNING name;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.name ?? null;
 };
 
 // ---------- Categories (each wedding's own list) ----------

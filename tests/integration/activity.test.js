@@ -130,6 +130,33 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.match(text, /Guests Something was changed\. Ana/);
     });
 
+    it('removals name what was removed, and the log never talks to the reader (CLD-011)', async () => {
+        await ana.post('/guests', { name: 'Carl Diaz', rsvp: 'Pending' });
+        const guest = await one(`SELECT id FROM guests WHERE wedding_id = $1 AND name = 'Carl Diaz';`, [weddingId]);
+        const removed = await ana.post(`/guests/${guest.id}/delete`, {});
+        assert.equal(removed.status, 302);
+        // The person who removed him still sees the usual message.
+        assert.match(textOf((await ana.get(removed.location)).body), /Guest removed\./);
+        await q(
+            `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars)
+             VALUES ($1, NULL, 'Ana', 'guests.removed', '{}'),
+                    ($1, NULL, 'Ana', 'wrapup.ratingSaved', '{"name": "Flo Flowers"}');`,
+            [weddingId]
+        );
+        const text = textOf((await vik.get('/activity')).body);
+        assert.match(text, /Guests Carl Diaz removed from the guest list\. Ana/);
+        assert.match(text, /Guests Guest removed\. Ana/, 'an entry logged before names were kept reads as before');
+        assert.match(text, /Flo Flowers rated\. Ana/);
+        assert.doesNotMatch(text, /your rating/i);
+    });
+
+    it('a removal of something already gone, or in another wedding, is still refused', async () => {
+        const before = await count();
+        const missing = await ana.post('/guests/00000000-0000-4000-8000-000000000000/delete', {});
+        assert.equal(missing.status, 404);
+        assert.equal(await count(), before);
+    });
+
     it('someone who cannot see invoices still gets full pages, never an empty one with "Older"', async () => {
         // A page's worth of invoice entries newer than everything else (CLD-036): left out after
         // the query, they used to leave the viewer an empty first page.

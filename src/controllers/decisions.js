@@ -160,8 +160,9 @@ const processReopen = async (req, res, next) => {
 };
 
 const processDeleteDecision = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteDecision(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'decisions.deleted');
+    const name = isUuid(req.params.id) ? await deleteDecision(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'decisions.deleted', { name });
     res.redirect('/decisions');
 };
 

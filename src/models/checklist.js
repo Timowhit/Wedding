@@ -241,11 +241,14 @@ const addDependenciesByText = async (weddingId, pairs, transaction = null) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The deleted row's text (for the activity log), or null when it is not in this wedding.
  */
 const deleteTask = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM checklist_tasks WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM checklist_tasks WHERE id = $1 AND wedding_id = $2 RETURNING text;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.text ?? null;
 };
 
 /**

@@ -463,6 +463,33 @@ const ACTIVITY_SKIPPED_KEYS = Object.freeze([
     'questionnaires.limit'
 ]);
 /**
+ * Log wording for success messages that read wrongly out of context (CLD-011): second person
+ * ("Saved your rating"), a bare "Saved." or a removal with no name. The log shows the wording
+ * only when the entry has every value it names; older entries keep their message.
+ */
+const ACTIVITY_WORDING = Object.freeze({
+    'appointments.removed': 'activity.log.appointmentRemoved',
+    'budget.expenseRemoved': 'activity.log.expenseRemoved',
+    'checklist.taskAdded': 'activity.log.taskAdded',
+    'checklist.taskRemoved': 'activity.log.taskRemoved',
+    'checklist.taskSaved': 'activity.log.taskSaved',
+    'colors.appOff': 'activity.log.coloursOff',
+    'colors.appOn': 'activity.log.coloursOn',
+    'decisions.deleted': 'activity.log.decisionRemoved',
+    'files.deleted': 'activity.log.fileRemoved',
+    'gifts.removed': 'activity.log.giftRemoved',
+    'guests.removed': 'activity.log.guestRemoved',
+    'hotels.removed': 'activity.log.hotelRemoved',
+    'layout.added': 'activity.log.pieceAdded',
+    'layout.pieceSaved': 'activity.log.pieceSaved',
+    'layout.placed': 'activity.log.piecePlaced',
+    'layout.roomAdded': 'activity.log.roomAdded',
+    'music.trackRemoved': 'activity.log.songRemoved',
+    'questionnaires.answered': 'activity.log.questionnaireAnswered',
+    'vendors.removed': 'activity.log.vendorRemoved',
+    'wrapup.ratingSaved': 'activity.log.ratingSaved'
+});
+/**
  * Day-of mode's "last-minute changes": schedule and emergency changes from the activity log, made
  * in the last DAY_OF_CHANGES_HOURS, newest first. Ticks (dayof.*) are left out: the list shows them.
  * 'schedule.removed' is the message of removals logged before they named the item.
@@ -663,6 +690,7 @@ export {
     INQUIRY_REPEAT_SECONDS,
     ACTIVITY_SECTIONS,
     ACTIVITY_SKIPPED_KEYS,
+    ACTIVITY_WORDING,
     ACTIVITY_PAGE_SIZE,
     DAY_OF_CHANGE_KEYS,
     DAY_OF_CHANGES_HOURS,

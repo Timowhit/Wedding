@@ -197,11 +197,14 @@ const addTrack = async (weddingId, { sectionId, trackId, trackName, artistName, 
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The deleted row's track_name (for the activity log), or null when it is not in this wedding.
  */
 const deleteTrack = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM music_tracks WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM music_tracks WHERE id = $1 AND wedding_id = $2 RETURNING track_name;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.track_name ?? null;
 };
 
 /**
