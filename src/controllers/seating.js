@@ -72,8 +72,9 @@ const processEditTable = async (req, res, next) => {
 };
 
 const processDeleteTable = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deleteTable(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'seating.tableRemoved');
+    const name = isUuid(req.params.id) ? await deleteTable(req.params.id, req.wedding.id) : null;
+    if (name === null) return next();
+    setFlash(req, 'success', 'seating.tableRemoved', { name });
     res.redirect('/seating');
 };
 

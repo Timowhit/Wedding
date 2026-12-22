@@ -94,11 +94,14 @@ const updateTable = async (id, weddingId, { name, seats }) => {
  * Deletes a table; its guests become unseated (ON DELETE SET NULL).
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<string|null>} The table's name (for the activity log), or null when it is not in this wedding.
  */
 const deleteTable = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM seating_tables WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query('DELETE FROM seating_tables WHERE id = $1 AND wedding_id = $2 RETURNING name;', [
+        id,
+        weddingId
+    ]);
+    return result.rows[0]?.name ?? null;
 };
 
 /**
