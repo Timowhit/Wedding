@@ -158,9 +158,9 @@ The advisor's development priorities, with where each stands:
 ## 6. Outstanding questions and follow-ups
 
 1. **QA-001:** which browser or phone showed 7:00 to 9:00 as 12:00 AM to 9:00 PM, and was the time typed or picked? In Chrome a time typed without AM or PM stays empty and the form will not send.
-2. **Founding program terms:** the trial stays 14 days (decided 2026-12-07); the advisor's other program terms (onboarding session, feedback channel, priority requests) are still open (SHR-005).
+2. **Founding program terms:** answered 2026-12-22: founding planners get 30 days of Professional free and a feedback channel; the 14-day trial stays (CLD-105, from SHR-005).
 3. **Data export:** answered 2026-12-07: yes, before launch (CLD-060).
-4. **Error monitoring and email delivery monitoring:** answered 2026-12-07: yes, before launch (CLD-058, CLD-059).
+4. **Error monitoring and email delivery monitoring:** answered 2026-12-07: yes, before launch (CLD-058, CLD-059). Alert channel answered 2026-12-22: Render's failure notifications only, no alert service in the app (ENG-013).
 5. **Pricing:** test willingness to pay before finalizing the three plan prices.
 6. **Client portal:** answered 2026-12-07: nothing is missing (SHR-003 archived).
 7. **Invoices as a paid feature:** answered 2026-12-07: Professional and Agency (CLD-056).

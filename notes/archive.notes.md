@@ -33,6 +33,18 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification:** new tests in `tests/integration/wedding-time-zone.test.js` (a Kiritimati wedding's items due on the app's today are overdue in the digest, payments due, risk counts, dashboard and workload; a wedding without a zone is unchanged) and `tests/unit/utils.test.js` (`zoneDays` across the date line and a month end, unknown zones). `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,343 of 1,343 passed.
 - **Outcome:** closed.
 
+#### CLD-058: Error monitoring before launch
+
+- **Source:** owner 2026-12-07 (wanted before launch); alert channel decision D (2026-12-08). **Owner:** Claude. **Final status:** Completed by decision, no code. **Completed:** 2026-12-22.
+- **Objective:** tell the owner about server errors and failed background jobs, without personal data, and choose the alert channel CLD-059 and CLD-078 reuse.
+- **Outcome:** compared email through the app's own SMTP, the Sentry free plan and Render's notifications (decision card in the "Work through open actions in batches" thread). The owner chose Render's failure notifications only (owner decisions 2026-12-22, confirmed in the project chat): failed builds and deploys, unhealthy services, failed cron runs and disk use, by email or Slack, with no new dependency or account. Errors inside a running app stay in Render's logs, already free of row values and tokens (`logRequestError`). Turning the notifications on is ENG-013; CLD-059 and CLD-078 now point at it.
+- **Verification:** none needed (no code change).
+
+#### SHR-005: Founding Planner Program terms
+
+- **Source:** advisor feedback (REQ-064). **Owner:** Engineer decided. **Final status:** Decided. **Completed:** 2026-12-22.
+- **Outcome:** trial stays 14 days (2026-12-07). Program terms (owner decisions 2026-12-22, confirmed in the project chat): 30 days of Professional free for founding planners, plus a feedback channel. Building it is CLD-105.
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
