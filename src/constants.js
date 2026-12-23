@@ -414,6 +414,13 @@ const REMINDER_KINDS = Object.freeze(['payments', 'tasks', 'decisions', 'appoint
  * notices and invoices sent on purpose are not optional.
  */
 const NOTIFY_KINDS = Object.freeze(['inquiries', 'rsvps', 'decisions']);
+/**
+ * How RSVP emails come (users.rsvp_email_mode, CLD-050): one per answer, or one summary a day sent
+ * with the daily reminders job. One per answer is the default (owner decision 2026-12-22).
+ */
+const RSVP_EMAIL_MODES = Object.freeze(['each', 'daily']);
+/** A first daily RSVP summary covers this many hours back. */
+const RSVP_DIGEST_FIRST_HOURS = 24;
 /** The trial-ending email goes out this many days (or fewer) before the trial ends. */
 const TRIAL_NOTICE_DAYS = 3;
 /** A wedding that ended longer ago than this stops appearing in summaries (unticked leftovers would repeat forever). */
@@ -846,6 +853,8 @@ export {
     REMINDER_WEEKLY_DAY,
     REMINDER_KINDS,
     NOTIFY_KINDS,
+    RSVP_EMAIL_MODES,
+    RSVP_DIGEST_FIRST_HOURS,
     TRIAL_NOTICE_DAYS,
     REMINDER_ROLES,
     REMINDER_PAST_WEDDING_DAYS,

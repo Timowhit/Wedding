@@ -45,6 +45,14 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Source:** advisor feedback (REQ-064). **Owner:** Engineer decided. **Final status:** Decided. **Completed:** 2026-12-22.
 - **Outcome:** trial stays 14 days (2026-12-07). Program terms (owner decisions 2026-12-22, confirmed in the project chat): 30 days of Professional free for founding planners, plus a feedback channel. Building it is CLD-105.
 
+#### CLD-050: Event email follow-ups
+
+- **Source:** event emails follow-ups (owner decisions 2026-12-20 and 2026-12-22). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-22.
+- **Objective:** buttons open the right wedding; billing emails say why they arrive; owners and editors can browse sent emails; and, because one email per RSVP is a lot for a large wedding, a daily RSVP summary each person can choose (every RSVP email stays the default, owner decision 2026-12-22).
+- **Implementation:** links, billing footer and the Sent emails page done 2026-12-20 (see `docs/architecture/integrations-and-notifications.md`; tests in `tests/integration/sent-emails.test.js`). Daily summary done 2026-12-22 (branch `claude/cld-050-rsvp-digest`): migration `068_rsvp_digest.sql` adds `users.rsvp_email_mode` (`each`/`daily`, default `each`) and `users.rsvp_digest_sent_at`; Settings > Notifications offers the choice (`rsvp_mode`, auto-saved); `findRsvpRecipients` leaves out people on the summary; `findRsvpDigests`/`markRsvpDigestSent` in `src/models/notifications.js` and `runRsvpDigests` in `src/services/notifications.js`, run by `scripts/send-reminders.js`.
+- **Verification:** new tests in `tests/integration/email-notifications.test.js` (default and form; no per-answer email on the summary; one summary with plus-one and the wedding button, nothing on a second run; answers from before a switch not repeated; a failed send retried; archived weddings left out; two weddings in one summary) and `tests/integration/settings-autosave.test.js` (the choice auto-saves). `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL, after merging main: 1,366 of 1,366 passed.
+- **Outcome:** closed.
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.

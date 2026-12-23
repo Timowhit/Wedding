@@ -27,6 +27,7 @@ const toSessionUser = (row) => ({
     reminderFrequency: row.reminder_frequency ?? 'daily',
     reminderKinds: row.reminder_kinds ?? [...REMINDER_KINDS],
     notifyKinds: row.notify_kinds ?? [...NOTIFY_KINDS],
+    rsvpEmailMode: row.rsvp_email_mode ?? 'each',
     isTrial: row.is_trial === true,
     trialEndsAt: row.trial_ends_at ?? null,
     plan: row.plan ?? null,
