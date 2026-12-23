@@ -5,8 +5,10 @@ import {
     findDecisionAsker,
     findInquiryRecipient,
     findInvoiceRecipients,
+    findRsvpDigests,
     findRsvpRecipients,
-    findTrialsEnding
+    findTrialsEnding,
+    markRsvpDigestSent
 } from '../models/notifications.js';
 import { formatCurrency, formatDate } from '../utils/format.js';
 import { invoiceNumberLabel, summarizeInvoice } from '../utils/invoices.js';
@@ -278,7 +280,58 @@ const runTrialNotices = async ({ now = new Date(), log = console } = {}) => {
     return result;
 };
 
+/**
+ * The daily RSVP summaries (CLD-050), run with the reminders job: one email per person who chose
+ * a summary, listing the answers given since their last one. A person is marked only once their
+ * email went out, so a failed one is tried again the next day with nothing lost.
+ * @param {{now?: Date, log?: Pick<Console, 'info'|'error'>}} [options]
+ * @returns {Promise<{sent: number, failed: number, configured: boolean}>}
+ */
+const runRsvpDigests = async ({ now = new Date(), log = console } = {}) => {
+    if (!isEmailConfigured()) return { sent: 0, failed: 0, configured: false };
+    const result = { sent: 0, failed: 0, configured: true };
+    for (const person of await findRsvpDigests(now)) {
+        try {
+            const { t } = speaker(person.language);
+            const lines = [t('notify.rsvpDigestIntro')];
+            for (const answer of person.answers) {
+                const vars = { guest: answer.guest_name, wedding: answer.wedding_name };
+                lines.push(t(answer.rsvp === 'Confirmed' ? 'notify.rsvpYes' : 'notify.rsvpNo', vars));
+                if (answer.rsvp === 'Confirmed' && answer.plus_one) {
+                    lines.push(t('notify.rsvpPlusOne', { name: answer.plus_one }));
+                }
+            }
+            const weddings = new Set(person.answers.map((answer) => answer.wedding_id));
+            const [onlyWedding] = weddings;
+            const count = person.answers.length;
+            const status = await sendTo(person, {
+                kind: 'rsvp',
+                subject: t(count === 1 ? 'notify.rsvpDigestSubjectOne' : 'notify.rsvpDigestSubject', { count }),
+                lines,
+                button:
+                    weddings.size === 1
+                        ? { label: t('notify.rsvpButton'), url: weddingLink(onlyWedding, '/guests') }
+                        : { label: t('notify.rsvpDigestButton'), url: `${appUrl()}/` },
+                footer: settingsFooter(t),
+                weddingId: weddings.size === 1 ? onlyWedding : undefined,
+                dedupeKey: `rsvpDigest:${person.id}:${now.toISOString()}`
+            });
+            if (status === 'failed') {
+                result.failed += 1;
+                continue;
+            }
+            await markRsvpDigestSent(person.id, now);
+            if (status === 'sent') result.sent += 1;
+        } catch (error) {
+            result.failed += 1;
+            log.error(`RSVP summary for user ${person.id} failed: ${error.message}`);
+        }
+    }
+    return result;
+};
+
 export {
+    runRsvpDigests,
     notifyInquiry,
     notifyRsvp,
     notifyDecisionAnswered,

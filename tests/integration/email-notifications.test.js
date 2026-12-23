@@ -236,6 +236,115 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
                 await q(`UPDATE users SET language = 'en' WHERE id = $1;`, [patId]);
             }
         });
+
+        describe('one summary a day instead (CLD-050)', () => {
+            const chooseMode = async (mode) => {
+                await pat.get('/settings');
+                const response = await pat.post('/settings/notifications', {
+                    notify_inquiries: 'on',
+                    notify_rsvps: 'on',
+                    notify_decisions: 'on',
+                    rsvp_mode: mode
+                });
+                assert.equal(response.status, 302);
+            };
+            const sinceSwitch = async () =>
+                (await one(`SELECT rsvp_digest_sent_at FROM users WHERE id = $1;`, [patId])).rsvp_digest_sent_at;
+            after(() => chooseMode('each'));
+
+            it('every RSVP email is the default, and the page offers both', async () => {
+                assert.equal(
+                    (await one(`SELECT rsvp_email_mode FROM users WHERE id = $1;`, [patId])).rsvp_email_mode,
+                    'each'
+                );
+                const page = (await pat.get('/settings')).body;
+                assert.match(page, /name="rsvp_mode" value="each"[^>]*checked/);
+                assert.match(page, /name="rsvp_mode" value="daily"/);
+            });
+
+            it('a person on the summary gets no email per answer; the summary lists them once', async () => {
+                await chooseMode('daily');
+                assert.ok(await sinceSwitch(), 'the summary starts from the switch');
+                await answer({ attending: 'yes', plus_one: 'Jorge' });
+                assert.equal((await sent()).length, 0, 'no email per answer');
+
+                const now = new Date(Date.now() + 1000);
+                const first = await notifications.runRsvpDigests({ now });
+                assert.deepEqual(first, { sent: 1, failed: 0, configured: true });
+                const [message] = await sent();
+                assert.equal(message.to, 'pat@example.com');
+                assert.equal(message.subject, '1 new RSVP answer');
+                assert.match(message.text, /Maria Lopez is coming to Cora & Ben/);
+                assert.match(message.text, /Bringing: Jorge/);
+                assert.ok(
+                    message.text.includes(`http://planner.test/wedding/${weddingId}/go?to=/guests`),
+                    'one wedding: the button opens it'
+                );
+                assert.equal((await sinceSwitch()).getTime(), now.getTime());
+
+                outbox.length = 0;
+                const again = await notifications.runRsvpDigests({ now: new Date(now.getTime() + DAY_MS) });
+                assert.equal(again.sent, 0, 'nothing new, nothing sent');
+                assert.equal((await sent()).length, 0);
+            });
+
+            it('answers from before the switch are never repeated', async () => {
+                await chooseMode('each');
+                await answer({ attending: 'no' });
+                assert.equal((await sent()).length, 1, 'told straight away');
+                outbox.length = 0;
+                await chooseMode('daily');
+                assert.equal((await notifications.runRsvpDigests({ now: new Date(Date.now() + 1000) })).sent, 0);
+            });
+
+            it('a failed summary is kept for the next run; a trial account or archived wedding gets none', async () => {
+                await answer({ attending: 'yes' });
+                email.setEmailTransport(async () => {
+                    throw new Error('timeout');
+                });
+                const now = new Date(Date.now() + 1000);
+                assert.equal((await notifications.runRsvpDigests({ now })).failed, 1);
+                email.setEmailTransport(async (message) => {
+                    outbox.push(message);
+                });
+                const later = new Date(now.getTime() + 1000);
+                await q(`UPDATE weddings SET archived_at = NOW() WHERE id = $1;`, [weddingId]);
+                try {
+                    assert.equal((await notifications.runRsvpDigests({ now: later })).sent, 0, 'archived');
+                } finally {
+                    await q(`UPDATE weddings SET archived_at = NULL WHERE id = $1;`, [weddingId]);
+                }
+                const retried = await notifications.runRsvpDigests({ now: later });
+                assert.equal(retried.sent, 1, 'the failed one goes out on the next run');
+                assert.match((await sent())[0].text, /Maria Lopez is coming/);
+            });
+
+            it('several weddings: one summary, and the button opens the app', async () => {
+                // The runs above looked a little ahead; start this one from the last summary.
+                await q(`UPDATE users SET rsvp_digest_sent_at = NOW() - INTERVAL '1 second' WHERE id = $1;`, [patId]);
+                await pat.post('/planner/weddings', { name: 'Dee & Eli', wedding_date: '' });
+                const other = (await one(`SELECT id FROM weddings WHERE name = 'Dee & Eli';`)).id;
+                await q(
+                    `INSERT INTO guests (wedding_id, name, rsvp, rsvp_answered_at) VALUES ($1, 'Ola', 'Declined', NOW());`,
+                    [other]
+                );
+                await answer({ attending: 'yes' });
+                const result = await notifications.runRsvpDigests({ now: new Date(Date.now() + 1000) });
+                assert.equal(result.sent, 1);
+                const [message] = await sent();
+                assert.equal(message.subject, '2 new RSVP answers');
+                assert.match(message.text, /Ola can’t come to Dee & Eli/);
+                assert.ok(!message.text.includes('/go?to='), 'no single wedding to open');
+            });
+
+            it('an unknown choice keeps the current one', async () => {
+                await chooseMode('weekly');
+                assert.equal(
+                    (await one(`SELECT rsvp_email_mode FROM users WHERE id = $1;`, [patId])).rsvp_email_mode,
+                    'daily'
+                );
+            });
+        });
     });
 
     describe('answered decisions', () => {

@@ -57,7 +57,7 @@ describe('settings auto-save', { skip: skipWithoutDb }, () => {
     const user = async (email) =>
         (
             await app.pool.query(
-                `SELECT display_name, language, reminder_frequency, notify_kinds, nav_prefs
+                `SELECT display_name, language, reminder_frequency, notify_kinds, rsvp_email_mode, nav_prefs
                  FROM users WHERE email = $1;`,
                 [email]
             )
@@ -169,6 +169,9 @@ describe('settings auto-save', { skip: skipWithoutDb }, () => {
             assert.deepEqual(JSON.parse(saved.body), { saved: true });
             const kinds = (await user('ana@example.com')).notify_kinds;
             assert.ok(kinds.includes('decisions') && !kinds.includes('rsvps'), kinds.join());
+            const daily = await autosave(ana, '/settings/notifications', { notify_rsvps: 'on', rsvp_mode: 'daily' });
+            assert.deepEqual(JSON.parse(daily.body), { saved: true });
+            assert.equal((await user('ana@example.com')).rsvp_email_mode, 'daily', 'how RSVP emails come (CLD-050)');
         });
 
         it('menu: saves, and names the field when a shortcut is taken twice', async () => {

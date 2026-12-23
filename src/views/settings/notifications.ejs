@@ -13,6 +13,15 @@
                 </label>
             <% }); %>
         </fieldset>
+        <fieldset class="choice-group">
+            <legend><%= t('notify.rsvpModeLegend') %></legend>
+            <% rsvpEmailModes.forEach((mode) => { %>
+                <label class="choice">
+                    <input type="radio" name="rsvp_mode" value="<%= mode %>" <%= notifyForm.values.rsvpMode === mode ? 'checked' : '' %>>
+                    <%= t(`notify.rsvpMode.${mode}`) %>
+                </label>
+            <% }); %>
+        </fieldset>
         <p class="hint" id="notifications-hint"><%= t(emailEnabled ? 'notify.hint' : 'notify.hintOff') %></p>
         <%- include('../partials/autosave-status') %>
     </form>

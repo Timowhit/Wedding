@@ -24,7 +24,8 @@ import {
     VENDOR_TASK_DAYS_MAX,
     SETTINGS_CARD_TITLES,
     SETTINGS_SECTIONS,
-    THEME_MODES
+    THEME_MODES,
+    RSVP_EMAIL_MODES
 } from '../constants.js';
 import { buildSettingsLayout } from '../utils/settings-layout.js';
 import {
@@ -68,7 +69,7 @@ import { isUuid, readText } from '../validators/common.js';
 import { renderVendorPage, routeVendor } from './payments.js';
 import { validateReminderPreferences } from '../validators/reminders.js';
 import { notifyKindsFor, validateNotifyKinds } from '../validators/notifications.js';
-import { setNotifyKinds } from '../models/notifications.js';
+import { setNotifyPrefs } from '../models/notifications.js';
 import { isLocalPath, regenerateSession } from '../utils/session.js';
 import { navContext, navItemsFor } from '../utils/nav.js';
 import {
@@ -254,12 +255,13 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
             },
             errors: []
         },
-        notifyForm: { values: { kinds: req.session.user.notifyKinds } },
+        notifyForm: { values: { kinds: req.session.user.notifyKinds, rsvpMode: req.session.user.rsvpEmailMode } },
         notifyKinds: notifyKindsFor(req.session.user.isPlanner),
         vendorTasksForm: forms.vendorTasks ?? { values: vendorTaskValues(vendorTaskPrefs), errors: [] },
         vendorTaskTextMax: VENDOR_TASK_TEXT_MAX,
         vendorTaskDaysMax: VENDOR_TASK_DAYS_MAX,
         vendorTaskDefaults: vendorTaskSettings(null),
+        rsvpEmailModes: RSVP_EMAIL_MODES,
         reminderDayChoices: REMINDER_DAY_CHOICES,
         reminderFrequencies: REMINDER_FREQUENCIES,
         reminderKinds: REMINDER_KINDS,
@@ -401,10 +403,14 @@ const processReminders = async (req, res) => {
 /** POST /settings/notifications: which event emails (new inquiry, RSVP, answered decision) arrive. */
 const processNotifications = async (req, res) => {
     const user = req.session.user;
-    const { data } = validateNotifyKinds(req.body, { current: user.notifyKinds, isPlanner: user.isPlanner });
-    const kinds = await setNotifyKinds(user.id, data.kinds);
-    if (!kinds) throw new Error('Current user disappeared during update');
-    req.session.user = { ...user, notifyKinds: kinds };
+    const { data } = validateNotifyKinds(req.body, {
+        current: user.notifyKinds,
+        currentRsvpMode: user.rsvpEmailMode,
+        isPlanner: user.isPlanner
+    });
+    const saved = await setNotifyPrefs(user.id, data);
+    if (!saved) throw new Error('Current user disappeared during update');
+    req.session.user = { ...user, notifyKinds: saved.kinds, rsvpEmailMode: saved.rsvpMode };
     if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', 'notify.saved');
     backToCard(req, res, 'notifications');
