@@ -1014,7 +1014,7 @@ export default {
     'start.switchToCouple': 'Planning your own wedding instead?',
     'start.switchToPlanner': 'Are you a wedding planner?',
     'start.foundingApplies':
-        'The discount comes off your Forever Planner subscription, on any plan, monthly or yearly, for as long as you keep your account. Founding planners also get 30 days of Professional free.',
+        'The discount comes off your Forever Planner subscription, on any plan, monthly or yearly, for as long as you keep your account. Founding planners who choose Professional also get their first 30 days free.',
     'auth.plannerTitle': 'Start now as a planner',
     'auth.plannerHeading': "Every client's *wedding*, in one place",
     'auth.plannerSubtitle': 'Create your planner account, then add your first client wedding.',
@@ -1039,8 +1039,7 @@ export default {
     'planner.subtitle': "Every client's wedding, and what needs you next.",
     'planner.claimFounding':
         'Add your first client wedding to claim your founding spot (up to 40% off for life). {left} of 100 spots left.',
-    'planner.foundingClaimed':
-        'You’re founding planner #{number}: {pct}% off for life. “{name}” is ready to plan. Your free Professional trial now runs 30 days.',
+    'planner.foundingClaimed': 'You’re founding planner #{number}: {pct}% off for life. “{name}” is ready to plan.',
     'planner.weddingCreated': '“{name}” is ready to plan.',
     'planner.workload': 'Workload',
     'planner.weddingsThisMonth': 'weddings this month',
@@ -2771,6 +2770,8 @@ export default {
     'billing.renewsOn': 'Renews on {date}.',
     'billing.endsOn': 'Cancelled: your plan ends on {date}.',
     'billing.founding': 'Founding planner #{number}: {pct}% off for life, applied when you subscribe.',
+    'billing.foundingTrial':
+        'Your first 30 days of Professional are free: Stripe asks for your card now and charges nothing until they end.',
     'billing.manage': 'Manage billing',
     'billing.manageHint': 'Change plan, update your card, download invoices or cancel, on Stripe’s secure page.',
     'billing.plansHeading': 'Plans',

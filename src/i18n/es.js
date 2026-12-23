@@ -1021,7 +1021,7 @@ export default {
     'start.switchToCouple': '¿Planificas tu propia boda?',
     'start.switchToPlanner': '¿Eres organizador de bodas?',
     'start.foundingApplies':
-        'El descuento se aplica a tu suscripción de Forever Planner, en cualquier plan, mensual o anual, mientras mantengas tu cuenta. Los organizadores fundadores también tienen 30 días de Profesional gratis.',
+        'El descuento se aplica a tu suscripción de Forever Planner, en cualquier plan, mensual o anual, mientras mantengas tu cuenta. Los organizadores fundadores que eligen Professional también tienen sus primeros 30 días gratis.',
     'auth.plannerTitle': 'Empieza como organizador',
     'auth.plannerHeading': 'Todas las *bodas* de tus clientes, en un solo lugar',
     'auth.plannerSubtitle': 'Crea tu cuenta de organizador y agrega la boda de tu primer cliente.',
@@ -1048,7 +1048,7 @@ export default {
     'planner.claimFounding':
         'Agrega la boda de tu primer cliente para conseguir tu plaza fundadora (hasta un 40% de descuento de por vida). Quedan {left} de 100 plazas.',
     'planner.foundingClaimed':
-        'Eres el organizador fundador n.º {number}: {pct}% de descuento de por vida. «{name}» está lista para planificar. Tu prueba gratuita de Profesional dura ahora 30 días.',
+        'Eres el organizador fundador n.º {number}: {pct}% de descuento de por vida. «{name}» está lista para planificar.',
     'planner.weddingCreated': '«{name}» está lista para planificar.',
     'planner.workload': 'Carga de trabajo',
     'planner.weddingsThisMonth': 'bodas este mes',
@@ -2807,6 +2807,8 @@ export default {
     'billing.renewsOn': 'Se renueva el {date}.',
     'billing.endsOn': 'Cancelado: tu plan termina el {date}.',
     'billing.founding': 'Organizador fundador n.º {number}: {pct}% de descuento de por vida, aplicado al suscribirte.',
+    'billing.foundingTrial':
+        'Tus primeros 30 días de Professional son gratis: Stripe te pide la tarjeta ahora y no cobra nada hasta que terminen.',
     'billing.manage': 'Gestionar facturación',
     'billing.manageHint':
         'Cambia de plan, actualiza tu tarjeta, descarga facturas o cancela, en la página segura de Stripe.',

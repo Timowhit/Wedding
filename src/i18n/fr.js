@@ -988,7 +988,7 @@ export default {
     'start.switchToCouple': 'Vous préparez plutôt votre propre mariage ?',
     'start.switchToPlanner': 'Vous êtes organisateur de mariages ?',
     'start.foundingApplies':
-        'La remise s’applique à votre abonnement Forever Planner, sur toutes les offres, au mois ou à l’année, tant que vous gardez votre compte. Les organisateurs fondateurs ont aussi 30 jours de Professionnel offerts.',
+        'La remise s’applique à votre abonnement Forever Planner, sur toutes les offres, au mois ou à l’année, tant que vous gardez votre compte. Les organisateurs fondateurs qui choisissent Professional ont aussi leurs 30 premiers jours offerts.',
     'auth.plannerTitle': 'Commencer en tant qu’organisateur',
     'auth.plannerHeading': 'Tous les *mariages* de vos clients, au même endroit',
     'auth.plannerSubtitle': 'Créez votre compte d’organisateur, puis ajoutez le mariage de votre premier client.',
@@ -1013,7 +1013,7 @@ export default {
     'planner.claimFounding':
         'Ajoutez le mariage de votre premier client pour obtenir votre place de fondateur (jusqu’à 40 % de réduction à vie). Encore {left} places sur 100.',
     'planner.foundingClaimed':
-        'Vous êtes l’organisateur fondateur n° {number} : {pct} % de réduction à vie. « {name} » est prêt à être organisé. Votre essai gratuit de Professionnel dure désormais 30 jours.',
+        'Vous êtes l’organisateur fondateur n° {number} : {pct} % de réduction à vie. « {name} » est prêt à être organisé.',
     'planner.weddingCreated': '« {name} » est prêt à être organisé.',
     'planner.workload': 'Charge de travail',
     'planner.weddingsThisMonth': 'mariages ce mois-ci',
@@ -2790,6 +2790,8 @@ export default {
     'billing.renewsOn': 'Renouvellement le {date}.',
     'billing.endsOn': 'Résilié : votre formule se termine le {date}.',
     'billing.founding': 'Organisateur fondateur n° {number} : {pct} % de réduction à vie, appliquée à l’abonnement.',
+    'billing.foundingTrial':
+        'Vos 30 premiers jours de Professional sont offerts : Stripe demande votre carte maintenant et ne prélève rien avant leur fin.',
     'billing.manage': 'Gérer la facturation',
     'billing.manageHint':
         'Changez de formule, mettez à jour votre carte, téléchargez vos factures ou résiliez, sur la page sécurisée de Stripe.',

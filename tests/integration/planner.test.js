@@ -126,10 +126,6 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         await planner.get('/login');
         await planner.post('/login', { email: 'paula@example.com', password: PASSWORD });
         await planner.get('/planner');
-        const trialEnd = async () =>
-            (await app.pool.query(`SELECT trial_ends_at FROM users WHERE email = 'paula@example.com';`)).rows[0]
-                .trial_ends_at;
-        const before = await trialEnd();
         const nextYear = new Date().getFullYear() + 1;
         const created = await planner.post('/planner/weddings', {
             name: 'Ana & Luis',
@@ -138,11 +134,7 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         assert.equal(created.location, '/planner');
         const page = await planner.get('/planner');
         assert.match(page.body, /You’re founding planner #1/);
-        assert.match(page.body, /Your free Professional trial now runs 30 days\./);
         assert.match(page.body, /Ana &amp; Luis/);
-        // Founding Planner Program (CLD-105): the 14-day trial grows to 30 days from its start.
-        const DAY_MS = 24 * 60 * 60 * 1000;
-        assert.equal((await trialEnd()) - before, 16 * DAY_MS);
 
         await planner.post('/planner/weddings', { name: 'Mia & Theo', wedding_date: '' });
         const { rows } = await app.pool.query(
@@ -155,35 +147,15 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
             { founding_number: 1, name: 'Mia & Theo', planner_managed: true, role: 'owner' }
         ]);
         assert.equal((await planner.post('/planner/weddings', { name: '' })).status, 400);
-        assert.equal((await trialEnd()) - before, 16 * DAY_MS, 'later weddings add nothing');
-    });
-
-    let ended;
-    it('a trial that already ended is not reopened by a founding spot (CLD-105)', async () => {
-        const { claimFoundingNumber } = await import('../../src/models/founding.js');
-        ({ client: ended } = await registerPlanner(app.baseUrl, 'Ended', 'ended@example.com'));
-        await app.pool.query(
-            `UPDATE users SET trial_ends_at = now() - interval '1 day' WHERE email = 'ended@example.com';`
-        );
-        const client = await app.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const id = (await client.query(`SELECT id FROM users WHERE email = 'ended@example.com';`)).rows[0].id;
-            assert.ok(await claimFoundingNumber(client, id));
-            const row = (await client.query(`SELECT trial_ends_at < now() AS ended FROM users WHERE id = $1;`, [id]))
-                .rows[0];
-            assert.equal(row.ended, true);
-        } finally {
-            await client.query('ROLLBACK');
-            client.release();
-        }
     });
 
     describe('the founding planners’ feedback channel (CLD-105)', () => {
+        let newcomer;
         let email;
         let outbox;
         let paula;
         before(async () => {
+            ({ client: newcomer } = await registerPlanner(app.baseUrl, 'Newcomer', 'newcomer@example.com'));
             email = await import('../../src/services/email.js');
             paula = new TestClient(app.baseUrl);
             await paula.get('/login');
@@ -195,8 +167,8 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         });
 
         it('only founding planners have it, and it says when it is not open yet', async () => {
-            // The planner above, whose founding spot was rolled back, has none.
-            const other = ended;
+            // A planner who has not added a client wedding has no founding spot.
+            const other = newcomer;
             assert.equal((await other.get('/feedback')).status, 404);
             assert.equal((await other.post('/feedback', { message: 'Hi' })).status, 404);
             const page = await paula.get('/feedback');

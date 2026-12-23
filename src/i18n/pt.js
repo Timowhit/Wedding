@@ -976,7 +976,7 @@ export default {
     'start.switchToCouple': 'Está planejando o seu próprio casamento?',
     'start.switchToPlanner': 'Você é cerimonialista?',
     'start.foundingApplies':
-        'O desconto vale para a sua assinatura do Forever Planner, em qualquer plano, mensal ou anual, enquanto você mantiver sua conta. Cerimonialistas fundadores também ganham 30 dias do Profissional grátis.',
+        'O desconto vale para a sua assinatura do Forever Planner, em qualquer plano, mensal ou anual, enquanto você mantiver sua conta. Cerimonialistas fundadores que escolhem o Professional também ganham os primeiros 30 dias grátis.',
     'auth.plannerTitle': 'Começar como cerimonialista',
     'auth.plannerHeading': 'Todos os *casamentos* dos clientes, em um só lugar',
     'auth.plannerSubtitle': 'Crie sua conta de cerimonialista e depois adicione o casamento do seu primeiro cliente.',
@@ -1001,7 +1001,7 @@ export default {
     'planner.claimFounding':
         'Adicione o casamento do seu primeiro cliente para garantir sua vaga de fundador (até 40% de desconto para sempre). Restam {left} de 100 vagas.',
     'planner.foundingClaimed':
-        'Você é o cerimonialista fundador nº {number}: {pct}% de desconto para sempre. “{name}” está pronto para planejar. Seu teste grátis do Profissional agora dura 30 dias.',
+        'Você é o cerimonialista fundador nº {number}: {pct}% de desconto para sempre. “{name}” está pronto para planejar.',
     'planner.weddingCreated': '“{name}” está pronto para planejar.',
     'planner.workload': 'Carga de trabalho',
     'planner.weddingsThisMonth': 'casamentos este mês',
@@ -2752,6 +2752,8 @@ export default {
     'billing.renewsOn': 'Renova em {date}.',
     'billing.endsOn': 'Cancelado: seu plano termina em {date}.',
     'billing.founding': 'Cerimonialista fundador nº {number}: {pct}% de desconto para sempre, aplicado ao assinar.',
+    'billing.foundingTrial':
+        'Seus primeiros 30 dias do Professional são grátis: o Stripe pede seu cartão agora e não cobra nada até eles terminarem.',
     'billing.manage': 'Gerenciar cobrança',
     'billing.manageHint': 'Troque de plano, atualize o cartão, baixe faturas ou cancele, na página segura da Stripe.',
     'billing.plansHeading': 'Planos',
