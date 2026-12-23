@@ -902,6 +902,18 @@ export default {
     'vendorTasks.deposit': 'Pay the deposit to {name}',
     'vendorTasks.finalPayment': 'Make the final payment to {name}',
     'vendorTasks.confirmArrival': 'Confirm arrival time with {name}',
+    'vendorTaskPrefs.cardTitle': 'Tasks for booked vendors',
+    'vendorTaskPrefs.hint':
+        'When a vendor is marked Booked in a wedding you own, these tasks are added to its checklist. Leave a box empty for the standard wording or days; write {name} where the vendor’s name goes.',
+    'vendorTaskPrefs.task.deposit': 'Deposit',
+    'vendorTaskPrefs.task.finalPayment': 'Final payment',
+    'vendorTaskPrefs.task.confirmArrival': 'Arrival time',
+    'vendorTaskPrefs.on': 'Add this task',
+    'vendorTaskPrefs.text': 'Wording',
+    'vendorTaskPrefs.daysAfterBooking': 'Days after booking',
+    'vendorTaskPrefs.daysBefore': 'Days before the wedding',
+    'vendorTaskPrefs.days': 'Enter a whole number of days from 0 to {max}.',
+    'vendorTaskPrefs.saved': 'Tasks for booked vendors saved.',
     'vendors.bookedTasks': '{name} is booked: {count} tasks were added to the checklist.',
     'vendors.bookedTaskOne': '{name} is booked: {count} task was added to the checklist.',
     'proposals.acceptedAndBookedTasks':

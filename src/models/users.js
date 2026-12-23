@@ -298,6 +298,51 @@ const setReminderPreferences = async (id, { on, days, frequency, kinds }) => {
     return result.rows[0] ?? null;
 };
 
+/**
+ * A person's own version of the booked-vendor tasks (CLD-051), as saved; `{}` means the standard ones.
+ * @param {string} id
+ * @returns {Promise<object|null>} users.vendor_task_prefs, or null if there is no such user.
+ */
+const findVendorTaskPrefs = async (id) => {
+    const result = await db.query('SELECT vendor_task_prefs FROM users WHERE id = $1;', [id]);
+    return result.rows[0]?.vendor_task_prefs ?? null;
+};
+
+/**
+ * The booked-vendor task choices that apply in a wedding: the booker's own when they own it,
+ * otherwise those of its first owner (a planner's, when an assistant or the couple books), so
+ * everyone working on a wedding gets the same tasks.
+ * @param {string} weddingId
+ * @param {string} bookerId - The signed-in person changing the vendor.
+ * @param {import('pg').PoolClient|typeof db} [client]
+ * @returns {Promise<object|null>} users.vendor_task_prefs, or null when the wedding has no owner.
+ */
+const findWeddingVendorTaskPrefs = async (weddingId, bookerId, client = db) => {
+    const result = await client.query(
+        `SELECT u.vendor_task_prefs
+         FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+         WHERE wm.wedding_id = $1 AND wm.role = 'owner'
+         ORDER BY (u.id = $2) DESC, wm.joined_at, u.id
+         LIMIT 1;`,
+        [weddingId, bookerId]
+    );
+    return result.rows[0]?.vendor_task_prefs ?? null;
+};
+
+/**
+ * Saves a person's own version of the booked-vendor tasks.
+ * @param {string} id
+ * @param {object} prefs - Already validated: `{ <task key>: { on, text, days } }`.
+ * @returns {Promise<object|null>} What was saved, or null if there is no such user.
+ */
+const setVendorTaskPrefs = async (id, prefs) => {
+    const result = await db.query(
+        'UPDATE users SET vendor_task_prefs = $2 WHERE id = $1 RETURNING vendor_task_prefs;',
+        [id, JSON.stringify(prefs)]
+    );
+    return result.rows[0]?.vendor_task_prefs ?? null;
+};
+
 export {
     updateEmail,
     AGENCY_OF_USER,
@@ -318,5 +363,8 @@ export {
     updateSidebar,
     updateMenuLive,
     findSettingsLayout,
-    updateSettingsLayout
+    updateSettingsLayout,
+    findVendorTaskPrefs,
+    findWeddingVendorTaskPrefs,
+    setVendorTaskPrefs
 };

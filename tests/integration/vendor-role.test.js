@@ -400,6 +400,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'POST /settings/navigation/reset',
             'POST /settings/navigation/live',
             'POST /settings/notifications',
+            'POST /settings/vendor-tasks',
             'POST /settings/navigation/groups',
             'POST /settings/navigation/icons',
             'POST /settings/navigation/icons/:id/delete',
