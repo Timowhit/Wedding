@@ -1,0 +1,28 @@
+<section class="card settings-card" id="card-vendorTasks" data-settings-card="vendorTasks" data-width="<%= cardWidths.vendorTasks %>" aria-labelledby="vendor-tasks-heading">
+    <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.vendorTasks) }) }) %>
+    <h3 class="card-title" id="vendor-tasks-heading"><%= t('vendorTaskPrefs.cardTitle') %></h3>
+    <%- include('../partials/form-errors', { errors: vendorTasksForm.errors, id: 'vendor-tasks-errors' }) %>
+    <form method="post" action="/settings/vendor-tasks" class="form-stack">
+        <%- include('../partials/csrf-field') %>
+        <p class="hint" id="vendor-tasks-hint"><%= t('vendorTaskPrefs.hint') %></p>
+        <% vendorTaskDefaults.forEach((task) => { const values = vendorTasksForm.values[task.key]; %>
+            <fieldset class="choice-group" aria-describedby="vendor-tasks-hint">
+                <legend><%= t(`vendorTaskPrefs.task.${task.key}`) %></legend>
+                <label class="choice">
+                    <input type="checkbox" name="task_<%= task.key %>_on" value="on" <%= values.on ? 'checked' : '' %>>
+                    <%= t('vendorTaskPrefs.on') %>
+                </label>
+                <div class="field">
+                    <label for="task_<%= task.key %>_text"><%= t('vendorTaskPrefs.text') %></label>
+                    <input type="text" id="task_<%= task.key %>_text" name="task_<%= task.key %>_text" value="<%= values.text %>" maxlength="<%= vendorTaskTextMax %>" placeholder="<%= t(`vendorTasks.${task.key}`, { name: '{name}' }) %>" <%- fieldState(vendorTasksForm.errors, `task_${task.key}_text`, 'vendor-tasks-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="task_<%= task.key %>_days"><%= t(task.afterBooking ? 'vendorTaskPrefs.daysAfterBooking' : 'vendorTaskPrefs.daysBefore') %></label>
+                    <input type="number" id="task_<%= task.key %>_days" name="task_<%= task.key %>_days" value="<%= values.days %>" min="0" max="<%= vendorTaskDaysMax %>" step="1" inputmode="numeric" placeholder="<%= task.days %>" <%- fieldState(vendorTasksForm.errors, `task_${task.key}_days`, 'vendor-tasks-errors') %>>
+                </div>
+            </fieldset>
+        <% }); %>
+        <button type="submit" class="btn btn-secondary"><%= t('action.save') %></button>
+    </form>
+    <%- include('../partials/resize-handle', { name: t(cardTitles.vendorTasks), width: cardWidths.vendorTasks }) %>
+</section>

@@ -866,6 +866,18 @@ export default {
     'vendorTasks.deposit': 'Pagar o sinal para {name}',
     'vendorTasks.finalPayment': 'Fazer o pagamento final para {name}',
     'vendorTasks.confirmArrival': 'Confirmar o horário de chegada com {name}',
+    'vendorTaskPrefs.cardTitle': 'Tarefas para fornecedores contratados',
+    'vendorTaskPrefs.hint':
+        'Quando um fornecedor é marcado como Contratado em um casamento seu, estas tarefas são adicionadas à lista. Deixe um campo vazio para usar o texto ou os dias padrão; escreva {name} onde vai o nome do fornecedor.',
+    'vendorTaskPrefs.task.deposit': 'Sinal',
+    'vendorTaskPrefs.task.finalPayment': 'Pagamento final',
+    'vendorTaskPrefs.task.confirmArrival': 'Horário de chegada',
+    'vendorTaskPrefs.on': 'Adicionar esta tarefa',
+    'vendorTaskPrefs.text': 'Texto',
+    'vendorTaskPrefs.daysAfterBooking': 'Dias depois da contratação',
+    'vendorTaskPrefs.daysBefore': 'Dias antes do casamento',
+    'vendorTaskPrefs.days': 'Digite um número inteiro de dias de 0 a {max}.',
+    'vendorTaskPrefs.saved': 'Tarefas para fornecedores contratados salvas.',
     'vendors.bookedTasks': '{name} está contratado: {count} tarefas foram adicionadas à lista.',
     'vendors.bookedTaskOne': '{name} está contratado: {count} tarefa foi adicionada à lista.',
     'proposals.acceptedAndBookedTasks':

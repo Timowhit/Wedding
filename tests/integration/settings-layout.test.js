@@ -43,7 +43,7 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         assert.deepEqual(arrangement(html), [
             'wedding:details,members,invite,delete',
             'account:profile,password,becomePlanner,deleteAccount',
-            'preferences:reminders,notifications,appearance,menu',
+            'preferences:reminders,notifications,vendorTasks,appearance,menu',
             'weddings:weddings'
         ]);
         // Each section is a region named by its heading (some screen readers flatten a heading in <summary>).
@@ -85,7 +85,7 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         assert.equal(saved.location, '/settings');
         const html = (await ana.get('/settings')).body;
         assert.deepEqual(arrangement(html).slice(0, 2), [
-            'preferences:profile,reminders,notifications,appearance,menu',
+            'preferences:profile,reminders,notifications,vendorTasks,appearance,menu',
             'wedding:details,members,invite,delete'
         ]);
         assert.deepEqual((await layoutOf('ana@example.com')).sections[0], 'preferences');

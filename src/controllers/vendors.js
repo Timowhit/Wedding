@@ -24,13 +24,15 @@ import { toIsoDate } from '../utils/format.js';
 import { bookedVendorTasks } from '../utils/vendor-tasks.js';
 import { withTransaction } from '../models/db.js';
 import { runAutomations } from './automations.js';
+import { findWeddingVendorTaskPrefs } from '../models/users.js';
 
 /**
  * Adds a vendor's standard checklist tasks (deposit, final payment, arrival time) when this change
  * made it Booked, then runs the planners' "vendor booked" automations. A vendor that already was
  * Booked gets nothing, so saving it again adds nothing, and tasks someone deleted stay deleted
  * until the vendor is booked again (an automation runs once per vendor even then). A vendor
- * already paid gets no deposit task.
+ * already paid gets no deposit task. The tasks follow the wedding owner's own version (Settings,
+ * CLD-051): some may be off, reworded or on other days.
  * Runs in the caller's transaction, so the vendor is never left Booked without its tasks; each
  * automation runs in a savepoint, so a failing one is recorded on the Automations page without
  * undoing the change.
@@ -48,7 +50,8 @@ const addBookedVendorTasks = async (req, vendor, client) => {
         weddingIso: toIsoDate(req.wedding.wedding_date) || null,
         today: weddingToday(req.wedding),
         t: req.t,
-        depositPaid: await hasPaidVendorPayment(vendor.id, req.wedding.id, client)
+        depositPaid: await hasPaidVendorPayment(vendor.id, req.wedding.id, client),
+        prefs: await findWeddingVendorTaskPrefs(req.wedding.id, req.session.user.id, client)
     });
     const standard = await addTasksIfMissing(req.wedding.id, tasks, client);
     const automations = await runAutomations(req, client, 'vendor_booked', {

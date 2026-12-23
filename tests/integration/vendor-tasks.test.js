@@ -286,4 +286,73 @@ describe('a booked vendor gets its standard checklist tasks', { skip: skipWithou
         assert.equal(added, 0);
         assert.deepEqual(await tasksFor('Foreign Band', otherWedding), []);
     });
+
+    describe("the owner's own version of the tasks (CLD-051)", () => {
+        const prefsForm = (fields) => ({
+            task_deposit_on: 'on',
+            task_deposit_text: '',
+            task_deposit_days: '',
+            task_finalPayment_on: 'on',
+            task_finalPayment_text: '',
+            task_finalPayment_days: '',
+            task_confirmArrival_on: 'on',
+            task_confirmArrival_text: '',
+            task_confirmArrival_days: '',
+            ...fields
+        });
+        after(() => q(`UPDATE users SET vendor_task_prefs = '{}' WHERE email = 'olive@example.com';`));
+
+        it('Settings shows the standard tasks; a bad day count is refused and what was typed comes back', async () => {
+            const page = (await owner.get('/settings')).body;
+            assert.match(page, /action="\/settings\/vendor-tasks"/);
+            assert.match(page, /placeholder="Pay the deposit to \{name\}"/);
+            const refused = await owner.post('/settings/vendor-tasks', prefsForm({ task_deposit_days: '-2' }));
+            assert.equal(refused.status, 400);
+            assert.match(refused.body, /name="task_deposit_days" value="-2"/);
+            assert.match(textOf(refused.body), /Enter a whole number of days from 0 to 365\./);
+            const saved = await q(`SELECT vendor_task_prefs FROM users WHERE email = 'olive@example.com';`);
+            assert.deepEqual(saved.rows[0].vendor_task_prefs, {}, 'nothing saved');
+        });
+
+        it('booking follows it: a task turned off, reworded with the name, and on other days', async () => {
+            const saved = await owner.post(
+                '/settings/vendor-tasks',
+                prefsForm({
+                    task_deposit_text: 'Retainer for {name}',
+                    task_deposit_days: '2',
+                    task_finalPayment_on: '',
+                    task_confirmArrival_days: '3'
+                })
+            );
+            assert.equal(saved.status, 302);
+            await addVendor(owner, { name: 'Tune', category: 'Other' });
+            await owner.post(`/vendors/${await vendorId('Tune')}/status`, { status: 'Booked' });
+            assert.deepEqual(
+                (await tasksFor('Tune')).map((task) => [task.text, task.due]),
+                [
+                    ['Retainer for Tune', dueDateFrom(today, -2)],
+                    ['Confirm arrival time with Tune', dueDateFrom(weddingIso, 3)]
+                ]
+            );
+        });
+
+        it("someone else booking in the owner's wedding gets the owner's version, not their own", async () => {
+            const editor = await registeredClient(app.baseUrl, 'Eda', 'eda@example.com');
+            await q(
+                `INSERT INTO wedding_members (wedding_id, user_id, role)
+                 SELECT $1, id, 'editor' FROM users WHERE email = 'eda@example.com';`,
+                [weddingId]
+            );
+            await editor.get('/settings');
+            await editor.post('/settings/vendor-tasks', prefsForm({ task_confirmArrival_on: '' }));
+            await editor.post('/wedding/switch', { wedding_id: weddingId });
+            await editor.get('/vendors');
+            await addVendor(editor, { name: 'Gleam', category: 'Other' });
+            await editor.post(`/vendors/${await vendorId('Gleam')}/status`, { status: 'Booked' });
+            assert.deepEqual(
+                (await tasksFor('Gleam')).map((task) => task.text),
+                ['Retainer for Gleam', 'Confirm arrival time with Gleam']
+            );
+        });
+    });
 });
