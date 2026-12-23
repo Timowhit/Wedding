@@ -875,6 +875,18 @@ export default {
     'vendorTasks.deposit': 'Verser l’acompte à {name}',
     'vendorTasks.finalPayment': 'Régler le solde à {name}',
     'vendorTasks.confirmArrival': 'Confirmer l’heure d’arrivée avec {name}',
+    'vendorTaskPrefs.cardTitle': 'Tâches pour les prestataires réservés',
+    'vendorTaskPrefs.hint':
+        'Quand un prestataire est marqué Réservé dans un mariage dont vous êtes propriétaire, ces tâches sont ajoutées à sa liste. Laissez un champ vide pour le texte ou les jours standard ; écrivez {name} à la place du nom du prestataire.',
+    'vendorTaskPrefs.task.deposit': 'Acompte',
+    'vendorTaskPrefs.task.finalPayment': 'Paiement final',
+    'vendorTaskPrefs.task.confirmArrival': 'Heure d’arrivée',
+    'vendorTaskPrefs.on': 'Ajouter cette tâche',
+    'vendorTaskPrefs.text': 'Texte',
+    'vendorTaskPrefs.daysAfterBooking': 'Jours après la réservation',
+    'vendorTaskPrefs.daysBefore': 'Jours avant le mariage',
+    'vendorTaskPrefs.days': 'Saisissez un nombre entier de jours entre 0 et {max}.',
+    'vendorTaskPrefs.saved': 'Tâches pour les prestataires réservés enregistrées.',
     'vendors.bookedTasks': '{name} est réservé : {count} tâches ont été ajoutées à la liste.',
     'vendors.bookedTaskOne': '{name} est réservé : {count} tâche a été ajoutée à la liste.',
     'proposals.acceptedAndBookedTasks':

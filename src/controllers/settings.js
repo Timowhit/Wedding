@@ -21,6 +21,8 @@ import {
     REMINDER_FREQUENCIES,
     REMINDER_KINDS,
     INVOICE_CURRENCIES,
+    VENDOR_TASK_TEXT_MAX,
+    VENDOR_TASK_DAYS_MAX,
     SETTINGS_CARD_TITLES,
     SETTINGS_SECTIONS,
     THEME_MODES,
@@ -59,6 +61,9 @@ import {
     validateProfile
 } from '../validators/auth.js';
 import { deleteAccount } from '../models/accounts.js';
+import { findVendorTaskPrefs, setVendorTaskPrefs } from '../models/users.js';
+import { validateVendorTaskPrefs } from '../validators/vendor-tasks.js';
+import { vendorTaskSettings } from '../utils/vendor-tasks.js';
 import { findShareableColleagues, shareWeddingWithColleague } from '../models/agencies.js';
 import { hasFeature } from '../utils/billing.js';
 import { isUuid, readText } from '../validators/common.js';
@@ -106,6 +111,7 @@ const FORM_CARDS = Object.freeze({
     email: 'profile',
     password: 'password',
     reminders: 'reminders',
+    vendorTasks: 'vendorTasks',
     appearance: 'appearance',
     business: 'business',
     delete: 'delete',
@@ -137,6 +143,8 @@ const availableCards = (req, res) => {
         deleteAccount: !user.isTrial,
         reminders: true,
         notifications: true,
+        // Vendors are never the ones booking vendors.
+        vendorTasks: res.locals.isVendor !== true,
         appearance: true,
         // Nothing to arrange for a vendor in this wedding (their menu is fixed).
         menu: navItemsFor(navContext(res.locals)).length > 0,
@@ -186,12 +194,13 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     // A planner may have no wedding yet; then only the account sections are shown.
     const wedding = req.wedding;
     const isOwner = wedding?.role === 'owner';
-    const [members, invites, passwordHash, storedLayout, colleagues] = await Promise.all([
+    const [members, invites, passwordHash, storedLayout, colleagues, vendorTaskPrefs] = await Promise.all([
         wedding && wedding.role !== 'vendor' ? findMembers(wedding.id) : [],
         isOwner ? findInvitesForWedding(wedding.id) : [],
         findPasswordHash(req.session.user.id),
         findSettingsLayout(req.session.user.id),
-        canShareWithColleagues(req) ? findShareableColleagues(req.session.user.id, wedding.id) : []
+        canShareWithColleagues(req) ? findShareableColleagues(req.session.user.id, wedding.id) : [],
+        forms.vendorTasks ? null : findVendorTaskPrefs(req.session.user.id)
     ]);
     const layout = buildSettingsLayout({ prefs: storedLayout, available: availableCards(req, res) });
     const chosenWidths = normaliseSettingsLayout(storedLayout).widths;
@@ -249,6 +258,10 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         },
         notifyForm: { values: { kinds: req.session.user.notifyKinds, rsvpMode: req.session.user.rsvpEmailMode } },
         notifyKinds: notifyKindsFor(req.session.user.isPlanner),
+        vendorTasksForm: forms.vendorTasks ?? { values: vendorTaskValues(vendorTaskPrefs), errors: [] },
+        vendorTaskTextMax: VENDOR_TASK_TEXT_MAX,
+        vendorTaskDaysMax: VENDOR_TASK_DAYS_MAX,
+        vendorTaskDefaults: vendorTaskSettings(null),
         rsvpEmailModes: RSVP_EMAIL_MODES,
         reminderDayChoices: REMINDER_DAY_CHOICES,
         reminderFrequencies: REMINDER_FREQUENCIES,
@@ -404,6 +417,36 @@ const processNotifications = async (req, res) => {
     if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', 'notify.saved');
     backToCard(req, res, 'notifications');
+};
+
+/**
+ * The booked-vendor tasks form's values from what is saved: each task's box, and its own wording
+ * and days, left empty where the standard ones apply (the form shows those as placeholders).
+ * @param {object|null} prefs - users.vendor_task_prefs.
+ * @returns {object}
+ */
+const vendorTaskValues = (prefs) =>
+    Object.fromEntries(
+        vendorTaskSettings(prefs).map(({ key, on, text }) => {
+            const days = prefs?.[key]?.days;
+            return [key, { on, text: text ?? '', days: Number.isInteger(days) ? String(days) : '' }];
+        })
+    );
+
+/**
+ * POST /settings/vendor-tasks: the person's own version of the tasks added when a vendor is booked
+ * (CLD-051): turn each off, reword it or move its day. Applies to weddings they own; an explicit
+ * Save, since the tasks land on checklists everyone in those weddings sees.
+ */
+const processVendorTasks = async (req, res) => {
+    const { values, data, errors } = validateVendorTaskPrefs(req.body);
+    if (errors.length > 0) {
+        return renderSettings(req, res, { status: 400, forms: { vendorTasks: { values, errors } } });
+    }
+    const saved = await setVendorTaskPrefs(req.session.user.id, data);
+    if (!saved) throw new Error('Current user disappeared during update');
+    setFlash(req, 'success', 'vendorTaskPrefs.saved');
+    backToCard(req, res, 'vendorTasks');
 };
 
 /**
@@ -741,6 +784,7 @@ export {
     processAppearance,
     processReminders,
     processNotifications,
+    processVendorTasks,
     processBusiness,
     showSettings,
     processWeddingDetails,

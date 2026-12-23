@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { bookedVendorTasks } from '../../src/utils/vendor-tasks.js';
+import { bookedVendorTasks, vendorTaskSettings } from '../../src/utils/vendor-tasks.js';
+import { validateVendorTaskPrefs } from '../../src/validators/vendor-tasks.js';
 import { translate } from '../../src/i18n/index.js';
 
 const t = (key, vars) => translate('en', key, vars);
@@ -95,5 +96,76 @@ describe('bookedVendorTasks', () => {
             ]
         );
         assert.equal(bookedVendorTasks(florist, { weddingIso: null, today: '2027-01-10', t })[0].vendorId, undefined);
+    });
+
+    it("follows the owner's own version: tasks off, own wording with the name, other days (CLD-051)", () => {
+        const prefs = {
+            deposit: { on: true, text: 'Send {name} the retainer', days: 3 },
+            finalPayment: { on: false, text: null, days: null },
+            confirmArrival: { on: true, text: null, days: 2 }
+        };
+        const tasks = bookedVendorTasks(florist, { weddingIso: '2027-06-12', today: '2027-01-10', t, prefs });
+        assert.deepEqual(
+            tasks.map((task) => [task.text, task.dueDate]),
+            [
+                ['Send Bloom the retainer', '2027-01-13'],
+                ['Confirm arrival time with Bloom', '2027-06-10']
+            ]
+        );
+    });
+
+    it('treats missing, broken or out-of-range choices as the standard task', () => {
+        const standard = vendorTaskSettings(null);
+        assert.deepEqual(vendorTaskSettings({}), standard);
+        assert.deepEqual(
+            vendorTaskSettings({
+                deposit: { days: -1, text: '   ' },
+                finalPayment: 'x',
+                confirmArrival: { days: 9999 }
+            }),
+            standard
+        );
+        assert.deepEqual(
+            standard.map(({ key, on, days, afterBooking }) => [key, on, days, afterBooking]),
+            [
+                ['deposit', true, 7, true],
+                ['finalPayment', true, 30, false],
+                ['confirmArrival', true, 7, false]
+            ]
+        );
+    });
+});
+
+describe('validateVendorTaskPrefs', () => {
+    it('reads boxes, wording and days; empty means the standard ones', () => {
+        const { data, errors } = validateVendorTaskPrefs({
+            task_deposit_on: 'on',
+            task_deposit_text: '  Retainer for {name} ',
+            task_deposit_days: '0',
+            task_confirmArrival_on: 'on',
+            task_confirmArrival_days: ''
+        });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data, {
+            deposit: { on: true, text: 'Retainer for {name}', days: 0 },
+            finalPayment: { on: false, text: null, days: null },
+            confirmArrival: { on: true, text: null, days: null }
+        });
+    });
+
+    it('refuses days that are not whole, negative or too many, and wording that is too long', () => {
+        const { errors, values } = validateVendorTaskPrefs({
+            task_deposit_days: '2.5',
+            task_finalPayment_days: '-3',
+            task_confirmArrival_days: '366',
+            task_deposit_text: 'x'.repeat(201)
+        });
+        assert.deepEqual(errors.map((error) => error.field).sort(), [
+            'task_confirmArrival_days',
+            'task_deposit_days',
+            'task_deposit_text',
+            'task_finalPayment_days'
+        ]);
+        assert.equal(values.deposit.days, '2.5', 'what was typed comes back');
     });
 });

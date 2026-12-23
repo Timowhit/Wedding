@@ -905,6 +905,18 @@ export default {
     'vendorTasks.deposit': 'Pagar el depósito a {name}',
     'vendorTasks.finalPayment': 'Hacer el pago final a {name}',
     'vendorTasks.confirmArrival': 'Confirmar la hora de llegada con {name}',
+    'vendorTaskPrefs.cardTitle': 'Tareas para proveedores reservados',
+    'vendorTaskPrefs.hint':
+        'Cuando un proveedor se marca como Reservado en una boda tuya, estas tareas se añaden a su lista. Deja un campo vacío para usar el texto o los días estándar; escribe {name} donde va el nombre del proveedor.',
+    'vendorTaskPrefs.task.deposit': 'Anticipo',
+    'vendorTaskPrefs.task.finalPayment': 'Pago final',
+    'vendorTaskPrefs.task.confirmArrival': 'Hora de llegada',
+    'vendorTaskPrefs.on': 'Añadir esta tarea',
+    'vendorTaskPrefs.text': 'Texto',
+    'vendorTaskPrefs.daysAfterBooking': 'Días después de reservar',
+    'vendorTaskPrefs.daysBefore': 'Días antes de la boda',
+    'vendorTaskPrefs.days': 'Escribe un número entero de días entre 0 y {max}.',
+    'vendorTaskPrefs.saved': 'Tareas para proveedores reservados guardadas.',
     'vendors.bookedTasks': '{name} está contratado: se añadieron {count} tareas a la lista.',
     'vendors.bookedTaskOne': '{name} está contratado: se añadió {count} tarea a la lista.',
     'proposals.acceptedAndBookedTasks':
