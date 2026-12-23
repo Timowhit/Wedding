@@ -20,7 +20,7 @@
             <%= t('field.assistants_void_invoices') %>
         </label>
         <p class="hint" id="assistants_void_invoices-hint"><%= t('settings.assistantsVoidHint') %></p>
-        <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %></p><% } %>
+        <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %> <a href="/feedback"><%= t('feedback.link') %></a></p><% } %>
         <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
     </form>
     <%- include('../partials/resize-handle', { name: t(cardTitles.business), width: cardWidths.business }) %>

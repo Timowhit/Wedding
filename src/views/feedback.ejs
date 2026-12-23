@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <%- include('partials/page-header', { heading: 'feedback.heading', subtitle: 'feedback.subtitle' }) %>
+    <%- include('partials/flash') %>
+    <section class="card" aria-labelledby="feedback-form-heading">
+        <h2 class="card-title" id="feedback-form-heading"><%= t('feedback.formTitle') %></h2>
+        <% if (!open) { %>
+            <p class="notice"><%= t('feedback.notOpen') %></p>
+        <% } else { %>
+            <%- include('partials/form-errors', { errors, id: 'feedback-errors' }) %>
+            <form method="post" action="/feedback" class="form-stack">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="message"><%= t('feedback.message') %></label>
+                    <textarea id="message" name="message" rows="8" maxlength="<%= messageMax %>" required <%- fieldState(errors, 'message', 'feedback-errors', 'message-hint') %>><%= values.message %></textarea>
+                    <p class="hint" id="message-hint"><%= t('feedback.hint') %></p>
+                </div>
+                <button type="submit" class="btn btn-primary"><%= t('feedback.send') %></button>
+            </form>
+        <% } %>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -24,6 +24,13 @@ const PLAN_PRICES_USD = Object.freeze({
 });
 /** Days of full (Professional) access a new planner gets before subscribing. */
 const TRIAL_DAYS = 14;
+/**
+ * Founding Planner Program (CLD-105, owner decisions 2026-12-22): claiming a founding spot makes
+ * the free Professional trial run this many days from its start instead of TRIAL_DAYS.
+ */
+const FOUNDING_TRIAL_DAYS = 30;
+/** Longest feedback message a founding planner can send (CLD-105). */
+const FEEDBACK_MESSAGE_MAX = 4000;
 /** Features that need more than Solo: feature -> plans that include it (a trial counts as Professional). */
 const PLAN_FEATURES = Object.freeze({
     leads: Object.freeze(['professional', 'agency']),
@@ -727,6 +734,8 @@ export {
     BILLING_INTERVALS,
     PLAN_PRICES_USD,
     TRIAL_DAYS,
+    FOUNDING_TRIAL_DAYS,
+    FEEDBACK_MESSAGE_MAX,
     PLAN_FEATURES,
     PLAN_COMPARISON,
     WRITABLE_SUBSCRIPTION_STATUSES,

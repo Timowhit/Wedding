@@ -140,7 +140,7 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
 
     after(() => app?.close());
 
-    it('a new planner gets a 14-day trial with Professional features, shown on /billing', async () => {
+    it('a new planner gets a trial with Professional features, 30 days once a founding spot is claimed, shown on /billing', async () => {
         const trial = (
             await q(`SELECT trial_ends_at > now() + interval '13 days' AS fresh FROM users WHERE id = $1;`, [piaId])
         ).rows[0];
@@ -148,7 +148,8 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         const page = await pia.get('/billing');
         assert.equal(page.status, 200);
         const text = textOf(page.body);
-        assert.match(text, /14 days left in your free trial/);
+        // Pia claimed founding #1 with her first wedding, so her 14-day trial runs 30 days (CLD-105).
+        assert.match(text, /30 days left in your free trial/);
         assert.match(text, /Solo/);
         assert.match(text, /Professional/);
         assert.match(text, /Agency/);

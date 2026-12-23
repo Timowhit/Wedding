@@ -1009,7 +1009,7 @@ export default {
     'start.switchToCouple': '¿Planificas tu propia boda?',
     'start.switchToPlanner': '¿Eres organizador de bodas?',
     'start.foundingApplies':
-        'El descuento se aplica a tu suscripción de Forever Planner, en cualquier plan, mensual o anual, mientras mantengas tu cuenta.',
+        'El descuento se aplica a tu suscripción de Forever Planner, en cualquier plan, mensual o anual, mientras mantengas tu cuenta. Los organizadores fundadores también tienen 30 días de Profesional gratis.',
     'auth.plannerTitle': 'Empieza como organizador',
     'auth.plannerHeading': 'Todas las *bodas* de tus clientes, en un solo lugar',
     'auth.plannerSubtitle': 'Crea tu cuenta de organizador y agrega la boda de tu primer cliente.',
@@ -1036,7 +1036,7 @@ export default {
     'planner.claimFounding':
         'Agrega la boda de tu primer cliente para conseguir tu plaza fundadora (hasta un 40% de descuento de por vida). Quedan {left} de 100 plazas.',
     'planner.foundingClaimed':
-        'Eres el organizador fundador n.º {number}: {pct}% de descuento de por vida. «{name}» está lista para planificar.',
+        'Eres el organizador fundador n.º {number}: {pct}% de descuento de por vida. «{name}» está lista para planificar. Tu prueba gratuita de Profesional dura ahora 30 días.',
     'planner.weddingCreated': '«{name}» está lista para planificar.',
     'planner.workload': 'Carga de trabajo',
     'planner.weddingsThisMonth': 'bodas este mes',
@@ -3074,6 +3074,23 @@ export default {
     'invoices.emailedOne': 'Factura {number} enviada a 1 cliente.',
     'invoices.emailed': 'Factura {number} enviada a {count} clientes.',
     'errors.tooManyInvoiceEmails': 'Demasiados envíos de facturas. Espera una hora e inténtalo de nuevo.',
+    'feedback.title': 'Comentarios',
+    'feedback.heading': 'Dinos qué *mejorar*',
+    'feedback.subtitle':
+        'Como organizador fundador, tus notas llegan directamente a quienes construyen Forever Planner.',
+    'feedback.formTitle': 'Enviar comentarios',
+    'feedback.notOpen': 'El canal de comentarios aún no está abierto. Vuelve pronto.',
+    'feedback.message': 'Tus comentarios',
+    'feedback.hint': 'Qué funciona, qué te estorba, qué te gustaría que hiciera. Te respondemos por correo.',
+    'feedback.send': 'Enviar comentarios',
+    'feedback.sent': 'Gracias. Tus comentarios se enviaron.',
+    'feedback.failed':
+        'No se pudieron enviar tus comentarios. Tu mensaje sigue aquí: inténtalo de nuevo en un momento.',
+    'feedback.closed': 'El canal de comentarios aún no está abierto. Tu mensaje sigue aquí.',
+    'feedback.link': 'Enviar comentarios',
+    'feedback.emailSubject': 'Comentarios del organizador fundador n.º {number}: {name}',
+    'feedback.emailIntro': 'El organizador fundador n.º {number}, {name} ({email}), escribió:',
+    'errors.tooManyFeedback': 'Demasiados mensajes de comentarios. Espera una hora e inténtalo de nuevo.',
     'nav.automations': 'Automatizaciones',
     'field.trigger': 'Cuándo',
     'field.title_contains': 'El título contiene',

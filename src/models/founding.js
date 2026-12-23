@@ -1,5 +1,5 @@
 import db from './db.js';
-import { FOUNDING_SPOTS } from '../constants.js';
+import { FOUNDING_SPOTS, FOUNDING_TRIAL_DAYS, TRIAL_DAYS } from '../constants.js';
 import { foundingDiscountPct } from '../utils/billing.js';
 
 /**
@@ -9,7 +9,8 @@ import { foundingDiscountPct } from '../utils/billing.js';
  */
 
 /**
- * Gives a planner the next founding number, if any are left. Must run inside the transaction that
+ * Gives a planner the next founding number, if any are left, and lengthens a running trial to
+ * FOUNDING_TRIAL_DAYS (Founding Planner Program, CLD-105). Must run inside the transaction that
  * creates the planner's first planner wedding, so the number and the wedding commit together.
  * @param {import('pg').PoolClient} client - A client inside an open transaction.
  * @param {string} userId
@@ -28,11 +29,15 @@ const claimFoundingNumber = async (client, userId) => {
     if (number > FOUNDING_SPOTS) return null;
 
     // The discount is fixed now, so a later change to the tiers never takes back what was promised.
-    await client.query('UPDATE users SET founding_number = $2, founding_pct = $3 WHERE id = $1;', [
-        userId,
-        number,
-        foundingDiscountPct(number)
-    ]);
+    // A trial still running grows to FOUNDING_TRIAL_DAYS from its start (CLD-105); one that already
+    // ended is not reopened, and plan state stays Stripe's.
+    await client.query(
+        `UPDATE users SET founding_number = $2, founding_pct = $3,
+                trial_ends_at = CASE WHEN trial_ends_at > NOW() THEN trial_ends_at + make_interval(days => $4)
+                                     ELSE trial_ends_at END
+         WHERE id = $1;`,
+        [userId, number, foundingDiscountPct(number), FOUNDING_TRIAL_DAYS - TRIAL_DAYS]
+    );
     await client.query('UPDATE founding_counter SET next_number = $1;', [number + 1]);
     return number;
 };
