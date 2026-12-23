@@ -2330,6 +2330,8 @@ export default {
     'activity.log.colourRemoved': 'Colour {name} removed.',
     'activity.log.fieldRemoved': 'Field {name} deleted, with its values.',
     'activity.log.tableRemoved': 'Table “{name}” deleted. Its guests are back in “Not seated yet”.',
+    'activity.log.photoRemoved': 'Inspiration photo “{name}” removed.',
+    'activity.log.invoiceRemoved': 'Invoice {number} deleted.',
     'activity.log.pieceRemoved': '{name} removed from the plan.',
     'nav.time': 'Time',
     'planner.timeThisMonth': 'Time this month',

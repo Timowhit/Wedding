@@ -44,13 +44,17 @@ const addPhoto = async (weddingId, { photoId, thumbUrl, fullUrl, altDesc, source
 };
 
 /**
+ * Removes one of the wedding's inspiration photos.
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<boolean>}
+ * @returns {Promise<{alt_desc: string|null}|null>} The removed photo's description (for the activity log), or null.
  */
 const deletePhoto = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM inspiration_photos WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
-    return result.rowCount > 0;
+    const result = await db.query(
+        'DELETE FROM inspiration_photos WHERE id = $1 AND wedding_id = $2 RETURNING alt_desc;',
+        [id, weddingId]
+    );
+    return result.rows[0] ?? null;
 };
 
 /**

@@ -320,6 +320,9 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         const extras = (await q(`SELECT id FROM invoices WHERE title = 'Extras';`)).rows[0].id;
         assert.equal((await planner.post(`/invoices/${extras}/delete`, {})).location, '/invoices');
         assert.equal(await count('invoices', 'id = $1', [extras]), 0);
+        // The activity log names the deleted invoice (CLD-011).
+        const extrasNumber = (await planner.get('/activity')).body.match(/Invoice (INV-\d+) deleted\./);
+        assert.ok(extrasNumber, 'the log names the deleted invoice');
 
         const missing = await planner.get('/invoices/00000000-0000-4000-8000-000000000000');
         assert.equal(missing.status, 404);
