@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIVITY_SECTIONS, ACTIVITY_WORDING } from '../../src/constants.js';
+import { ACTIVITY_SECTIONS, ACTIVITY_SETTINGS_KEYS, ACTIVITY_WORDING } from '../../src/constants.js';
 import { DEFAULT_LANGUAGE, DICTIONARIES } from '../../src/i18n/index.js';
 import { activityWording } from '../../src/utils/activity-wording.js';
 
@@ -21,7 +21,7 @@ describe('activity log wording (CLD-011)', () => {
 
     it('every log wording replaces a logged message and exists in all four languages', () => {
         for (const [key, wording] of Object.entries(ACTIVITY_WORDING)) {
-            assert.ok(key.split('.')[0] in ACTIVITY_SECTIONS, `${key} is not logged`);
+            assert.ok(key.split('.')[0] in ACTIVITY_SECTIONS || key in ACTIVITY_SETTINGS_KEYS, `${key} is not logged`);
             assert.ok(key in en, `${key} is not a message`);
             for (const [lang, dictionary] of Object.entries(DICTIONARIES))
                 assert.ok(wording in dictionary, `${wording} missing in ${lang}`);

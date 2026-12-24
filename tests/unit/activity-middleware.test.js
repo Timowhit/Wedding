@@ -50,6 +50,21 @@ describe('activity middleware', () => {
         assert.equal(loggedChange(req)?.key, 'music.sectionCleared');
     });
 
+    it('logs wedding settings only where the route opts in, and never their values (CLD-011)', () => {
+        const req = request();
+        // The agency's own invites set the same message with an open wedding: not that wedding's change.
+        req.session.flash = { type: 'success', key: 'settings.inviteSent', vars: { email: 'pat@example.com' } };
+        assert.equal(loggedChange(req), null);
+        req.logsWeddingSettings = true;
+        assert.deepEqual(loggedChange(req), { key: 'settings.inviteSent', vars: {} });
+        req.session.flash = { type: 'info', key: 'settings.inviteCreatedCopyLink', vars: { email: 'pat@example.com' } };
+        assert.deepEqual(loggedChange(req), { key: 'settings.inviteCreatedCopyLink', vars: {} });
+        req.session.flash = { type: 'success', key: 'settings.profileSaved', vars: {} };
+        assert.equal(loggedChange(req), null, 'personal settings never');
+        req.session.flash = { type: 'error', key: 'settings.memberMissing', vars: {} };
+        assert.equal(loggedChange(req), null);
+    });
+
     it('reads the paging cursor with its id, and still takes a bare timestamp', () => {
         const id = '0b7c6a2e-1d3f-4e5a-9b8c-7d6e5f4a3b2c';
         assert.deepEqual(readActivityCursor(`2026-12-20T10:00:00.123456+00:00~${id}`), {

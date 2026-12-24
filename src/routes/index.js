@@ -147,6 +147,7 @@ import {
     showAgencyJoin
 } from '../controllers/agency.js';
 import { requireAgencyAdmin } from '../middleware/agency.js';
+import { logWeddingSettings } from '../middleware/activity.js';
 import {
     processDeleteCostCode,
     processDeleteTimeEntry,
@@ -382,6 +383,8 @@ const team = [requireLogin, loadActiveWedding];
 const member = [...team, refuseVendor];
 const editor = [...member, requireEditor];
 const owner = [...member, requireOwner];
+// The owner's changes to the wedding's details, members and invites, which go in its activity log.
+const weddingSettings = [...owner, logWeddingSettings];
 // Account pages work with or without an active wedding (a new planner has none yet).
 const account = [requireLogin, loadOptionalWedding];
 // A person's own things that a lapsed planner keeps reading but no longer changes (couples always can).
@@ -821,14 +824,14 @@ router.post('/settings/leave', team, processLeaveWedding);
 // Data export (CLD-060): the wedding's to its owner (even with a lapsed plan), a person's own data to them.
 router.get('/settings/export/wedding.zip', ...member, requireOwnerEvenLapsed, exportLimiter, downloadWeddingExport);
 router.get('/settings/export/account.zip', account, exportLimiter, downloadAccountExport);
-router.post('/settings/wedding', owner, processWeddingDetails);
+router.post('/settings/wedding', weddingSettings, processWeddingDetails);
 router.post('/settings/wedding/delete', owner, processDeleteWedding);
-router.post('/settings/invites', owner, requireRealAccount, inviteLimiter, processInvite);
-router.post('/settings/handover', owner, requireRealAccount, inviteLimiter, processHandover);
-router.post('/settings/invites/:id/delete', owner, processRevokeInvite);
+router.post('/settings/invites', weddingSettings, requireRealAccount, inviteLimiter, processInvite);
+router.post('/settings/handover', weddingSettings, requireRealAccount, inviteLimiter, processHandover);
+router.post('/settings/invites/:id/delete', weddingSettings, processRevokeInvite);
 // Shared client weddings (CLD-018): a planner wedding's owner adds a colleague from their company.
-router.post('/settings/members/colleague', owner, teamPlan, processShareWithColleague);
-router.post('/settings/members/:userId/role', owner, processMemberRole);
-router.post('/settings/members/:userId/delete', owner, processRemoveMember);
+router.post('/settings/members/colleague', weddingSettings, teamPlan, processShareWithColleague);
+router.post('/settings/members/:userId/role', weddingSettings, processMemberRole);
+router.post('/settings/members/:userId/delete', weddingSettings, processRemoveMember);
 
 export default router;

@@ -1,4 +1,4 @@
-import { ACTIVITY_PAGE_SIZE, ACTIVITY_SECTIONS } from '../constants.js';
+import { ACTIVITY_PAGE_SIZE, ACTIVITY_SECTIONS, ACTIVITY_SETTINGS_KEYS } from '../constants.js';
 import { DEFAULT_LANGUAGE, DICTIONARIES } from '../i18n/index.js';
 import { canBrowseEmailLog, invoicePermissions } from '../middleware/wedding.js';
 import { findActivity } from '../models/activity.js';
@@ -27,7 +27,8 @@ const showActivity = async (req, res) => {
     for (const entry of entries) {
         const row = {
             ...entry,
-            sectionKey: ACTIVITY_SECTIONS[entry.key.split('.')[0]] ?? FALLBACK_SECTION,
+            sectionKey:
+                ACTIVITY_SECTIONS[entry.key.split('.')[0]] ?? ACTIVITY_SETTINGS_KEYS[entry.key] ?? FALLBACK_SECTION,
             messageKey: isKnownMessage(entry.key)
                 ? activityWording(entry.key, entry.vars, DICTIONARIES[DEFAULT_LANGUAGE])
                 : FALLBACK_MESSAGE
