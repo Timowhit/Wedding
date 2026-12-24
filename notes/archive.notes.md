@@ -60,6 +60,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification:** new tests in `tests/unit/vendor-tasks.test.js` (own version, fallbacks, the form's validator) and `tests/integration/vendor-tasks.test.js` (the card, a refused day count keeps what was typed, booking follows the owner's version, an editor booking gets the owner's version). `npm run check` with `TEST_DB_URL` on a disposable local PostgreSQL: 1,364 passed and 3 failed (the Settings arrangement and vendor route lists did not know the new card and route); after adding them, `tests/integration/settings-layout.test.js` and `tests/integration/vendor-role.test.js` passed (29 of 29).
 - **Outcome:** closed.
 
+#### CLD-078: Pre-deploy check and post-deploy smoke test
+
+- **Source:** [automation proposals](future/2026-12-08-automation-proposals.md) section 6 (A4), approved 2026-12-08 (decision B; decision C: migrations were run by hand, so the check also runs them). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-24.
+- **Objective:** stop a release that lacks a required setting, cannot reach the database or fails a migration; report optional integrations that are off without printing values; check the live site's public pages after a deploy without signing in or writing.
+- **Implementation:** `npm run predeploy` (`scripts/predeploy.js`, `runPredeploy` in `src/db/predeploy.js`): the app's own `readConfig`, `SELECT 1` (error code only), `migrate()`, then each optional integration on or off. `npm run smoke` (`scripts/smoke-test.js`, `runSmoke` in `src/utils/smoke.js`) GETs `/`, `/login`, `/robots.txt` and `/sitemap.xml` with no cookies and fails on anything but a 200 with a Content-Security-Policy header; `.github/workflows/smoke.yml` runs it daily and on demand against the repository variable `SMOKE_URL`, and passes without checking until that is set. Owner steps: ENG-015 (and the Pre-Deploy Command under ENG-008).
+- **Verification:** `tests/unit/predeploy.test.js` (settings, database refusal without printing the address, failed migration, no values printed) and `tests/integration/smoke.test.js` (the rules, a page that does not answer, GET only without cookies, every smoke page passes on a fresh app); the predeploy script was also run against a local test database. `npm run check` results are in the pull requests.
+- **Not verified:** a real Render deploy with the Pre-Deploy Command, and the workflow against the live site (both wait on ENG-015).
+- **Outcome:** closed.
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.
