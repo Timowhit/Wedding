@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ACTIVITY_SECTIONS } from '../../src/constants.js';
+import { ACTIVITY_SECTIONS, ACTIVITY_SETTINGS_KEYS } from '../../src/constants.js';
 
 /**
  * Every success message is either logged in the wedding's activity log (its section is in
@@ -33,9 +33,10 @@ const UNLOGGED_SECTIONS = Object.freeze({
     vendorTaskPrefs: 'personal',
     // Public pages: no signed-in wedding member to name.
     rsvpPage: 'public',
-    // Wedding settings, members and invites: not logged yet (a CLD-011 follow-up).
-    invite: 'not yet',
-    wedding: 'not yet'
+    // Creating or opening a wedding: nothing in it changed. The wedding's own details, members
+    // and invites from these sections are logged one message at a time (ACTIVITY_SETTINGS_KEYS).
+    invite: 'personal',
+    wedding: 'personal'
 });
 
 const SOURCE_DIR = new URL('../../src/', import.meta.url).pathname;
@@ -84,6 +85,17 @@ describe('activity log coverage (CLD-011)', () => {
         );
         assert.deepEqual(
             Object.keys(UNLOGGED_SECTIONS).filter((section) => !used.has(section)),
+            []
+        );
+    });
+
+    it('logs settings messages one at a time only while the code still sets them', () => {
+        // Some are set with `sent ? 'success' : 'info'`, which successKeys does not read.
+        const source = sourceFiles(join(SOURCE_DIR, 'controllers'))
+            .map((path) => readFileSync(path, 'utf8'))
+            .join('\n');
+        assert.deepEqual(
+            Object.keys(ACTIVITY_SETTINGS_KEYS).filter((key) => !source.includes(`'${key}'`)),
             []
         );
     });

@@ -477,24 +477,13 @@ Deleting a wedding cascades to its members, invites and (since migration 007) al
 
 ## Security Notes
 
-- **SQL:** all queries are parameterized. Route ids are validated as UUIDs first, and every query is scoped to the active wedding.
-- **Validation:** server-side on every form (trimmed values, required fields, length limits, email format, real-calendar-date checks, http(s)-only links, money format, option lists). Client-side `required`/`maxlength`/`type` attributes mirror these, but the server never trusts them.
-- **Authentication:** passwords are hashed with scrypt (built into Node) with a per-password salt and compared in constant time. Unknown emails are checked against a dummy hash, so response time does not reveal which emails exist. Legacy bcrypt hashes from version 1 are verified and upgraded on the next sign-in.
-- **Sessions:** only the session id is in the cookie (`HttpOnly`, `SameSite=Lax`, `Secure` in production). Data lives in the PostgreSQL `session` table. The id is regenerated on sign-in and sign-out, a login expires after 8 hours of inactivity, and the session keeps only `{ id, email, name, avatarUrl, language }`. On every request `refreshSessionUser` re-reads the user and `loadActiveWedding` re-checks membership, so removing someone or deleting an account takes effect immediately.
-- **Authorization:** roles are checked on the server for every change (`requireEditor`, `requireOwner`). Nobody can be made owner, the owner's own role cannot be changed, and only owners can see invite tokens.
-- **Invites:** email invites are single use and only work for the account with the invited email. Share links are reusable until they expire (7 days). Accepting is one transaction, so an invite cannot be used twice at the same moment. Invite links use `APP_URL`, never the request's `Host` header.
-- **CSRF:** every POST must carry the session's random token (hidden `_csrf` field from `partials/csrf-field.ejs`), compared in constant time. A missing or wrong token gets a 403 page. **Every new form must include that partial.**
-- **Google sign-in:** Passport's `state` parameter blocks login CSRF, and an existing account is only linked when Google reports the email as verified.
-- **Security headers:** `helmet` sets a Content-Security-Policy that allows only this site's scripts and styles, plus the exact third-party hosts in use (Google Fonts, Spotify artwork and embeds, Unsplash images). **Views must not use inline `<script>`, inline event handlers or `style=""` attributes**; the integration tests check every page for this.
-- **Third-party data:** the forms that save songs and photos send only an id. The server looks the details up from Spotify or Unsplash and accepts image URLs only on their expected hosts, so a forged form cannot store arbitrary URLs. API keys never reach the browser.
-- **Uploads:** the file type comes from the file's first bytes (no HTML or SVG). Downloads send the stored type with `nosniff`, `Content-Security-Policy: sandbox` and `inline` only for images and PDFs. Multipart forms are parsed only on `/files` after the login and editor checks, then their CSRF token is checked (`middleware/upload.js`); the global CSRF check refuses any other multipart POST.
-- **Payments:** every payment query is scoped by `wedding_id`; adding a payment checks the vendor's wedding in the same statement, so a forged vendor or payment id from another wedding changes nothing (404). Contract links must be `https://`, are shown as escaped links that open in a new tab with `rel="noopener noreferrer"`, and are never fetched by the server.
-- **Founding numbers:** handed out inside the transaction that creates a planner's first planner wedding (or accepts a handover). The single `founding_counter` row is locked with `SELECT … FOR UPDATE`, so concurrent claims take turns; `users.founding_number` is `UNIQUE` and limited to 1–300 by the database (new numbers stop at 100, `FOUNDING_SPOTS`; earlier numbers above it stay valid) as the final guard. The discount is stored in `users.founding_pct` when the number is claimed, so numbers handed out before the 40/30/20 tiers keep their 40%. Tests run five simultaneous claims for the last spot.
-- **Handover:** only the owner of a couple's own wedding can create one (after an explicit confirmation), only a planner account can accept it, the inviter cannot accept their own, and accepting is one transaction that keeps exactly one owner.
-- **Open redirects:** `return_to` values and post-login destinations must be same-site paths (`isLocalPath`).
-- **Rate limiting:** failed logins (10 per 15 minutes per IP), registrations (10 per hour), wrong current passwords (10 per 15 minutes), invites (20 per hour) and searches (60 per 15 minutes). Counters are kept in server memory, so they reset on restart and are not shared between instances.
-- **Errors:** users see a generic, translated page; details go to the server log only. Form bodies are limited to 20 KB.
-- **Not yet implemented:** password reset by email, email verification for password accounts, and account lockout per email (limits are per IP).
+Every query is parameterized and scoped to an owner the signed-in person may act for, roles are checked on the server for every change, and every form is validated on the server (the browser's checks only mirror it). Where each control is described:
+
+- Roles, tenancy, invites, hand-overs, uploads, public links, sign-in, sessions, CSRF, redirects, rate limits and request size: [authorization-and-tenancy.md](docs/architecture/authorization-and-tenancy.md).
+- Content-Security-Policy and the no-inline-script, handler or `style=""` rule for views: [frontend-and-accessibility.md](docs/architecture/frontend-and-accessibility.md).
+- Third-party data looked up by id, and what is never logged: [integrations-and-notifications.md](docs/architecture/integrations-and-notifications.md).
+- Payment scoping and contract links: [financial-calculations.md](docs/architecture/financial-calculations.md). Founding numbers: [billing-and-entitlements.md](docs/architecture/billing-and-entitlements.md).
+- Not built yet: password reset by email, email verification for password accounts, and lockout per email (limits are per address).
 
 ## Reminder emails
 

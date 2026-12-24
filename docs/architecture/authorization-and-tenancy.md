@@ -26,6 +26,17 @@ How Forever Planner decides who may read or change which data: sessions, route a
 
 `loadActiveWedding` reads the person's memberships (`findWeddingsForUser`), keeps the session's `activeWeddingId` only if they are still a member, and exposes `req.wedding` with the member's **current** role (after `applyPlanAccess`). Removing a member or deleting an account therefore takes effect on the next request. Settings pages use the `account` chain (`loadOptionalWedding`) so they work for a planner with no wedding yet.
 
+### Sign-in, sessions and request limits
+
+- **Passwords** (`src/utils/password.js`): scrypt (built into Node) with a random salt per password, compared in constant time. An unknown email is checked against a dummy hash, so the response time does not reveal which emails have accounts. Hashes from version 1 (bcrypt, `bcryptjs`) still verify and are re-hashed with scrypt at that sign-in (`controllers/auth.js`).
+- **Sessions** (`src/app.js`): the cookie holds only the session id (`HttpOnly`, `SameSite=Lax`, `Secure` in production); the data is in the PostgreSQL `session` table. The id is regenerated on sign-in and on sign-out (`regenerateSession`), and a login ends after 8 hours without a request (`SESSION_MAX_AGE_MS`, rolling). The session keeps the account's id, email, name and display settings (`toSessionUser`), which `refreshSessionUser` re-reads every request.
+- **Google sign-in** (`src/services/google.js`): Passport's `state` blocks login CSRF, and an existing account is linked by email only when Google reports the email as verified.
+- **CSRF** (`src/middleware/csrf.js`): every POST carries the session's random token (`partials/csrf-field.ejs`), compared in constant time; a missing or wrong token gets a 403 page.
+- **Redirects**: `return_to` values and post-sign-in destinations must be same-site paths (`isLocalPath`); invite and other emailed links use `APP_URL`, never the request's `Host` header.
+- **Rate limits** (`src/middleware/rateLimit.js`, one limiter per risky form or public page, each with its window and count there): counters are in the server's memory, so they reset on restart and are not shared between instances. Most are per client address; uploads and exports are per account.
+- **Request bodies**: ordinary forms are limited to 20 KB (`BODY_LIMIT`), with larger limits only for the library, guest import and the Stripe webhook. Errors show a generic translated page and log no row values ([database-and-migrations.md](database-and-migrations.md)).
+- **Not built yet**: password reset by email, email verification for password accounts, and lockout per email (limits are per address).
+
 ### Changing the account email
 
 `POST /settings/email` (`processEmail`, CLD-030; `account`, `requireRealAccount`, `passwordLimiter`) needs the current password, so an account that signs in only with Google sets a password first. The address is lowercased as at sign-up and `users.email` UNIQUE decides a clash (409, `auth.emailTaken`, as sign-up already says). The old address gets an `email-changed` notice (`notifyEmailChanged`) when email is set up. The new address is not verified by a link, the same as at sign-up; pending email invites follow the address, so ones sent to the old address no longer show on the dashboard.
@@ -51,7 +62,7 @@ A planner whose plan lapsed is demoted to `viewer` (with `planLapsed: true`) in 
 
 Each rule is a named guard (`requireWeddingRole:editor`, `requireWeddingRole:owner`, `requireDecisionRight:ask` or `:answer`, `requireInvoiceRight:view` or `:manage`, `requireEditorOrVendor`, `requireEmailLogReader`) so the route table can be checked against this matrix. A wedding write with no rule at all can be made by any member, viewers included; the only one is `POST /settings/leave`. A route that needs a rule other than the plain `editor` chain is listed by hand in `PINNED_RULES` in `tests/integration/role-matrix.test.js`, so moving it to a weaker chain fails a test.
 
-Nobody can be made owner, the owner's own role cannot change, only owners see invite tokens, and the owner cannot leave (`POST /settings/leave` is for other members).
+Nobody can be made owner, the owner's own role cannot change, only owners see invite tokens, and the owner cannot leave (`POST /settings/leave` is for other members). A planner hand-over is created only by the owner of a couple's own wedding after an explicit confirmation, is accepted only by a planner account other than the one who sent it, and is accepted in one transaction that keeps exactly one owner (`acceptHandover` in `models/invites.js`).
 
 ### Vendors (deny by default)
 
