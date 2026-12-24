@@ -187,6 +187,26 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.deepEqual(await prefsOf('ana@example.com'), before);
     });
 
+    it('after a refused save, a moved page shows under the group its select names (CLD-038)', async () => {
+        const response = await couple.post('/settings/navigation', {
+            ...defaultForm(),
+            group_budget: 'planning',
+            key_budget: 'x',
+            key_vendors: 'x'
+        });
+        assert.equal(response.status, 400);
+        // Each group's fieldset, with the rows it lists.
+        const sectionOf = (id) => {
+            const start = response.body.indexOf(`id="nav-group-${id}"`);
+            const end = response.body.indexOf('</fieldset>\n            </fieldset>', start);
+            return response.body.slice(start, end === -1 ? undefined : end);
+        };
+        const rowsIn = (id) => [...sectionOf(id).matchAll(/<select id="nav-group-([a-z0-9-]+)"/g)].map((m) => m[1]);
+        assert.ok(rowsIn('planning').includes('budget'), 'Budget is listed under Planning');
+        assert.ok(!rowsIn('money').includes('budget'), 'and no longer under Money');
+        assert.ok(rowsIn('money').includes('vendors'));
+    });
+
     it('a shared shortcut names the page that has it, and a hidden page cannot be pinned (CLD-038)', async () => {
         const before = await prefsOf('ana@example.com');
         const response = await couple.post('/settings/navigation', {
