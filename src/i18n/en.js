@@ -40,6 +40,7 @@ export default {
     'nav.skip': 'Skip to main content',
     'nav.label': 'Main',
     'nav.shortcutLeave': 'You have changes on this page that are not saved. Leave anyway?',
+    'nav.shortcutOffline': 'That page isn’t saved on this device, so it can’t open without a connection.',
     'nav.menu': 'Menu',
     'nav.hideMenu': 'Hide menu',
     'nav.showMenu': 'Show menu',

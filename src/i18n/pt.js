@@ -36,6 +36,7 @@ export default {
     'nav.skip': 'Pular para o conteúdo principal',
     'nav.label': 'Principal',
     'nav.shortcutLeave': 'Há alterações nesta página que não foram salvas. Sair mesmo assim?',
+    'nav.shortcutOffline': 'Essa página não está salva neste dispositivo, então não abre sem conexão.',
     'nav.menu': 'Menu',
     'nav.hideMenu': 'Ocultar menu',
     'nav.showMenu': 'Mostrar menu',
