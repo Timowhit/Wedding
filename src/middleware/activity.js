@@ -1,17 +1,21 @@
-import { ACTIVITY_SECTIONS, ACTIVITY_SKIPPED_KEYS } from '../constants.js';
+import { ACTIVITY_SECTIONS, ACTIVITY_SETTINGS_KEYS, ACTIVITY_SKIPPED_KEYS } from '../constants.js';
 import { recordActivity } from '../models/activity.js';
 
 /**
  * The change a request made to its wedding, read from the success message it set, or null.
  * Only messages from the wedding's own sections count: personal pages (settings, templates,
  * library, time) never reach the log, and neither do messages that changed nothing (skipped
- * keys, or a `count` of 0).
+ * keys, or a `count` of 0). Changes to the wedding's details, members and invites count only on
+ * routes that opt in (`req.logsWeddingSettings`), and without their values (emails).
  * @param {import('express').Request} req
  * @returns {{key: string, vars: object}|null}
  */
 const loggedChange = (req) => {
     const flash = req.session?.flash;
-    if (!req.wedding || !req.session?.user || flash?.type !== 'success') return null;
+    if (!req.wedding || !req.session?.user || !flash) return null;
+    // Named one by one, so "invite created, copy the link" (an info message) counts too.
+    if (flash.key in ACTIVITY_SETTINGS_KEYS) return req.logsWeddingSettings ? { key: flash.key, vars: {} } : null;
+    if (flash.type !== 'success') return null;
     const section = flash.key.split('.')[0];
     if (!(section in ACTIVITY_SECTIONS) || ACTIVITY_SKIPPED_KEYS.includes(flash.key)) return null;
     // "0 songs removed" and the like: a count of nothing means nothing changed.
@@ -49,4 +53,15 @@ const activityLogger =
 
 const logActivity = activityLogger();
 
-export { logActivity, activityLogger, loggedChange };
+/**
+ * Marks a route whose changes to the wedding's details, members or invites go in its activity log
+ * (ACTIVITY_SETTINGS_KEYS). Account pages that set the same messages, such as the agency's
+ * invites, leave it off, so they never reach the open wedding's log.
+ * @type {import('express').RequestHandler}
+ */
+const logWeddingSettings = (req, res, next) => {
+    req.logsWeddingSettings = true;
+    next();
+};
+
+export { logActivity, activityLogger, loggedChange, logWeddingSettings };

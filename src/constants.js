@@ -487,6 +487,28 @@ const ACTIVITY_SECTIONS = Object.freeze({
     website: 'nav.website',
     wrapup: 'wrapup.heading'
 });
+/**
+ * Success messages from sections that are otherwise personal (Settings, invites) but change the
+ * wedding itself: its details, members and invites (CLD-011), with the section the log shows. They
+ * are logged only from routes that opt in (`logWeddingSettings`, or the invite controller on a
+ * join), because the same keys also come from account pages such as the agency's invites. Their
+ * values are never stored: they hold invited emails and founding-planner numbers.
+ */
+const ACTIVITY_SETTINGS_KEYS = Object.freeze({
+    'settings.weddingSaved': 'nav.settings',
+    'settings.inviteSent': 'nav.settings',
+    'settings.inviteCreatedCopyLink': 'nav.settings',
+    'settings.shareLinkCreated': 'nav.settings',
+    'settings.handoverSent': 'nav.settings',
+    'settings.handoverCreated': 'nav.settings',
+    'settings.inviteRevoked': 'nav.settings',
+    'settings.colleagueAdded': 'nav.settings',
+    'settings.roleSaved': 'nav.settings',
+    'settings.memberRemoved': 'nav.settings',
+    'invite.joined': 'nav.settings',
+    'invite.handedOver': 'nav.settings',
+    'planner.foundingClaimed': 'nav.settings'
+});
 /** Success messages from those sections that changed nothing ("no examples left to add"). */
 const ACTIVITY_SKIPPED_KEYS = Object.freeze([
     'checklist.examplesNone',
@@ -507,6 +529,16 @@ const ACTIVITY_WORDING = Object.freeze({
     'checklist.taskAdded': 'activity.log.taskAdded',
     'checklist.taskRemoved': 'activity.log.taskRemoved',
     'checklist.taskSaved': 'activity.log.taskSaved',
+    'invite.handedOver': 'activity.log.handedOver',
+    'invite.joined': 'activity.log.joined',
+    'planner.foundingClaimed': 'activity.log.handedOver',
+    'settings.colleagueAdded': 'activity.log.colleagueAdded',
+    'settings.handoverCreated': 'activity.log.handoverCreated',
+    'settings.handoverSent': 'activity.log.handoverSent',
+    'settings.inviteCreatedCopyLink': 'activity.log.inviteCreated',
+    'settings.inviteSent': 'activity.log.inviteSent',
+    'settings.roleSaved': 'activity.log.roleSaved',
+    'settings.shareLinkCreated': 'activity.log.shareLinkCreated',
     'colors.appOff': 'activity.log.coloursOff',
     'colors.appOn': 'activity.log.coloursOn',
     'colors.deleted': 'activity.log.colourRemoved',
@@ -732,6 +764,7 @@ export {
     INQUIRY_OPTIONAL_FIELDS,
     INQUIRY_REPEAT_SECONDS,
     ACTIVITY_SECTIONS,
+    ACTIVITY_SETTINGS_KEYS,
     ACTIVITY_SKIPPED_KEYS,
     ACTIVITY_WORDING,
     ACTIVITY_PAGE_SIZE,

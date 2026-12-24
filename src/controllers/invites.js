@@ -41,6 +41,15 @@ const showInvite = async (req, res, next) => {
     });
 };
 
+/**
+ * Points the activity log at the wedding just joined: this page has no open wedding of its own,
+ * and the one open before may be another. "Already a member" is not logged (no change).
+ */
+const logInWedding = (req, weddingId) => {
+    req.wedding = { id: weddingId };
+    req.logsWeddingSettings = true;
+};
+
 const processAcceptInvite = async (req, res, next) => {
     const invite = await loadInvite(req);
     if (!invite) return next();
@@ -65,6 +74,7 @@ const processAcceptInvite = async (req, res, next) => {
     }
 
     req.session.activeWeddingId = invite.wedding_id;
+    logInWedding(req, invite.wedding_id);
     setFlash(req, 'success', outcome === 'joined' ? 'invite.joined' : 'invite.alreadyMember', {
         name: invite.wedding_name
     });
@@ -100,6 +110,7 @@ const processAcceptHandover = async (req, res, invite) => {
     const refreshed = await findUserById(req.session.user.id);
     if (refreshed) req.session.user = toSessionUser(refreshed);
     req.session.activeWeddingId = invite.wedding_id;
+    logInWedding(req, invite.wedding_id);
     if (foundingNumber)
         setFlash(req, 'success', 'planner.foundingClaimed', {
             number: foundingNumber,
