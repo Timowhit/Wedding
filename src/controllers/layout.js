@@ -1,3 +1,4 @@
+import { withRawVars } from '../utils/activity-wording.js';
 import { noteActivity } from '../middleware/activity.js';
 import {
     LAYOUT_FIXTURES,
@@ -50,9 +51,15 @@ const roomUrl = (room, rooms) => (room.id === rooms[0].id ? '/layout' : `/layout
 
 /** A room's name as shown: its own, or "Main room" / "Room 2"… when it has none. */
 const roomLabel = (req, rooms) => (room) => {
-    if (room.name) return room.name;
+    const raw = rawRoomLabel(rooms)(room);
+    return raw ? req.t(raw.key, raw.vars) : room.name;
+};
+
+/** An unnamed room's translation key ("Main room", "Room 2"), for the activity log; null for a named one. */
+const rawRoomLabel = (rooms) => (room) => {
+    if (room.name) return null;
     const index = rooms.findIndex((other) => other.id === room.id);
-    return index === 0 ? req.t('layout.mainRoom') : req.t('layout.roomN', { n: index + 1 });
+    return index === 0 ? { key: 'layout.mainRoom' } : { key: 'layout.roomN', vars: { n: index + 1 } };
 };
 
 /**
@@ -184,7 +191,13 @@ const processNewRoom = async (req, res) => {
         setFlash(req, 'error', 'layout.roomLimit', { max: MAX_ROOMS });
         return res.redirect(roomUrl(current, rooms));
     }
-    setFlash(req, 'success', 'layout.roomAdded', { name: data.name || req.t('layout.roomN', { n: rooms.length + 1 }) });
+    const unnamed = data.name ? null : { key: 'layout.roomN', vars: { n: rooms.length + 1 } };
+    setFlash(
+        req,
+        'success',
+        'layout.roomAdded',
+        withRawVars({ name: data.name || req.t(unnamed.key, unnamed.vars) }, { name: unnamed })
+    );
     res.redirect(`/layout?room=${added.id}`);
 };
 
@@ -328,7 +341,12 @@ const processPieceRoom = async (req, res, next) => {
     if (target.id !== item.room_id) {
         const placed = await placeIn(req, target, item, fromUnit);
         await setItemRoom(item.id, req.wedding.id, target.id, placed);
-        setFlash(req, 'success', 'layout.placed', { room: roomLabel(req, rooms)(target) });
+        setFlash(
+            req,
+            'success',
+            'layout.placed',
+            withRawVars({ room: roomLabel(req, rooms)(target) }, { room: rawRoomLabel(rooms)(target) })
+        );
     }
     res.redirect(roomUrl(target, rooms));
 };

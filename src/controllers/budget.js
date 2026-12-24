@@ -1,3 +1,4 @@
+import { withRawVars } from '../utils/activity-wording.js';
 import {
     PAYMENT_DUE_WINDOW_DAYS,
     BUDGET_CATEGORIES,
@@ -41,6 +42,9 @@ const EMPTY_EXPENSE = { name: '', category: BUDGET_CATEGORIES[0], amount: '' };
 const EMPTY_CATEGORY = { name: '', planned: '' };
 
 /** How a category value reads: suggested ones are translated, the wedding's own are shown as typed. */
+/** A suggested category's translation key, for the activity log; null for a name someone typed. */
+const rawLabelOf = (value) => (BUDGET_CATEGORIES.includes(value) ? { key: `budgetCategory.${value}` } : null);
+
 const labelFor = (req) => (value) => (BUDGET_CATEGORIES.includes(value) ? req.t(`budgetCategory.${value}`) : value);
 
 /**
@@ -212,9 +216,15 @@ const processNewCategory = async (req, res) => {
             planned: data.planned
         });
         if (outcome === 'added') {
-            setFlash(req, 'success', 'budget.categoryAdded', {
-                name: builtinKey ? labelFor(req)(builtinKey) : data.name
-            });
+            setFlash(
+                req,
+                'success',
+                'budget.categoryAdded',
+                withRawVars(
+                    { name: builtinKey ? labelFor(req)(builtinKey) : data.name },
+                    { name: rawLabelOf(builtinKey) }
+                )
+            );
             return res.redirect(backTo(req, '/budget'));
         }
         errors.push(
@@ -252,11 +262,15 @@ const processDeleteCategory = async (req, res, next) => {
     const deleted = isUuid(req.params.id) ? await deleteBudgetCategory(req.params.id, req.wedding.id) : null;
     if (!deleted) return next();
     const label = labelFor(req);
-    setFlash(req, 'success', 'budget.categoryDeleted', {
-        name: label(deleted.value),
-        other: label(FALLBACK_BUDGET_CATEGORY),
-        count: deleted.moved
-    });
+    setFlash(
+        req,
+        'success',
+        'budget.categoryDeleted',
+        withRawVars(
+            { name: label(deleted.value), other: label(FALLBACK_BUDGET_CATEGORY), count: deleted.moved },
+            { name: rawLabelOf(deleted.value), other: rawLabelOf(FALLBACK_BUDGET_CATEGORY) }
+        )
+    );
     res.redirect(backTo(req, '/budget'));
 };
 
