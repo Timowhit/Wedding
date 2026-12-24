@@ -11,6 +11,7 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 | Pool and helpers        | `src/models/db.js`: default export `{ query }`, `pool`, `withTransaction`, `testConnection`, `PG_ERRORS`             |
 | Models (all SQL)        | `src/models/*.js`, one file per area                                                                                 |
 | Migration runner        | `src/db/migrate.js` (`migrate(pool)`), `scripts/migrate.js` (`npm run migrate`)                                      |
+| Pre-deploy check        | `src/db/predeploy.js` (`runPredeploy`), `scripts/predeploy.js` (`npm run predeploy`), `tests/unit/predeploy.test.js` |
 | Migrations              | `src/db/migrations/NNN_name.sql`, applied in file-name order, recorded in `schema_migrations`                        |
 | Shipped-migration check | `scripts/check-migrations.js` (`npm run check:migrations`, CI), `tests/unit/migrations.test.js`                      |
 | Migration number check  | `scripts/check-migration-numbers.js` (`npm run check:migration-numbers`, CI), `tests/unit/migration-numbers.test.js` |
@@ -27,6 +28,7 @@ How the app talks to PostgreSQL, how the schema changes, how integrity and concu
 - `withTransaction` runs `BEGIN`/`COMMIT`, and `ROLLBACK` plus rethrow on any error.
 - Concurrency is decided by the database: `UNIQUE` constraints (handled through `PG_ERRORS.UNIQUE_VIOLATION`), `CHECK` constraints on amounts and options, and `SELECT … FOR UPDATE` on the row that serialises a decision (founding counter, invoice, wedding being deleted, lead being booked, vendor receiving a proposal, music section reorder). Trials are cleaned with `FOR UPDATE SKIP LOCKED`.
 - `migrate()` creates `schema_migrations`, then applies each unapplied file in its own transaction; a failing file is rolled back and stops the run. The whole run holds a session-level advisory lock (`hashtext('schema_migrations')`), so two overlapping deploys, or a deploy and a hand-run `npm run migrate`, never apply a file twice: the second run logs that it is waiting, then finds the files already applied (`tests/integration/migrate-lock.test.js`). The tests run every migration on a fresh schema for each test file.
+- `npm run predeploy` (CLD-078) is meant as the host's pre-deploy command: it checks the required settings with the app's own `readConfig`, that the database answers (printing only an error code, never the address), then runs `migrate()`. Any of those failing exits 1 and stops the release. It then lists each optional integration (email, Stripe, legal details, Google, Spotify, Unsplash, feedback address) as on or off, never a value, and warns about those that are off without failing.
 
 ## 4. Rules and invariants
 
