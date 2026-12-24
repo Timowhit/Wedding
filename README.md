@@ -519,19 +519,11 @@ All money figures come from `src/models/payments.js` (and `summarizeInvoice` for
 
 ## Billing (Stripe)
 
-- Planners pay; couples never do. Plans (`PLANS`, `PLAN_PRICES_USD` in `constants.js`): Solo $19/month, Professional $39, Agency $79, or 10× the monthly price per year. Professional and Agency add the lead pipeline, inquiry form and business view (`PLAN_FEATURES`). Agency adds a planning company (`/agency`): its administrator's subscription covers up to 5 planners (`AGENCY_SEATS`), with no extra Stripe price; shared client weddings and team workload are still to come (CLD-018).
-- A new planner gets a 14-day trial with Professional features (`users.trial_ends_at`, set by a database trigger whenever an account becomes a planner; planners from before billing got 14 days from the migration).
-- After the trial, or when a subscription is cancelled or unpaid, planner features become **read-only**: planner pages still open, changes go to `/billing`, and in planner weddings the planner acts as a viewer. The couple (clients) keeps full use of the wedding, and nothing is deleted. A failed payment (`past_due`) keeps writing open while Stripe retries.
-- Subscribing goes through Stripe Checkout (with the founding coupon applied); changing plan, the card, invoices and cancelling go through Stripe's customer portal. Stripe tells the app about changes through the signed webhook `/billing/webhook`; each event is applied once and never over a newer one.
-- Without the Stripe settings, billing is off and nobody is limited.
-
-**Setting up Stripe:** create three products with a monthly and a yearly price each, three coupons (40%, 30%, 20%, duration "forever"), and a webhook endpoint `<APP_URL>/billing/webhook` sending `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. In the customer portal settings, allow switching between the six prices and cancelling. Put the ids and secrets in the environment (table above).
+Planners pay; couples never do. There are three plans (Solo, Professional, Agency), monthly or yearly, a 14-day trial with Professional features, and the founding discounts. A lapsed plan makes planner features read-only without deleting anything, and the couple keeps full use of the wedding. Without the Stripe settings, billing is off and nobody is limited. Plans, access states, the webhook and the Stripe setup steps: [docs/architecture/billing-and-entitlements.md](docs/architecture/billing-and-entitlements.md).
 
 ## Themes
 
-- Palettes are defined once, with every colour token for light and dark, in `src/themes.js`. After changing it, run `npm run build:themes` to regenerate `public/css/themes.css`; a unit test fails if the file is out of date, and another checks WCAG AA contrast for every palette and mode.
-- **Custom colours** are stored as a key (`a85a73-4f7a59-b8862b-p`: main, second and accent colours, then the background: `n` neutral or a tint of `p`, `s` or `a`). `customTokens()` keeps each colour's hue and moves only its lightness, as far as WCAG AA needs in each mode; a unit test runs awkward inputs (yellow, white, black, pure blue) through every contrast pair. `GET /css/custom/<key>.css` serves the result, so pages never need inline styles.
-- `resolveTheme()` picks a page's palette: inside a wedding whose colours are applied to the app, those; inside a planner wedding whose owner set a brand palette, that palette; otherwise the person's own palette or colours. Light/dark/automatic is always personal. Unknown stored values fall back to Rose and automatic.
+Palettes are defined once in `src/themes.js`; after changing it, run `npm run build:themes` to regenerate `public/css/themes.css` (a test fails when it is stale, another checks WCAG AA contrast). Each person has one colour choice and their own light or dark mode. How palettes, custom colours and `resolveTheme()` work: [docs/architecture/frontend-and-accessibility.md](docs/architecture/frontend-and-accessibility.md).
 
 ## Landing-page screenshots
 
