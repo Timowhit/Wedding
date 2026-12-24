@@ -5,10 +5,12 @@ import {
     BUSINESS_MONTHS,
     BUSINESS_SOON_DAYS,
     DEFAULT_MONTHLY_HOURS,
-    LEAD_STAGES
+    LEAD_STAGES,
+    INVOICE_CURRENCIES
 } from '../constants.js';
 import { findAdministeredPlanners, findAgencyForUser } from '../models/agencies.js';
-import { findPlannerInvoices } from '../models/invoices.js';
+import { countPlannerInvoicesNotIn, findPlannerInvoices } from '../models/invoices.js';
+import { formatCurrency } from '../utils/format.js';
 import { countLeadsDue, findLeadPipeline } from '../models/leads.js';
 import { findPlannerPaymentsDue } from '../models/payments.js';
 import { findCurrentWeddingDates, findWeddingRiskCounts } from '../models/planner.js';
@@ -66,9 +68,9 @@ const findMonitoredPlanners = async (user) => {
  * @param {{id: string}} planner
  * @param {{today: string, firstMonth: string, lastMonth: string, historyFrom: string, historyTo: string}} range
  */
-const loadPlanner = async (planner, { today, firstMonth, lastMonth, historyFrom, historyTo }) => {
+const loadPlanner = async (planner, { today, firstMonth, lastMonth, historyFrom, historyTo, currency }) => {
     const [invoices, time, history, weddings] = await Promise.all([
-        findPlannerInvoices(planner.id),
+        findPlannerInvoices(planner.id, currency),
         findTimeTotalsByMonth(planner.id, firstMonth, lastMonth),
         findMonthlyTime(planner.id, historyFrom, historyTo),
         findCurrentWeddingDates(planner.id)
@@ -176,6 +178,7 @@ const showBusiness = async (req, res) => {
     const user = req.session.user;
     const userId = user.id;
     const today = todayIso();
+    const currency = user.invoiceCurrency ?? INVOICE_CURRENCIES[0];
     const thisMonth = today.slice(0, 7);
     // The months of the revenue table: lead conversion counts the leads that came in during them.
     const since = `${shiftMonth(thisMonth, 1 - BUSINESS_MONTHS)}-01`;
@@ -184,15 +187,19 @@ const showBusiness = async (req, res) => {
         firstMonth: since.slice(0, 7),
         lastMonth: shiftMonth(thisMonth, BUSINESS_MONTHS - 1),
         historyFrom: shiftMonth(thisMonth, -BANDWIDTH_HISTORY_MONTHS),
-        historyTo: shiftMonth(thisMonth, -1)
+        historyTo: shiftMonth(thisMonth, -1),
+        // One currency per page: the viewer's own (CLD-035).
+        currency
     };
-    const [{ agency, planners: monitored }, pipeline, leadsDue, risks, overdueVendor] = await Promise.all([
-        findMonitoredPlanners(user),
-        findLeadPipeline(userId, since),
-        countLeadsDue(userId, today),
-        findWeddingRiskCounts(userId, today),
-        findPlannerPaymentsDue(userId, { filter: 'overdue', today })
-    ]);
+    const [{ agency, planners: monitored }, pipeline, leadsDue, risks, overdueVendor, otherCurrency] =
+        await Promise.all([
+            findMonitoredPlanners(user),
+            findLeadPipeline(userId, since),
+            countLeadsDue(userId, today),
+            findWeddingRiskCounts(userId, today),
+            findPlannerPaymentsDue(userId, { filter: 'overdue', today }),
+            countPlannerInvoicesNotIn(userId, currency)
+        ]);
     const planners = await Promise.all(monitored.map((p) => loadPlanner(p, range)));
     const team = planners.length > 1;
 
@@ -206,6 +213,9 @@ const showBusiness = async (req, res) => {
 
     res.render('business', {
         title: req.t('business.title'),
+        formatCurrency: (amount) => formatCurrency(amount, req.lang, currency),
+        currency,
+        otherCurrency,
         team,
         agencyName: team ? agency.name : null,
         revenue,
@@ -255,11 +265,12 @@ const showTeam = async (req, res) => {
     const today = todayIso();
     const thisMonth = today.slice(0, 7);
     const since = `${shiftMonth(thisMonth, 1 - BUSINESS_MONTHS)}-01`;
+    const currency = user.invoiceCurrency ?? INVOICE_CURRENCIES[0];
     const [agency, members] = await Promise.all([findAgencyForUser(user.id), findAdministeredPlanners(user.id)]);
     const loaded = await Promise.all(
         members.map(async (member) => {
             const [invoices, weddings, risks, time, pipeline] = await Promise.all([
-                findPlannerInvoices(member.user_id),
+                findPlannerInvoices(member.user_id, currency),
                 findCurrentWeddingDates(member.user_id),
                 findWeddingRiskCounts(member.user_id, today),
                 findTimeTotalsByMonth(member.user_id, thisMonth, thisMonth),
@@ -289,6 +300,7 @@ const showTeam = async (req, res) => {
     });
     res.render('agency-team', {
         title: req.t('agencyTeam.title'),
+        formatCurrency: (amount) => formatCurrency(amount, req.lang, currency),
         agencyName: agency?.name ?? '',
         rows,
         total,

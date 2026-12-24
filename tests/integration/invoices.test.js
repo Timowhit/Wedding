@@ -501,4 +501,58 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
             );
         }
     });
+
+    it('a planner bills in their own currency: new invoices copy it, old ones keep theirs (CLD-035)', async () => {
+        const settings = (await planner.get('/settings')).body;
+        assert.match(settings, /<option value="USD" selected>/, 'US dollars by default');
+        const refused = await planner.post('/settings/business', {
+            business_name: 'Pat Plans',
+            monthly_hours: '',
+            assistants_void_invoices: 'on',
+            invoice_currency: 'XYZ'
+        });
+        assert.equal(refused.status, 400);
+        await planner.post('/settings/business', {
+            business_name: 'Pat Plans',
+            monthly_hours: '',
+            assistants_void_invoices: 'on',
+            invoice_currency: 'EUR'
+        });
+        await planner.post('/invoices', { title: 'In euros', package_id: '', issued_on: '2027-05-01' });
+        const euro = (await q(`SELECT id, currency FROM invoices WHERE title = 'In euros';`)).rows[0];
+        assert.equal(euro.currency, 'EUR');
+        await planner.post(`/invoices/${euro.id}/lines`, {
+            description: 'Rehearsal',
+            quantity: '1',
+            unit_price: '750'
+        });
+        assert.match(textOf((await planner.get(`/invoices/${euro.id}`)).body), /€750\.00/);
+        assert.match(textOf((await client.get(`/invoices/${euro.id}`)).body), /€750\.00/, 'the couple sees euros too');
+        assert.match(
+            textOf((await planner.get(`/invoices/${invoiceId}`)).body),
+            /\$6,000\.00/,
+            'old invoice unchanged'
+        );
+        const list = textOf((await planner.get('/invoices')).body);
+        assert.match(list, /€750\.00/);
+        assert.match(list, /INV-0001 Wedding planning \$6,300\.00/);
+
+        // The business view adds up only euros and says what it left out.
+        const business = textOf((await planner.get('/business')).body);
+        assert.match(business, /invoices in other currencies are not counted here: these figures are in EUR\./);
+        assert.doesNotMatch(business, /\$6,000/);
+        // A planner who leaves the field out of the form keeps their currency.
+        await planner.post('/settings/business', { business_name: 'Pat Plans', monthly_hours: '' });
+        assert.equal(
+            (await q(`SELECT invoice_currency FROM users WHERE email = 'pat@example.com';`)).rows[0].invoice_currency,
+            'EUR'
+        );
+        await planner.post('/settings/business', {
+            business_name: 'Pat Plans',
+            monthly_hours: '',
+            assistants_void_invoices: 'on',
+            invoice_currency: 'USD'
+        });
+        assert.equal((await q(`SELECT currency FROM invoices WHERE id = $1;`, [euro.id])).rows[0].currency, 'EUR');
+    });
 });

@@ -485,3 +485,17 @@ describe('validateBusiness: hours a month', () => {
             );
     });
 });
+
+describe('validateBusiness: invoice currency (CLD-035)', () => {
+    it('takes a listed currency, keeps the current one when the form sends none, and refuses others', () => {
+        assert.equal(validateBusiness({ invoice_currency: 'EUR' }).data.invoiceCurrency, 'EUR');
+        assert.equal(validateBusiness({}, { currentCurrency: 'CAD' }).data.invoiceCurrency, 'CAD');
+        assert.equal(validateBusiness({}).data.invoiceCurrency, 'USD');
+        for (const bad of ['eur', 'XYZ', '', 'USD '.repeat(2)])
+            assert.deepEqual(
+                validateBusiness({ invoice_currency: bad }).errors.map((e) => e.field),
+                ['invoice_currency'],
+                bad
+            );
+    });
+});

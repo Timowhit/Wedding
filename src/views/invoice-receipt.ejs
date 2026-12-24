@@ -14,11 +14,11 @@
         <p><span class="hint"><%= t('invoices.to') %></span><br><strong><%= wedding.name %></strong></p>
     </div>
     <dl class="invoice-totals">
-        <div><dt><%= t(payment.kind === 'refund' ? 'invoices.refunded' : 'invoices.received') %></dt><dd><%= formatCurrency(payment.amount) %></dd></div>
+        <div><dt><%= t(payment.kind === 'refund' ? 'invoices.refunded' : 'invoices.received') %></dt><dd><%= formatCurrency(payment.amount, invoice.currency) %></dd></div>
         <div><dt><%= t('field.paid_on') %></dt><dd><%= formatDate(payment.received_on) %></dd></div>
         <div><dt><%= t('field.method') %></dt><dd><%= t(`invoices.method.${payment.method}`) %></dd></div>
         <% if (payment.note) { %><div><dt><%= t('field.note') %></dt><dd><%= payment.note %></dd></div><% } %>
-        <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(invoice.summary.balance) %></dd></div>
+        <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(invoice.summary.balance, invoice.currency) %></dd></div>
     </dl>
     <p class="hint"><%= t('invoices.receiptThanks') %></p>
 </main>
