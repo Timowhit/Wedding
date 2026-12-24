@@ -70,6 +70,25 @@ const labelErrors = (req, errors, groups) =>
         };
     });
 
+/**
+ * The form's groups with each page shown in the group its submitted select names, so after a
+ * refused save a moved page sits under the group its select shows (CLD-038). A page whose
+ * submitted group is not on the form stays where it was; pages keep their order otherwise.
+ */
+const groupBySubmitted = (groups, values) => {
+    if (!values?.items) return groups;
+    const ids = new Set(groups.map((group) => group.id));
+    const target = (item, group) => {
+        const chosen = values.items[item.id]?.group;
+        return ids.has(chosen) ? chosen : group.id;
+    };
+    const items = groups.flatMap((group) => group.items.map((item) => ({ item, to: target(item, group) })));
+    return groups.map((group) => ({
+        ...group,
+        items: items.filter((entry) => entry.to === group.id).map((entry) => entry.item)
+    }));
+};
+
 const renderNavigation = async (
     req,
     res,
@@ -83,7 +102,7 @@ const renderNavigation = async (
         // Shown in each empty shortcut field, so people see the keys a page already answers to.
         defaultKeys: defaultShortcuts({ prefs, context, groupName: (group) => group.label ?? req.t(group.key) }),
         title: req.t('navSettings.title'),
-        groups: form.groups,
+        groups: groupBySubmitted(form.groups, values),
         values: values ?? form.values,
         errors: labelErrors(req, errors, form.groups),
         removedGroups: form.removed.map((id) => ({ id, name: req.t(`nav.group.${id}`) })),
