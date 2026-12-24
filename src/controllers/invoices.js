@@ -170,7 +170,7 @@ const REFUSAL_KEYS = Object.freeze({ refundTooLarge: 'invoices.refundTooLarge' }
 const refusal = (reason, invoice, res) => ({
     field: 'amount',
     key: REFUSAL_KEYS[reason],
-    vars: { amount: res.locals.formatCurrency(refundable(invoice.payments)) }
+    vars: { amount: res.locals.formatCurrency(refundable(invoice.payments), invoice.currency) }
 });
 
 /**
@@ -294,12 +294,12 @@ const processDeletePayment = deleteItemHandler(deleteInvoicePayment, 'pid', 'inv
 const processDeleteInvoice = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const result = await deleteInvoice(req.params.id, req.wedding.id);
-    if (result === 'missing') return next();
-    if (result === 'has-payments') {
+    if (result.status === 'missing') return next();
+    if (result.status === 'has-payments') {
         setFlash(req, 'error', 'invoices.hasPayments');
         return res.redirect(`/invoices/${req.params.id}`);
     }
-    setFlash(req, 'success', 'invoices.deleted');
+    setFlash(req, 'success', 'invoices.deleted', numberOf(result));
     res.redirect('/invoices');
 };
 

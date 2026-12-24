@@ -48,6 +48,7 @@ import {
     PROPOSAL_STATUSES,
     VENDOR_AVAILABILITY,
     BOOKED_VENDOR_TASKS,
+    INVOICE_CURRENCIES,
     AUTOMATION_TRIGGERS
 } from '../../src/constants.js';
 import { MILESTONE_KEYS, MILESTONE_STATES } from '../../src/utils/milestones.js';
@@ -135,6 +136,7 @@ const dynamicKeys = () => [
     ...['existing', 'repeated'].map((k) => `guestImport.why.${k}`),
     ...VENDOR_AVAILABILITY.map((k) => `availability.${k}`),
     ...BOOKED_VENDOR_TASKS.map((task) => `vendorTasks.${task.key}`),
+    ...INVOICE_CURRENCIES.map((code) => `currency.${code}`),
     ...BOOKED_VENDOR_TASKS.map((task) => `vendorTaskPrefs.task.${task.key}`),
     ...PROPOSAL_STATUSES.flatMap((k) => [
         `proposalStatus.${k}`,

@@ -225,6 +225,11 @@ const MAX_INVOICE_INSTALLMENTS = 24;
 const MAX_INVOICE_PAYMENTS = 100;
 /** Days after the issue date an invoice is due when the planner picks no date (owner decision, CLD-036). */
 const INVOICE_DUE_DAYS = 30;
+/**
+ * Currencies a planner can bill in (users.invoice_currency, copied onto invoices.currency; CLD-035).
+ * ISO 4217 codes; US dollars are the default. Adding one is safe; never remove one an invoice uses.
+ */
+const INVOICE_CURRENCIES = Object.freeze(['USD', 'CAD', 'MXN', 'BRL', 'EUR', 'GBP', 'CHF', 'AUD', 'NZD']);
 /** How a planner was paid (or refunded); stored in invoice_payments.method. */
 const INVOICE_PAYMENT_METHODS = Object.freeze(['bank', 'card', 'check', 'cash', 'other']);
 /** A recorded payment adds to what the couple paid; a refund takes it back. */
@@ -503,6 +508,8 @@ const ACTIVITY_WORDING = Object.freeze({
     'gifts.removed': 'activity.log.giftRemoved',
     'guests.removed': 'activity.log.guestRemoved',
     'hotels.removed': 'activity.log.hotelRemoved',
+    'inspiration.photoRemoved': 'activity.log.photoRemoved',
+    'invoices.deleted': 'activity.log.invoiceRemoved',
     'layout.added': 'activity.log.pieceAdded',
     'layout.deleted': 'activity.log.pieceRemoved',
     'layout.pieceSaved': 'activity.log.pieceSaved',
@@ -790,6 +797,7 @@ export {
     MAX_INVOICE_INSTALLMENTS,
     MAX_INVOICE_PAYMENTS,
     INVOICE_DUE_DAYS,
+    INVOICE_CURRENCIES,
     INVOICE_PAYMENT_METHODS,
     INVOICE_PAYMENT_KINDS,
     MAX_SENT_QUESTIONNAIRES,

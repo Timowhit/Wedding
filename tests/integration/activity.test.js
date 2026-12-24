@@ -187,6 +187,28 @@ describe('activity log: who changed what in a wedding, and when', { skip: skipWi
         assert.equal(await count(), before);
     });
 
+    it('removed inspiration photos are named by their description when they have one (CLD-011)', async () => {
+        const described = await one(
+            `INSERT INTO inspiration_photos (wedding_id, photo_id, thumb_url, full_url, alt_desc)
+             VALUES ($1, 'ph-1', 'https://images.unsplash.com/t1', 'https://images.unsplash.com/f1', 'Peonies on a long table')
+             RETURNING id;`,
+            [weddingId]
+        );
+        const bare = await one(
+            `INSERT INTO inspiration_photos (wedding_id, photo_id, thumb_url, full_url)
+             VALUES ($1, 'ph-2', 'https://images.unsplash.com/t2', 'https://images.unsplash.com/f2') RETURNING id;`,
+            [weddingId]
+        );
+        assert.equal((await ana.post(`/inspiration/${described.id}/delete`, {})).status, 302);
+        assert.equal((await ana.post(`/inspiration/${bare.id}/delete`, {})).status, 302);
+        const text = textOf((await ana.get('/activity')).body);
+        assert.match(text, /Inspiration photo “Peonies on a long table” removed\. Ana/);
+        assert.match(text, /Photo removed\. Ana/, 'a photo with no description keeps the plain message');
+        const before = await count();
+        assert.equal((await ana.post(`/inspiration/${described.id}/delete`, {})).status, 404);
+        assert.equal(await count(), before);
+    });
+
     it('a removal of something already gone, or in another wedding, is still refused', async () => {
         const before = await count();
         const missing = await ana.post('/guests/00000000-0000-4000-8000-000000000000/delete', {});

@@ -13,13 +13,13 @@
 <% } %>
 
 <dl class="invoice-totals">
-    <div><dt><%= t('invoices.total') %></dt><dd><%= formatCurrency(s.total) %></dd></div>
-    <div><dt><%= t('invoices.paid') %></dt><dd><%= formatCurrency(s.paid) %></dd></div>
-    <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(s.balance) %></dd></div>
-    <% if (s.overdue > 0) { %><div class="invoice-totals__overdue"><dt><%= t('invoices.overdueTotal') %></dt><dd><%= formatCurrency(s.overdue) %></dd></div><% } %>
+    <div><dt><%= t('invoices.total') %></dt><dd><%= formatCurrency(s.total, invoice.currency) %></dd></div>
+    <div><dt><%= t('invoices.paid') %></dt><dd><%= formatCurrency(s.paid, invoice.currency) %></dd></div>
+    <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(s.balance, invoice.currency) %></dd></div>
+    <% if (s.overdue > 0) { %><div class="invoice-totals__overdue"><dt><%= t('invoices.overdueTotal') %></dt><dd><%= formatCurrency(s.overdue, invoice.currency) %></dd></div><% } %>
 </dl>
-<% if (s.overpaid > 0) { %><p class="notice"><%= t('invoices.overpaid', { amount: formatCurrency(s.overpaid) }) %></p><% } %>
-<% if (s.overRefunded > 0) { %><p class="notice"><%= t('invoices.overRefunded', { amount: formatCurrency(s.overRefunded) }) %></p><% } %>
+<% if (s.overpaid > 0) { %><p class="notice"><%= t('invoices.overpaid', { amount: formatCurrency(s.overpaid, invoice.currency) }) %></p><% } %>
+<% if (s.overRefunded > 0) { %><p class="notice"><%= t('invoices.overRefunded', { amount: formatCurrency(s.overRefunded, invoice.currency) }) %></p><% } %>
 
 <section aria-labelledby="lines-heading">
     <h2 class="section-heading" id="lines-heading"><%= t('invoices.lines') %></h2>
@@ -40,8 +40,8 @@
                         <tr>
                             <td><%= line.description %></td>
                             <td class="num"><%= Number(line.quantity) %></td>
-                            <td class="num"><%= formatCurrency(line.unit_price) %></td>
-                            <td class="num"><%= formatCurrency(line.amount) %></td>
+                            <td class="num"><%= formatCurrency(line.unit_price, invoice.currency) %></td>
+                            <td class="num"><%= formatCurrency(line.amount, invoice.currency) %></td>
                             <% if (editable) { %><td>
                                 <form method="post" action="/invoices/<%= invoice.id %>/lines/<%= line.id %>/delete" data-confirm="<%= t('invoices.confirmDeleteItem', { name: line.description }) %>">
                                     <%- include('csrf-field') %>
@@ -76,8 +76,8 @@
                         <tr>
                             <td><%= item.label %></td>
                             <td><%= formatShortDate(item.due_on) %></td>
-                            <td class="num"><%= formatCurrency(item.amount) %></td>
-                            <td class="num"><%= formatCurrency(item.owed) %></td>
+                            <td class="num"><%= formatCurrency(item.amount, invoice.currency) %></td>
+                            <td class="num"><%= formatCurrency(item.owed, invoice.currency) %></td>
                             <td><span class="status status--<%= item.status %>"><%= t(`invoices.status.${item.status}`) %></span><% if (item.partlyPaid) { %> <span class="hint"><%= t('invoices.partlyPaid') %></span><% } %></td>
                             <% if (editable) { %><td>
                                 <form method="post" action="/invoices/<%= invoice.id %>/installments/<%= item.id %>/delete" data-confirm="<%= t('invoices.confirmDeleteItem', { name: item.label }) %>">
@@ -92,7 +92,7 @@
         </div>
     <% } %>
     <% if (!invoice.voided && s.unscheduled !== 0 && s.schedule.length > 0) { %>
-        <p class="hint"><%= t(s.unscheduled > 0 ? 'invoices.unscheduled' : 'invoices.overScheduled', { amount: formatCurrency(Math.abs(s.unscheduled)) }) %></p>
+        <p class="hint"><%= t(s.unscheduled > 0 ? 'invoices.unscheduled' : 'invoices.overScheduled', { amount: formatCurrency(Math.abs(s.unscheduled), invoice.currency) }) %></p>
     <% } %>
 </section>
 

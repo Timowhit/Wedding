@@ -169,13 +169,13 @@ const sendInvoice = async (wedding, invoice) => {
         const { t, lang } = speaker(client.language);
         const lines = [
             t('notify.invoiceIntro', { issuer, number, title: invoice.title }),
-            t('notify.invoiceTotal', { amount: formatCurrency(summary.total, lang) }),
-            t('notify.invoiceBalance', { amount: formatCurrency(summary.balance, lang) })
+            t('notify.invoiceTotal', { amount: formatCurrency(summary.total, lang, invoice.currency) }),
+            t('notify.invoiceBalance', { amount: formatCurrency(summary.balance, lang, invoice.currency) })
         ];
         if (summary.nextDue) {
             lines.push(
                 t('notify.invoiceNextDue', {
-                    amount: formatCurrency(summary.nextDue.owed, lang),
+                    amount: formatCurrency(summary.nextDue.owed, lang, invoice.currency),
                     date: formatDate(summary.nextDue.due_on, lang)
                 })
             );

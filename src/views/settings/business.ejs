@@ -15,6 +15,15 @@
                    value="<%= businessForm.values.monthly_hours %>" <%- fieldState(businessForm.errors, 'monthly_hours', 'business-errors', 'monthly_hours-hint') %>>
             <p class="hint" id="monthly_hours-hint"><%= t('settings.monthlyHoursHint', { hours: defaultMonthlyHours }) %></p>
         </div>
+        <div class="field">
+            <label for="invoice_currency"><%= t('field.invoice_currency') %></label>
+            <select id="invoice_currency" name="invoice_currency" <%- fieldState(businessForm.errors, 'invoice_currency', 'business-errors', 'invoice_currency-hint') %>>
+                <% invoiceCurrencies.forEach((code) => { %>
+                    <option value="<%= code %>" <%= code === businessForm.values.invoice_currency ? 'selected' : '' %>><%= t(`currency.${code}`) %> (<%= code %>)</option>
+                <% }); %>
+            </select>
+            <p class="hint" id="invoice_currency-hint"><%= t('settings.invoiceCurrencyHint') %></p>
+        </div>
         <label class="choice">
             <input type="checkbox" name="assistants_void_invoices" value="on" aria-describedby="assistants_void_invoices-hint" <%= businessForm.values.assistants_void_invoices ? 'checked' : '' %>>
             <%= t('field.assistants_void_invoices') %>

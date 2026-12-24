@@ -12,7 +12,7 @@ import { refundTooLarge } from '../utils/invoices.js';
 // rename or email change never rewrites an invoice the couple already has.
 const INVOICE_COLUMNS = `i.id, i.wedding_id, i.number, i.title, to_char(i.issued_on, 'YYYY-MM-DD') AS issued_on,
     to_char(i.due_on, 'YYYY-MM-DD') AS due_on, i.notes, i.voided_at, i.void_reason, i.issuer_id,
-    i.issuer_name, i.issuer_email`;
+    i.issuer_name, i.issuer_email, i.currency`;
 
 /** Loads the lines, installments and payments of the given invoices and attaches them. */
 const attachItems = async (invoices, client = db) => {
@@ -92,8 +92,8 @@ const findInvoiceIssuer = async (weddingId) => {
 };
 
 /**
- * Creates an invoice numbered from the issuing planner's own sequence, with a first line (from a
- * package) if given. The planner's row is locked while the number is taken, so two invoices
+ * Creates an invoice numbered from the issuing planner's own sequence, in their default currency
+ * (CLD-035), with a first line (from a package) if given. The planner's row is locked while the number is taken, so two invoices
  * never share one.
  * @param {string} weddingId
  * @param {string} issuerId
@@ -105,14 +105,16 @@ const createInvoice = (weddingId, issuerId, { title, issuedOn, dueOn = null, not
     withTransaction(async (client) => {
         const counter = await client.query(
             `UPDATE users SET next_invoice_number = next_invoice_number + 1 WHERE id = $1
-             RETURNING next_invoice_number - 1 AS number, COALESCE(NULLIF(business_name, ''), display_name) AS name, email;`,
+             RETURNING next_invoice_number - 1 AS number, COALESCE(NULLIF(business_name, ''), display_name) AS name, email,
+                       invoice_currency;`,
             [issuerId]
         );
-        const { number, name, email } = counter.rows[0];
+        const { number, name, email, invoice_currency: currency } = counter.rows[0];
+        // The planner's default currency is copied, so changing it later never changes this invoice.
         const created = await client.query(
-            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, due_on, notes, issuer_name, issuer_email)
-             VALUES ($1, $2, $3, $4, $5::date, COALESCE($6::date, $5::date + $9::int), $7, $8, $10) RETURNING id;`,
-            [weddingId, issuerId, number, title, issuedOn, dueOn, notes, name, INVOICE_DUE_DAYS, email]
+            `INSERT INTO invoices (wedding_id, issuer_id, number, title, issued_on, due_on, notes, issuer_name, issuer_email, currency)
+             VALUES ($1, $2, $3, $4, $5::date, COALESCE($6::date, $5::date + $9::int), $7, $8, $10, $11) RETURNING id;`,
+            [weddingId, issuerId, number, title, issuedOn, dueOn, notes, name, INVOICE_DUE_DAYS, email, currency]
         );
         const { id } = created.rows[0];
         if (line) {
@@ -286,17 +288,19 @@ const voidInvoice = async (id, weddingId, reason) => {
  * record of money received is kept).
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<'deleted'|'has-payments'|'missing'>}
+ * @returns {Promise<{status: 'deleted'|'has-payments'|'missing', number?: string}>} With the
+ *          deleted invoice's number, for the activity log.
  */
 const deleteInvoice = async (id, weddingId) => {
     const result = await db.query(
         `DELETE FROM invoices i WHERE i.id = $1 AND i.wedding_id = $2
-           AND NOT EXISTS (SELECT 1 FROM invoice_payments p WHERE p.invoice_id = i.id);`,
+           AND NOT EXISTS (SELECT 1 FROM invoice_payments p WHERE p.invoice_id = i.id)
+         RETURNING i.number;`,
         [id, weddingId]
     );
-    if (result.rowCount > 0) return 'deleted';
+    if (result.rowCount > 0) return { status: 'deleted', number: result.rows[0].number };
     const exists = await db.query(`SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2;`, [id, weddingId]);
-    return exists.rowCount > 0 ? 'has-payments' : 'missing';
+    return { status: exists.rowCount > 0 ? 'has-payments' : 'missing' };
 };
 
 /**
@@ -313,29 +317,51 @@ const findOpenInvoicesFor = async (weddingIds) => {
     return attachItems(result.rows);
 };
 
+// The weddings a planner runs: they are its owner and it is a planner wedding (archived ones
+// included). A wedding they only help on as an editor is not theirs to bill.
+const PLANNER_INVOICES = `FROM invoices i
+         JOIN weddings w ON w.id = i.wedding_id AND w.planner_managed
+         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $1 AND wm.role = 'owner'`;
+
 /**
- * Every invoice of the weddings a planner runs (they are its owner and it is a planner wedding),
- * archived weddings included, with items and the wedding's name, for the business view. A wedding
- * they only help on as an editor is not theirs to bill, so its invoices are left out.
+ * Every invoice in one currency of the weddings a planner runs, with items and the wedding's
+ * name, for the business view. Figures are never added up across currencies (CLD-035), so the
+ * view asks for the currency it shows.
  * @param {string} userId
+ * @param {string} currency - ISO 4217 code, usually the viewer's invoice currency.
  * @returns {Promise<Array<Object>>} Invoices as findInvoices returns them, plus `wedding_name`.
  */
-const findPlannerInvoices = async (userId) => {
+const findPlannerInvoices = async (userId, currency) => {
     const result = await db.query(
         `SELECT ${INVOICE_COLUMNS}, w.name AS wedding_name
-         FROM invoices i
-         JOIN weddings w ON w.id = i.wedding_id AND w.planner_managed
-         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $1 AND wm.role = 'owner'
+         ${PLANNER_INVOICES}
          LEFT JOIN users u ON u.id = i.issuer_id
+         WHERE i.currency = $2
          ORDER BY i.issued_on, i.number;`,
-        [userId]
+        [userId, currency]
     );
     return attachItems(result.rows);
+};
+
+/**
+ * How many invoices of the weddings a planner runs are in another currency, so the business view
+ * can say they are left out of its totals.
+ * @param {string} userId
+ * @param {string} currency
+ * @returns {Promise<number>}
+ */
+const countPlannerInvoicesNotIn = async (userId, currency) => {
+    const result = await db.query(
+        `SELECT COUNT(*)::int AS count ${PLANNER_INVOICES} WHERE i.currency <> $2 AND i.voided_at IS NULL;`,
+        [userId, currency]
+    );
+    return result.rows[0].count;
 };
 
 export {
     findInvoiceIssuer,
     findPlannerInvoices,
+    countPlannerInvoicesNotIn,
     findInvoices,
     findInvoice,
     createInvoice,
