@@ -1,4 +1,9 @@
-import { INVOICE_PAYMENT_KINDS, INVOICE_PAYMENT_METHODS } from '../constants.js';
+import {
+    INVOICE_DISCOUNT_KINDS,
+    INVOICE_PAYMENT_KINDS,
+    INVOICE_PAYMENT_METHODS,
+    MAX_DISCOUNT_PERCENT
+} from '../constants.js';
 import { checkText, collectErrors, isUuid, isValidDate, parseMoney, readChoice, readText } from './common.js';
 
 /** Longest values kept (characters). */
@@ -14,6 +19,8 @@ const INVOICE_LIMITS = Object.freeze({
 });
 // Quantities such as 1, 2.5 or 12 (hours, items); NUMERIC(8,2) in the database.
 const QUANTITY_PATTERN = /^\d{1,6}(\.\d{1,2})?$/;
+// Percentages such as 10 or 12.5; NUMERIC(12,2) in the database.
+const PERCENT_PATTERN = /^\d{1,3}(\.\d{1,2})?$/;
 
 /** Empty text is stored as NULL so "not filled in" has one representation. */
 const orNull = (text) => (text === '' ? null : text);
@@ -110,6 +117,35 @@ const validateInvoiceLine = (body = {}) => {
 };
 
 /**
+ * Validates an invoice's discount (CLD-035): a fixed amount or a percentage of the subtotal. An
+ * empty value takes the discount off.
+ * @param {object} [body] - req.body
+ * @returns {{values: {discount_kind: string, discount_value: string}, data: {kind: string|null, value: number|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateDiscount = (body = {}) => {
+    const values = {
+        discount_kind: readText(body.discount_kind) || 'amount',
+        discount_value: readText(body.discount_value)
+    };
+    const { errors, fail } = collectErrors();
+    const kind = readChoice(values.discount_kind, INVOICE_DISCOUNT_KINDS);
+    if (!kind) fail('discount_kind', 'validation.choice');
+    if (values.discount_value === '') return { values, data: { kind: null, value: null }, errors };
+    let value = null;
+    if (kind === 'percent') {
+        const cleaned = values.discount_value.replace(/[%\s]/g, '');
+        value = PERCENT_PATTERN.test(cleaned) ? Number(cleaned) : null;
+        if (!value || value > MAX_DISCOUNT_PERCENT) {
+            fail('discount_value', 'invoices.validation.percent', { max: MAX_DISCOUNT_PERCENT });
+            value = null;
+        }
+    } else if (kind) {
+        value = positiveAmount(fail, 'discount_value', values.discount_value);
+    }
+    return { values, data: { kind: value === null ? null : kind, value }, errors };
+};
+
+/**
  * Validates one installment of the schedule (a deposit, an installment or the final balance).
  * @param {object} [body] - req.body
  * @returns {{values: {label: string, amount: string, due_on: string}, data: {label: string, amount: number|null, dueOn: string}, errors: Array<{field: string, key: string, vars?: object}>}}
@@ -172,6 +208,7 @@ export {
     validatePackage,
     validateInvoice,
     validateInvoiceLine,
+    validateDiscount,
     validateInstallment,
     validateInvoicePayment,
     validateVoid

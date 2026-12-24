@@ -5,6 +5,8 @@
  */
 
 const CENTS = 100;
+// A percentage is held in hundredths (12.5% is 1250), so the discount is whole-number arithmetic.
+const PERCENT_SCALE = 100 * 100;
 const NUMBER_DIGITS = 4;
 
 const toCents = (value) => Math.round(Number(value) * CENTS);
@@ -17,6 +19,19 @@ const lineCents = (line) => Math.round(Number(line.quantity) * toCents(line.unit
  * @returns {number}
  */
 const lineAmount = (line) => toAmount(lineCents(line));
+
+/**
+ * The discount in cents on a subtotal: an amount, or a percentage rounded half up to the cent.
+ * Never more than the subtotal, so a total is never below zero.
+ */
+const discountCents = (subtotal, kind, value) => {
+    if (!kind || value === null || value === undefined || subtotal <= 0) return 0;
+    const cents =
+        kind === 'percent'
+            ? Math.round((subtotal * Math.round(Number(value) * CENTS)) / PERCENT_SCALE)
+            : toCents(value);
+    return Math.min(Math.max(cents, 0), subtotal);
+};
 
 const paidCents = (payments) =>
     payments.reduce((sum, payment) => sum + (payment.kind === 'refund' ? -1 : 1) * toCents(payment.amount), 0);
@@ -39,16 +54,19 @@ const refundTooLarge = (payments, amount) => toCents(amount) > Math.max(paidCent
 /**
  * Totals for an invoice and the state of each installment. Payments (net of refunds) are applied
  * to installments in due-date order, so the earliest is settled first; an installment past its
- * due date that is not fully covered is overdue. A voided invoice owes nothing.
- * @param {{lines: Array<{quantity: string|number, unit_price: string|number}>, installments: Array<{id: string, amount: string|number, due_on: string|Date, position?: number}>, payments: Array<{kind: 'payment'|'refund', amount: string|number}>, voided: boolean}} invoice
+ * due date that is not fully covered is overdue. A voided invoice owes nothing. The invoice's one
+ * discount (CLD-035) comes off the subtotal of its lines to give the total.
+ * @param {{lines: Array<{quantity: string|number, unit_price: string|number}>, discount_kind?: 'amount'|'percent'|null, discount_value?: string|number|null, installments: Array<{id: string, amount: string|number, due_on: string|Date, position?: number}>, payments: Array<{kind: 'payment'|'refund', amount: string|number}>, voided: boolean}} invoice
  * @param {string} today - YYYY-MM-DD (todayIso()).
- * @returns {{total: number, paid: number, balance: number, overpaid: number, overRefunded: number, scheduled: number, unscheduled: number, overdue: number, nextDue: Object|null, schedule: Array<Object>}}
+ * @returns {{subtotal: number, discount: number, total: number, paid: number, balance: number, overpaid: number, overRefunded: number, scheduled: number, unscheduled: number, overdue: number, nextDue: Object|null, schedule: Array<Object>}}
  *   overpaid: how much more than the total an open invoice was paid; overRefunded: how much more was
  *   refunded than paid. Both 0 when nothing is wrong, so the invoice page can flag them.
  *   Each schedule item is the installment plus `status` ('paid'|'overdue'|'upcoming'|'void'), `owed` and `partlyPaid`.
  */
-const summarizeInvoice = ({ lines, installments, payments, voided }, today) => {
-    const total = lines.reduce((sum, line) => sum + lineCents(line), 0);
+const summarizeInvoice = ({ lines, installments, payments, voided, discount_kind, discount_value }, today) => {
+    const subtotal = lines.reduce((sum, line) => sum + lineCents(line), 0);
+    const discount = discountCents(subtotal, discount_kind, discount_value);
+    const total = subtotal - discount;
     const paid = paidCents(payments);
     const isoDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value));
 
@@ -71,6 +89,8 @@ const summarizeInvoice = ({ lines, installments, payments, voided }, today) => {
     const scheduled = installments.reduce((sum, installment) => sum + toCents(installment.amount), 0);
 
     return {
+        subtotal: toAmount(subtotal),
+        discount: toAmount(discount),
         total: toAmount(total),
         paid: toAmount(paid),
         balance: voided ? 0 : toAmount(total - paid),

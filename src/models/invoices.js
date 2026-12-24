@@ -12,7 +12,7 @@ import { refundTooLarge } from '../utils/invoices.js';
 // rename or email change never rewrites an invoice the couple already has.
 const INVOICE_COLUMNS = `i.id, i.wedding_id, i.number, i.title, to_char(i.issued_on, 'YYYY-MM-DD') AS issued_on,
     to_char(i.due_on, 'YYYY-MM-DD') AS due_on, i.notes, i.voided_at, i.void_reason, i.issuer_id,
-    i.issuer_name, i.issuer_email, i.currency`;
+    i.issuer_name, i.issuer_email, i.currency, i.discount_kind, i.discount_value`;
 
 /** Loads the lines, installments and payments of the given invoices and attaches them. */
 const attachItems = async (invoices, client = db) => {
@@ -177,6 +177,22 @@ const addInvoiceLine = (invoiceId, weddingId, { description, quantity, unitPrice
         'INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES ($1, $2, $3, $4);',
         [description, quantity, unitPrice]
     );
+
+/**
+ * Sets or takes off the one discount of an open invoice (CLD-035).
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {{kind: 'amount'|'percent'|null, value: number|null}} discount - Both null take it off.
+ * @returns {Promise<boolean>} False when the invoice is missing or void.
+ */
+const setInvoiceDiscount = async (id, weddingId, { kind, value }) => {
+    const result = await db.query(
+        `UPDATE invoices SET discount_kind = $3, discount_value = $4, updated_at = NOW()
+         WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL;`,
+        [id, weddingId, kind, value]
+    );
+    return result.rowCount > 0;
+};
 
 /**
  * Adds an installment (an amount due on a date) to an open invoice's payment schedule.
@@ -367,6 +383,7 @@ export {
     createInvoice,
     updateInvoice,
     addInvoiceLine,
+    setInvoiceDiscount,
     addInstallment,
     addInvoicePayment,
     deleteInvoiceLine,

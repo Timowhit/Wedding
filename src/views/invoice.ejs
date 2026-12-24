@@ -36,6 +36,28 @@
             </form>
         <%- include('partials/add-panel-end') %>
 
+        <%- include('partials/add-panel-start', { id: 'invoice-discount', labelKey: 'invoices.discountHeading', open: forms.discount.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: forms.discount.errors, id: 'discount-errors' }) %>
+            <form method="post" action="/invoices/<%= invoice.id %>/discount" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field">
+                    <label for="discount-kind"><%= t('invoices.discountKind') %></label>
+                    <select id="discount-kind" name="discount_kind" <%- fieldState(forms.discount.errors, 'discount_kind', 'discount-errors') %>>
+                        <% discountKinds.forEach((kind) => { %>
+                            <option value="<%= kind %>" <%= forms.discount.values.discount_kind === kind ? 'selected' : '' %>><%= t(`invoices.discountKind.${kind}`) %></option>
+                        <% }); %>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="discount-value"><%= t('invoices.discountValue') %></label>
+                    <input type="text" inputmode="decimal" id="discount-value" name="discount_value" maxlength="13" value="<%= forms.discount.values.discount_value %>"
+                           <%- fieldState(forms.discount.errors, 'discount_value', 'discount-errors', 'discount-hint') %>>
+                    <p class="hint" id="discount-hint"><%= t('invoices.discountHint') %></p>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('invoices.discountSave') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+
         <%- include('partials/add-panel-start', { id: 'add-installment', labelKey: 'invoices.addInstallment', open: forms.installment.errors.length > 0 }) %>
             <%- include('partials/form-errors', { errors: forms.installment.errors, id: 'installment-errors' }) %>
             <form method="post" action="/invoices/<%= invoice.id %>/installments" class="form-grid">
