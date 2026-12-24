@@ -62,6 +62,7 @@ const PINNED_RULES = {
     ],
     'requireInvoiceRight:manage': [
         'POST /invoices',
+        'POST /invoices/:id/discount',
         'POST /invoices/:id/edit',
         'POST /invoices/:id/lines',
         'POST /invoices/:id/lines/:lineId/delete',
