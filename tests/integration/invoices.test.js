@@ -597,4 +597,77 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         assert.ok(row.voided_at, 'the invoice was voided');
         assert.equal(row.discount_value, '50.00');
     });
+
+    it('a planner keeps named tax rates; a line copies one and the totals add it after the discount (CLD-035)', async () => {
+        const bad = await planner.post('/library/tax-rates', { name: 'State sales tax', rate: '150' });
+        assert.equal(bad.status, 400);
+        assert.match(bad.body, /value="State sales tax"/, 'what was typed is kept');
+        await planner.post('/library/tax-rates', { name: 'State sales tax', rate: '6.25' });
+        const duplicate = await planner.post('/library/tax-rates', { name: 'state SALES tax', rate: '7' });
+        assert.equal(duplicate.status, 400);
+        assert.match(textOf((await planner.get('/library')).body), /State sales tax \(6\.25%\)/);
+        const rateId = (await q(`SELECT id FROM tax_rates WHERE name = 'State sales tax';`)).rows[0].id;
+
+        await planner.post('/invoices', { title: 'Taxed', package_id: '', issued_on: '2027-03-01' });
+        const id = (await q(`SELECT id FROM invoices WHERE title = 'Taxed';`)).rows[0].id;
+        assert.match((await planner.get(`/invoices/${id}`)).body, new RegExp(`<option value="${rateId}"`));
+        await planner.post(`/invoices/${id}/lines`, {
+            description: 'Florals',
+            quantity: '1',
+            unit_price: '200',
+            tax_rate_id: rateId
+        });
+        await planner.post(`/invoices/${id}/lines`, { description: 'Advice', quantity: '1', unit_price: '100' });
+        await planner.post(`/invoices/${id}/discount`, { discount_kind: 'amount', discount_value: '30' });
+        // 30.00 off 300.00 shares 20.00 to Florals: 6.25% of 180.00 is 11.25.
+        const page = textOf((await planner.get(`/invoices/${id}`)).body);
+        assert.match(page, /Subtotal \$300\.00/);
+        assert.match(page, /Discount −\$30\.00/);
+        assert.match(page, /State sales tax \(6\.25%\) \$11\.25/);
+        assert.match(page, /Total \$281\.25/);
+        assert.match(textOf((await client.get(`/invoices/${id}`)).body), /Total \$281\.25/, 'the couple sees it too');
+
+        // Deleting or renaming the rate later leaves the line as charged.
+        await planner.post(`/library/tax-rates/${rateId}/delete`, {});
+        assert.equal(await count('tax_rates', 'id = $1', [rateId]), 0);
+        assert.match(textOf((await planner.get(`/invoices/${id}`)).body), /Total \$281\.25/);
+        // A rate id that is not the issuing planner's own is refused and nothing is added.
+        const gone = await planner.post(`/invoices/${id}/lines`, {
+            description: 'Sneaky',
+            quantity: '1',
+            unit_price: '1',
+            tax_rate_id: rateId
+        });
+        assert.equal(gone.status, 400);
+        assert.equal(await count('invoice_lines', `description = 'Sneaky'`), 0);
+        assert.equal((await client.post('/library/tax-rates', { name: 'Couple tax', rate: '5' })).status, 302);
+        assert.equal(await count('tax_rates', `name = 'Couple tax'`), 0, 'couples have no tax rates');
+    });
+
+    it('another planner’s tax rate cannot be put on a line (CLD-035)', async () => {
+        const other = new TestClient(app.baseUrl);
+        await other.get('/register?as=planner');
+        await other.post('/register', {
+            as: 'planner',
+            name: 'Oli',
+            email: 'oli@example.com',
+            business_name: 'Oli Events',
+            password: PASSWORD,
+            confirm_password: PASSWORD
+        });
+        await other.get('/library');
+        await other.post('/library/tax-rates', { name: 'Oli tax', rate: '10' });
+        const otherRate = (await q(`SELECT id FROM tax_rates WHERE name = 'Oli tax';`)).rows[0].id;
+        const id = (await q(`SELECT id FROM invoices WHERE title = 'Taxed';`)).rows[0].id;
+        const refused = await planner.post(`/invoices/${id}/lines`, {
+            description: 'Borrowed tax',
+            quantity: '1',
+            unit_price: '10',
+            tax_rate_id: otherRate
+        });
+        assert.equal(refused.status, 400);
+        assert.equal(await count('invoice_lines', `description = 'Borrowed tax'`), 0);
+        assert.equal((await planner.post(`/library/tax-rates/${otherRate}/delete`, {})).status, 404);
+        assert.equal(await count('tax_rates', 'id = $1', [otherRate]), 1);
+    });
 });

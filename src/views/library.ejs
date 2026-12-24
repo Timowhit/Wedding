@@ -78,6 +78,47 @@
             </ul>
         <% } %>
     </section>
+
+    <section aria-labelledby="tax-rates-heading">
+        <h2 class="section-heading" id="tax-rates-heading"><%= t('taxRates.heading') %></h2>
+        <p class="hint"><%= t('taxRates.intro') %></p>
+        <%- include('partials/add-panel-start', { id: 'add-tax-rate', labelKey: 'taxRates.add', open: taxRateForm.errors.length > 0 }) %>
+            <%- include('partials/form-errors', { errors: taxRateForm.errors, id: 'tax-rate-errors' }) %>
+            <form method="post" action="/library/tax-rates" class="form-grid">
+                <%- include('partials/csrf-field') %>
+                <div class="field field--wide">
+                    <label for="tax-rate-name"><%= t('field.name') %></label>
+                    <input type="text" id="tax-rate-name" name="name" required maxlength="<%= packageLimits.taxName %>" value="<%= taxRateForm.values.name %>"
+                           placeholder="<%= t('taxRates.namePlaceholder') %>" <%- fieldState(taxRateForm.errors, 'name', 'tax-rate-errors') %>>
+                </div>
+                <div class="field">
+                    <label for="tax-rate-rate"><%= t('taxRates.rate') %></label>
+                    <input type="text" inputmode="decimal" id="tax-rate-rate" name="rate" required maxlength="8" value="<%= taxRateForm.values.rate %>"
+                           <%- fieldState(taxRateForm.errors, 'rate', 'tax-rate-errors') %>>
+                </div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('taxRates.save') %></button></div>
+            </form>
+        <%- include('partials/add-panel-end') %>
+        <% if (taxRates.length === 0) { %>
+            <p class="hint"><%= t('taxRates.empty') %></p>
+        <% } else { %>
+            <ul class="item-list">
+                <% taxRates.forEach((rate) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= t('taxRates.named', { name: rate.name, rate: formatNumber(Number(rate.rate)) }) %></p>
+                            <div class="row-actions">
+                                <form method="post" action="/library/tax-rates/<%= rate.id %>/delete" data-confirm="<%= t('library.confirmDelete', { name: rate.name }) %>">
+                                    <%- include('partials/csrf-field') %>
+                                    <button type="submit" class="link-action link-action--danger" aria-label="<%= t('action.deleteNamed', { name: rate.name }) %>"><%= t('action.delete') %></button>
+                                </form>
+                            </div>
+                        </div>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } %>
+    </section>
     <% } %>
 
     <section aria-labelledby="questionnaires-heading">

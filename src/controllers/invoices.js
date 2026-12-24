@@ -22,6 +22,7 @@ import {
 } from '../models/invoices.js';
 import { findEmailsAbout } from '../models/email-log.js';
 import { findPackage, findPackages } from '../models/packages.js';
+import { findTaxRate, findTaxRates } from '../models/tax-rates.js';
 import { isEmailConfigured } from '../services/email.js';
 import { sendInvoice } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
@@ -62,7 +63,7 @@ const emptyForms = (invoice, today) => ({
         due_on: invoice.due_on,
         notes: invoice.notes ?? ''
     }),
-    line: blankForm({ description: '', quantity: '1', unit_price: '' }),
+    line: blankForm({ description: '', quantity: '1', unit_price: '', tax_rate_id: '' }),
     discount: blankForm({
         discount_kind: invoice.discount_kind ?? 'amount',
         discount_value:
@@ -129,8 +130,12 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
     const today = weddingToday(req.wedding);
     const shown = present(invoice, today);
     // Who it was emailed to is the planner side's business, and only shown on the invoice page.
-    const emails =
-        view === 'invoice' && res.locals.canManageInvoices ? await findEmailsAbout(invoice.id, req.wedding.id) : [];
+    const manageHere = view === 'invoice' && res.locals.canManageInvoices;
+    const [emails, taxRates] = await Promise.all([
+        manageHere ? findEmailsAbout(invoice.id, req.wedding.id) : [],
+        // The line form offers the issuing planner's own rates, as invoices start from their packages.
+        manageHere && !invoice.voided ? issuerOf(req).then(findTaxRates) : []
+    ]);
     res.status(status).render(view, {
         title: `${shown.label} · ${invoice.title}`,
         invoice: shown,
@@ -139,6 +144,7 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
         methods: INVOICE_PAYMENT_METHODS,
         kinds: INVOICE_PAYMENT_KINDS,
         discountKinds: INVOICE_DISCOUNT_KINDS,
+        taxRates,
         limits: INVOICE_LIMITS,
         dueDays: INVOICE_DUE_DAYS,
         forms: { ...emptyForms(invoice, today), ...forms },
@@ -179,14 +185,15 @@ const showReceipt = async (req, res, next) => {
     });
 };
 
-const REFUSAL_KEYS = Object.freeze({ refundTooLarge: 'invoices.refundTooLarge' });
-
-/** The form error for a save the model refused, with what the person needs to fix it. */
-const refusal = (reason, invoice, res) => ({
-    field: 'amount',
-    key: REFUSAL_KEYS[reason],
-    vars: { amount: res.locals.formatCurrency(refundable(invoice.payments), invoice.currency) }
-});
+/** The form error for a save that was refused, with what the person needs to fix it. */
+const refusal = (reason, invoice, res) =>
+    reason === 'taxRate'
+        ? { field: 'tax_rate_id', key: 'validation.choice' }
+        : {
+              field: 'amount',
+              key: 'invoices.refundTooLarge',
+              vars: { amount: res.locals.formatCurrency(refundable(invoice.payments), invoice.currency) }
+          };
 
 /**
  * Builds a POST handler that validates one of the invoice page's forms and saves it, or shows the
@@ -201,7 +208,7 @@ const invoiceForm =
         if (errors.length > 0) {
             return renderInvoice(req, res, invoice, { status: 400, forms: { [form]: { values, errors } } });
         }
-        const saved = await save(invoice, data);
+        const saved = await save(invoice, data, req);
         if (saved?.refused) {
             const error = refusal(saved.refused, invoice, res);
             return renderInvoice(req, res, invoice, { status: 400, forms: { [form]: { values, errors: [error] } } });
@@ -227,7 +234,14 @@ const processEditInvoice = invoiceForm({
 const processNewLine = invoiceForm({
     form: 'line',
     validate: validateInvoiceLine,
-    save: (invoice, data) => addInvoiceLine(invoice.id, invoice.wedding_id, data),
+    save: async (invoice, data, req) => {
+        if (!data.taxRateId) return addInvoiceLine(invoice.id, invoice.wedding_id, data);
+        // The rate is looked up among the issuing planner's own, never taken from the form, and
+        // its name and rate are copied onto the line.
+        const rate = await findTaxRate(data.taxRateId, await issuerOf(req));
+        if (!rate) return { refused: 'taxRate' };
+        return addInvoiceLine(invoice.id, invoice.wedding_id, { ...data, taxName: rate.name, taxRate: rate.rate });
+    },
     success: (invoice) => ['invoices.lineAdded', numberOf(invoice)]
 });
 
