@@ -24,6 +24,7 @@
     "cleanup-trials": "node --env-file-if-exists=.env scripts/cleanup-trials.js",
     "delete-account": "node --env-file-if-exists=.env scripts/delete-account.js",
     "verify-restore": "node --env-file-if-exists=.env scripts/verify-restore.js",
+    "smoke": "node scripts/smoke-test.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
