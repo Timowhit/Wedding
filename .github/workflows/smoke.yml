@@ -1,0 +1,26 @@
+name: Smoke test
+
+# Post-deploy smoke test (CLD-078): a few public pages of the live site, read-only (no sign-in,
+# no cookies, GET only). Daily and on demand; it does nothing until the repository variable
+# SMOKE_URL holds the site's address (Settings > Secrets and variables > Actions > Variables).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 7 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # No npm install: the smoke test uses only Node's own fetch.
+      - run: npm run smoke
+        env:
+          SMOKE_URL: ${{ vars.SMOKE_URL }}
