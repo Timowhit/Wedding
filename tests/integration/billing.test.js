@@ -156,6 +156,8 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.match(text, /\$390/);
         // Pia claimed founding number 1 with her first client wedding: 40% for life.
         assert.match(text, /Founding planner #1: 40% off for life/);
+        // Founding Planner Program (CLD-105): her first Professional subscription starts with 30 free days.
+        assert.match(text, /Your first 30 days of Professional are free/);
         assert.match(text, /Compare plans in detail/);
         assert.match(text, /Inquiry form for your own website/);
         assert.equal((await pia.get('/leads')).status, 200, 'the trial includes the lead pipeline');
@@ -279,6 +281,8 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         assert.equal(form.get('client_reference_id'), piaId);
         assert.equal(form.get('subscription_data[metadata][user_id]'), piaId);
         assert.equal(form.get('discounts[0][coupon]'), 'coupon_founding_40');
+        // A founding planner's first Professional subscription starts with 30 free days (CLD-105).
+        assert.equal(form.get('subscription_data[trial_period_days]'), '30');
         assert.equal(form.get('customer_email'), 'pia@example.com');
         assert.match(form.get('success_url'), /^http:\/\/planner\.test\/billing\?session_id=\{CHECKOUT_SESSION_ID\}$/);
         assert.equal(form.get('cancel_url'), 'http://planner.test/billing');
@@ -295,6 +299,11 @@ describe('Stripe billing: trial, plans, checkout and webhooks', { skip: skipWith
         // instead of starting a second checkout (CLD-021); another choice is a new checkout.
         await pia.post('/billing/checkout', { plan: 'professional', interval: 'year' });
         await pia.post('/billing/checkout', { plan: 'professional', interval: 'month' });
+        await pia.post('/billing/checkout', { plan: 'solo', interval: 'month' });
+        const solo = new URLSearchParams(stripeCalls.at(-1).body);
+        assert.equal(solo.get('line_items[0][price]'), 'price_solo_m');
+        assert.equal(solo.get('subscription_data[trial_period_days]'), null, 'the free days are for Professional only');
+        stripeCalls.pop();
         const [first, again, monthly] = stripeCalls.map((c) => c.options.headers['Idempotency-Key']);
         assert.equal(again, first);
         assert.notEqual(monthly, first);

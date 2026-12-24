@@ -23,7 +23,7 @@ import {
     verifyStripeSignature
 } from '../services/stripe.js';
 import { appUrl } from '../utils/app-url.js';
-import { planComparison } from '../utils/billing.js';
+import { foundingTrialDays, planComparison } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 import { isUuid, readChoice, readText } from '../validators/common.js';
 
@@ -138,6 +138,7 @@ const showBilling = async (req, res) => {
         agencySeats: AGENCY_SEATS,
         intervals: BILLING_INTERVALS,
         foundingPct: user.foundingPct ?? 0,
+        foundingTrialDays: foundingTrialDays(user, 'professional'),
         subscribed: WRITABLE_SUBSCRIPTION_STATUSES.includes(user.subscriptionStatus),
         hasCustomer: Boolean(user.stripeCustomerId)
     });
@@ -170,6 +171,7 @@ const processCheckout = async (req, res) => {
             customerId: user.stripeCustomerId,
             priceId,
             couponId: couponFor(user.foundingPct ?? 0),
+            trialDays: foundingTrialDays(user, plan),
             successUrl: `${appUrl(req)}/billing?session_id={CHECKOUT_SESSION_ID}`,
             cancelUrl: `${appUrl(req)}/billing`
         });

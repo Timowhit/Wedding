@@ -1,4 +1,11 @@
-import { FOUNDING_TIERS, PLAN_COMPARISON, PLAN_FEATURES, PLANS, WRITABLE_SUBSCRIPTION_STATUSES } from '../constants.js';
+import {
+    FOUNDING_TIERS,
+    FOUNDING_TRIAL_DAYS,
+    PLAN_COMPARISON,
+    PLAN_FEATURES,
+    PLANS,
+    WRITABLE_SUBSCRIPTION_STATUSES
+} from '../constants.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // A trial gives Professional features.
@@ -14,6 +21,18 @@ const foundingDiscountPct = (number) => {
     if (!Number.isInteger(number) || number < 1) return 0;
     return FOUNDING_TIERS.find((tier) => number <= tier.upTo)?.pct ?? 0;
 };
+
+/**
+ * Free days Stripe Checkout gives a founding planner's first Professional subscription (CLD-105).
+ * Only once: a planner who ever had a subscription (Stripe's id stays saved after it ends) gets none.
+ * @param {{foundingNumber?: number|null, subscriptionId?: string|null}} user - The session user.
+ * @param {string} plan - The plan being bought.
+ * @returns {number|null} FOUNDING_TRIAL_DAYS, or null for no free days.
+ */
+const foundingTrialDays = (user, plan) =>
+    Number.isInteger(user?.foundingNumber) && !user.subscriptionId && plan === 'professional'
+        ? FOUNDING_TRIAL_DAYS
+        : null;
 
 /** A planner's access from their own subscription or trial alone. */
 const ownPlanAccess = (user, now) => {
@@ -105,4 +124,4 @@ const planComparison = () =>
         }))
     }));
 
-export { foundingDiscountPct, agencyCovers, planAccess, hasFeature, planIncludes, planComparison };
+export { foundingDiscountPct, foundingTrialDays, agencyCovers, planAccess, hasFeature, planIncludes, planComparison };

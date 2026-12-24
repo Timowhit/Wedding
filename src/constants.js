@@ -24,6 +24,14 @@ const PLAN_PRICES_USD = Object.freeze({
 });
 /** Days of full (Professional) access a new planner gets before subscribing. */
 const TRIAL_DAYS = 14;
+/**
+ * Founding Planner Program (CLD-105, owner decisions 2026-12-22 and 2026-12-23): a founding
+ * planner's first Professional subscription starts with this many free days, given by Stripe
+ * Checkout (subscription_data.trial_period_days). The app's own TRIAL_DAYS trial is unchanged.
+ */
+const FOUNDING_TRIAL_DAYS = 30;
+/** Longest feedback message a founding planner can send (CLD-105). */
+const FEEDBACK_MESSAGE_MAX = 4000;
 /** Features that need more than Solo: feature -> plans that include it (a trial counts as Professional). */
 const PLAN_FEATURES = Object.freeze({
     leads: Object.freeze(['professional', 'agency']),
@@ -741,6 +749,8 @@ export {
     BILLING_INTERVALS,
     PLAN_PRICES_USD,
     TRIAL_DAYS,
+    FOUNDING_TRIAL_DAYS,
+    FEEDBACK_MESSAGE_MAX,
     PLAN_FEATURES,
     PLAN_COMPARISON,
     WRITABLE_SUBSCRIPTION_STATUSES,

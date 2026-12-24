@@ -14,6 +14,7 @@ import { formatCurrency, formatDate } from '../utils/format.js';
 import { invoiceNumberLabel, summarizeInvoice } from '../utils/invoices.js';
 import { dayIso, weddingToday } from '../utils/today.js';
 import { isEmailConfigured, renderEmail, sendLoggedEmail } from './email.js';
+import { isEmail } from '../validators/common.js';
 
 /**
  * The emails the app sends when something happens: a new inquiry, a guest's RSVP, an answered
@@ -330,7 +331,45 @@ const runRsvpDigests = async ({ now = new Date(), log = console } = {}) => {
     return result;
 };
 
+/**
+ * Where founding planners' feedback goes (CLD-105): FEEDBACK_EMAIL, set by the owner. Null when it
+ * is unset or not an address, so the feedback page says it is not open yet instead of failing.
+ * @returns {string|null}
+ */
+const feedbackAddress = () => {
+    const address = (process.env.FEEDBACK_EMAIL ?? '').trim();
+    return isEmail(address) ? address : null;
+};
+
+/**
+ * Sends a founding planner's feedback to the owner (CLD-105), in English, with replies going to the
+ * planner. Only what they typed, their name, address and founding number are in it.
+ * @param {{id: string, name: string, email: string, foundingNumber: number}} planner
+ * @param {string} message - Already validated.
+ * @returns {Promise<'sent'|'failed'|'duplicate'|'off'>} `off` when email or FEEDBACK_EMAIL is not set up.
+ */
+const sendFeedback = async (planner, message) => {
+    const to = feedbackAddress();
+    if (!to || !isEmailConfigured()) return 'off';
+    const { t } = speaker('en');
+    return sendTo(
+        { id: null, email: to },
+        {
+            kind: 'feedback',
+            subject: t('feedback.emailSubject', { number: planner.foundingNumber, name: planner.name }),
+            lines: [
+                t('feedback.emailIntro', { number: planner.foundingNumber, name: planner.name, email: planner.email }),
+                message
+            ],
+            replyTo: planner.email,
+            refId: planner.id
+        }
+    );
+};
+
 export {
+    feedbackAddress,
+    sendFeedback,
     runRsvpDigests,
     notifyInquiry,
     notifyRsvp,

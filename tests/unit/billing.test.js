@@ -9,7 +9,13 @@ import {
     PLAN_FEATURES,
     PLANS
 } from '../../src/constants.js';
-import { foundingDiscountPct, hasFeature, planAccess, planComparison } from '../../src/utils/billing.js';
+import {
+    foundingDiscountPct,
+    foundingTrialDays,
+    hasFeature,
+    planAccess,
+    planComparison
+} from '../../src/utils/billing.js';
 import { verifyStripeSignature } from '../../src/services/stripe.js';
 
 const NOW = Date.parse('2027-01-10T12:00:00Z');
@@ -20,6 +26,17 @@ const planner = (fields = {}) => ({
     plan: null,
     subscriptionStatus: null,
     ...fields
+});
+
+describe('founding free days at Checkout (CLD-105)', () => {
+    it('gives 30 days on a founding planner’s first Professional subscription only', () => {
+        assert.equal(foundingTrialDays({ foundingNumber: 7, subscriptionId: null }, 'professional'), 30);
+        assert.equal(foundingTrialDays({ foundingNumber: 7, subscriptionId: null }, 'solo'), null);
+        assert.equal(foundingTrialDays({ foundingNumber: 7, subscriptionId: null }, 'agency'), null);
+        assert.equal(foundingTrialDays({ foundingNumber: null, subscriptionId: null }, 'professional'), null);
+        assert.equal(foundingTrialDays({ foundingNumber: 7, subscriptionId: 'sub_old' }, 'professional'), null);
+        assert.equal(foundingTrialDays(undefined, 'professional'), null);
+    });
 });
 
 describe('founding discounts', () => {

@@ -122,13 +122,13 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Starts a Stripe Checkout session for a subscription.
- * @param {{userId: string, email: string, customerId: string|null, priceId: string, couponId: string|null, successUrl: string, cancelUrl: string}} options
+ * @param {{userId: string, email: string, customerId: string|null, priceId: string, couponId: string|null, trialDays?: number|null, successUrl: string, cancelUrl: string}} options
  * @param {{retryDelayMs?: number}} [timing] - How long to wait before retrying a 409, for tests.
  * @returns {Promise<string>} The Checkout page to send the planner to.
  * @throws {ServiceError} When Stripe is not configured, fails or answers with an unexpected URL.
  */
 const createCheckoutSession = async (
-    { userId, email, customerId, priceId, couponId, successUrl, cancelUrl },
+    { userId, email, customerId, priceId, couponId, trialDays, successUrl, cancelUrl },
     { retryDelayMs = IDEMPOTENCY_RETRY_MS } = {}
 ) => {
     const body = {
@@ -137,7 +137,7 @@ const createCheckoutSession = async (
         client_reference_id: userId,
         // A returning planner reuses their customer (and its saved card); a new one is created from the email.
         ...(customerId ? { customer: customerId } : { customer_email: email }),
-        subscription_data: { metadata: { user_id: userId } },
+        subscription_data: { metadata: { user_id: userId }, trial_period_days: trialDays ?? undefined },
         ...(couponId ? { discounts: [{ coupon: couponId }] } : { allow_promotion_codes: 'true' }),
         success_url: successUrl,
         cancel_url: cancelUrl
