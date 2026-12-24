@@ -41,6 +41,8 @@ const LIBRARY_BODY_LIMIT = '256kb';
 // Stripe events are a few kilobytes; this leaves room for large invoices and line items.
 const WEBHOOK_BODY_LIMIT = '256kb';
 const STRIPE_WEBHOOK_PATH = '/billing/webhook';
+// Events from planners' connected accounts (CLD-033 online invoice payments).
+const CONNECT_WEBHOOK_PATH = '/billing/connect-webhook';
 const LIBRARY_PATHS = /^\/(library|questionnaires)(\/|$)/;
 // A pasted guest list: up to GUEST_IMPORT_TEXT_MAX characters, each up to 9 bytes once form-encoded.
 const GUEST_IMPORT_PATHS = /^\/guests\/import(\/confirm)?$/;
@@ -125,7 +127,7 @@ const createApp = (env = process.env) => {
     // Stripe signs the exact bytes it sends, so its webhook gets the raw body.
     const webhookParser = express.raw({ type: () => true, limit: WEBHOOK_BODY_LIMIT });
     app.use((req, res, next) => {
-        if (req.path === STRIPE_WEBHOOK_PATH) return webhookParser(req, res, next);
+        if (req.path === STRIPE_WEBHOOK_PATH || req.path === CONNECT_WEBHOOK_PATH) return webhookParser(req, res, next);
         if (GUEST_IMPORT_PATHS.test(req.path)) return guestImportParser(req, res, next);
         return (LIBRARY_PATHS.test(req.path) ? libraryFormParser : formParser)(req, res, next);
     });

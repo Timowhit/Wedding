@@ -10,6 +10,14 @@
     </header>
     <%- include('partials/flash') %>
 
+    <% if (payOnline) { %>
+        <form method="post" action="/invoices/<%= invoice.id %>/pay" class="card pay-online">
+            <%- include('partials/csrf-field') %>
+            <p><%= t('invoices.payOnlineIntro', { amount: formatCurrency(payOnline.amount, invoice.currency) }) %></p>
+            <button type="submit" class="btn btn-primary"><%= t('invoices.payOnline', { amount: formatCurrency(payOnline.amount, invoice.currency) }) %></button>
+        </form>
+    <% } %>
+
     <%- include('partials/invoice-document', { invoice, editable: manage && open }) %>
 
     <% if (manage && open) { %>

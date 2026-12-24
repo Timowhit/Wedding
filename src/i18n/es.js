@@ -3064,6 +3064,17 @@ export default {
     'onlinePayments.ready': 'Tu cuenta de Stripe está conectada y lista para cobrar con tarjeta.',
     'onlinePayments.incomplete':
         'Stripe todavía necesita algunos datos antes de que puedas cobrar con tarjeta. Termina la configuración cuando quieras.',
+    'invoices.payOnline': 'Pagar {amount} con tarjeta',
+    'invoices.payOnlineIntro':
+        'Puedes pagar {amount} ahora con tarjeta en la página segura de Stripe. El pago va directamente a tu planificador.',
+    'invoices.cannotPay': 'Solo la pareja paga las facturas en línea.',
+    'invoices.nothingToPay': 'No hay nada pendiente en esta factura por ahora.',
+    'invoices.payAsAgreed':
+        'El pago en línea no está disponible para esta factura. Paga como acordaste con tu planificador.',
+    'invoices.payUnavailable':
+        'No se pudo contactar con Stripe. Inténtalo de nuevo en unos minutos o paga como acordaste con tu planificador.',
+    'invoices.paidOnline': 'Gracias: recibimos tu pago. Recibo {number}.',
+    'invoices.paymentPending': 'Tu pago se está confirmando. Aparecerá aquí cuando Stripe lo confirme.',
     'invoices.lineDeleted': 'Línea eliminada de {number}.',
     'invoices.installmentAdded': 'Calendario de {number} actualizado.',
     'invoices.installmentDeleted': 'Eliminado del calendario de {number}.',

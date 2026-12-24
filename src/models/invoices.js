@@ -250,6 +250,57 @@ const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, met
     });
 
 /**
+ * Records a payment a couple made online (CLD-033), once per Stripe Checkout Session: the Connect
+ * webhook and the couple's return from Checkout may both report it. The money has already been
+ * taken, so it is recorded even if the invoice was voided or filled up meanwhile (the planner then
+ * sees it and can refund it). Locks the invoice row like every other add.
+ * @param {string} invoiceId
+ * @param {string} weddingId
+ * @param {{sessionId: string, amount: number, receivedOn: string}} payment - amount in the invoice's currency.
+ * @returns {Promise<{id: string, receiptNo: number, created: boolean}|null>} Null when the invoice is gone.
+ */
+const recordOnlinePayment = (invoiceId, weddingId, { sessionId, amount, receivedOn }) =>
+    withTransaction(async (client) => {
+        const invoice = await client.query(`SELECT id FROM invoices WHERE id = $1 AND wedding_id = $2 FOR UPDATE;`, [
+            invoiceId,
+            weddingId
+        ]);
+        if (invoice.rowCount === 0) return null;
+        const seen = await client.query(`SELECT id, receipt_no FROM invoice_payments WHERE stripe_session_id = $1;`, [
+            sessionId
+        ]);
+        if (seen.rowCount > 0) return { id: seen.rows[0].id, receiptNo: seen.rows[0].receipt_no, created: false };
+        const counter = await client.query(
+            `UPDATE invoices SET next_receipt_no = next_receipt_no + 1 WHERE id = $1
+             RETURNING next_receipt_no - 1 AS receipt_no;`,
+            [invoiceId]
+        );
+        const receiptNo = counter.rows[0].receipt_no;
+        const created = await client.query(
+            `INSERT INTO invoice_payments (invoice_id, receipt_no, kind, amount, received_on, method, stripe_session_id)
+             VALUES ($1, $2, 'payment', $3, $4, 'card', $5) RETURNING id;`,
+            [invoiceId, receiptNo, amount, receivedOn, sessionId]
+        );
+        return { id: created.rows[0].id, receiptNo, created: true };
+    });
+
+/**
+ * The invoice and wedding a Checkout Session was for, with the issuing planner, so a webhook can
+ * check the session came from that planner's own account. Looked up by the invoice id the app put
+ * in the session's metadata.
+ * @param {string} invoiceId
+ * @returns {Promise<{id: string, wedding_id: string, issuer_id: string|null, currency: string, number: number, time_zone: string|null}|null>}
+ */
+const findInvoiceForPayment = async (invoiceId) => {
+    const result = await db.query(
+        `SELECT i.id, i.wedding_id, i.issuer_id, i.currency, i.number, w.time_zone
+         FROM invoices i JOIN weddings w ON w.id = i.wedding_id WHERE i.id = $1;`,
+        [invoiceId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
  * Builds a delete for one kind of item, reached through an invoice of the wedding. The invoice
  * row is locked, like adds. Only an open invoice changes, except that a refund recorded by
  * mistake on a void invoice can be removed (refunds are what a void invoice still takes).
@@ -386,6 +437,8 @@ export {
     setInvoiceDiscount,
     addInstallment,
     addInvoicePayment,
+    recordOnlinePayment,
+    findInvoiceForPayment,
     deleteInvoiceLine,
     deleteInstallment,
     deleteInvoicePayment,

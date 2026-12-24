@@ -105,6 +105,25 @@ const summarizeInvoice = ({ lines, installments, payments, voided, discount_kind
 };
 
 /**
+ * An amount in whole cents, as Stripe takes it.
+ * @param {number|string} amount
+ * @returns {number}
+ */
+const amountToCents = (amount) => toCents(amount);
+
+/**
+ * What a couple can pay online now (CLD-033): the next installment still owed, or the balance when
+ * there is no schedule left to follow. Nothing on a void invoice or one already paid.
+ * @param {{balance: number, nextDue: {owed: number}|null}} summary - From summarizeInvoice.
+ * @param {boolean} voided
+ * @returns {number} In the invoice's currency; 0 means nothing to pay.
+ */
+const amountDueNow = (summary, voided) => {
+    if (voided || summary.balance <= 0) return 0;
+    return toAmount(Math.min(toCents(summary.nextDue?.owed ?? summary.balance), toCents(summary.balance)));
+};
+
+/**
  * How an invoice (and one of its receipts) is numbered on screen and on paper.
  * @param {number} number - The planner's invoice number.
  * @param {number} [receipt] - The payment's number within the invoice, for a receipt.
@@ -113,4 +132,4 @@ const summarizeInvoice = ({ lines, installments, payments, voided, discount_kind
 const invoiceNumberLabel = (number, receipt) =>
     `INV-${String(number).padStart(NUMBER_DIGITS, '0')}${receipt ? `-R${receipt}` : ''}`;
 
-export { summarizeInvoice, lineAmount, invoiceNumberLabel, refundable, refundTooLarge };
+export { summarizeInvoice, amountDueNow, amountToCents, lineAmount, invoiceNumberLabel, refundable, refundTooLarge };

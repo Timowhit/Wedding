@@ -39,7 +39,8 @@ const PUBLIC_ROUTES = new Set([
     'GET /calendar/feed/:token.ics',
     'GET /reminders/unsubscribe',
     'POST /reminders/unsubscribe',
-    'POST /billing/webhook'
+    'POST /billing/webhook',
+    'POST /billing/connect-webhook'
 ]);
 
 const routes = router.stack

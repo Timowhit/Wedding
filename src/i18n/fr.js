@@ -3055,6 +3055,18 @@ export default {
     'onlinePayments.ready': 'Votre compte Stripe est connecté et prêt à accepter les paiements par carte.',
     'onlinePayments.incomplete':
         'Stripe a encore besoin de quelques informations avant que vous puissiez accepter les cartes. Terminez la configuration quand vous le souhaitez.',
+    'invoices.payOnline': 'Payer {amount} par carte',
+    'invoices.payOnlineIntro':
+        'Vous pouvez payer {amount} maintenant par carte sur la page sécurisée de Stripe. Le paiement va directement à votre organisateur.',
+    'invoices.cannotPay': 'Seul le couple paie les factures en ligne.',
+    'invoices.nothingToPay': 'Rien n’est dû sur cette facture pour le moment.',
+    'invoices.payAsAgreed':
+        'Le paiement en ligne n’est pas disponible pour cette facture. Payez comme convenu avec votre organisateur.',
+    'invoices.payUnavailable':
+        'Stripe est injoignable. Réessayez dans quelques minutes ou payez comme convenu avec votre organisateur.',
+    'invoices.paidOnline': 'Merci : votre paiement a bien été reçu. Reçu {number}.',
+    'invoices.paymentPending':
+        'Votre paiement est en cours de confirmation. Il apparaîtra ici dès que Stripe l’aura confirmé.',
     'invoices.lineDeleted': 'Ligne retirée de {number}.',
     'invoices.installmentAdded': 'Échéancier de {number} mis à jour.',
     'invoices.installmentDeleted': 'Retiré de l’échéancier de {number}.',

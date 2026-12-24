@@ -106,6 +106,7 @@ import {
     showSettings
 } from '../controllers/settings.js';
 import { processConnect, showRefresh, showReturn } from '../controllers/stripe-connect.js';
+import { processConnectWebhook, processPayOnline, showPaid } from '../controllers/online-payments.js';
 import {
     processAddNavGroup,
     processDeleteNavIcon,
@@ -457,6 +458,7 @@ router.post('/billing/checkout', billingPage, requireRealAccount, processCheckou
 router.post('/billing/portal', billingPage, processPortal);
 // Stripe's own calls: the signature is the only way in (no session, no CSRF token).
 router.post('/billing/webhook', processWebhook);
+router.post('/billing/connect-webhook', processConnectWebhook);
 router.post('/planner/weddings', planner, requireRealAccount, processNewClientWedding);
 // Opening a wedding only switches to it, so it stays open to a planner whose plan ended.
 router.post('/planner/weddings/:id/open', billingPage, processOpenWedding);
@@ -741,6 +743,8 @@ router.post('/templates/:id/delete', account, processDeleteTemplate);
 const invoiceReader = [...member, requireInvoiceRight('view'), invoicesPlan];
 const invoiceManager = [...member, requireInvoiceRight('manage'), invoicesPlan];
 const invoiceRemover = [...member, requireInvoiceRight('remove'), invoicesPlan];
+// Paying online (CLD-033): the planner's clients only.
+const invoicePayer = [...member, requireInvoiceRight('pay'), invoicesPlan];
 router.get('/invoices', invoiceReader, showInvoices);
 router.post('/invoices', invoiceManager, processNewInvoice);
 router.get('/invoices/:id', invoiceReader, showInvoice);
@@ -756,6 +760,8 @@ router.post('/invoices/:id/payments', invoiceManager, processNewInvoicePayment);
 router.post('/invoices/:id/payments/:pid/delete', invoiceManager, processDeleteInvoicePayment);
 router.post('/invoices/:id/void', invoiceRemover, processVoid);
 router.post('/invoices/:id/send', invoiceManager, invoiceEmailLimiter, processSendInvoice);
+router.post('/invoices/:id/pay', invoicePayer, processPayOnline);
+router.get('/invoices/:id/paid', invoicePayer, showPaid);
 router.post('/invoices/:id/delete', invoiceRemover, processDeleteInvoice);
 
 /* Vendor payments --------------------------------------------------------------------------------- */
