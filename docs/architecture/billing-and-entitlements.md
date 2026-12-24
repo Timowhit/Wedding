@@ -54,9 +54,19 @@ The landing page and `/billing` show each plan's cards and a comparison table (`
 - Subscription state is only written from Stripe (the webhook or a Checkout session read back by id), never from a form.
 - Without the Stripe settings (`isStripeConfigured`: secret key, webhook secret and every price), billing is off and nobody is limited.
 
+### Setting up Stripe
+
+Do it in test mode first (ENG-012), then again in live mode.
+
+1. Create three products (Solo, Professional, Agency), each with a monthly and a yearly price matching `PLAN_PRICES_USD`, and put the six price ids in `STRIPE_PRICE_{SOLO,PROFESSIONAL,AGENCY}_{MONTH,YEAR}`.
+2. Create three coupons, 40%, 30% and 20% off with duration "forever", for the founding tiers, in `STRIPE_COUPON_{40,30,20}`. The founding planners' 30 free days need no setup: Checkout sends them as a trial period.
+3. Add a webhook endpoint `<APP_URL>/billing/webhook` sending `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+4. In the customer portal settings, allow switching between the six prices, updating the card and cancelling.
+5. Put the secret key in `STRIPE_SECRET_KEY`, then run one Checkout and one portal cancel and check that `/billing` shows the plan and then the cancellation.
+
 ### Trial and founding offer
 
-- A database trigger (`users_start_planner_trial`, migration 037) sets `trial_ends_at` to now + 14 days whenever an account becomes a planner. `TRIAL_DAYS = 14` in `constants.js` is the same number for display: change both together, through a new migration.
+- A database trigger (`users_start_planner_trial`, migration 037) sets `trial_ends_at` to now + 14 days whenever an account becomes a planner. `TRIAL_DAYS = 14` in `constants.js` is the same number for display: change both together, through a new migration. Planners who existed before billing got 14 days from the migration that added it.
 - **Founding Planner Program (CLD-105, owner decisions 2026-12-22):** a founding planner's first Professional subscription starts with `FOUNDING_TRIAL_DAYS` (30) free days, given by Stripe Checkout: `processCheckout` sends `subscription_data[trial_period_days]` when `foundingTrialDays(user, plan)` says so (a founding number, Professional, and no subscription ever saved, so it is given once). Stripe takes the card at Checkout and charges nothing until the free days end; the subscription is `trialing` meanwhile, which counts as paid access, and plan state still comes only from Stripe. `/billing` says so to a planner who qualifies. The app's own 14-day trial is the same for everyone (owner's choice on a card, 2026-12-23). Founding planners also get a feedback channel: `/feedback` (founding planners only, 404 for anyone else, `feedbackLimiter`) emails their message to `FEEDBACK_EMAIL` with replies going to them (`sendFeedback`); until that is set, or without SMTP, the page says the channel is not open yet.
 - Founding numbers are handed out inside the transaction that creates a planner's first planner wedding (or accepts a handover), locking the single `founding_counter` row; `users.founding_number` is `UNIQUE` and limited to 1–300 by the database, new numbers stop at `FOUNDING_SPOTS` (100). The discount is stored in `users.founding_pct` when claimed, so earlier numbers keep their 40%.
 - The planner sign-up button on `/start` and `/register?as=planner` reads "Claim my founding membership" while `countFoundingSpotsLeft()` is above zero and "Create my free planner account" after (REQ-006), with "No credit card required" under it; the founding note says the discount comes off the subscription on any plan and interval.
