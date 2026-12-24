@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import { hashPassword, needsRehash, verifyPassword } from '../../src/utils/password.js';
 import { isLocalPath, isSafeReturnPath } from '../../src/utils/session.js';
-import { daysUntil, formatCurrency, formatDate, formatShortDate, toIsoDate } from '../../src/utils/format.js';
+import {
+    daysUntil,
+    formatCurrency,
+    formatDate,
+    formatPercent,
+    formatShortDate,
+    toIsoDate
+} from '../../src/utils/format.js';
 import { emphasize, fieldState, mailtoHref } from '../../src/utils/view-helpers.js';
 import { escapeHtml } from '../../src/services/email.js';
 import {
@@ -91,6 +98,12 @@ describe('formatting', () => {
         assert.equal(formatCurrency('1250.5', 'en', 'EUR'), '€1,250.50');
         assert.equal(formatCurrency(10, 'pt', 'BRL'), 'R$\u00a010,00');
         assert.equal(formatCurrency(10, 'en', null), '$10.00');
+    });
+
+    it('formats a percentage with up to three decimals and no trailing zeros (CLD-035)', () => {
+        assert.equal(formatPercent('10.00', 'en'), '10');
+        assert.equal(formatPercent('12.50', 'en'), '12.5');
+        assert.equal(formatPercent('8.875', 'fr'), '8,875');
     });
 });
 

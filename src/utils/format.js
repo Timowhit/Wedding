@@ -26,6 +26,21 @@ const formatNumber = (value, lang) =>
         Number(value ?? 0)
     );
 
+// Rates are kept to three decimals (8.875%), so a percentage shows up to that many.
+const PERCENT_DIGITS = 3;
+
+/**
+ * A percentage figure (without the % sign) in the person's language, up to three decimals and
+ * without trailing zeros: 10, 12.5 or 8.875 ("12,5" in French).
+ * @param {number|string} value
+ * @param {string} lang
+ * @returns {string}
+ */
+const formatPercent = (value, lang) =>
+    new Intl.NumberFormat(LOCALES[lang] ?? LOCALES.en, { maximumFractionDigits: PERCENT_DIGITS }).format(
+        Number(value ?? 0)
+    );
+
 /**
  * Formats a DATE column. pg returns DATE as a JS Date at local midnight; to avoid timezone
  * shifts the date is rebuilt from its local parts and formatted in UTC.
@@ -120,4 +135,14 @@ const formatMonth = (month, lang) =>
         new Date(`${month}-01T00:00:00Z`)
     );
 
-export { formatCurrency, formatNumber, formatDate, formatShortDate, formatMonth, formatTime, toIsoDate, daysUntil };
+export {
+    formatCurrency,
+    formatNumber,
+    formatPercent,
+    formatDate,
+    formatShortDate,
+    formatMonth,
+    formatTime,
+    toIsoDate,
+    daysUntil
+};

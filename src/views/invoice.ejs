@@ -37,7 +37,7 @@
                     <select id="line-tax" name="tax_rate_id" <%- fieldState(forms.line.errors, 'tax_rate_id', 'line-errors', 'line-tax-hint') %>>
                         <option value=""><%= t('invoices.noTax') %></option>
                         <% taxRates.forEach((rate) => { %>
-                            <option value="<%= rate.id %>" <%= forms.line.values.tax_rate_id === rate.id ? 'selected' : '' %>><%= t('taxRates.named', { name: rate.name, rate: formatNumber(Number(rate.rate)) }) %></option>
+                            <option value="<%= rate.id %>" <%= forms.line.values.tax_rate_id === rate.id ? 'selected' : '' %>><%= t('taxRates.named', { name: rate.name, rate: formatPercent(rate.rate) }) %></option>
                         <% }); %>
                     </select>
                     <p class="hint" id="line-tax-hint"><%= t('invoices.taxHint') %></p>

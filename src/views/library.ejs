@@ -106,7 +106,7 @@
                 <% taxRates.forEach((rate) => { %>
                     <li class="item-card">
                         <div class="item-info">
-                            <p class="item-name"><%= t('taxRates.named', { name: rate.name, rate: formatNumber(Number(rate.rate)) }) %></p>
+                            <p class="item-name"><%= t('taxRates.named', { name: rate.name, rate: formatPercent(rate.rate) }) %></p>
                             <div class="row-actions">
                                 <form method="post" action="/library/tax-rates/<%= rate.id %>/delete" data-confirm="<%= t('library.confirmDelete', { name: rate.name }) %>">
                                     <%- include('partials/csrf-field') %>
