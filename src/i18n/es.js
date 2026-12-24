@@ -3049,6 +3049,21 @@ export default {
     'invoices.discountSaved': 'Descuento de {number} guardado.',
     'invoices.discountRemoved': 'Se quitó el descuento de {number}.',
     'invoices.validation.percent': 'Introduce un porcentaje mayor que 0 y de hasta {max}, como 10 o 12,5.',
+    'onlinePayments.heading': 'Pagos en línea',
+    'onlinePayments.intro':
+        'Conecta tu propia cuenta de Stripe para que las parejas puedan pagar tus facturas con tarjeta. Stripe pide tu identidad y tus datos bancarios en sus propias páginas y te paga a ti; sus comisiones se descuentan de cada pago.',
+    'onlinePayments.connect': 'Conectar Stripe',
+    'onlinePayments.finish': 'Terminar la configuración de Stripe',
+    'onlinePayments.statusReady': 'Lista para cobrar con tarjeta',
+    'onlinePayments.statusIncomplete': 'Configuración sin terminar',
+    'onlinePayments.readyHint':
+        'Tu cuenta de Stripe puede cobrar con tarjeta. Gestiona los pagos y reembolsos en tu panel de Stripe.',
+    'onlinePayments.off': 'Los pagos en línea todavía no están configurados en este sitio.',
+    'onlinePayments.notConfigured': 'Los pagos en línea todavía no están configurados en este sitio.',
+    'onlinePayments.unavailable': 'No se pudo contactar con Stripe. Inténtalo de nuevo en unos minutos.',
+    'onlinePayments.ready': 'Tu cuenta de Stripe está conectada y lista para cobrar con tarjeta.',
+    'onlinePayments.incomplete':
+        'Stripe todavía necesita algunos datos antes de que puedas cobrar con tarjeta. Termina la configuración cuando quieras.',
     'invoices.lineDeleted': 'Línea eliminada de {number}.',
     'invoices.installmentAdded': 'Calendario de {number} actualizado.',
     'invoices.installmentDeleted': 'Eliminado del calendario de {number}.',

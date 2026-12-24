@@ -3009,6 +3009,21 @@ export default {
     'invoices.discountSaved': 'Discount on {number} saved.',
     'invoices.discountRemoved': 'Discount removed from {number}.',
     'invoices.validation.percent': 'Enter a percentage above 0 and up to {max}, such as 10 or 12.5.',
+    'onlinePayments.heading': 'Online payments',
+    'onlinePayments.intro':
+        'Connect your own Stripe account so couples can pay your invoices by card. Stripe asks for your identity and bank details on its own pages and pays out to you; its fees come out of each payment.',
+    'onlinePayments.connect': 'Connect Stripe',
+    'onlinePayments.finish': 'Finish setting up Stripe',
+    'onlinePayments.statusReady': 'Ready to take card payments',
+    'onlinePayments.statusIncomplete': 'Setup not finished',
+    'onlinePayments.readyHint':
+        'Your Stripe account can take card payments. Manage payouts and refunds in your Stripe dashboard.',
+    'onlinePayments.off': 'Online payments are not set up on this site yet.',
+    'onlinePayments.notConfigured': 'Online payments are not set up on this site yet.',
+    'onlinePayments.unavailable': 'Stripe could not be reached. Please try again in a few minutes.',
+    'onlinePayments.ready': 'Your Stripe account is connected and ready to take card payments.',
+    'onlinePayments.incomplete':
+        'Stripe still needs some details before you can take card payments. Finish setting up when you’re ready.',
     'invoices.lineDeleted': 'Line removed from {number}.',
     'invoices.installmentAdded': 'Schedule of {number} updated.',
     'invoices.installmentDeleted': 'Removed from the schedule of {number}.',

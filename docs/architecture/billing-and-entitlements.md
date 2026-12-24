@@ -54,6 +54,18 @@ The landing page and `/billing` show each plan's cards and a comparison table (`
 - Subscription state is only written from Stripe (the webhook or a Checkout session read back by id), never from a form.
 - Without the Stripe settings (`isStripeConfigured`: secret key, webhook secret and every price), billing is off and nobody is limited.
 
+### Online invoice payments (Stripe Connect, CLD-033)
+
+Separate from the app's own billing: couples pay a planner's invoice into the planner's own Stripe account. Owner decisions (2026-12-22): no platform fee (C1); built on the newer API version and tried in test mode first (C2).
+
+- **Step 1, connecting (built):** Settings > Your business > Online payments (`src/controllers/stripe-connect.js`, `planner` chain).
+  - `POST /settings/payments/connect` creates the planner's account once. It is an Express-dashboard account with `controller[fees][payer]=account` and `controller[losses][payments]=stripe` (Stripe's 2026-06-24 change), so Stripe charges the account its own fees and carries losses the account cannot cover. Forever Planner pays no Connect fees and holds no liability.
+  - The request's idempotency key is `connect-account-<user id>`, and `saveConnectedAccount` keeps the first id, so two clicks make one account. The planner is then redirected to a one-time Stripe onboarding link (`createAccountLink`, only a `connect.stripe.com` URL is followed).
+  - `GET /settings/payments/return` reads the account back from Stripe by the planner's own stored id (`retrieveConnectedAccount`), never from the URL, and records `users.stripe_charges_enabled`. `GET /settings/payments/refresh` replaces an expired link.
+  - Only `users.stripe_account_id` and `stripe_charges_enabled` are kept (migration 073). Stripe holds identity and bank details.
+  - Connect needs only `STRIPE_SECRET_KEY` (`isConnectConfigured`). Without it the panel says online payments are not set up and nothing is sent. A Stripe failure keeps the planner on Settings with a message, and only the reason is logged.
+- **Step 2, paying (not built yet):** "Pay online" for clients, a Checkout Session on the planner's account for the amount `summarizeInvoice` gives, and a verified Connect webhook that records an `invoice_payments` row once per session. See the [plan](../../notes/future/2026-12-20-stripe-tax-and-connect.md) section 4.
+
 ### Setting up Stripe
 
 Do it in test mode first (ENG-012), then again in live mode.
@@ -63,6 +75,7 @@ Do it in test mode first (ENG-012), then again in live mode.
 3. Add a webhook endpoint `<APP_URL>/billing/webhook` sending `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
 4. In the customer portal settings, allow switching between the six prices, updating the card and cancelling.
 5. Put the secret key in `STRIPE_SECRET_KEY`, then run one Checkout and one portal cancel and check that `/billing` shows the plan and then the cancellation.
+6. For online invoice payments (CLD-033), turn on Connect in the Stripe dashboard and complete the platform profile, then connect a test planner from Settings > Your business and check that the panel says it is ready.
 
 ### Trial and founding offer
 

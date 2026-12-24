@@ -3040,6 +3040,21 @@ export default {
     'invoices.discountSaved': 'Remise de {number} enregistrée.',
     'invoices.discountRemoved': 'Remise retirée de {number}.',
     'invoices.validation.percent': 'Saisissez un pourcentage supérieur à 0 et jusqu’à {max}, par exemple 10 ou 12,5.',
+    'onlinePayments.heading': 'Paiements en ligne',
+    'onlinePayments.intro':
+        'Connectez votre propre compte Stripe pour que les couples puissent régler vos factures par carte. Stripe demande votre identité et vos coordonnées bancaires sur ses propres pages et vous verse les paiements ; ses frais sont déduits de chaque paiement.',
+    'onlinePayments.connect': 'Connecter Stripe',
+    'onlinePayments.finish': 'Terminer la configuration de Stripe',
+    'onlinePayments.statusReady': 'Prêt à accepter les cartes',
+    'onlinePayments.statusIncomplete': 'Configuration non terminée',
+    'onlinePayments.readyHint':
+        'Votre compte Stripe peut accepter les paiements par carte. Gérez les virements et remboursements dans votre tableau de bord Stripe.',
+    'onlinePayments.off': 'Les paiements en ligne ne sont pas encore configurés sur ce site.',
+    'onlinePayments.notConfigured': 'Les paiements en ligne ne sont pas encore configurés sur ce site.',
+    'onlinePayments.unavailable': 'Stripe est injoignable. Réessayez dans quelques minutes.',
+    'onlinePayments.ready': 'Votre compte Stripe est connecté et prêt à accepter les paiements par carte.',
+    'onlinePayments.incomplete':
+        'Stripe a encore besoin de quelques informations avant que vous puissiez accepter les cartes. Terminez la configuration quand vous le souhaitez.',
     'invoices.lineDeleted': 'Ligne retirée de {number}.',
     'invoices.installmentAdded': 'Échéancier de {number} mis à jour.',
     'invoices.installmentDeleted': 'Retiré de l’échéancier de {number}.',

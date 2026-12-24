@@ -105,6 +105,7 @@ import {
     processWeddingDetails,
     showSettings
 } from '../controllers/settings.js';
+import { processConnect, showRefresh, showReturn } from '../controllers/stripe-connect.js';
 import {
     processAddNavGroup,
     processDeleteNavIcon,
@@ -817,6 +818,9 @@ router.post('/settings/vendor-tasks', account, processVendorTasks);
 router.get('/reminders/unsubscribe', showUnsubscribe);
 router.post('/reminders/unsubscribe', processUnsubscribe);
 router.post('/settings/business', accountWrite, processBusiness);
+router.post('/settings/payments/connect', planner, processConnect);
+router.get('/settings/payments/refresh', planner, showRefresh);
+router.get('/settings/payments/return', planner, showReturn);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);
 router.post('/settings/password', account, requireRealAccount, passwordLimiter, processPassword);
 router.post('/settings/email', account, requireRealAccount, passwordLimiter, processEmail);

@@ -32,5 +32,22 @@
         <% if (user.foundingNumber) { %><p class="hint"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %> <a href="/feedback"><%= t('feedback.link') %></a></p><% } %>
         <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
     </form>
+    <%# Online invoice payments (CLD-033): the planner's own Stripe account, set up on Stripe's pages. %>
+    <section aria-labelledby="online-payments-heading">
+        <h4 class="subheading" id="online-payments-heading"><%= t('onlinePayments.heading') %></h4>
+        <% if (!connectEnabled) { %>
+            <p class="hint"><%= t('onlinePayments.off') %></p>
+        <% } else if (connectedAccount && connectedAccount.chargesEnabled) { %>
+            <p><span class="status status--paid"><%= t('onlinePayments.statusReady') %></span></p>
+            <p class="hint"><%= t('onlinePayments.readyHint') %></p>
+        <% } else { %>
+            <% if (connectedAccount && connectedAccount.accountId) { %><p><span class="status status--upcoming"><%= t('onlinePayments.statusIncomplete') %></span></p><% } %>
+            <p class="hint"><%= t('onlinePayments.intro') %></p>
+            <form method="post" action="/settings/payments/connect">
+                <%- include('../partials/csrf-field') %>
+                <button type="submit" class="btn btn-secondary"><%= t(connectedAccount && connectedAccount.accountId ? 'onlinePayments.finish' : 'onlinePayments.connect') %></button>
+            </form>
+        <% } %>
+    </section>
     <%- include('../partials/resize-handle', { name: t(cardTitles.business), width: cardWidths.business }) %>
 </section>
