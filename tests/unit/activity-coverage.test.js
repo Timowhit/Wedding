@@ -27,6 +27,7 @@ const UNLOGGED_SECTIONS = Object.freeze({
     planner: 'personal',
     settings: 'personal',
     settingsLayout: 'personal',
+    taxRates: 'personal',
     templates: 'personal',
     time: 'personal',
     trial: 'personal',
