@@ -18,6 +18,7 @@ import {
     updateQuestionnaire
 } from '../models/library.js';
 import { createPackage, deletePackage, findPackage, findPackages, updatePackage } from '../models/packages.js';
+import { createTaxRate, deleteTaxRate, findTaxRates } from '../models/tax-rates.js';
 import { findMembers } from '../models/weddings.js';
 import { setFlash } from '../utils/flash.js';
 import { daysUntil, formatDate } from '../utils/format.js';
@@ -31,7 +32,7 @@ import {
     validateMessage,
     validateQuestionnaire
 } from '../validators/library.js';
-import { INVOICE_LIMITS, validatePackage } from '../validators/invoices.js';
+import { INVOICE_LIMITS, validatePackage, validateTaxRate } from '../validators/invoices.js';
 
 const EMPTY_MESSAGE = Object.freeze({ kind: 'email', name: '', subject: '', body: '' });
 const DUPLICATE_NAME = { field: 'name', key: 'library.nameTaken' };
@@ -43,20 +44,25 @@ const MAILTO_SAFE_LENGTH = 2000;
 
 const EMPTY_PACKAGE = Object.freeze({ name: '', description: '', price: '' });
 const DUPLICATE_PACKAGE = { field: 'name', key: 'packages.nameTaken' };
+const EMPTY_TAX_RATE = Object.freeze({ name: '', rate: '' });
+const DUPLICATE_TAX_RATE = { field: 'name', key: 'taxRates.nameTaken' };
 
-const renderLibrary = async (req, res, { status = 200, messageForm, packageForm } = {}) => {
+const renderLibrary = async (req, res, { status = 200, messageForm, packageForm, taxRateForm } = {}) => {
     const userId = req.session.user.id;
     const isPlanner = req.session.user.isPlanner;
-    const [messages, questionnaires, packages] = await Promise.all([
+    const [messages, questionnaires, packages, taxRates] = await Promise.all([
         findMessages(userId),
         findQuestionnaires(userId),
-        isPlanner ? findPackages(userId) : []
+        isPlanner ? findPackages(userId) : [],
+        isPlanner ? findTaxRates(userId) : []
     ]);
     res.status(status).render('library', {
         isPlanner,
         packages,
         packageLimits: INVOICE_LIMITS,
         packageForm: packageForm ?? { values: EMPTY_PACKAGE, errors: [] },
+        taxRates,
+        taxRateForm: taxRateForm ?? { values: EMPTY_TAX_RATE, errors: [] },
         title: req.t('library.title'),
         kinds: MESSAGE_KINDS,
         groups: MESSAGE_KINDS.map((kind) => ({ kind, messages: messages.filter((m) => m.kind === kind) })),
@@ -125,6 +131,32 @@ const processEditPackage = async (req, res, next) => {
 /** POST /library/packages/:id/delete: invoices keep their own copy of the line. */
 const processDeletePackage = async (req, res, next) => {
     if (!isUuid(req.params.id) || !(await deletePackage(req.params.id, req.session.user.id))) return next();
+    setFlash(req, 'success', 'library.deleted');
+    res.redirect('/library');
+};
+
+// ---------- Tax rates (planners: what an invoice line can be taxed at, CLD-035) ----------
+
+/** POST /library/tax-rates */
+const processNewTaxRate = async (req, res) => {
+    const { values, data, errors } = validateTaxRate(req.body);
+    if (errors.length === 0) {
+        try {
+            const created = await createTaxRate(req.session.user.id, data);
+            if (created) setFlash(req, 'success', 'taxRates.saved', { name: data.name });
+            else setFlash(req, 'error', 'taxRates.limit');
+            return res.redirect('/library');
+        } catch (error) {
+            if (error.code !== PG_ERRORS.UNIQUE_VIOLATION) throw error;
+            errors.push(DUPLICATE_TAX_RATE);
+        }
+    }
+    renderLibrary(req, res, { status: 400, taxRateForm: { values, errors } });
+};
+
+/** POST /library/tax-rates/:id/delete: invoice lines keep the name and rate they were charged. */
+const processDeleteTaxRate = async (req, res, next) => {
+    if (!isUuid(req.params.id) || !(await deleteTaxRate(req.params.id, req.session.user.id))) return next();
     setFlash(req, 'success', 'library.deleted');
     res.redirect('/library');
 };
@@ -393,6 +425,8 @@ export {
     showEditPackage,
     processEditPackage,
     processDeletePackage,
+    processNewTaxRate,
+    processDeleteTaxRate,
     showUseMessage,
     showNewQuestionnaire,
     processNewQuestionnaire,
