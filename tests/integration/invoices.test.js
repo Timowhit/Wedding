@@ -143,6 +143,34 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         assert.match(listing, /\$5,400\.00/);
     });
 
+    it('one discount per invoice comes off the subtotal; the couple cannot set it (CLD-035)', async () => {
+        const base = `/invoices/${invoiceId}`;
+        const bad = await planner.post(`${base}/discount`, { discount_kind: 'percent', discount_value: '150' });
+        assert.equal(bad.status, 400);
+        assert.match(bad.body, /value="150"/, 'what was typed is kept');
+        assert.match(textOf(bad.body), /Enter a percentage above 0 and up to 100/);
+
+        await planner.post(`${base}/discount`, { discount_kind: 'percent', discount_value: '10' });
+        let page = textOf((await planner.get(base)).body);
+        assert.match(page, /Subtotal \$6,300\.00/);
+        assert.match(page, /Discount \(10%\) −\$630\.00/);
+        assert.match(page, /Total \$5,670\.00/);
+        assert.match(page, /Balance \$4,770\.00/);
+        assert.match(textOf((await planner.get(`${base}/print`)).body), /Discount \(10%\) −\$630\.00/);
+
+        const refused = await client.post(`${base}/discount`, { discount_kind: 'amount', discount_value: '6300' });
+        assert.equal(refused.status, 302);
+        const row = (await q(`SELECT discount_kind, discount_value FROM invoices WHERE id = $1;`, [invoiceId])).rows[0];
+        assert.deepEqual(row, { discount_kind: 'percent', discount_value: '10.00' }, 'clients cannot change it');
+
+        await planner.post(`${base}/discount`, { discount_kind: 'percent', discount_value: '12.5' });
+        assert.match(textOf((await planner.get(base)).body), /Discount \(12\.5%\) −\$787\.50/);
+        await planner.post(`${base}/discount`, { discount_kind: 'amount', discount_value: '' });
+        page = textOf((await planner.get(base)).body);
+        assert.doesNotMatch(page, /Subtotal/, 'no discount, no subtotal row');
+        assert.match(page, /Total \$6,300\.00/, 'taking it off restores the total');
+    });
+
     it('the couple sees invoices and receipts read-only; viewers and couples without a planner do not', async () => {
         await client.post('/wedding/switch', { wedding_id: weddingId, return_to: '/' });
         const page = await client.get(`/invoices/${invoiceId}`);
@@ -557,5 +585,18 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
             invoice_currency: 'USD'
         });
         assert.equal((await q(`SELECT currency FROM invoices WHERE id = $1;`, [euro.id])).rows[0].currency, 'EUR');
+    });
+
+    it('a void invoice keeps its discount and cannot be given a new one (CLD-035)', async () => {
+        await planner.post('/invoices', { title: 'Discounted then voided', package_id: '', issued_on: '2027-02-01' });
+        const id = (await q(`SELECT id FROM invoices WHERE title = 'Discounted then voided';`)).rows[0].id;
+        await planner.post(`/invoices/${id}/lines`, { description: 'Styling', quantity: '1', unit_price: '400' });
+        await planner.post(`/invoices/${id}/discount`, { discount_kind: 'amount', discount_value: '50' });
+        await planner.post(`/invoices/${id}/void`, { reason: 'Cancelled' });
+        const late = await planner.post(`/invoices/${id}/discount`, { discount_kind: 'amount', discount_value: '100' });
+        assert.equal(late.status, 302);
+        const row = (await q(`SELECT discount_value, voided_at FROM invoices WHERE id = $1;`, [id])).rows[0];
+        assert.ok(row.voided_at, 'the invoice was voided');
+        assert.equal(row.discount_value, '50.00');
     });
 });

@@ -1,4 +1,9 @@
-import { INVOICE_DUE_DAYS, INVOICE_PAYMENT_KINDS, INVOICE_PAYMENT_METHODS } from '../constants.js';
+import {
+    INVOICE_DISCOUNT_KINDS,
+    INVOICE_DUE_DAYS,
+    INVOICE_PAYMENT_KINDS,
+    INVOICE_PAYMENT_METHODS
+} from '../constants.js';
 import {
     addInstallment,
     addInvoiceLine,
@@ -11,6 +16,7 @@ import {
     findInvoice,
     findInvoiceIssuer,
     findInvoices,
+    setInvoiceDiscount,
     updateInvoice,
     voidInvoice
 } from '../models/invoices.js';
@@ -26,6 +32,7 @@ import {
     INVOICE_LIMITS,
     validateInstallment,
     validateInvoice,
+    validateDiscount,
     validateInvoiceLine,
     validateInvoicePayment,
     validateVoid
@@ -56,6 +63,13 @@ const emptyForms = (invoice, today) => ({
         notes: invoice.notes ?? ''
     }),
     line: blankForm({ description: '', quantity: '1', unit_price: '' }),
+    discount: blankForm({
+        discount_kind: invoice.discount_kind ?? 'amount',
+        discount_value:
+            invoice.discount_value === null || invoice.discount_value === undefined
+                ? ''
+                : String(Number(invoice.discount_value))
+    }),
     installment: blankForm({ label: '', amount: '', due_on: '' }),
     payment: blankForm({ kind: 'payment', amount: '', received_on: today, method: 'bank', note: '' }),
     void: blankForm({ reason: '' })
@@ -124,6 +138,7 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
         emailEnabled: isEmailConfigured(),
         methods: INVOICE_PAYMENT_METHODS,
         kinds: INVOICE_PAYMENT_KINDS,
+        discountKinds: INVOICE_DISCOUNT_KINDS,
         limits: INVOICE_LIMITS,
         dueDays: INVOICE_DUE_DAYS,
         forms: { ...emptyForms(invoice, today), ...forms },
@@ -214,6 +229,14 @@ const processNewLine = invoiceForm({
     validate: validateInvoiceLine,
     save: (invoice, data) => addInvoiceLine(invoice.id, invoice.wedding_id, data),
     success: (invoice) => ['invoices.lineAdded', numberOf(invoice)]
+});
+
+/** POST /invoices/:id/discount: sets the invoice's one discount, or takes it off when left empty. */
+const processDiscount = invoiceForm({
+    form: 'discount',
+    validate: validateDiscount,
+    save: (invoice, data) => setInvoiceDiscount(invoice.id, invoice.wedding_id, data),
+    success: (invoice, data) => [data.kind ? 'invoices.discountSaved' : 'invoices.discountRemoved', numberOf(invoice)]
 });
 
 /** POST /invoices/:id/installments */
@@ -311,6 +334,7 @@ export {
     showReceipt,
     processEditInvoice,
     processNewLine,
+    processDiscount,
     processNewInstallment,
     processNewPayment,
     processVoid,

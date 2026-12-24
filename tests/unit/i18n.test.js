@@ -31,6 +31,7 @@ import {
     CUSTOM_PALETTE,
     CUSTOM_BACKGROUNDS,
     TASK_PRIORITIES,
+    INVOICE_DISCOUNT_KINDS,
     INVOICE_PAYMENT_KINDS,
     INVOICE_PAYMENT_METHODS,
     MESSAGE_KINDS,
@@ -117,6 +118,7 @@ const dynamicKeys = () => [
     ...['paid', 'overdue', 'upcoming', 'void'].map((s) => `invoices.status.${s}`),
     ...INVOICE_PAYMENT_KINDS.map((k) => `invoices.kind.${k}`),
     ...INVOICE_PAYMENT_METHODS.map((m) => `invoices.method.${m}`),
+    ...INVOICE_DISCOUNT_KINDS.map((k) => `invoices.discountKind.${k}`),
     ...['solo', 'professional', 'agency'].flatMap((p) => [
         `billing.plan.${p}`,
         `billing.planFor.${p}`,

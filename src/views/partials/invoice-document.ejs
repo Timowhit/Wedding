@@ -13,6 +13,10 @@
 <% } %>
 
 <dl class="invoice-totals">
+    <% if (s.discount > 0) { %>
+        <div><dt><%= t('invoices.subtotal') %></dt><dd><%= formatCurrency(s.subtotal, invoice.currency) %></dd></div>
+        <div><dt><%= invoice.discount_kind === 'percent' ? t('invoices.discountPercent', { percent: formatPercent(invoice.discount_value) }) : t('invoices.discount') %></dt><dd>−<%= formatCurrency(s.discount, invoice.currency) %></dd></div>
+    <% } %>
     <div><dt><%= t('invoices.total') %></dt><dd><%= formatCurrency(s.total, invoice.currency) %></dd></div>
     <div><dt><%= t('invoices.paid') %></dt><dd><%= formatCurrency(s.paid, invoice.currency) %></dd></div>
     <div><dt><%= t('invoices.balance') %></dt><dd><%= formatCurrency(s.balance, invoice.currency) %></dd></div>

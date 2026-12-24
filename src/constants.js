@@ -234,6 +234,10 @@ const INVOICE_CURRENCIES = Object.freeze(['USD', 'CAD', 'MXN', 'BRL', 'EUR', 'GB
 const INVOICE_PAYMENT_METHODS = Object.freeze(['bank', 'card', 'check', 'cash', 'other']);
 /** A recorded payment adds to what the couple paid; a refund takes it back. */
 const INVOICE_PAYMENT_KINDS = Object.freeze(['payment', 'refund']);
+/** An invoice's one discount (CLD-035): a fixed amount, or a percentage of the subtotal. */
+const INVOICE_DISCOUNT_KINDS = Object.freeze(['amount', 'percent']);
+/** A percentage discount is at most the whole subtotal. */
+const MAX_DISCOUNT_PERCENT = 100;
 // Questionnaires sent to one wedding (each is a copy, with its answers).
 const MAX_SENT_QUESTIONNAIRES = 30;
 const MAX_QUESTIONS = 30;
@@ -844,6 +848,8 @@ export {
     INVOICE_CURRENCIES,
     INVOICE_PAYMENT_METHODS,
     INVOICE_PAYMENT_KINDS,
+    INVOICE_DISCOUNT_KINDS,
+    MAX_DISCOUNT_PERCENT,
     MAX_SENT_QUESTIONNAIRES,
     MAX_QUESTIONS,
     MAX_CHOICE_OPTIONS,

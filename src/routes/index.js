@@ -289,6 +289,7 @@ import {
     processNewInstallment,
     processNewInvoice,
     processNewLine,
+    processDiscount,
     processNewPayment as processNewInvoicePayment,
     processVoid,
     processSendInvoice,
@@ -746,6 +747,7 @@ router.get('/invoices/:id/print', invoiceReader, showInvoicePrint);
 router.get('/invoices/:id/payments/:pid/receipt', invoiceReader, showReceipt);
 router.post('/invoices/:id/edit', invoiceManager, processEditInvoice);
 router.post('/invoices/:id/lines', invoiceManager, processNewLine);
+router.post('/invoices/:id/discount', invoiceManager, processDiscount);
 router.post('/invoices/:id/lines/:lineId/delete', invoiceManager, processDeleteLine);
 router.post('/invoices/:id/installments', invoiceManager, processNewInstallment);
 router.post('/invoices/:id/installments/:iid/delete', invoiceManager, processDeleteInstallment);
