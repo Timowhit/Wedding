@@ -149,6 +149,66 @@ describe('planner accounts and founding spots', { skip: skipWithoutDb }, () => {
         assert.equal((await planner.post('/planner/weddings', { name: '' })).status, 400);
     });
 
+    describe('the founding planners’ feedback channel (CLD-105)', () => {
+        let newcomer;
+        let email;
+        let outbox;
+        let paula;
+        before(async () => {
+            ({ client: newcomer } = await registerPlanner(app.baseUrl, 'Newcomer', 'newcomer@example.com'));
+            email = await import('../../src/services/email.js');
+            paula = new TestClient(app.baseUrl);
+            await paula.get('/login');
+            await paula.post('/login', { email: 'paula@example.com', password: PASSWORD });
+        });
+        after(() => {
+            email.setEmailTransport(null);
+            delete process.env.FEEDBACK_EMAIL;
+        });
+
+        it('only founding planners have it, and it says when it is not open yet', async () => {
+            // A planner who has not added a client wedding has no founding spot.
+            const other = newcomer;
+            assert.equal((await other.get('/feedback')).status, 404);
+            assert.equal((await other.post('/feedback', { message: 'Hi' })).status, 404);
+            const page = await paula.get('/feedback');
+            assert.equal(page.status, 200);
+            assert.match(page.body, /The feedback channel is not open yet/);
+            assert.match((await paula.get('/planner')).body, /href="\/feedback"/);
+        });
+
+        it('sends the message to the owner with replies going to the planner', async () => {
+            process.env.FEEDBACK_EMAIL = 'owner@example.com';
+            outbox = [];
+            email.setEmailTransport(async (message) => {
+                outbox.push(message);
+            });
+            await paula.get('/feedback');
+            const empty = await paula.post('/feedback', { message: '   ' });
+            assert.equal(empty.status, 400);
+            const sent = await paula.post('/feedback', { message: 'The seating chart <b>is</b> great.' });
+            assert.equal(sent.location, '/feedback');
+            await email.settleEmails();
+            assert.equal(outbox.length, 1);
+            assert.equal(outbox[0].to, 'owner@example.com');
+            assert.equal(outbox[0].headers['Reply-To'], 'paula@example.com');
+            assert.match(outbox[0].subject, /Feedback from founding planner #1/);
+            assert.match(outbox[0].text, /The seating chart <b>is<\/b> great\./);
+            assert.doesNotMatch(outbox[0].html, /<b>is<\/b>/, 'escaped in the HTML part');
+            assert.match((await paula.get('/feedback')).body, /Thank you\. Your feedback was sent\./);
+        });
+
+        it('a failed send keeps the message on the page', async () => {
+            email.setEmailTransport(async () => {
+                throw new Error('timeout');
+            });
+            await paula.get('/feedback');
+            const failed = await paula.post('/feedback', { message: 'Keep me' });
+            assert.equal(failed.status, 502);
+            assert.match(failed.body, />Keep me<\/textarea>/);
+        });
+    });
+
     it('the overview shows deadlines, decisions and budget per wedding, with filters', async () => {
         const planner = new TestClient(app.baseUrl);
         await planner.get('/login');

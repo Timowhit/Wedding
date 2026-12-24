@@ -53,6 +53,8 @@ const invoiceEmailLimiter = createLimiter({
     limit: 20,
     messageKey: 'errors.tooManyInvoiceEmails'
 });
+/** Founding planners' feedback (CLD-105): enough for real notes, too few to flood the owner's inbox. */
+const feedbackLimiter = createLimiter({ windowMs: 60 * MINUTE, limit: 10, messageKey: 'errors.tooManyFeedback' });
 /** Guests answering through their RSVP links: plenty for a household, too few to hammer tokens. */
 const rsvpLimiter = createLimiter({ windowMs: 15 * MINUTE, limit: 30, messageKey: 'errors.tooManyRsvps' });
 /** Opening RSVP links: looser, but stops link scanners piling up sessions. */
@@ -125,6 +127,7 @@ export {
     passwordLimiter,
     inviteLimiter,
     invoiceEmailLimiter,
+    feedbackLimiter,
     rsvpLimiter,
     rsvpViewLimiter,
     inquiryLimiter,
