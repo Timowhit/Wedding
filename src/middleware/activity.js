@@ -5,12 +5,13 @@ import { recordActivity } from '../models/activity.js';
  * The change a request made to its wedding, read from the success message it set, or null.
  * Only messages from the wedding's own sections count: personal pages (settings, templates,
  * library, time) never reach the log, and neither do messages that changed nothing (skipped
- * keys, or a `count` of 0). Changes to the wedding's details, members and invites count only on
+ * keys, or a `count` of 0). A change noted with `noteActivity` is logged instead of the message. Changes to the wedding's details, members and invites count only on
  * routes that opt in (`req.logsWeddingSettings`), and without their values (emails).
  * @param {import('express').Request} req
  * @returns {{key: string, vars: object}|null}
  */
 const loggedChange = (req) => {
+    if (req.wedding && req.session?.user && req.activityNote) return req.activityNote;
     const flash = req.session?.flash;
     if (!req.wedding || !req.session?.user || !flash) return null;
     // Named one by one, so "invite created, copy the link" (an info message) counts too.
@@ -34,19 +35,28 @@ const activityLogger =
     ({ record = recordActivity } = {}) =>
     (req, res, next) => {
         if (req.method !== 'POST') return next();
-        const redirect = res.redirect.bind(res);
-        res.redirect = (...args) => {
+        // Written just before the response that follows the change: the redirect, or the JSON
+        // answer to a change made from a script (dragging a piece on a plan).
+        const logBefore = (respond) => {
             const change = loggedChange(req);
-            if (!change) return redirect(...args);
+            if (!change) return respond();
             record(req.wedding.id, {
                 userId: req.session.user.id,
                 actorName: req.session.user.name,
                 ...change
             })
                 .catch((error) => console.error('Activity log write failed:', error.code ?? error.message))
-                .then(() => redirect(...args))
-                // A redirect that fails now is an ordinary request error, not an unhandled rejection.
+                .then(respond)
+                // A response that fails now is an ordinary request error, not an unhandled rejection.
                 .catch((error) => req.next(error));
+        };
+        const redirect = res.redirect.bind(res);
+        res.redirect = (...args) => logBefore(() => redirect(...args));
+        const json = res.json.bind(res);
+        res.json = (...args) => {
+            if (!req.activityNote || res.statusCode >= 400) return json(...args);
+            logBefore(() => json(...args));
+            return res;
         };
         next();
     };
@@ -64,4 +74,17 @@ const logWeddingSettings = (req, res, next) => {
     next();
 };
 
-export { logActivity, activityLogger, loggedChange, logWeddingSettings };
+/**
+ * Notes a change that has no success message of its own (a ticked task, an applied template, a
+ * dragged piece), to be logged in the open wedding before the response, in place of any message.
+ * @param {import('express').Request} req
+ * @param {string} key - An i18n key whose section is in ACTIVITY_SECTIONS.
+ * @param {object} [vars] - The values its wording names.
+ * @param {{collapseMinutes?: number}} [options] - see recordActivity.
+ * @returns {void}
+ */
+const noteActivity = (req, key, vars = {}, { collapseMinutes = 0 } = {}) => {
+    req.activityNote = { key, vars, ...(collapseMinutes ? { collapseMinutes } : {}) };
+};
+
+export { logActivity, activityLogger, loggedChange, logWeddingSettings, noteActivity };

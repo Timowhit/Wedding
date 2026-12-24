@@ -30,15 +30,26 @@ const withLocalTimes = (rows, timeZone) => {
 };
 
 /**
- * Adds one change to a wedding's log.
+ * Adds one change to a wedding's log. With `collapseMinutes`, a change that repeats the wedding's
+ * latest entry (same person, key and values) within that many minutes is not added again, so
+ * dragging one piece around a plan is one entry, not one per drop.
  * @param {string} weddingId
- * @param {{userId: string|null, actorName: string, key: string, vars?: object}} entry - key: an i18n key.
+ * @param {{userId: string|null, actorName: string, key: string, vars?: object, collapseMinutes?: number}} entry - key: an i18n key.
  * @returns {Promise<void>}
  */
-const recordActivity = async (weddingId, { userId, actorName, key, vars = {} }) => {
+const recordActivity = async (weddingId, { userId, actorName, key, vars = {}, collapseMinutes = 0 }) => {
     await db.query(
-        `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars) VALUES ($1, $2, $3, $4, $5);`,
-        [weddingId, userId, actorName, key, JSON.stringify(vars)]
+        `INSERT INTO activity_log (wedding_id, user_id, actor_name, key, vars)
+         SELECT $1, $2, $3, $4, $5::jsonb
+         WHERE $6::int = 0 OR NOT EXISTS (
+             SELECT 1 FROM (
+                 SELECT user_id, key, vars, created_at FROM activity_log
+                 WHERE wedding_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1
+             ) latest
+             WHERE latest.user_id IS NOT DISTINCT FROM $2::uuid AND latest.key = $4 AND latest.vars = $5::jsonb
+               AND latest.created_at > NOW() - make_interval(mins => $6::int)
+         );`,
+        [weddingId, userId, actorName, key, JSON.stringify(vars), collapseMinutes]
     );
 };
 
