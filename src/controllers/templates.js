@@ -1,3 +1,4 @@
+import { noteActivity } from '../middleware/activity.js';
 import { MAX_TEMPLATE_ITEMS, MAX_TEMPLATES_PER_USER } from '../constants.js';
 import { findBudgetCategories } from '../models/budget.js';
 import { findCustomFields } from '../models/custom-fields.js';
@@ -152,6 +153,8 @@ const processApplyWeddingTemplate = async (req, res, next) => {
     const template = isUuid(req.params.id) ? await findTemplate(req.params.id, req.session.user.id) : null;
     if (!template || template.kind !== 'wedding') return next();
     await applyWeddingTemplate(req.wedding, template.items);
+    // Its message names the template section, which is personal: the wedding's log says it here.
+    noteActivity(req, 'dashboard.templateApplied', { name: template.name });
     setFlash(req, 'success', 'templates.appliedWedding', { name: template.name, wedding: req.wedding.name });
     res.redirect('/');
 };

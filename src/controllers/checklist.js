@@ -1,3 +1,4 @@
+import { noteActivity } from '../middleware/activity.js';
 import { DEFAULT_TASK_PRIORITY, EXAMPLE_TASKS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES } from '../constants.js';
 import { findMembers } from '../models/weddings.js';
 import { PG_ERRORS, withTransaction } from '../models/db.js';
@@ -188,6 +189,7 @@ const processToggleTask = async (req, res, next) => {
         setFlash(req, 'error', 'checklist.stillWaiting', { tasks: task.waitingOn.join(', ') });
         return res.redirect(backTo(req, '/checklist'));
     }
+    noteActivity(req, task.done ? 'checklist.ticked' : 'checklist.unticked', { name: task.text });
     // Ticking a task off is celebrated on the next page: confetti (partials/celebrate.ejs) and a
     // notice, which fades, can be dismissed and is announced like every other notice. Quick
     // successive ticks are a streak: the confetti stacks and the notice clears sooner.

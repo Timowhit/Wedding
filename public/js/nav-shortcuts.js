@@ -82,5 +82,23 @@
         };
     };
 
-    root.FPNavShortcuts = { WINDOW_MS, keyOf, createReader, createLeaveGuard };
+    /**
+     * Whether a shortcut's page can open. Online it always can; offline only if the page is saved
+     * on this device, otherwise the browser would land on the offline page instead (CLD-038).
+     * A lookup that fails lets the page open, as before.
+     * @param {() => boolean} isOnline
+     * @param {(url: string) => Promise<unknown>|null} findSaved - The saved copy of a URL, if any (caches.match).
+     * @returns {(url: string) => Promise<boolean>}
+     */
+    const createOfflineCheck = (isOnline, findSaved) => (url) => {
+        if (isOnline() || !findSaved) return Promise.resolve(true);
+        return Promise.resolve()
+            .then(() => findSaved(url))
+            .then(
+                (saved) => Boolean(saved),
+                () => true
+            );
+    };
+
+    root.FPNavShortcuts = { WINDOW_MS, keyOf, createReader, createLeaveGuard, createOfflineCheck };
 })(typeof window === 'undefined' ? globalThis : window);

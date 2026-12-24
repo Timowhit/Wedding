@@ -729,6 +729,30 @@
             (message) => window.confirm(message),
             shortcutList.getAttribute('data-nav-leave') || ''
         );
+        // Offline, a page that is not saved on this device would only show the offline page, so
+        // the shortcut stays here and says so.
+        const mayOpen = window.FPNavShortcuts.createOfflineCheck(
+            () => navigator.onLine,
+            'caches' in window ? (url) => window.caches.match(url) : null
+        );
+        const showNotSaved = function () {
+            const main = document.querySelector('main');
+            if (!main) return;
+            let notice = main.querySelector('[data-nav-offline-notice]');
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.className = 'flash flash--info';
+                notice.setAttribute('role', 'status');
+                notice.setAttribute('data-nav-offline-notice', '');
+                notice.appendChild(document.createElement('p'));
+                main.insertBefore(notice, main.firstChild);
+            }
+            notice.firstChild.textContent = '';
+            // A fresh text each time, so screen readers repeat it.
+            setTimeout(function () {
+                notice.firstChild.textContent = shortcutList.getAttribute('data-nav-offline') || '';
+            }, 50);
+        };
         document.querySelectorAll('form').forEach(function (form) {
             if (form.hasAttribute('data-autosave') || (form.method || '').toLowerCase() !== 'post') return;
             form.addEventListener('input', () => guard.changed(form));
@@ -744,7 +768,11 @@
             if (!href) return;
             event.preventDefault();
             if (!guard.mayLeave()) return;
-            window.location.href = href;
+            const url = new URL(href, window.location.href).href;
+            mayOpen(url).then(function (open) {
+                if (open) window.location.href = href;
+                else showNotSaved();
+            });
         });
     }
 

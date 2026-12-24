@@ -154,4 +154,22 @@ describe('shortcuts ask before leaving unsent changes (CLD-038)', () => {
         assert.equal(guard.mayLeave(), false);
         assert.equal(asked.length, 1);
     });
+
+    it('offline, opens only a page saved on this device; online, always (CLD-038)', async () => {
+        const { createOfflineCheck } = load();
+        const saved = new Set(['https://app.test/schedule']);
+        const find = async (url) => (saved.has(url) ? { url } : undefined);
+        let online = true;
+        const mayOpen = createOfflineCheck(() => online, find);
+        assert.equal(await mayOpen('https://app.test/guests'), true, 'online: every page');
+        online = false;
+        assert.equal(await mayOpen('https://app.test/schedule'), true);
+        assert.equal(await mayOpen('https://app.test/guests'), false, 'not saved: stays');
+        const failing = createOfflineCheck(
+            () => false,
+            () => Promise.reject(new Error('no storage'))
+        );
+        assert.equal(await failing('https://app.test/guests'), true, 'a failed lookup lets the page open');
+        assert.equal(await createOfflineCheck(() => false, null)('https://app.test/guests'), true, 'no cache API');
+    });
 });

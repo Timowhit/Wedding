@@ -1,8 +1,10 @@
 import { withRawVars } from '../utils/activity-wording.js';
+import { noteActivity } from '../middleware/activity.js';
 import {
     LAYOUT_FIXTURES,
     LAYOUT_SHAPES,
     LAYOUT_UNITS,
+    DRAG_LOG_MINUTES,
     MAX_LAYOUT_ITEMS,
     MAX_ROOMS,
     ROOM_NAME_MAX
@@ -364,6 +366,11 @@ const processMovePiece = async (req, res, next) => {
         return res.redirect(room ? `/layout?room=${room.id}` : '/layout');
     }
     await moveLayoutItem(item.id, req.wedding.id, position);
+    const name = item.table_name ?? item.label ?? '';
+    // The id only tells drags of one piece apart, so a run of them is one entry (DRAG_LOG_MINUTES).
+    noteActivity(req, name ? 'layout.moved' : 'layout.movedPiece', name ? { name, id: item.id } : { id: item.id }, {
+        collapseMinutes: DRAG_LOG_MINUTES
+    });
     if (wantsJson) return res.json(position);
     const rooms = await findRooms(req.wedding.id);
     res.redirect(roomUrl(room, rooms));
