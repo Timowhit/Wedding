@@ -642,7 +642,8 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         });
         assert.equal(gone.status, 400);
         assert.equal(await count('invoice_lines', `description = 'Sneaky'`), 0);
-        assert.equal((await client.post('/library/tax-rates', { name: 'Couple tax', rate: '5' })).status, 302);
+        assert.doesNotMatch((await client.get('/library')).body, /action="\/library\/tax-rates"/);
+        assert.notEqual((await client.post('/library/tax-rates', { name: 'Couple tax', rate: '5' })).status, 200);
         assert.equal(await count('tax_rates', `name = 'Couple tax'`), 0, 'couples have no tax rates');
     });
 

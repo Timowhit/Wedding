@@ -102,7 +102,7 @@ const refundTooLarge = (payments, amount) => toCents(amount) > Math.max(paidCent
  * due date that is not fully covered is overdue. A voided invoice owes nothing. The invoice's one
  * discount (CLD-035) comes off the subtotal of its lines, then each line's tax is added on what is
  * left of that line (its share of the discount taken off), to give the total.
- * @param {{lines: Array<{quantity: string|number, unit_price: string|number}>, discount_kind?: 'amount'|'percent'|null, discount_value?: string|number|null, installments: Array<{id: string, amount: string|number, due_on: string|Date, position?: number}>, payments: Array<{kind: 'payment'|'refund', amount: string|number}>, voided: boolean}} invoice
+ * @param {{lines: Array<{quantity: string|number, unit_price: string|number, tax_name?: string|null, tax_rate?: string|number|null}>, discount_kind?: 'amount'|'percent'|null, discount_value?: string|number|null, installments: Array<{id: string, amount: string|number, due_on: string|Date, position?: number}>, payments: Array<{kind: 'payment'|'refund', amount: string|number}>, voided: boolean}} invoice
  * @param {string} today - YYYY-MM-DD (todayIso()).
  * @returns {{subtotal: number, discount: number, taxes: Array<{name: string, rate: number, amount: number}>, tax: number, total: number, paid: number, balance: number, overpaid: number, overRefunded: number, scheduled: number, unscheduled: number, overdue: number, nextDue: Object|null, schedule: Array<Object>}}
  *   overpaid: how much more than the total an open invoice was paid; overRefunded: how much more was
