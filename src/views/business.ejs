@@ -20,6 +20,7 @@
             <div class="stat-card"><dt class="stat-label"><%= t('business.overdue') %></dt><dd class="stat-value <%= revenue.overdue > 0 ? 'text-danger' : '' %>"><%= formatCurrency(revenue.overdue) %></dd></div>
         </dl>
         <p class="hint"><%= t(team ? 'business.moneyHintTeam' : 'business.moneyHint') %> <%= t('business.drillHint') %></p>
+        <% if (otherCurrency > 0) { %><p class="hint"><%= t(otherCurrency === 1 ? 'business.otherCurrencyOne' : 'business.otherCurrency', { count: otherCurrency, currency }) %></p><% } %>
         <%- include('partials/business-months', {
             kind: 'money',
             caption: t('business.byMonth', { months }),

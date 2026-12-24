@@ -69,7 +69,7 @@
                 <% invoice.payments.forEach((payment) => { %>
                     <li class="item-card">
                         <div class="item-info">
-                            <p class="item-name"><%= t(`invoices.kind.${payment.kind}`) %> · <%= formatCurrency(payment.amount) %></p>
+                            <p class="item-name"><%= t(`invoices.kind.${payment.kind}`) %> · <%= formatCurrency(payment.amount, invoice.currency) %></p>
                             <p class="item-meta"><%= payment.receipt %> · <%= formatShortDate(payment.received_on) %> · <%= t(`invoices.method.${payment.method}`) %><% if (payment.note) { %> · <%= payment.note %><% } %></p>
                             <div class="row-actions">
                                 <a class="link-action" href="/invoices/<%= invoice.id %>/payments/<%= payment.id %>/receipt" aria-label="<%= t('invoices.receiptNamed', { number: payment.receipt }) %>"><%= t(payment.kind === 'refund' ? 'invoices.refundNote' : 'invoices.receipt') %></a>

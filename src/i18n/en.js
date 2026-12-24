@@ -989,6 +989,18 @@ export default {
     'field.mode': 'Light or dark',
     'field.business_name': 'Business name',
     'field.monthly_hours': 'Hours you can work a month',
+    'field.invoice_currency': 'Invoice currency',
+    'settings.invoiceCurrencyHint':
+        'New invoices are issued in this currency. Invoices already issued keep theirs. Your business view adds up only the invoices in this currency.',
+    'currency.USD': 'US dollar',
+    'currency.CAD': 'Canadian dollar',
+    'currency.MXN': 'Mexican peso',
+    'currency.BRL': 'Brazilian real',
+    'currency.EUR': 'Euro',
+    'currency.GBP': 'British pound',
+    'currency.CHF': 'Swiss franc',
+    'currency.AUD': 'Australian dollar',
+    'currency.NZD': 'New Zealand dollar',
     'settings.monthlyHoursHint':
         'Used on Your business to tell whether you have room for more weddings. Left blank, {hours} hours is assumed.',
     'settings.monthlyHoursFormat': 'Enter whole hours from 1 to {max}, or leave it blank.',
@@ -2526,6 +2538,9 @@ export default {
     'business.risk.noDate': 'No wedding date yet',
     'business.drillHint':
         'Open a month to see how the planners used their hours, what the work brought in and whether the business can take on more.',
+    'business.otherCurrencyOne': '1 invoice in another currency is not counted here: these figures are in {currency}.',
+    'business.otherCurrency':
+        '{count} invoices in other currencies are not counted here: these figures are in {currency}.',
     'business.drill.heading': 'Planner usage in {month}',
     'business.drill.planners': 'By planner',
     'business.drill.planner': 'Planner',

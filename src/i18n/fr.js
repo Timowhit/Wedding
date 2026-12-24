@@ -964,6 +964,18 @@ export default {
     'field.mode': 'Clair ou sombre',
     'field.business_name': 'Nom de l’entreprise',
     'field.monthly_hours': 'Heures que vous pouvez travailler par mois',
+    'field.invoice_currency': 'Devise des factures',
+    'settings.invoiceCurrencyHint':
+        'Les nouvelles factures sont émises dans cette devise. Celles déjà émises gardent la leur. Votre vue entreprise n’additionne que les factures dans cette devise.',
+    'currency.USD': 'Dollar américain',
+    'currency.CAD': 'Dollar canadien',
+    'currency.MXN': 'Peso mexicain',
+    'currency.BRL': 'Réal brésilien',
+    'currency.EUR': 'Euro',
+    'currency.GBP': 'Livre sterling',
+    'currency.CHF': 'Franc suisse',
+    'currency.AUD': 'Dollar australien',
+    'currency.NZD': 'Dollar néo-zélandais',
     'settings.monthlyHoursHint':
         'Utilisé dans Votre activité pour savoir si vous avez de la place pour d’autres mariages. Laissé vide, {hours} heures sont supposées.',
     'settings.monthlyHoursFormat': 'Saisissez un nombre entier d’heures de 1 à {max}, ou laissez vide.',
@@ -2534,6 +2546,10 @@ export default {
     'business.risk.noDate': 'Pas encore de date de mariage',
     'business.drillHint':
         'Ouvrez un mois pour voir comment les organisateurs ont utilisé leurs heures, ce que le travail a rapporté et si l’entreprise peut en prendre plus.',
+    'business.otherCurrencyOne':
+        '1 facture dans une autre devise n’est pas comptée ici : ces chiffres sont en {currency}.',
+    'business.otherCurrency':
+        '{count} factures dans d’autres devises ne sont pas comptées ici : ces chiffres sont en {currency}.',
     'business.drill.heading': 'Activité des organisateurs en {month}',
     'business.drill.planners': 'Par organisateur',
     'business.drill.planner': 'Organisateur',

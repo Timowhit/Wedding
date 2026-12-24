@@ -995,6 +995,18 @@ export default {
     'field.mode': 'Claro u oscuro',
     'field.business_name': 'Nombre del negocio',
     'field.monthly_hours': 'Horas que puedes trabajar al mes',
+    'field.invoice_currency': 'Moneda de las facturas',
+    'settings.invoiceCurrencyHint':
+        'Las facturas nuevas se emiten en esta moneda. Las ya emitidas conservan la suya. Tu vista de negocio suma solo las facturas en esta moneda.',
+    'currency.USD': 'Dólar estadounidense',
+    'currency.CAD': 'Dólar canadiense',
+    'currency.MXN': 'Peso mexicano',
+    'currency.BRL': 'Real brasileño',
+    'currency.EUR': 'Euro',
+    'currency.GBP': 'Libra esterlina',
+    'currency.CHF': 'Franco suizo',
+    'currency.AUD': 'Dólar australiano',
+    'currency.NZD': 'Dólar neozelandés',
     'settings.monthlyHoursHint':
         'Se usa en Tu negocio para saber si tienes espacio para más bodas. Si lo dejas en blanco, se suponen {hours} horas.',
     'settings.monthlyHoursFormat': 'Escribe horas enteras de 1 a {max}, o déjalo en blanco.',
@@ -2553,6 +2565,8 @@ export default {
     'business.risk.noDate': 'Aún sin fecha de boda',
     'business.drillHint':
         'Abre un mes para ver cómo usaron sus horas las personas organizadoras, qué generó el trabajo y si el negocio puede aceptar más.',
+    'business.otherCurrencyOne': '1 factura en otra moneda no se cuenta aquí: estas cifras están en {currency}.',
+    'business.otherCurrency': '{count} facturas en otras monedas no se cuentan aquí: estas cifras están en {currency}.',
     'business.drill.heading': 'Uso de las personas organizadoras en {month}',
     'business.drill.planners': 'Por persona organizadora',
     'business.drill.planner': 'Persona organizadora',

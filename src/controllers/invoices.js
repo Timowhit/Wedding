@@ -170,7 +170,7 @@ const REFUSAL_KEYS = Object.freeze({ refundTooLarge: 'invoices.refundTooLarge' }
 const refusal = (reason, invoice, res) => ({
     field: 'amount',
     key: REFUSAL_KEYS[reason],
-    vars: { amount: res.locals.formatCurrency(refundable(invoice.payments)) }
+    vars: { amount: res.locals.formatCurrency(refundable(invoice.payments), invoice.currency) }
 });
 
 /**
