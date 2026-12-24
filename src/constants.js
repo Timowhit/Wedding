@@ -408,6 +408,14 @@ const MAX_TEMPLATE_ITEMS = 300;
 
 /** email_log rows are deleted after this many months (CLD-057): long enough to cover a booking's invoices. */
 const EMAIL_LOG_RETENTION_MONTHS = 12;
+/**
+ * Email delivery alarm (CLD-059): the daily job looks back this many hours over every email the
+ * app tried to send, and fails (so Render's failure notification reaches the owner, ENG-013) when
+ * at least EMAIL_ALARM_MIN_FAILED failed and they are at least EMAIL_ALARM_FAILED_SHARE of them.
+ */
+const EMAIL_ALARM_WINDOW_HOURS = 24;
+const EMAIL_ALARM_MIN_FAILED = 3;
+const EMAIL_ALARM_FAILED_SHARE = 0.5;
 /** How many of a wedding's sent emails its Sent emails page lists, newest first (CLD-050). */
 const SENT_EMAILS_SHOWN = 100;
 /** Kinds of email_log row named on that page (emails.kind.*); any other kind shows as 'other'. */
@@ -865,6 +873,9 @@ export {
     LAYOUT_FIXTURES,
     MAX_TEMPLATE_ITEMS,
     EMAIL_LOG_RETENTION_MONTHS,
+    EMAIL_ALARM_WINDOW_HOURS,
+    EMAIL_ALARM_MIN_FAILED,
+    EMAIL_ALARM_FAILED_SHARE,
     SENT_EMAILS_SHOWN,
     SENT_EMAIL_KINDS,
     EMAIL_LOG_STATUSES,

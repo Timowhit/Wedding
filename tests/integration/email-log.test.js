@@ -25,4 +25,22 @@ describe('email log retention (CLD-057)', { skip: skipWithoutDb }, () => {
         assert.deepEqual(left, ['edge@example.com', 'recent@example.com'], 'exactly 12 months old is kept that day');
         assert.equal(await purgeOldEmailLogs('2026-12-19'), 0, 'running again deletes nothing more');
     });
+
+    it('counts the last day’s outcomes by kind, status and error code, without addresses (CLD-059)', async () => {
+        const { countRecentEmailOutcomes } = await import('../../src/models/email-log.js');
+        await q(
+            `DELETE FROM email_log;
+             INSERT INTO email_log (kind, to_email, status, error, created_at) VALUES
+             ('invite', 'a@example.com', 'failed', 'EAUTH', now() - interval '1 hour'),
+             ('invite', 'b@example.com', 'failed', 'EAUTH', now() - interval '2 hours'),
+             ('reminder', 'c@example.com', 'sent', NULL, now() - interval '3 hours'),
+             ('reminder', 'old@example.com', 'failed', 'EAUTH', now() - interval '25 hours');`
+        );
+        const rows = await countRecentEmailOutcomes(24);
+        assert.deepEqual(rows, [
+            { kind: 'invite', status: 'failed', error: 'EAUTH', count: 2 },
+            { kind: 'reminder', status: 'sent', error: null, count: 1 }
+        ]);
+        assert.doesNotMatch(JSON.stringify(rows), /@/);
+    });
 });

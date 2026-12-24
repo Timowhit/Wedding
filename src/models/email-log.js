@@ -91,4 +91,27 @@ const purgeOldEmailLogs = async (today) => {
     return result.rowCount;
 };
 
-export { startEmailLog, finishEmailLog, findEmailsAbout, findWeddingEmails, purgeOldEmailLogs };
+/**
+ * How every email the app tried to send in the last hours ended, counted by kind, status and
+ * error code (no addresses), for the delivery alarm (CLD-059).
+ * @param {number} hours
+ * @returns {Promise<Array<{kind: string, status: string, error: string|null, count: number}>>}
+ */
+const countRecentEmailOutcomes = async (hours) => {
+    const result = await db.query(
+        `SELECT kind, status, error, COUNT(*)::int AS count FROM email_log
+         WHERE created_at >= now() - make_interval(hours => $1)
+         GROUP BY kind, status, error ORDER BY kind, status, error;`,
+        [hours]
+    );
+    return result.rows;
+};
+
+export {
+    countRecentEmailOutcomes,
+    startEmailLog,
+    finishEmailLog,
+    findEmailsAbout,
+    findWeddingEmails,
+    purgeOldEmailLogs
+};
