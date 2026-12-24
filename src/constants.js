@@ -500,6 +500,8 @@ const ACTIVITY_WORDING = Object.freeze({
     'gifts.removed': 'activity.log.giftRemoved',
     'guests.removed': 'activity.log.guestRemoved',
     'hotels.removed': 'activity.log.hotelRemoved',
+    'inspiration.photoRemoved': 'activity.log.photoRemoved',
+    'invoices.deleted': 'activity.log.invoiceRemoved',
     'layout.added': 'activity.log.pieceAdded',
     'layout.deleted': 'activity.log.pieceRemoved',
     'layout.pieceSaved': 'activity.log.pieceSaved',

@@ -2343,6 +2343,8 @@ export default {
     'activity.log.colourRemoved': 'Couleur {name} retirée.',
     'activity.log.fieldRemoved': 'Champ {name} supprimé, avec ses valeurs.',
     'activity.log.tableRemoved': 'Table « {name} » supprimée. Ses invités sont de retour dans « Pas encore placés ».',
+    'activity.log.photoRemoved': 'Photo d’inspiration « {name} » retirée.',
+    'activity.log.invoiceRemoved': 'Facture {number} supprimée.',
     'activity.log.pieceRemoved': '{name} a été retiré du plan.',
     'nav.time': 'Temps',
     'planner.timeThisMonth': 'Temps ce mois-ci',

@@ -68,8 +68,10 @@ const processSavePhoto = async (req, res) => {
 };
 
 const processDeletePhoto = async (req, res, next) => {
-    if (!isUuid(req.params.id) || !(await deletePhoto(req.params.id, req.wedding.id))) return next();
-    setFlash(req, 'success', 'inspiration.photoRemoved');
+    const removed = isUuid(req.params.id) ? await deletePhoto(req.params.id, req.wedding.id) : null;
+    if (!removed) return next();
+    // A photo with no description has no name to log, so the log keeps the plain message.
+    setFlash(req, 'success', 'inspiration.photoRemoved', { name: removed.alt_desc ?? '' });
     res.redirect(backTo(req, '/inspiration'));
 };
 

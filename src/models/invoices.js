@@ -288,17 +288,19 @@ const voidInvoice = async (id, weddingId, reason) => {
  * record of money received is kept).
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<'deleted'|'has-payments'|'missing'>}
+ * @returns {Promise<{status: 'deleted'|'has-payments'|'missing', number?: string}>} With the
+ *          deleted invoice's number, for the activity log.
  */
 const deleteInvoice = async (id, weddingId) => {
     const result = await db.query(
         `DELETE FROM invoices i WHERE i.id = $1 AND i.wedding_id = $2
-           AND NOT EXISTS (SELECT 1 FROM invoice_payments p WHERE p.invoice_id = i.id);`,
+           AND NOT EXISTS (SELECT 1 FROM invoice_payments p WHERE p.invoice_id = i.id)
+         RETURNING i.number;`,
         [id, weddingId]
     );
-    if (result.rowCount > 0) return 'deleted';
+    if (result.rowCount > 0) return { status: 'deleted', number: result.rows[0].number };
     const exists = await db.query(`SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2;`, [id, weddingId]);
-    return exists.rowCount > 0 ? 'has-payments' : 'missing';
+    return { status: exists.rowCount > 0 ? 'has-payments' : 'missing' };
 };
 
 /**

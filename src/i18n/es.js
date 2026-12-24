@@ -2365,6 +2365,8 @@ export default {
     'activity.log.colourRemoved': 'Color {name} eliminado.',
     'activity.log.fieldRemoved': 'Campo {name} eliminado, con sus valores.',
     'activity.log.tableRemoved': 'Mesa «{name}» eliminada. Sus invitados vuelven a «Sin mesa todavía».',
+    'activity.log.photoRemoved': 'Foto de inspiración «{name}» eliminada.',
+    'activity.log.invoiceRemoved': 'Factura {number} eliminada.',
     'activity.log.pieceRemoved': '{name} se quitó del plano.',
     'nav.time': 'Tiempo',
     'planner.timeThisMonth': 'Tiempo este mes',
