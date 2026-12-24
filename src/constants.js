@@ -509,6 +509,8 @@ const ACTIVITY_SETTINGS_KEYS = Object.freeze({
     'invite.handedOver': 'nav.settings',
     'planner.foundingClaimed': 'nav.settings'
 });
+/** Moves of one piece on a plan by one person within this many minutes are one log entry. */
+const DRAG_LOG_MINUTES = 10;
 /** Success messages from those sections that changed nothing ("no examples left to add"). */
 const ACTIVITY_SKIPPED_KEYS = Object.freeze([
     'checklist.examplesNone',
@@ -766,6 +768,7 @@ export {
     ACTIVITY_SECTIONS,
     ACTIVITY_SETTINGS_KEYS,
     ACTIVITY_SKIPPED_KEYS,
+    DRAG_LOG_MINUTES,
     ACTIVITY_WORDING,
     ACTIVITY_PAGE_SIZE,
     DAY_OF_CHANGE_KEYS,

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { activityLogger, loggedChange } from '../../src/middleware/activity.js';
+import { activityLogger, loggedChange, noteActivity } from '../../src/middleware/activity.js';
 import { readActivityCursor } from '../../src/validators/activity.js';
 
 const request = () => ({
@@ -14,7 +14,7 @@ describe('activity middleware', () => {
         const recorded = [];
         const req = request();
         let redirected = null;
-        const res = { redirect: (...args) => (redirected = args) };
+        const res = { redirect: (...args) => (redirected = args), json: () => {} };
         activityLogger({ record: async (weddingId, entry) => recorded.push([weddingId, entry]) })(req, res, () => {});
         await new Promise((resolve) => {
             const original = res.redirect;
@@ -31,7 +31,8 @@ describe('activity middleware', () => {
         const res = {
             redirect: () => {
                 throw new Error('headers already sent');
-            }
+            },
+            json: () => {}
         };
         const errors = [];
         req.next = (error) => errors.push(error);
@@ -40,6 +41,37 @@ describe('activity middleware', () => {
         await new Promise((resolve) => setImmediate(resolve));
         assert.equal(errors.length, 1);
         assert.match(errors[0].message, /headers already sent/);
+    });
+
+    it('a noted change is logged before a JSON answer, in place of any message; a failed one is not (CLD-011)', async () => {
+        const recorded = [];
+        const req = request();
+        let answered = null;
+        const res = { statusCode: 200, redirect: () => {}, json: (body) => (answered = body) };
+        activityLogger({ record: async (weddingId, entry) => recorded.push(entry) })(req, res, () => {});
+        noteActivity(req, 'layout.moved', { name: 'Table 3', id: 'p1' }, { collapseMinutes: 10 });
+        assert.equal(res.json({ x: 1 }), res);
+        await new Promise((resolve) => setImmediate(resolve));
+        assert.deepEqual(answered, { x: 1 });
+        assert.deepEqual(recorded, [
+            {
+                userId: 'u1',
+                actorName: 'Ana',
+                key: 'layout.moved',
+                vars: { name: 'Table 3', id: 'p1' },
+                collapseMinutes: 10
+            }
+        ]);
+
+        const plain = request();
+        const plainRes = { statusCode: 200, redirect: () => {}, json: () => 'sent' };
+        activityLogger({ record: async (weddingId, entry) => recorded.push(entry) })(plain, plainRes, () => {});
+        assert.equal(plainRes.json({}), 'sent', 'no note: answered at once, nothing logged');
+        noteActivity(plain, 'layout.moved', { name: 'T', id: 'p2' });
+        plainRes.statusCode = 400;
+        plainRes.json({});
+        await new Promise((resolve) => setImmediate(resolve));
+        assert.equal(recorded.length, 1);
     });
 
     it('a success message that counts nothing is not logged (CLD-011)', () => {
