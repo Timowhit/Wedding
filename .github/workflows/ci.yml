@@ -63,3 +63,18 @@ jobs:
         run: npm run check:notes
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
+
+  # Secrets in file contents, in every commit (CLD-055). Findings that are not secrets are listed by
+  # fingerprint in .gitleaksignore. Built from a pinned release through the Go module proxy, whose
+  # checksum database verifies it, so no third-party action runs with this repository's token.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+      - name: Scan the history for secrets
+        run: '$(go env GOPATH)/bin/gitleaks git --no-banner --redact --exit-code 1 .'

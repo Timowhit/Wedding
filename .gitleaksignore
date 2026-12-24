@@ -1,0 +1,8 @@
+# Findings gitleaks reports that are not secrets (CLD-055). Each line is a finding's fingerprint
+# (commit:file:rule:line), so the same rule still catches anything else in these files.
+# Invite-token test fixtures (a random UUID), at each commit that moved them:
+4344d8fac8096f1faf06ba014c275df70482b6ea:tests/unit/validators.test.js:generic-api-key:132
+325982059520edf331a8f73a52b1273214f10d6d:tests/unit/validators.test.js:generic-api-key:130
+20790bc07c2994eb2db728ca6b742601a5f4fac4:tests/unit/validators.test.js:generic-api-key:115
+# A placeholder test secret in the first version's API tests, since deleted:
+b57abbb6b285df453837105c6861b741c6c37cb9:server/tests/api.test.js:generic-api-key:10
