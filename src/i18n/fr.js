@@ -36,6 +36,8 @@ export default {
     'nav.skip': 'Aller au contenu principal',
     'nav.label': 'Principal',
     'nav.shortcutLeave': 'Cette page a des modifications non enregistrées. Partir quand même ?',
+    'nav.shortcutOffline':
+        'Cette page n’est pas enregistrée sur cet appareil : elle ne peut pas s’ouvrir sans connexion.',
     'nav.menu': 'Menu',
     'nav.hideMenu': 'Masquer le menu',
     'nav.showMenu': 'Afficher le menu',
