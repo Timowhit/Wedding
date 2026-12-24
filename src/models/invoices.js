@@ -20,7 +20,7 @@ const attachItems = async (invoices, client = db) => {
     const ids = invoices.map((invoice) => invoice.id);
     const [lines, installments, payments] = await Promise.all([
         client.query(
-            `SELECT id, invoice_id, description, quantity, unit_price FROM invoice_lines
+            `SELECT id, invoice_id, description, quantity, unit_price, tax_name, tax_rate FROM invoice_lines
              WHERE invoice_id = ANY($1) ORDER BY created_at, id;`,
             [ids]
         ),
@@ -165,17 +165,19 @@ const addToOpenInvoice = (table, invoiceId, weddingId, limit, insert, values) =>
  * Adds a line (what is charged) to an open invoice.
  * @param {string} invoiceId
  * @param {string} weddingId
- * @param {{description: string, quantity: number, unitPrice: number}} line
+ * @param {{description: string, quantity: number, unitPrice: number, taxName?: string|null, taxRate?: number|string|null}} line
+ *   taxName and taxRate are copied from the planner's tax rate (CLD-035), so a later change to the rate leaves the line as charged.
  * @returns {Promise<boolean>} False when the invoice is missing, void or full.
  */
-const addInvoiceLine = (invoiceId, weddingId, { description, quantity, unitPrice }) =>
+const addInvoiceLine = (invoiceId, weddingId, { description, quantity, unitPrice, taxName = null, taxRate = null }) =>
     addToOpenInvoice(
         'invoice_lines',
         invoiceId,
         weddingId,
         MAX_INVOICE_LINES,
-        'INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price) VALUES ($1, $2, $3, $4);',
-        [description, quantity, unitPrice]
+        `INSERT INTO invoice_lines (invoice_id, description, quantity, unit_price, tax_name, tax_rate)
+         VALUES ($1, $2, $3, $4, $5, $6);`,
+        [description, quantity, unitPrice, taxName, taxRate]
     );
 
 /**

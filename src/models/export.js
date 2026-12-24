@@ -111,7 +111,7 @@ const WEDDING_TABLES = Object.freeze([
     },
     {
         name: 'invoice-lines',
-        sql: `SELECT i.number AS invoice, l.description, l.quantity, l.unit_price
+        sql: `SELECT i.number AS invoice, l.description, l.quantity, l.unit_price, l.tax_name, l.tax_rate
               FROM invoice_lines l JOIN invoices i ON i.id = l.invoice_id
               WHERE i.wedding_id = $1 ORDER BY i.number, l.created_at, l.id`
     },
@@ -189,6 +189,10 @@ const ACCOUNT_TABLES = Object.freeze([
     {
         name: 'packages',
         sql: `SELECT name, description, price FROM service_packages WHERE user_id = $1 ORDER BY name`
+    },
+    {
+        name: 'tax-rates',
+        sql: `SELECT name, rate FROM tax_rates WHERE user_id = $1 ORDER BY name`
     },
     {
         name: 'templates',

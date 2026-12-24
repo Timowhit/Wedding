@@ -127,6 +127,7 @@ const PARAM_TABLES = [
     [/^\/library\/messages\/:id/, 'id', 'message_templates'],
     [/^\/library\/packages\/:id/, 'id', 'service_packages'],
     [/^\/library\/questionnaires\/:id/, 'id', 'questionnaires'],
+    [/^\/library\/tax-rates\/:id/, 'id', 'tax_rates'],
     [/^\/payments\/:id/, 'id', 'vendor_payments'],
     [/^\/questionnaires\/:id/, 'id', 'wedding_questionnaires'],
     [/^\/schedule\/:id/, 'id', 'schedule_items'],
@@ -510,6 +511,10 @@ describe('role matrix and cross-planner isolation', { skip: skipWithoutDb }, () 
             `INSERT INTO service_packages (user_id, name, price) VALUES ($1, $2, 5000) RETURNING id;`,
             [alphaUserId, `${MARK} package`]
         );
+        await insert('tax_rates', `INSERT INTO tax_rates (user_id, name, rate) VALUES ($1, $2, 6.25) RETURNING id;`, [
+            alphaUserId,
+            `${MARK} tax`
+        ]);
         await insert(
             'templates',
             `INSERT INTO templates (user_id, kind, name, items) VALUES ($1, 'checklist', $2, '[]') RETURNING id;`,

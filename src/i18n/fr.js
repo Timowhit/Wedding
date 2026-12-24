@@ -3067,6 +3067,23 @@ export default {
     'invoices.paidOnline': 'Merci : votre paiement a bien été reçu. Reçu {number}.',
     'invoices.paymentPending':
         'Votre paiement est en cours de confirmation. Il apparaîtra ici dès que Stripe l’aura confirmé.',
+    'taxRates.heading': 'Taux de taxe',
+    'taxRates.intro':
+        'Des taux nommés applicables aux lignes de vos factures. Chaque ligne garde le nom et le taux appliqués, donc modifier vos taux ne change jamais une facture.',
+    'taxRates.add': 'Ajouter un taux de taxe',
+    'taxRates.save': 'Enregistrer le taux',
+    'taxRates.empty': 'Aucun taux de taxe pour l’instant.',
+    'taxRates.namePlaceholder': 'ex. TVA',
+    'taxRates.rate': 'Taux (%)',
+    'taxRates.named': '{name} ({rate} %)',
+    'taxRates.saved': 'Taux de taxe « {name} » enregistré.',
+    'taxRates.limit': 'Vous avez déjà autant de taux que possible. Supprimez-en un pour en ajouter un autre.',
+    'taxRates.nameTaken': 'Vous avez déjà un taux de taxe portant ce nom.',
+    'taxRates.validation.rate': 'Saisissez un taux supérieur à 0 et jusqu’à {max}, par exemple 6,25 ou 8,875.',
+    'invoices.tax': 'Taxe',
+    'invoices.noTax': 'Sans taxe',
+    'invoices.taxHint':
+        'Calculée sur cette ligne après déduction de sa part de la remise éventuelle. Ajoutez des taux dans votre Bibliothèque.',
     'invoices.lineDeleted': 'Ligne retirée de {number}.',
     'invoices.installmentAdded': 'Échéancier de {number} mis à jour.',
     'invoices.installmentDeleted': 'Retiré de l’échéancier de {number}.',

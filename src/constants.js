@@ -215,6 +215,10 @@ const MAX_MESSAGES_PER_USER = 100;
 const MAX_QUESTIONNAIRES_PER_USER = 50;
 /** A planner's service packages (their library). */
 const MAX_PACKAGES_PER_USER = 50;
+/** Named tax rates a planner keeps in their library (CLD-035). */
+const MAX_TAX_RATES_PER_USER = 20;
+/** A tax rate is a percentage above 0 and at most this. */
+const MAX_TAX_PERCENT = 100;
 /** Cost codes (services with an hourly rate) each planner, and each company, can have. */
 const MAX_COST_CODES_PER_OWNER = 50;
 /** Longest cost code name (also a CHECK in migration 056). */
@@ -839,6 +843,8 @@ export {
     MAX_MESSAGES_PER_USER,
     MAX_QUESTIONNAIRES_PER_USER,
     MAX_PACKAGES_PER_USER,
+    MAX_TAX_RATES_PER_USER,
+    MAX_TAX_PERCENT,
     MAX_COST_CODES_PER_OWNER,
     COST_CODE_NAME_MAX,
     MAX_INVOICE_LINES,

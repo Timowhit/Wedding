@@ -7,7 +7,7 @@ import {
     refundable,
     summarizeInvoice
 } from '../../src/utils/invoices.js';
-import { validateDiscount } from '../../src/validators/invoices.js';
+import { validateDiscount, validateTaxRate } from '../../src/validators/invoices.js';
 
 const TODAY = '2027-03-10';
 const base = {
@@ -43,6 +43,44 @@ describe('invoice totals', () => {
         const half = { ...base, lines: [{ quantity: '1', unit_price: '0.20' }], discount_kind: 'percent' };
         assert.equal(summarizeInvoice({ ...half, discount_value: '12.50' }, TODAY).discount, 0.03);
         assert.equal(summarizeInvoice({ ...half, discount_value: '100' }, TODAY).total, 0);
+    });
+
+    it('taxes each line in whole cents, half up, and adds them up per named rate (CLD-035)', () => {
+        const taxed = {
+            ...base,
+            lines: [
+                { quantity: '1', unit_price: '100.00', tax_name: 'State', tax_rate: '6.250' },
+                { quantity: '1', unit_price: '0.08', tax_name: 'State', tax_rate: '6.250' },
+                { quantity: '1', unit_price: '50.00', tax_name: 'City', tax_rate: '8.875' },
+                { quantity: '1', unit_price: '20.00' }
+            ]
+        };
+        const summary = summarizeInvoice(taxed, TODAY);
+        assert.equal(summary.subtotal, 170.08);
+        // 6.25% of 100.00 is 6.25; of 0.08 is 0.5 cent, which rounds up to 0.01. 8.875% of 50 is 4.4375 → 4.44.
+        assert.deepEqual(summary.taxes, [
+            { name: 'State', rate: 6.25, amount: 6.26 },
+            { name: 'City', rate: 8.875, amount: 4.44 }
+        ]);
+        assert.equal(summary.tax, 10.7);
+        assert.equal(summary.total, 180.78);
+        assert.deepEqual(summarizeInvoice(base, TODAY).taxes, [], 'untaxed lines have no tax');
+    });
+
+    it('takes the discount off before tax, sharing it over the lines to the exact cent (CLD-035)', () => {
+        const lines = [
+            { quantity: '1', unit_price: '100.00', tax_name: 'VAT', tax_rate: '20' },
+            { quantity: '1', unit_price: '100.00' },
+            { quantity: '1', unit_price: '100.00' }
+        ];
+        // 10.00 off 300.00: each line takes 3.33 and the first, by remainder order, 3.34.
+        const summary = summarizeInvoice({ ...base, lines, discount_kind: 'amount', discount_value: '10' }, TODAY);
+        assert.equal(summary.discount, 10);
+        assert.deepEqual(summary.taxes, [{ name: 'VAT', rate: 20, amount: 19.33 }], '20% of 96.66');
+        assert.equal(summary.total, 309.33);
+        const all = summarizeInvoice({ ...base, lines, discount_kind: 'percent', discount_value: '100' }, TODAY);
+        assert.equal(all.tax, 0, 'nothing left to tax');
+        assert.equal(all.total, 0);
     });
 
     it('a discount is never more than the subtotal, and an empty invoice has none (CLD-035)', () => {
@@ -172,5 +210,24 @@ describe('invoice discount form (CLD-035)', () => {
         assert.deepEqual(field({ discount_kind: 'percent', discount_value: '100' }), []);
         assert.deepEqual(field({ discount_kind: 'bogus', discount_value: '5' }), ['discount_kind']);
         assert.deepEqual(validateDiscount({ discount_kind: 'bogus', discount_value: '5' }).data.kind, null);
+    });
+});
+
+describe('tax rate form (CLD-035)', () => {
+    it('reads a name and a rate with up to three decimals', () => {
+        assert.deepEqual(validateTaxRate({ name: ' State sales tax ', rate: '8.875%' }).data, {
+            name: 'State sales tax',
+            rate: 8.875
+        });
+        assert.equal(validateTaxRate({ name: 'VAT', rate: '100' }).errors.length, 0);
+    });
+
+    it('refuses a missing name, zero, a rate above 100 and too many decimals', () => {
+        const field = (body) => validateTaxRate(body).errors.map((error) => error.field);
+        assert.deepEqual(field({ name: '', rate: '5' }), ['name']);
+        assert.deepEqual(field({ name: 'Tax', rate: '0' }), ['rate']);
+        assert.deepEqual(field({ name: 'Tax', rate: '100.001' }), ['rate']);
+        assert.deepEqual(field({ name: 'Tax', rate: '6.2555' }), ['rate']);
+        assert.deepEqual(field({ name: 'Tax', rate: 'six' }), ['rate']);
     });
 });
