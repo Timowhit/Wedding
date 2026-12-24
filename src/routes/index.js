@@ -263,6 +263,8 @@ import {
     processAnswers,
     processDeleteMessage,
     processDeletePackage,
+    processNewTaxRate,
+    processDeleteTaxRate,
     processDeleteQuestionnaire,
     processDeleteSent,
     processEditMessage,
@@ -707,6 +709,8 @@ router.post('/library/packages', planner, processNewPackage);
 router.get('/library/packages/:id/edit', planner, showEditPackage);
 router.post('/library/packages/:id/edit', planner, processEditPackage);
 router.post('/library/packages/:id/delete', planner, processDeletePackage);
+router.post('/library/tax-rates', planner, processNewTaxRate);
+router.post('/library/tax-rates/:id/delete', planner, processDeleteTaxRate);
 router.get('/library/questionnaires/new', account, showNewQuestionnaire);
 router.post('/library/questionnaires', accountWrite, processNewQuestionnaire);
 router.get('/library/questionnaires/:id/edit', account, showEditQuestionnaire);

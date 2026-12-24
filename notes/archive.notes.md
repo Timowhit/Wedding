@@ -69,6 +69,23 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not verified:** a real Render deploy with the Pre-Deploy Command, and the workflow against the live site (both wait on ENG-015).
 - **Outcome:** closed.
 
+#### CLD-035: Invoices: taxes, discounts and currencies other than USD
+
+- **Source:** planned 2026-12-20 when the owner asked to start planning ([Stripe Tax and Connect plan](future/2026-12-20-stripe-tax-and-connect.md) section 3); owner decision X1 (2026-12-22): each planner sets a default invoice currency that new invoices copy. Refs: REQ-067. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-24.
+- **Implementation:**
+  - **Currency:** done 2026-12-22 (branch `claude/cld-035-invoice-currency`, migration 070). The default currency is on Settings > Your business and is copied onto each new invoice. The business view and Team page add up only the viewer's currency.
+  - **Discount:** done 2026-12-24 (branch `claude/cld-035-invoice-discount`, migration 071). One per invoice, an amount or a percentage of the subtotal.
+  - **Taxes:** done 2026-12-24 (branch `claude/cld-035-invoice-tax`, migration 072). Named rates in the planner's Library (`tax_rates`). A line copies a rate's name and rate when it is added. Tax is worked out per line on what is left after the line's share of the discount, in whole cents, rounded half up. Totals show the subtotal, the discount, each tax and the total.
+  - **Shared rules:** all of it is worked out in `summarizeInvoice`; see `docs/architecture/financial-calculations.md`. Existing invoices have no discount or tax, so their totals stay the same.
+- **Verification:**
+  - `tests/unit/invoices.test.js`: rounding, the discount cap, sharing a discount over lines, the form validators.
+  - `tests/unit/utils.test.js`: `formatPercent`.
+  - `tests/integration/invoices.test.js`: page, print copy and couple view; validation keeps what was typed; another planner's rate and a deleted rate are refused; couples are refused; a void invoice keeps its discount.
+  - The route matrix and cross-planner isolation in `tests/integration/role-matrix.test.js`.
+  - `npm run check` passed.
+  - Not run: a manual browser check of the new panels.
+- **Owner action:** run `npm run migrate` after merging (migrations 071 and 072).
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.

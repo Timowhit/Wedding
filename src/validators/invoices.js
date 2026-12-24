@@ -2,7 +2,8 @@ import {
     INVOICE_DISCOUNT_KINDS,
     INVOICE_PAYMENT_KINDS,
     INVOICE_PAYMENT_METHODS,
-    MAX_DISCOUNT_PERCENT
+    MAX_DISCOUNT_PERCENT,
+    MAX_TAX_PERCENT
 } from '../constants.js';
 import { checkText, collectErrors, isUuid, isValidDate, parseMoney, readChoice, readText } from './common.js';
 
@@ -15,12 +16,15 @@ const INVOICE_LIMITS = Object.freeze({
     lineDescription: 200,
     installmentLabel: 80,
     paymentNote: 300,
-    voidReason: 300
+    voidReason: 300,
+    taxName: 60
 });
 // Quantities such as 1, 2.5 or 12 (hours, items); NUMERIC(8,2) in the database.
 const QUANTITY_PATTERN = /^\d{1,6}(\.\d{1,2})?$/;
 // Percentages such as 10 or 12.5; NUMERIC(12,2) in the database.
 const PERCENT_PATTERN = /^\d{1,3}(\.\d{1,2})?$/;
+// Tax rates such as 6.25 or 8.875; NUMERIC(6,3) in the database.
+const TAX_RATE_PATTERN = /^\d{1,3}(\.\d{1,3})?$/;
 
 /** Empty text is stored as NULL so "not filled in" has one representation. */
 const orNull = (text) => (text === '' ? null : text);
@@ -105,15 +109,39 @@ const validateInvoiceLine = (body = {}) => {
     const values = {
         description: readText(body.description),
         quantity: readText(body.quantity) || '1',
-        unit_price: readText(body.unit_price)
+        unit_price: readText(body.unit_price),
+        tax_rate_id: readText(body.tax_rate_id)
     };
     const { errors, fail } = collectErrors();
     checkText(fail, 'description', values.description, { required: true, max: INVOICE_LIMITS.lineDescription });
+    if (values.tax_rate_id !== '' && !isUuid(values.tax_rate_id)) fail('tax_rate_id', 'validation.choice');
     const quantity = QUANTITY_PATTERN.test(values.quantity) ? Number(values.quantity) : null;
     if (!quantity) fail('quantity', 'invoices.validation.quantity');
     const unitPrice = parseMoney(values.unit_price);
     if (unitPrice === null) fail('unit_price', 'validation.amount');
-    return { values, data: { description: values.description, quantity, unitPrice }, errors };
+    return {
+        values,
+        data: { description: values.description, quantity, unitPrice, taxRateId: orNull(values.tax_rate_id) },
+        errors
+    };
+};
+
+/**
+ * Validates a named tax rate for the planner's library (CLD-035), such as "State sales tax" at 6.25%.
+ * @param {object} [body] - req.body
+ * @returns {{values: {name: string, rate: string}, data: {name: string, rate: number|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateTaxRate = (body = {}) => {
+    const values = { name: readText(body.name), rate: readText(body.rate) };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'name', values.name, { required: true, max: INVOICE_LIMITS.taxName });
+    const cleaned = values.rate.replace(/[%\s]/g, '');
+    let rate = TAX_RATE_PATTERN.test(cleaned) ? Number(cleaned) : null;
+    if (!rate || rate > MAX_TAX_PERCENT) {
+        fail('rate', 'taxRates.validation.rate', { max: MAX_TAX_PERCENT });
+        rate = null;
+    }
+    return { values, data: { name: values.name, rate }, errors };
 };
 
 /**
@@ -209,6 +237,7 @@ export {
     validateInvoice,
     validateInvoiceLine,
     validateDiscount,
+    validateTaxRate,
     validateInstallment,
     validateInvoicePayment,
     validateVoid

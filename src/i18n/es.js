@@ -3064,6 +3064,23 @@ export default {
     'onlinePayments.ready': 'Tu cuenta de Stripe está conectada y lista para cobrar con tarjeta.',
     'onlinePayments.incomplete':
         'Stripe todavía necesita algunos datos antes de que puedas cobrar con tarjeta. Termina la configuración cuando quieras.',
+    'taxRates.heading': 'Tipos de impuesto',
+    'taxRates.intro':
+        'Tipos con nombre que se pueden aplicar a las líneas de tus facturas. Cada línea conserva el nombre y el tipo con que se cobró, así que cambiar tus tipos nunca cambia una factura.',
+    'taxRates.add': 'Agregar un tipo de impuesto',
+    'taxRates.save': 'Guardar tipo de impuesto',
+    'taxRates.empty': 'Todavía no hay tipos de impuesto.',
+    'taxRates.namePlaceholder': 'p. ej., IVA',
+    'taxRates.rate': 'Tipo (%)',
+    'taxRates.named': '{name} ({rate} %)',
+    'taxRates.saved': 'Tipo de impuesto “{name}” guardado.',
+    'taxRates.limit': 'Ya tienes todos los tipos de impuesto que puedes guardar. Elimina uno para agregar otro.',
+    'taxRates.nameTaken': 'Ya tienes un tipo de impuesto con este nombre.',
+    'taxRates.validation.rate': 'Introduce un tipo mayor que 0 y de hasta {max}, como 6,25 u 8,875.',
+    'invoices.tax': 'Impuesto',
+    'invoices.noTax': 'Sin impuesto',
+    'invoices.taxHint':
+        'Se calcula sobre esta línea después de restar su parte de cualquier descuento. Agrega tipos en tu Biblioteca.',
     'invoices.lineDeleted': 'Línea eliminada de {number}.',
     'invoices.installmentAdded': 'Calendario de {number} actualizado.',
     'invoices.installmentDeleted': 'Eliminado del calendario de {number}.',

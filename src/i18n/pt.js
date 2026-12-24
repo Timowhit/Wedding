@@ -3012,6 +3012,23 @@ export default {
     'onlinePayments.ready': 'Sua conta Stripe está conectada e pronta para receber pagamentos com cartão.',
     'onlinePayments.incomplete':
         'A Stripe ainda precisa de alguns dados antes que você possa receber com cartão. Conclua a configuração quando quiser.',
+    'taxRates.heading': 'Alíquotas de imposto',
+    'taxRates.intro':
+        'Alíquotas com nome que podem ser aplicadas às linhas das suas faturas. Cada linha guarda o nome e a alíquota cobrados, então mudar suas alíquotas nunca altera uma fatura.',
+    'taxRates.add': 'Adicionar uma alíquota',
+    'taxRates.save': 'Salvar alíquota',
+    'taxRates.empty': 'Nenhuma alíquota ainda.',
+    'taxRates.namePlaceholder': 'ex.: ISS',
+    'taxRates.rate': 'Alíquota (%)',
+    'taxRates.named': '{name} ({rate}%)',
+    'taxRates.saved': 'Alíquota “{name}” salva.',
+    'taxRates.limit': 'Você já tem todas as alíquotas que pode guardar. Exclua uma para adicionar outra.',
+    'taxRates.nameTaken': 'Você já tem uma alíquota com este nome.',
+    'taxRates.validation.rate': 'Digite uma alíquota acima de 0 e até {max}, como 6,25 ou 8,875.',
+    'invoices.tax': 'Imposto',
+    'invoices.noTax': 'Sem imposto',
+    'invoices.taxHint':
+        'Calculado sobre esta linha depois de descontada a parte dela em qualquer desconto. Adicione alíquotas na sua Biblioteca.',
     'invoices.lineDeleted': 'Linha removida de {number}.',
     'invoices.installmentAdded': 'Cronograma de {number} atualizado.',
     'invoices.installmentDeleted': 'Removido do cronograma de {number}.',
