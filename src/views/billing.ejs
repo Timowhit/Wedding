@@ -34,6 +34,9 @@
         <% if (foundingPct > 0) { %>
             <p class="billing-founding"><%= t('billing.founding', { number: user.foundingNumber, pct: foundingPct }) %></p>
         <% } %>
+        <% if (configured && foundingTrialDays) { %>
+            <p class="billing-founding"><%= t('billing.foundingTrial') %></p>
+        <% } %>
         <% if (configured && hasCustomer) { %>
             <form method="post" action="/billing/portal" class="inline-form">
                 <%- include('partials/csrf-field') %>

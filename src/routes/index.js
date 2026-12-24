@@ -169,6 +169,7 @@ import {
 import {
     inviteLimiter,
     invoiceEmailLimiter,
+    feedbackLimiter,
     rsvpLimiter,
     rsvpViewLimiter,
     loginLimiter,
@@ -182,6 +183,7 @@ import {
     calendarFeedLimiter,
     exportLimiter
 } from '../middleware/rateLimit.js';
+import { processFeedback, showFeedback } from '../controllers/feedback.js';
 import {
     loadActiveWedding,
     loadOptionalWedding,
@@ -443,6 +445,9 @@ router.post('/invite/:token/decline', requireLogin, processDeclineInvite);
 /* Planner dashboard ---------------------------------------------------------------------------- */
 router.get('/planner', planner, showPlannerDashboard);
 router.get('/billing', billingPage, showBilling);
+// Founding Planner Program feedback (CLD-105): the controller answers 404 to anyone else.
+router.get('/feedback', account, showFeedback);
+router.post('/feedback', account, feedbackLimiter, processFeedback);
 router.post('/billing/checkout', billingPage, requireRealAccount, processCheckout);
 router.post('/billing/portal', billingPage, processPortal);
 // Stripe's own calls: the signature is the only way in (no session, no CSRF token).
