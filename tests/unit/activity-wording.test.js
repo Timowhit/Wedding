@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ACTIVITY_SECTIONS, ACTIVITY_SETTINGS_KEYS, ACTIVITY_WORDING } from '../../src/constants.js';
 import { DEFAULT_LANGUAGE, DICTIONARIES } from '../../src/i18n/index.js';
-import { activityWording } from '../../src/utils/activity-wording.js';
+import { activityWording, readerVars, withRawVars } from '../../src/utils/activity-wording.js';
 
 const en = DICTIONARIES[DEFAULT_LANGUAGE];
 
@@ -27,5 +27,20 @@ describe('activity log wording (CLD-011)', () => {
                 assert.ok(wording in dictionary, `${wording} missing in ${lang}`);
             assert.doesNotMatch(en[wording], /\byou(r)?\b/i, `${wording} talks to the reader`);
         }
+    });
+
+    it('keeps the key behind a translated value, and translates it again for each reader', () => {
+        const vars = withRawVars({ name: 'Room 2', n: 3 }, { name: { key: 'layout.roomN', vars: { n: 2 } }, n: null });
+        assert.deepEqual(vars, { name: 'Room 2', n: 3, _raw: { name: { key: 'layout.roomN', vars: { n: 2 } } } });
+        assert.deepEqual(
+            withRawVars({ name: 'Terrace' }, { name: null }),
+            { name: 'Terrace' },
+            'typed names add nothing'
+        );
+        const spanish = (key, values) => `${key}:${values.n}`;
+        assert.deepEqual(readerVars(vars, spanish), { name: 'layout.roomN:2', n: 3 });
+        assert.deepEqual(readerVars({ name: 'Old entry' }, spanish), { name: 'Old entry' }, 'older entries unchanged');
+        assert.deepEqual(readerVars(null, spanish), {});
+        assert.deepEqual(readerVars({ name: 'x', _raw: 'junk' }, spanish), { name: 'x' });
     });
 });
