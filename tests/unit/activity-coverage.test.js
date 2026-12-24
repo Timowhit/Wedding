@@ -17,6 +17,7 @@ const UNLOGGED_SECTIONS = Object.freeze({
     billing: 'personal',
     calendar: 'personal',
     celebrate: 'personal',
+    feedback: 'personal',
     inquiryForm: 'personal',
     leads: 'personal',
     library: 'personal',
