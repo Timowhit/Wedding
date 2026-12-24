@@ -2347,7 +2347,7 @@ export default {
     'activity.log.pieceAdded': '{name} added to the plan.',
     'activity.log.pieceSaved': 'A piece of the layout was changed.',
     'activity.log.piecePlaced': 'A piece was moved to {room}.',
-    'activity.log.roomAdded': 'Room {name} added.',
+    'activity.log.roomAdded': '{name} added to the plan.',
     'activity.log.songRemoved': 'Song {name} removed.',
     'activity.log.questionnaireAnswered': 'Questionnaire “{title}” answered.',
     'activity.log.vendorRemoved': 'Vendor {name} removed.',

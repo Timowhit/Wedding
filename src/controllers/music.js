@@ -1,3 +1,4 @@
+import { withRawVars } from '../utils/activity-wording.js';
 import { MUSIC_SECTIONS_MAX, MUSIC_SECTION_NAME_MAX } from '../constants.js';
 import {
     addSection,
@@ -31,6 +32,9 @@ const HTTP_TOO_MANY_REQUESTS = 429;
 const DIRECTIONS = ['up', 'down'];
 
 /** A section's name as people see it: a default stays translated until someone renames it. */
+/** A default section's translation key, for the activity log; null for one someone named. */
+const rawSectionLabel = (section) => (section.preset ? { key: `music.section.${section.preset}` } : null);
+
 const sectionLabel = (req, section) => (section.preset ? req.t(`music.section.${section.preset}`) : section.name);
 
 /** The wedding's sections, in order, each with the label to show. */
@@ -137,10 +141,12 @@ const processAddLink = async (req, res) => {
         return renderMusic(req, res, { status: 400, linkForm: { values, errors: [{ field: 'link', key }] } });
     }
     const added = await addTrack(req.wedding.id, { ...track, sectionId: section.id });
-    setFlash(req, added ? 'success' : 'info', added ? 'music.trackAdded' : 'music.trackDuplicate', {
-        name: track.trackName,
-        section: section.label
-    });
+    setFlash(
+        req,
+        added ? 'success' : 'info',
+        added ? 'music.trackAdded' : 'music.trackDuplicate',
+        withRawVars({ name: track.trackName, section: section.label }, { section: rawSectionLabel(section) })
+    );
     res.redirect('/music');
 };
 
@@ -171,10 +177,12 @@ const processAddTrack = async (req, res) => {
     }
 
     const added = await addTrack(req.wedding.id, { ...track, sectionId: section.id });
-    setFlash(req, added ? 'success' : 'info', added ? 'music.trackAdded' : 'music.trackDuplicate', {
-        name: track.trackName,
-        section: section.label
-    });
+    setFlash(
+        req,
+        added ? 'success' : 'info',
+        added ? 'music.trackAdded' : 'music.trackDuplicate',
+        withRawVars({ name: track.trackName, section: section.label }, { section: rawSectionLabel(section) })
+    );
     res.redirect(back);
 };
 
@@ -189,7 +197,12 @@ const processClearSection = async (req, res, next) => {
     const section = await sectionFrom(req, req.params.section);
     if (!section) return next();
     const removed = await deleteSection(req.wedding.id, section.id);
-    setFlash(req, 'success', 'music.sectionCleared', { count: removed, section: section.label });
+    setFlash(
+        req,
+        'success',
+        'music.sectionCleared',
+        withRawVars({ count: removed, section: section.label }, { section: rawSectionLabel(section) })
+    );
     res.redirect(backTo(req, '/music'));
 };
 
@@ -218,7 +231,12 @@ const processRenameSection = async (req, res, next) => {
         errors.push({ field: 'name', key: 'music.sectionTaken' });
     if (errors.length > 0)
         return renderMusic(req, res, { status: 400, renameForm: { id: section.id, values, errors } });
-    setFlash(req, 'success', 'music.sectionRenamed', { from: section.label, section: data.name });
+    setFlash(
+        req,
+        'success',
+        'music.sectionRenamed',
+        withRawVars({ from: section.label, section: data.name }, { from: rawSectionLabel(section) })
+    );
     res.redirect('/music#music-sections');
 };
 
@@ -237,7 +255,13 @@ const processDeleteSection = async (req, res, next) => {
     const { result, songs } = await deleteMusicSection(req.wedding.id, section.id);
     if (result === 'missing') return next();
     if (result === 'last') setFlash(req, 'error', 'music.sectionLast');
-    else setFlash(req, 'success', 'music.sectionDeleted', { section: section.label, count: songs });
+    else
+        setFlash(
+            req,
+            'success',
+            'music.sectionDeleted',
+            withRawVars({ section: section.label, count: songs }, { section: rawSectionLabel(section) })
+        );
     res.redirect('/music#music-sections');
 };
 

@@ -2349,7 +2349,7 @@ export default {
     'activity.log.pieceAdded': '{name} a été ajouté au plan.',
     'activity.log.pieceSaved': 'Un élément du plan a été modifié.',
     'activity.log.piecePlaced': 'Un élément a été déplacé dans {room}.',
-    'activity.log.roomAdded': 'Salle {name} ajoutée.',
+    'activity.log.roomAdded': 'Ajout au plan : {name}.',
     'activity.log.songRemoved': 'Chanson {name} supprimée.',
     'activity.log.questionnaireAnswered': 'Questionnaire « {title} » rempli.',
     'activity.log.vendorRemoved': 'Prestataire {name} supprimé.',

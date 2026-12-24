@@ -3,7 +3,7 @@ import { DEFAULT_LANGUAGE, DICTIONARIES } from '../i18n/index.js';
 import { canBrowseEmailLog, invoicePermissions } from '../middleware/wedding.js';
 import { findActivity } from '../models/activity.js';
 import { readActivityCursor } from '../validators/activity.js';
-import { activityWording } from '../utils/activity-wording.js';
+import { activityWording, readerVars } from '../utils/activity-wording.js';
 import { weddingTimeZone } from '../utils/today.js';
 
 /** Entries outlive the code: a message or section removed since is shown as a plain change. */
@@ -27,6 +27,7 @@ const showActivity = async (req, res) => {
     for (const entry of entries) {
         const row = {
             ...entry,
+            vars: readerVars(entry.vars, req.t),
             sectionKey:
                 ACTIVITY_SECTIONS[entry.key.split('.')[0]] ?? ACTIVITY_SETTINGS_KEYS[entry.key] ?? FALLBACK_SECTION,
             messageKey: isKnownMessage(entry.key)

@@ -2317,7 +2317,7 @@ export default {
     'activity.log.pieceAdded': '{name} foi adicionado à planta.',
     'activity.log.pieceSaved': 'Um item da planta foi alterado.',
     'activity.log.piecePlaced': 'Um item foi movido para {room}.',
-    'activity.log.roomAdded': 'Sala {name} adicionada.',
+    'activity.log.roomAdded': 'Adicionado à planta: {name}.',
     'activity.log.songRemoved': 'Música {name} removida.',
     'activity.log.questionnaireAnswered': 'Questionário “{title}” respondido.',
     'activity.log.vendorRemoved': 'Fornecedor {name} removido.',
