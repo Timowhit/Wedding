@@ -258,10 +258,11 @@ const addInvoicePayment = (invoiceId, weddingId, { kind, amount, receivedOn, met
  * sees it and can refund it). Locks the invoice row like every other add.
  * @param {string} invoiceId
  * @param {string} weddingId
- * @param {{sessionId: string, amount: number, receivedOn: string}} payment - amount in the invoice's currency.
+ * @param {{sessionId: string, paymentIntent: string|null, amount: number, receivedOn: string}} payment -
+ *   amount in the invoice's currency; the PaymentIntent lets a later Stripe refund find this payment.
  * @returns {Promise<{id: string, receiptNo: number, created: boolean}|null>} Null when the invoice is gone.
  */
-const recordOnlinePayment = (invoiceId, weddingId, { sessionId, amount, receivedOn }) =>
+const recordOnlinePayment = (invoiceId, weddingId, { sessionId, paymentIntent = null, amount, receivedOn }) =>
     withTransaction(async (client) => {
         const invoice = await client.query(`SELECT id FROM invoices WHERE id = $1 AND wedding_id = $2 FOR UPDATE;`, [
             invoiceId,
@@ -279,12 +280,80 @@ const recordOnlinePayment = (invoiceId, weddingId, { sessionId, amount, received
         );
         const receiptNo = counter.rows[0].receipt_no;
         const created = await client.query(
-            `INSERT INTO invoice_payments (invoice_id, receipt_no, kind, amount, received_on, method, stripe_session_id)
-             VALUES ($1, $2, 'payment', $3, $4, 'card', $5) RETURNING id;`,
-            [invoiceId, receiptNo, amount, receivedOn, sessionId]
+            `INSERT INTO invoice_payments
+                 (invoice_id, receipt_no, kind, amount, received_on, method, stripe_session_id, stripe_payment_intent)
+             VALUES ($1, $2, 'payment', $3, $4, 'card', $5, $6) RETURNING id;`,
+            [invoiceId, receiptNo, amount, receivedOn, sessionId, paymentIntent]
         );
         return { id: created.rows[0].id, receiptNo, created: true };
     });
+
+/**
+ * The invoice an online payment was made on, found by its Stripe PaymentIntent, with the issuing
+ * planner so a webhook can check a refund came from that planner's own account.
+ * @param {string} paymentIntent
+ * @returns {Promise<{id: string, wedding_id: string, issuer_id: string|null, currency: string, time_zone: string|null}|null>}
+ */
+const findInvoiceForStripePayment = async (paymentIntent) => {
+    const result = await db.query(
+        `SELECT i.id, i.wedding_id, i.issuer_id, i.currency, w.time_zone
+         FROM invoice_payments p JOIN invoices i ON i.id = p.invoice_id JOIN weddings w ON w.id = i.wedding_id
+         WHERE p.stripe_payment_intent = $1 AND p.kind = 'payment'
+         LIMIT 1;`,
+        [paymentIntent]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Records a refund the planner made in Stripe (CLD-033), once per Stripe refund: Stripe reports
+ * a refund more than once as it changes. The money has already gone back to the couple, so it is
+ * recorded whatever the invoice's state, and is not checked against what was paid. Locks the
+ * invoice row like every other add.
+ * @param {string} invoiceId
+ * @param {string} weddingId
+ * @param {{refundId: string, amount: number, receivedOn: string}} refund - amount in the invoice's currency.
+ * @returns {Promise<{receiptNo: number, created: boolean}|null>} Null when the invoice is gone.
+ */
+const recordStripeRefund = (invoiceId, weddingId, { refundId, amount, receivedOn }) =>
+    withTransaction(async (client) => {
+        const invoice = await client.query(`SELECT id FROM invoices WHERE id = $1 AND wedding_id = $2 FOR UPDATE;`, [
+            invoiceId,
+            weddingId
+        ]);
+        if (invoice.rowCount === 0) return null;
+        const seen = await client.query(`SELECT receipt_no FROM invoice_payments WHERE stripe_refund_id = $1;`, [
+            refundId
+        ]);
+        if (seen.rowCount > 0) return { receiptNo: seen.rows[0].receipt_no, created: false };
+        const counter = await client.query(
+            `UPDATE invoices SET next_receipt_no = next_receipt_no + 1 WHERE id = $1
+             RETURNING next_receipt_no - 1 AS receipt_no;`,
+            [invoiceId]
+        );
+        const receiptNo = counter.rows[0].receipt_no;
+        await client.query(
+            `INSERT INTO invoice_payments (invoice_id, receipt_no, kind, amount, received_on, method, stripe_refund_id)
+             VALUES ($1, $2, 'refund', $3, $4, 'card', $5);`,
+            [invoiceId, receiptNo, amount, receivedOn, refundId]
+        );
+        return { receiptNo, created: true };
+    });
+
+/**
+ * Takes off a refund recorded from Stripe when Stripe says it failed afterwards: the money went
+ * back to the planner's balance, so the couple's payment stands.
+ * @param {string} refundId
+ * @param {string} invoiceId - The invoice the refund was matched to; nothing else is touched.
+ * @returns {Promise<boolean>} Whether a recorded refund was removed.
+ */
+const removeStripeRefund = async (refundId, invoiceId) => {
+    const result = await db.query(
+        `DELETE FROM invoice_payments WHERE stripe_refund_id = $1 AND invoice_id = $2 AND kind = 'refund';`,
+        [refundId, invoiceId]
+    );
+    return result.rowCount > 0;
+};
 
 /**
  * The invoice and wedding a Checkout Session was for, with the issuing planner, so a webhook can
@@ -441,6 +510,9 @@ export {
     addInvoicePayment,
     recordOnlinePayment,
     findInvoiceForPayment,
+    findInvoiceForStripePayment,
+    recordStripeRefund,
+    removeStripeRefund,
     deleteInvoiceLine,
     deleteInstallment,
     deleteInvoicePayment,
