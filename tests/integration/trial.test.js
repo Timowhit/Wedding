@@ -116,6 +116,12 @@ describe('playground: a private trial, kept on sign-up', { skip: skipWithoutDb }
         );
         assert.equal(kept.rowCount, 1, 'the wedding and its tasks are kept');
         assert.equal(kept.rows[0].name, 'Tess’s Wedding', 'renamed for its owner');
+        const logged = await q(`SELECT DISTINCT actor_name FROM activity_log WHERE user_id = $1;`, [id]);
+        assert.deepEqual(
+            logged.rows.map((row) => row.actor_name),
+            ['Tess'],
+            'the trial’s own changes in the log carry the new name, not “Guest” (CLD-011)'
+        );
         assert.doesNotMatch((await visitor.get('/')).body, /class="trial-banner"/);
     });
 

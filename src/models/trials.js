@@ -97,7 +97,7 @@ const deleteExpiredTrials = async () =>
 
 /**
  * Turns a trial into a real account (the same row, so its wedding is kept), and gives the
- * wedding its owner's name if it still has the trial's.
+ * wedding its owner's name if it still has the trial's. Its activity log entries take the new name too.
  * @param {string} userId
  * @param {{email: string, passwordHash: string, displayName: string, accountType: 'couple'|'planner', businessName: string|null, weddingName: string, trialWeddingName: string}} values
  * @returns {Promise<Object|null>} The account (public columns), or null if it is no longer a trial.
@@ -118,6 +118,8 @@ const convertTrial = async (userId, values) =>
              WHERE name = $2 AND id IN (SELECT wedding_id FROM wedding_members WHERE user_id = $1 AND role = 'owner');`,
             [userId, values.trialWeddingName, values.weddingName]
         );
+        // The log names whoever made each change as they were then: the trial's changes were "Guest".
+        await client.query(`UPDATE activity_log SET actor_name = $2 WHERE user_id = $1;`, [userId, values.displayName]);
         return updated.rows[0];
     });
 
