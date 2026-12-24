@@ -3,6 +3,7 @@ import { placeText } from '../utils/view-helpers.js';
 import {
     formatCurrency,
     formatNumber,
+    formatPercent,
     formatDate,
     formatMonth,
     formatShortDate,
@@ -32,6 +33,7 @@ const setLanguage = (req, res, next) => {
     res.locals.placeText = (key, vars) => placeText(lang, key, vars, res.locals);
     res.locals.formatCurrency = (amount, currency) => formatCurrency(amount, lang, currency);
     res.locals.formatNumber = (value) => formatNumber(value, lang);
+    res.locals.formatPercent = (value) => formatPercent(value, lang);
     res.locals.formatDate = (value) => formatDate(value, lang);
     res.locals.formatShortDate = (value) => formatShortDate(value, lang);
     res.locals.formatTime = (value) => formatTime(value, lang);

@@ -163,6 +163,8 @@ describe('invoices and client payments', { skip: skipWithoutDb }, () => {
         const row = (await q(`SELECT discount_kind, discount_value FROM invoices WHERE id = $1;`, [invoiceId])).rows[0];
         assert.deepEqual(row, { discount_kind: 'percent', discount_value: '10.00' }, 'clients cannot change it');
 
+        await planner.post(`${base}/discount`, { discount_kind: 'percent', discount_value: '12.5' });
+        assert.match(textOf((await planner.get(base)).body), /Discount \(12\.5%\) −\$787\.50/);
         await planner.post(`${base}/discount`, { discount_kind: 'amount', discount_value: '' });
         page = textOf((await planner.get(base)).body);
         assert.doesNotMatch(page, /Subtotal/, 'no discount, no subtotal row');
