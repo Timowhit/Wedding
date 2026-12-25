@@ -32,6 +32,10 @@
         : mainNav();
     // Every page given a shortcut, hidden ones included (app.js and nav-shortcuts.js follow them).
     const shortcuts = hasNav && !locals.isVendor ? navShortcuts() : {};
+    // Each page's keys, for screen readers: ARIA's aria-keyshortcuts can't express two keys pressed
+    // one after the other, so a link gets a hidden description instead (CLD-038).
+    const keysByHref = {};
+    Object.entries(shortcuts).forEach(([keys, href]) => { keysByHref[href] ??= keys; });
     const isCurrent = (href) => (href === '/' ? currentPath === '/' : currentPath === href || currentPath.startsWith(`${href}/`));
     const weddingLabel = (w) => ({ name: w.name, date: w.wedding_date ? formatShortDate(w.wedding_date) : '' });
     // Signed-in pages keep the menu in a side header on wide screens (CSS). It is shown or minimized
@@ -111,7 +115,8 @@
                             <p class="nav-group__flyout-title" aria-hidden="true"><%= groupName %></p>
                             <ul class="nav-group__items">
                                 <% group.items.forEach((item) => { %>
-                                    <li><a href="<%= item.href %>"<%- isCurrent(item.href) ? ' aria-current="page"' : '' %>><%= item.label ?? t(item.key) %></a></li>
+                                    <% const keys = keysByHref[item.href]; %>
+                                    <li><a href="<%= item.href %>"<%- isCurrent(item.href) ? ' aria-current="page"' : '' %><% if (keys) { %> aria-describedby="nav-keys-<%= item.id %>"<% } %>><%= item.label ?? t(item.key) %></a><% if (keys) { %><span class="visually-hidden" id="nav-keys-<%= item.id %>"><%= t('nav.shortcutSpoken', { first: keys[0].toUpperCase(), second: keys[1].toUpperCase() }) %></span><% } %></li>
                                 <% }); %>
                             </ul>
                         </details>

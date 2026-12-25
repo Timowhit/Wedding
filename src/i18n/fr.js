@@ -35,6 +35,7 @@ export default {
     'picker.period': 'Matin ou après-midi',
     'nav.skip': 'Aller au contenu principal',
     'nav.label': 'Principal',
+    'nav.shortcutSpoken': 'Raccourci : {first} puis {second}',
     'nav.shortcutLeave': 'Cette page a des modifications non enregistrées. Partir quand même ?',
     'nav.shortcutOffline':
         'Cette page n’est pas enregistrée sur cet appareil : elle ne peut pas s’ouvrir sans connexion.',
