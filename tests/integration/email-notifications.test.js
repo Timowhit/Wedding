@@ -145,7 +145,7 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
 
             await pat.get('/settings');
             const saved = await pat.post('/settings/notifications', { notify_rsvps: 'on', notify_decisions: 'on' });
-            assert.equal(saved.location, '/settings#card-notifications');
+            assert.equal(saved.location, '/settings#card-reminders');
             assert.deepEqual((await one(`SELECT notify_kinds FROM users WHERE id = $1;`, [patId])).notify_kinds, [
                 'rsvps',
                 'decisions'

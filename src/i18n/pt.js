@@ -1647,6 +1647,7 @@ export default {
     'reminders.why': 'Você recebe este resumo porque os lembretes por e-mail estão ativados na sua conta.',
     'reminders.settings': 'Alterar isso nas Configurações',
     'reminders.unsubscribe': 'Cancelar inscrição',
+    'settings.emails': 'E-mails',
     'settings.reminders': 'E-mails de lembrete',
     'settings.remindersLabel': 'Enviar um resumo por e-mail',
     'settings.remindersHint':

@@ -601,7 +601,8 @@ const SETTINGS_SECTIONS = Object.freeze([
     Object.freeze({ id: 'account', cards: Object.freeze(['profile', 'password', 'becomePlanner', 'deleteAccount']) }),
     Object.freeze({
         id: 'preferences',
-        cards: Object.freeze(['reminders', 'notifications', 'vendorTasks', 'appearance', 'menu', 'business'])
+        // 'reminders' is the Emails card; 'notifications' was folded into it (REQ-092) and is retired.
+        cards: Object.freeze(['reminders', 'vendorTasks', 'appearance', 'menu', 'business'])
     }),
     Object.freeze({ id: 'weddings', cards: Object.freeze(['weddings']) })
 ]);
@@ -615,8 +616,7 @@ const SETTINGS_CARD_TITLES = Object.freeze({
     password: 'settings.passwordTitle',
     becomePlanner: 'settings.areYouPlanner',
     deleteAccount: 'settings.deleteAccount',
-    reminders: 'settings.reminders',
-    notifications: 'notify.cardTitle',
+    reminders: 'settings.emails',
     vendorTasks: 'vendorTaskPrefs.cardTitle',
     appearance: 'settings.appearance',
     menu: 'navSettings.cardTitle',

@@ -144,7 +144,6 @@ const availableCards = (req, res) => {
         // Trials are cleared on their own (cleanup-trials); the route refuses them too.
         deleteAccount: !user.isTrial,
         reminders: true,
-        notifications: true,
         // Vendors are never the ones booking vendors.
         vendorTasks: res.locals.isVendor !== true,
         appearance: true,
@@ -422,7 +421,7 @@ const processNotifications = async (req, res) => {
     req.session.user = { ...user, notifyKinds: saved.kinds, rsvpEmailMode: saved.rsvpMode };
     if (wantsJson(req)) return res.json({ saved: true });
     setFlash(req, 'success', 'notify.saved');
-    backToCard(req, res, 'notifications');
+    backToCard(req, res, 'reminders');
 };
 
 /**

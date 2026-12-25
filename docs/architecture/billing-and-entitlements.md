@@ -73,7 +73,12 @@ Separate from the app's own billing: couples pay a planner's invoice into the pl
     - The Connect webhook, `POST /billing/connect-webhook`: CSRF-exempt, raw body, signed with `STRIPE_CONNECT_WEBHOOK_SECRET`, deduplicated in `stripe_events`. It records only when `event.account` is the issuing planner's account.
   - The money is already taken by then, so it is recorded even if the invoice was voided meanwhile, and the planner can refund it. The row is `method = 'card'`, dated today in the wedding's zone.
   - Stripe failures say to try again or pay as agreed. Without the Connect secret, the webhook answers 404.
-- **Not built yet:** refunds made in the Stripe dashboard are not recorded automatically. The planner records them by hand, as today.
+- **Step 3, refunds (built):** the planner refunds in their own Stripe dashboard; the app never starts a refund.
+  - The payment row keeps the Checkout Session's PaymentIntent (`invoice_payments.stripe_payment_intent`, migration 075). The Connect webhook's `refund.created` and `refund.updated` events find the payment by it.
+  - A refund is recorded once per Stripe refund id (`stripe_refund_id`, unique), only when its status is `succeeded`, it came from the issuing planner's account and it is in the invoice's currency. It is a `kind = 'refund'`, `method = 'card'` row dated today in the wedding's zone.
+  - The money has already gone back, so it is recorded whatever the invoice's state and is not checked against `refundTooLarge`; the invoice page flags an over-refund as usual.
+  - `refund.failed` takes a recorded refund off again (the money went back to the planner's balance).
+  - A refund made in Stripe should not also be recorded by hand: it would count twice.
 
 ### Setting up Stripe
 
@@ -85,7 +90,7 @@ Do it in test mode first (ENG-012), then again in live mode.
 4. In the customer portal settings, allow switching between the six prices, updating the card and cancelling.
 5. Put the secret key in `STRIPE_SECRET_KEY`, then run one Checkout and one portal cancel and check that `/billing` shows the plan and then the cancellation.
 6. For online invoice payments (CLD-033), turn on Connect in the Stripe dashboard and complete the platform profile, then connect a test planner from Settings > Your business and check that the panel says it is ready.
-7. Add a second webhook endpoint `<APP_URL>/billing/connect-webhook` listening to events on **connected accounts**, sending `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and put its signing secret in `STRIPE_CONNECT_WEBHOOK_SECRET`. Then pay a test invoice as the couple with a test card and check that the payment appears once.
+7. Add a second webhook endpoint `<APP_URL>/billing/connect-webhook` listening to events on **connected accounts**, sending `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `refund.created`, `refund.updated` and `refund.failed`, and put its signing secret in `STRIPE_CONNECT_WEBHOOK_SECRET`. Then pay a test invoice as the couple with a test card and check that the payment appears once. Refund part of it in the Stripe dashboard and check that the refund appears once.
 
 ### Trial and founding offer
 

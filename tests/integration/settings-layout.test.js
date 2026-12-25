@@ -43,7 +43,7 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         assert.deepEqual(arrangement(html), [
             'wedding:details,members,invite,delete',
             'account:profile,password,becomePlanner,deleteAccount',
-            'preferences:reminders,notifications,vendorTasks,appearance,menu',
+            'preferences:reminders,vendorTasks,appearance,menu',
             'weddings:weddings'
         ]);
         // Each section is a region named by its heading (some screen readers flatten a heading in <summary>).
@@ -85,10 +85,31 @@ describe('settings: sections that fold, arranged by drag and drop or the arrange
         assert.equal(saved.location, '/settings');
         const html = (await ana.get('/settings')).body;
         assert.deepEqual(arrangement(html).slice(0, 2), [
-            'preferences:profile,reminders,notifications,vendorTasks,appearance,menu',
+            'preferences:profile,reminders,vendorTasks,appearance,menu',
             'wedding:details,members,invite,delete'
         ]);
         assert.deepEqual((await layoutOf('ana@example.com')).sections[0], 'preferences');
+    });
+
+    it('one Emails card holds both email forms, and an arrangement saved with the old notifications card still works (REQ-092)', async () => {
+        const bea = await registeredClient(app.baseUrl, 'Bea', 'bea@example.com');
+        await app.pool.query('UPDATE users SET settings_layout = $1 WHERE email = $2;', [
+            JSON.stringify({
+                cards: { preferences: ['notifications', 'appearance', 'reminders'] },
+                widths: { notifications: 12, reminders: 6 }
+            }),
+            'bea@example.com'
+        ]);
+        const html = (await bea.get('/settings')).body;
+        assert.deepEqual(arrangement(html)[2], 'preferences:appearance,reminders,vendorTasks,menu');
+        assert.doesNotMatch(html, /id="card-notifications"/);
+        const card = html.slice(html.indexOf('id="card-reminders"'), html.indexOf('id="card-vendorTasks"'));
+        assert.match(card, /<h3 class="card-title" id="emails-heading">Emails<\/h3>/);
+        assert.match(card, /id="reminders-heading">Reminder emails</);
+        assert.match(card, /id="notifications-heading">Email notifications</);
+        assert.match(card, /action="\/settings\/reminders"/);
+        assert.match(card, /action="\/settings\/notifications"/);
+        assert.match(card, /data-width="6"/);
     });
 
     it('the page script saves the same way and gets JSON back', async () => {
