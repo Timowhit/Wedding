@@ -86,6 +86,15 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
   - Not run: a manual browser check of the new panels.
 - **Owner action:** run `npm run migrate` after merging (migrations 071 and 072).
 
+#### REQ-092 (remaining duplicates): One Emails card; the wedding date changed in Settings only
+
+- **Source:** the owner in the project chat, 2026-12-09 ("eliminating duplicate features"); the colours part is archived above as "REQ-092 (colours part)". The duplicates left were found on 2026-12-25 by going through every Settings card and every other form that edits the same values, and the owner confirmed removing both on a decision card the same day ("Both"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-25 (pending merge of both pull requests).
+- **Found and kept:** the language picker in the footer (it also works signed out, next to Profile's language); creating a wedding from Settings > Your weddings and from the planner page or welcome page (couples have only the Settings one); the background choice on the colours page (part of the per-person app colours already decided under the colours part).
+- **(a) One Emails card** (REQ-092 email card pull request, branch `claude/req-092-email-card`, no migration): "Reminder emails" and "Email notifications" are one Settings card titled Emails, under the `reminders` card id; the `notifications` card id is retired and dropped from stored arrangements. Tests: `tests/integration/settings-layout.test.js`.
+- **(b) Wedding date** (this pull request, branch `claude/req-092-wedding-date`, no migration): the dashboard asks the owner for the date only while none is set; once set, it shows a "Change date" link to Settings > Wedding details instead of a second form. `POST /wedding/date` stays for setting it the first time. Tests: `tests/integration/planning.test.js`.
+- **Verification evidence:** `npm run check` on each branch (results in each pull request).
+- **Not verified:** a manual look in a browser at phone width and in other themes; both changes reuse existing styles.
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.

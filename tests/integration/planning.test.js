@@ -197,12 +197,15 @@ describe('planning pages', { skip: skipWithoutDb }, () => {
     });
 
     it('dashboard: owner sets the date and sees the countdown and stats', async () => {
-        await owner.get('/');
+        assert.match((await owner.get('/')).body, /id="wedding-date-form"/, 'asked for while none is set');
         const nextYear = new Date().getFullYear() + 1;
         assert.equal((await owner.post('/wedding/date', { wedding_date: `${nextYear}-06-13` })).location, '/');
         const page = await owner.get('/');
         assert.match(page.body, /days to go/);
         assert.match(page.body, /countdown__number">\d+</);
+        // Once set, it is changed in Settings > Wedding details only (REQ-092).
+        assert.doesNotMatch(page.body, /id="wedding-date-form"/);
+        assert.match(page.body, /<a href="\/settings#card-details">Change date<\/a>/);
         assert.equal((await owner.post('/wedding/date', { wedding_date: 'soon' })).location, '/');
         assert.match((await owner.get('/')).body, /Enter a real date/);
     });
