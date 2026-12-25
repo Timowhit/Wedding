@@ -21,7 +21,7 @@ const CHECKOUT_IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000;
 const HTTP_CONFLICT = 409;
 const IDEMPOTENCY_RETRY_MS = 1000;
 // Stripe's hosted pages (Checkout and the customer portal), built so they don't read as i18n keys.
-const STRIPE_PAGE_HOSTS = ['checkout', 'billing'].map((name) => `${name}.stripe.com`);
+const STRIPE_PAGE_HOSTS = ['checkout', 'billing', 'connect'].map((name) => `${name}.stripe.com`);
 // Stripe's own default: a signed event older than five minutes may be a replay.
 const SIGNATURE_TOLERANCE_SECONDS = 5 * 60;
 const MS_PER_SECOND = 1000;
@@ -77,8 +77,17 @@ const toForm = (values, prefix = '', form = new URLSearchParams()) => {
     return form;
 };
 
-const callStripe = (path, { method = 'GET', body, query, idempotencyKey } = {}) => {
-    if (!isStripeConfigured()) throw new ServiceError('not-configured', 'Stripe settings are missing');
+/**
+ * Online invoice payments (CLD-033) need only the secret key: they run on each planner's own
+ * connected account, with no prices of ours.
+ * @returns {boolean}
+ */
+const isConnectConfigured = () => Boolean(process.env.STRIPE_SECRET_KEY);
+
+const callStripe = (path, { method = 'GET', body, query, idempotencyKey, connect = false } = {}) => {
+    if (!(connect ? isConnectConfigured() : isStripeConfigured())) {
+        throw new ServiceError('not-configured', 'Stripe settings are missing');
+    }
     const search = query ? `?${toForm(query)}` : '';
     return fetchJson(`${API_URL}${path}${search}`, {
         method,
@@ -192,6 +201,67 @@ const createPortalSession = async (customerId, returnUrl) => {
 };
 
 /**
+ * Creates the planner's connected account (CLD-033): an Express account where Stripe charges the
+ * account its own fees and carries losses the account cannot cover, so Forever Planner pays no
+ * Connect fees and holds no liability (owner decision C1, no platform fee). One account per
+ * planner: the idempotency key is the planner's id.
+ * @param {{userId: string, email: string}} planner
+ * @returns {Promise<string>} The new account id.
+ * @throws {ServiceError}
+ */
+const createConnectedAccount = async ({ userId, email }) => {
+    const account = await callStripe('/accounts', {
+        method: 'POST',
+        connect: true,
+        idempotencyKey: `connect-account-${userId}`,
+        body: {
+            email,
+            controller: {
+                fees: { payer: 'account' },
+                losses: { payments: 'stripe' },
+                stripe_dashboard: { type: 'express' }
+            },
+            metadata: { user_id: userId }
+        }
+    });
+    if (!account?.id) throw new ServiceError('unavailable', 'Stripe answered without an account id');
+    return account.id;
+};
+
+/**
+ * A one-time link to Stripe's own onboarding pages (identity and bank details) for the account.
+ * @param {string} accountId
+ * @param {{refreshUrl: string, returnUrl: string}} urls - Where Stripe sends the planner back.
+ * @returns {Promise<string>} The onboarding page.
+ * @throws {ServiceError}
+ */
+const createAccountLink = async (accountId, { refreshUrl, returnUrl }) => {
+    const link = await callStripe('/account_links', {
+        method: 'POST',
+        connect: true,
+        body: { account: accountId, type: 'account_onboarding', refresh_url: refreshUrl, return_url: returnUrl }
+    });
+    const url = stripePageUrl(link?.url);
+    if (!url) throw new ServiceError('unavailable', 'Stripe onboarding answered without a Stripe URL');
+    return url;
+};
+
+/**
+ * Reads a connected account back from Stripe: whether it can take card payments now.
+ * @param {string} accountId
+ * @returns {Promise<{id: string, chargesEnabled: boolean, userId: string|null}>}
+ * @throws {ServiceError}
+ */
+const retrieveConnectedAccount = async (accountId) => {
+    const account = await callStripe(`/accounts/${encodeURIComponent(accountId)}`, { connect: true });
+    return {
+        id: account.id,
+        chargesEnabled: account.charges_enabled === true,
+        userId: account.metadata?.user_id ?? null
+    };
+};
+
+/**
  * Checks a webhook's Stripe-Signature header: an HMAC-SHA256 of "timestamp.body" with the
  * endpoint secret, made within the last five minutes. Any one matching v1 signature is enough
  * (Stripe sends several while a secret is being rotated).
@@ -240,6 +310,10 @@ const readSubscription = (subscription) => {
 };
 
 export {
+    isConnectConfigured,
+    createConnectedAccount,
+    createAccountLink,
+    retrieveConnectedAccount,
     STRIPE_API_VERSION,
     checkoutIdempotencyKey,
     isStripeConfigured,

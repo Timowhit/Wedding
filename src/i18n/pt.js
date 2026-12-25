@@ -2997,6 +2997,21 @@ export default {
     'invoices.discountSaved': 'Desconto de {number} salvo.',
     'invoices.discountRemoved': 'Desconto removido de {number}.',
     'invoices.validation.percent': 'Digite uma porcentagem acima de 0 e até {max}, como 10 ou 12,5.',
+    'onlinePayments.heading': 'Pagamentos online',
+    'onlinePayments.intro':
+        'Conecte sua própria conta Stripe para que os casais possam pagar suas faturas com cartão. A Stripe pede sua identidade e seus dados bancários nas páginas dela e repassa os pagamentos a você; as tarifas dela saem de cada pagamento.',
+    'onlinePayments.connect': 'Conectar a Stripe',
+    'onlinePayments.finish': 'Concluir a configuração da Stripe',
+    'onlinePayments.statusReady': 'Pronta para receber com cartão',
+    'onlinePayments.statusIncomplete': 'Configuração não concluída',
+    'onlinePayments.readyHint':
+        'Sua conta Stripe pode receber pagamentos com cartão. Gerencie repasses e reembolsos no seu painel da Stripe.',
+    'onlinePayments.off': 'Os pagamentos online ainda não estão configurados neste site.',
+    'onlinePayments.notConfigured': 'Os pagamentos online ainda não estão configurados neste site.',
+    'onlinePayments.unavailable': 'Não foi possível falar com a Stripe. Tente de novo em alguns minutos.',
+    'onlinePayments.ready': 'Sua conta Stripe está conectada e pronta para receber pagamentos com cartão.',
+    'onlinePayments.incomplete':
+        'A Stripe ainda precisa de alguns dados antes que você possa receber com cartão. Conclua a configuração quando quiser.',
     'taxRates.heading': 'Alíquotas de imposto',
     'taxRates.intro':
         'Alíquotas com nome que podem ser aplicadas às linhas das suas faturas. Cada linha guarda o nome e a alíquota cobrados, então mudar suas alíquotas nunca altera uma fatura.',

@@ -46,6 +46,8 @@ import {
 } from '../models/weddings.js';
 import { toSessionUser } from '../middleware/auth.js';
 import { isEmailConfigured, sendInBackground, sendInviteEmail } from '../services/email.js';
+import { findConnectedAccount } from '../models/stripe-connect.js';
+import { isConnectConfigured } from '../services/stripe.js';
 import { notifyEmailChanged } from '../services/notifications.js';
 import { PG_ERRORS } from '../models/db.js';
 import { setFlash } from '../utils/flash.js';
@@ -194,14 +196,16 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
     // A planner may have no wedding yet; then only the account sections are shown.
     const wedding = req.wedding;
     const isOwner = wedding?.role === 'owner';
-    const [members, invites, passwordHash, storedLayout, colleagues, vendorTaskPrefs] = await Promise.all([
-        wedding && wedding.role !== 'vendor' ? findMembers(wedding.id) : [],
-        isOwner ? findInvitesForWedding(wedding.id) : [],
-        findPasswordHash(req.session.user.id),
-        findSettingsLayout(req.session.user.id),
-        canShareWithColleagues(req) ? findShareableColleagues(req.session.user.id, wedding.id) : [],
-        forms.vendorTasks ? null : findVendorTaskPrefs(req.session.user.id)
-    ]);
+    const [members, invites, passwordHash, storedLayout, colleagues, vendorTaskPrefs, connectedAccount] =
+        await Promise.all([
+            wedding && wedding.role !== 'vendor' ? findMembers(wedding.id) : [],
+            isOwner ? findInvitesForWedding(wedding.id) : [],
+            findPasswordHash(req.session.user.id),
+            findSettingsLayout(req.session.user.id),
+            canShareWithColleagues(req) ? findShareableColleagues(req.session.user.id, wedding.id) : [],
+            forms.vendorTasks ? null : findVendorTaskPrefs(req.session.user.id),
+            req.session.user.isPlanner ? findConnectedAccount(req.session.user.id) : null
+        ]);
     const layout = buildSettingsLayout({ prefs: storedLayout, available: availableCards(req, res) });
     const chosenWidths = normaliseSettingsLayout(storedLayout).widths;
     // Every section starts folded, except one holding a form that needs fixing, or the card just
@@ -258,6 +262,8 @@ const renderSettings = async (req, res, { status = 200, forms = {} } = {}) => {
         },
         notifyForm: { values: { kinds: req.session.user.notifyKinds, rsvpMode: req.session.user.rsvpEmailMode } },
         notifyKinds: notifyKindsFor(req.session.user.isPlanner),
+        connectedAccount,
+        connectEnabled: isConnectConfigured(),
         vendorTasksForm: forms.vendorTasks ?? { values: vendorTaskValues(vendorTaskPrefs), errors: [] },
         vendorTaskTextMax: VENDOR_TASK_TEXT_MAX,
         vendorTaskDaysMax: VENDOR_TASK_DAYS_MAX,

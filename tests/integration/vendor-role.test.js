@@ -368,6 +368,10 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             'GET /settings/navigation/icons/:id',
             // Their own account's data only (CLD-060): no wedding's records, just its name and their role.
             'GET /settings/export/account.zip',
+            // A planner's own Stripe account for online invoice payments (CLD-033).
+            'GET /settings/payments/refresh',
+            'GET /settings/payments/return',
+            'POST /settings/payments/connect',
             'GET /templates',
             'GET /time',
             'POST /leads',
