@@ -39,10 +39,7 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
             `SELECT id, email FROM users WHERE email IN ('pia@example.com', 'cal@example.com');`
         );
         const id = Object.fromEntries(ids.rows.map((row) => [row.email, row.id]));
-        // An old brand palette (no longer offered) is ignored everywhere.
-        await app.pool.query(`UPDATE users SET account_type = 'planner', brand_palette = 'navy' WHERE id = $1;`, [
-            id['pia@example.com']
-        ]);
+        await app.pool.query(`UPDATE users SET account_type = 'planner' WHERE id = $1;`, [id['pia@example.com']]);
         const wedding = await app.pool.query(
             `UPDATE weddings SET planner_managed = true
              WHERE id = (SELECT wedding_id FROM wedding_members WHERE user_id = $1 AND role = 'owner')
@@ -121,6 +118,8 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
     it('migration 049 moves retired palettes and brands to their successors and keeps custom colours', async () => {
         await registeredClient(app.baseUrl, 'Tia', 'tia@example.com');
         await registeredClient(app.baseUrl, 'Ugo', 'ugo@example.com');
+        // brand_palette was dropped by 076 (CLD-099); these old migrations ran while it existed.
+        await app.pool.query(`ALTER TABLE users ADD COLUMN brand_palette TEXT;`);
         await app.pool.query(
             `UPDATE users SET theme_palette = 'champagne', brand_palette = 'slate', theme_colors = 'a85a73-4f7a59-b8862b-p'
              WHERE email = 'tia@example.com';`
@@ -164,6 +163,14 @@ describe('colour themes', { skip: skipWithoutDb }, () => {
         const sql = await readFile(new URL('../../src/db/migrations/054_company_colours.sql', import.meta.url), 'utf8');
         await app.pool.query(sql);
         await app.pool.query(sql); // idempotent
+        // 076 then drops it again (CLD-099).
+        await app.pool.query(
+            await readFile(new URL('../../src/db/migrations/076_drop_retired_columns.sql', import.meta.url), 'utf8')
+        );
+        const left = await app.pool.query(
+            `SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'brand_palette';`
+        );
+        assert.equal(left.rowCount, 0);
 
         const rows = await app.pool.query(
             `SELECT email, theme_palette, theme_colors FROM users

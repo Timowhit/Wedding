@@ -427,7 +427,7 @@ tests/
 ```
 users              (id PK, email UNIQUE, password_hash NULL, google_id UNIQUE, display_name, avatar_url, language,
                     account_type couple|planner, founding_number 1..300 UNIQUE NULL, founding_pct, business_name,
-                    theme_palette, theme_mode, brand_palette NULL, ...)
+                    theme_palette, theme_mode, ...)
 founding_counter   (id TRUE PK, next_number)  -- one row; locked to hand out founding numbers in order
 weddings           (id PK, name, wedding_date, created_by FK users, planner_managed)
 wedding_members    (id PK, wedding_id FK, user_id FK, role CHECK owner|editor|client|viewer|vendor,
@@ -473,7 +473,7 @@ message_templates (016) (id PK, user_id FK CASCADE, kind email|follow_up|proposa
 questionnaires (016)    (id PK, user_id FK CASCADE, title, intro, questions JSONB)
 wedding_questionnaires  (id PK, wedding_id FK CASCADE, title, intro, questions JSONB (a copy), answers JSONB, sent_by, answered_by, answered_at)
 vendor_payments    (id PK, wedding_id FK, vendor_id FK CASCADE, label, amount > 0, due_date, paid_on NULL = unpaid, note)
-music_tracks       (id PK, wedding_id, section, track_id, track_name, artist_name, artwork_url, UNIQUE (wedding_id, section, track_id))
+music_tracks       (id PK, wedding_id, section_id FK music_sections, track_id, track_name, artist_name, artwork_url, UNIQUE (section_id, track_id))
 inspiration_photos (id PK, wedding_id, photo_id, thumb_url, full_url, alt_desc, source_link, UNIQUE (wedding_id, photo_id))
 session            (sid PK, sess, expire)  -- connect-pg-simple
 schema_migrations  (filename PK, applied_at)

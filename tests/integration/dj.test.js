@@ -255,6 +255,8 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
 
     it('migration 066 moves songs saved before sections into them, keeping odd names (REQ-086)', async () => {
         const other = (await q(`INSERT INTO weddings (name) VALUES ('Old songs') RETURNING id;`)).rows[0].id;
+        // The schema as 066 found it: music_tracks.section was dropped by 076 (CLD-104).
+        await q(`ALTER TABLE music_tracks ADD COLUMN section TEXT, ALTER COLUMN section_id DROP NOT NULL;`);
         await q(
             // Two spellings of one name: the section is spelled as on the earliest song.
             `INSERT INTO music_tracks (wedding_id, section, track_id, track_name, sort_order, created_at) VALUES
@@ -266,6 +268,12 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
         const sql = await readFile(new URL('../../src/db/migrations/066_music_sections.sql', import.meta.url), 'utf8');
         await q(sql);
         await q(sql);
+        const drop = await readFile(
+            new URL('../../src/db/migrations/076_drop_retired_columns.sql', import.meta.url),
+            'utf8'
+        );
+        await q(drop);
+        await q(drop);
         const rows = (
             await q(
                 `SELECT t.track_name, COALESCE(s.name, s.preset) AS section
@@ -283,5 +291,34 @@ describe('DJ page: songs from Spotify links, in order, played in the page', { sk
             (await q(`SELECT COUNT(*)::int AS n FROM music_sections WHERE wedding_id = $1;`, [other])).rows[0].n,
             7
         );
+    });
+
+    it('migration 076 drops the old section column and requires a section, unless a song still has none (CLD-104)', async () => {
+        const column = async (name) =>
+            (
+                await q(
+                    `SELECT is_nullable FROM information_schema.columns
+                     WHERE table_name = 'music_tracks' AND column_name = $1;`,
+                    [name]
+                )
+            ).rows[0]?.is_nullable;
+        assert.equal(await column('section'), undefined, 'the old column is gone');
+        assert.equal(await column('section_id'), 'NO', 'every song has a section');
+        const drop = await readFile(
+            new URL('../../src/db/migrations/076_drop_retired_columns.sql', import.meta.url),
+            'utf8'
+        );
+        await q(`ALTER TABLE music_tracks ALTER COLUMN section_id DROP NOT NULL;`);
+        const other = (await q(`INSERT INTO weddings (name) VALUES ('Blank section') RETURNING id;`)).rows[0].id;
+        await q(`INSERT INTO music_tracks (wedding_id, track_id, track_name) VALUES ($1, 'z', 'No section');`, [other]);
+        await q(drop);
+        assert.equal(await column('section_id'), 'YES', 'a song without a section is left alone, not lost');
+        assert.equal(
+            (await q(`SELECT COUNT(*)::int AS n FROM music_tracks WHERE wedding_id = $1;`, [other])).rows[0].n,
+            1
+        );
+        await q(`DELETE FROM weddings WHERE id = $1;`, [other]);
+        await q(drop);
+        assert.equal(await column('section_id'), 'NO', 'running it again once fixed finishes the job');
     });
 });
