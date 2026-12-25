@@ -1669,6 +1669,7 @@ export default {
     'reminders.why': 'Vous recevez ce résumé parce que les rappels par e-mail sont activés pour votre compte.',
     'reminders.settings': 'Modifier cela dans les paramètres',
     'reminders.unsubscribe': 'Se désabonner',
+    'settings.emails': 'E-mails',
     'settings.reminders': 'E-mails de rappel',
     'settings.remindersLabel': 'M’envoyer un résumé par e-mail',
     'settings.remindersHint':

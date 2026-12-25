@@ -1707,6 +1707,7 @@ export default {
     'reminders.why': 'Recibes este resumen porque los recordatorios por correo están activados en tu cuenta.',
     'reminders.settings': 'Cámbialo en Ajustes',
     'reminders.unsubscribe': 'Darse de baja',
+    'settings.emails': 'Correos electrónicos',
     'settings.reminders': 'Recordatorios por correo',
     'settings.remindersLabel': 'Envíame un resumen por correo',
     'settings.remindersHint':

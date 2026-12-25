@@ -1682,6 +1682,7 @@ export default {
     'reminders.why': 'You get this summary because reminder emails are on for your account.',
     'reminders.settings': 'Change this in Settings',
     'reminders.unsubscribe': 'Unsubscribe',
+    'settings.emails': 'Emails',
     'settings.reminders': 'Reminder emails',
     'settings.remindersLabel': 'Email me a summary',
     'settings.remindersHint':

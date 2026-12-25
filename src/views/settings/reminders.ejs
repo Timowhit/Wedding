@@ -1,6 +1,7 @@
-<section class="card settings-card" id="card-reminders" data-settings-card="reminders" data-width="<%= cardWidths.reminders %>" aria-labelledby="reminders-heading">
+<section class="card settings-card" id="card-reminders" data-settings-card="reminders" data-width="<%= cardWidths.reminders %>" aria-labelledby="emails-heading">
     <%- include('../partials/drag-handle', { kind: 'any', label: t('settingsLayout.moveCard', { name: t(cardTitles.reminders) }) }) %>
-    <h3 class="card-title" id="reminders-heading"><%= t('settings.reminders') %></h3>
+    <h3 class="card-title" id="emails-heading"><%= t('settings.emails') %></h3>
+    <h4 class="subheading" id="reminders-heading"><%= t('settings.reminders') %></h4>
     <%- include('../partials/form-errors', { errors: remindersForm.errors, id: 'reminders-errors' }) %>
     <form method="post" action="/settings/reminders" class="form-stack" data-autosave>
         <%- include('../partials/csrf-field') %>
@@ -35,6 +36,31 @@
                 </label>
             <% }); %>
         </fieldset>
+        <%- include('../partials/autosave-status') %>
+    </form>
+    <h4 class="subheading" id="notifications-heading"><%= t('notify.cardTitle') %></h4>
+    <form method="post" action="/settings/notifications" class="form-stack" data-autosave>
+        <%- include('../partials/csrf-field') %>
+        <p class="hint" data-autosave-hint hidden><%= t('autosave.hint') %></p>
+        <fieldset class="choice-group" aria-describedby="notifications-hint">
+            <legend><%= t('notify.legend') %></legend>
+            <% notifyKinds.forEach((kind) => { %>
+                <label class="choice">
+                    <input type="checkbox" name="notify_<%= kind %>" value="on" <%= notifyForm.values.kinds.includes(kind) ? 'checked' : '' %>>
+                    <%= t(`notify.kind.${kind}`) %>
+                </label>
+            <% }); %>
+        </fieldset>
+        <fieldset class="choice-group">
+            <legend><%= t('notify.rsvpModeLegend') %></legend>
+            <% rsvpEmailModes.forEach((mode) => { %>
+                <label class="choice">
+                    <input type="radio" name="rsvp_mode" value="<%= mode %>" <%= notifyForm.values.rsvpMode === mode ? 'checked' : '' %>>
+                    <%= t(`notify.rsvpMode.${mode}`) %>
+                </label>
+            <% }); %>
+        </fieldset>
+        <p class="hint" id="notifications-hint"><%= t(emailEnabled ? 'notify.hint' : 'notify.hintOff') %></p>
         <%- include('../partials/autosave-status') %>
     </form>
     <%- include('../partials/resize-handle', { name: t(cardTitles.reminders), width: cardWidths.reminders }) %>
