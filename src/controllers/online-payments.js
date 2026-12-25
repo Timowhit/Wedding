@@ -1,5 +1,12 @@
 import { recordStripeEvent, stripeEventSeen } from '../models/billing.js';
-import { findInvoice, findInvoiceForPayment, recordOnlinePayment } from '../models/invoices.js';
+import {
+    findInvoice,
+    findInvoiceForPayment,
+    findInvoiceForStripePayment,
+    recordOnlinePayment,
+    recordStripeRefund,
+    removeStripeRefund
+} from '../models/invoices.js';
 import { findConnectedAccount } from '../models/stripe-connect.js';
 import { ServiceError } from '../services/http.js';
 import {
@@ -19,12 +26,19 @@ import { isUuid, readText } from '../validators/common.js';
  * into the issuing planner's own connected Stripe account. The amount comes only from
  * summarizeInvoice. A payment is recorded once per Checkout Session, by whichever comes first:
  * the couple's return from Checkout (read back from Stripe by id) or the verified Connect webhook.
+ * A refund the planner makes in their Stripe dashboard comes back through the same webhook and is
+ * recorded once per Stripe refund, matched to the payment by its PaymentIntent.
  */
 
 const CENTS = 100;
 // Checkout Session ids look like cs_test_a1B2… or cs_live_…; anything else is not sent to Stripe.
 const SESSION_ID_PATTERN = /^cs_[A-Za-z0-9_]{1,250}$/;
+const PAYMENT_INTENT_PATTERN = /^pi_[A-Za-z0-9_]{1,250}$/;
+const REFUND_ID_PATTERN = /^(re|pyr)_[A-Za-z0-9_]{1,250}$/;
 const PAID_EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
+// Stripe sends these for refunds of every kind, dashboard ones included, since API 2024-10-28.
+const REFUND_EVENTS = new Set(['refund.created', 'refund.updated']);
+const REFUND_FAILED = 'refund.failed';
 
 /**
  * The connected account that takes payments for an invoice: its issuing planner's, only when
@@ -48,10 +62,51 @@ const recordSession = async (invoice, wedding, session) => {
     if (!Number.isInteger(session.amount_total) || session.amount_total <= 0) return null;
     const sessionId = readText(session.id);
     if (!SESSION_ID_PATTERN.test(sessionId)) return null;
+    const paymentIntent = readText(session.payment_intent);
     return recordOnlinePayment(invoice.id, invoice.wedding_id, {
         sessionId,
+        paymentIntent: PAYMENT_INTENT_PATTERN.test(paymentIntent) ? paymentIntent : null,
         amount: session.amount_total / CENTS,
         receivedOn: weddingToday(wedding)
+    });
+};
+
+/**
+ * The invoice a Stripe refund returns money from, when the refund is of an online payment and came
+ * from the account of the planner who issued that invoice.
+ * @returns {Promise<{id: string, wedding_id: string, currency: string, time_zone: string|null}|null>}
+ */
+const refundedInvoice = async (eventId, accountId, refund) => {
+    const paymentIntent = readText(refund?.payment_intent);
+    if (!PAYMENT_INTENT_PATTERN.test(paymentIntent)) return null;
+    const invoice = await findInvoiceForStripePayment(paymentIntent);
+    const issuerAccount = invoice?.issuer_id ? (await findConnectedAccount(invoice.issuer_id)).accountId : null;
+    if (invoice && issuerAccount && accountId === issuerAccount) return invoice;
+    console.warn(`Stripe event ${eventId}: not a refund of an invoice payment of this account`);
+    return null;
+};
+
+/**
+ * Applies a Stripe refund event: a succeeded refund in the invoice's currency is recorded once;
+ * a refund that failed afterwards is taken off again.
+ * @returns {Promise<void>}
+ */
+const applyRefundEvent = async (eventId, type, accountId, refund) => {
+    const refundId = readText(refund?.id);
+    if (!REFUND_ID_PATTERN.test(refundId)) return;
+    const invoice = await refundedInvoice(eventId, accountId, refund);
+    if (!invoice) return;
+    if (type === REFUND_FAILED) {
+        await removeStripeRefund(refundId, invoice.id);
+        return;
+    }
+    if (refund.status !== 'succeeded') return;
+    if (String(refund.currency ?? '').toUpperCase() !== invoice.currency) return;
+    if (!Number.isInteger(refund.amount) || refund.amount <= 0) return;
+    await recordStripeRefund(invoice.id, invoice.wedding_id, {
+        refundId,
+        amount: refund.amount / CENTS,
+        receivedOn: weddingToday(invoice)
     });
 };
 
@@ -152,6 +207,8 @@ const processConnectWebhook = async (req, res, next) => {
         } else {
             await recordSession(invoice, invoice, session);
         }
+    } else if (REFUND_EVENTS.has(type) || type === REFUND_FAILED) {
+        await applyRefundEvent(id, type, readText(event.account), event.data?.object);
     }
     await recordStripeEvent(id, type);
     res.json({ received: true });

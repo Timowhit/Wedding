@@ -271,6 +271,76 @@ describe('online payments: couples pay invoices by card (CLD-033)', { skip: skip
         assert.equal(calls.length, 0);
     });
 
+    it('a refund made in the planner’s Stripe dashboard is recorded once, and taken off if it fails', async () => {
+        const before = (await payments()).length;
+        await sendWebhook({
+            id: 'evt_pay_pi',
+            type: 'checkout.session.completed',
+            account: ACCOUNT,
+            data: { object: session({ id: 'cs_test_pi', amount_total: 20000, payment_intent: 'pi_test_three' }) }
+        });
+        const refund = (overrides = {}) => ({
+            id: 're_test_one',
+            object: 'refund',
+            amount: 5000,
+            currency: 'usd',
+            status: 'succeeded',
+            payment_intent: 'pi_test_three',
+            ...overrides
+        });
+        const refunds = async () =>
+            (await payments()).filter((p) => p.kind === 'refund').map((p) => [p.amount, p.method]);
+
+        await sendWebhook({
+            id: 'evt_r0',
+            type: 'refund.created',
+            account: ACCOUNT,
+            data: { object: refund({ status: 'pending' }) }
+        });
+        assert.deepEqual(await refunds(), [], 'a pending refund waits until it succeeds');
+        await sendWebhook({
+            id: 'evt_r1',
+            type: 'refund.created',
+            account: 'acct_someone',
+            data: { object: refund() }
+        });
+        await sendWebhook({
+            id: 'evt_r2',
+            type: 'refund.created',
+            account: ACCOUNT,
+            data: { object: refund({ id: 're_test_eur', currency: 'eur' }) }
+        });
+        await sendWebhook({
+            id: 'evt_r3',
+            type: 'refund.created',
+            account: ACCOUNT,
+            data: { object: refund({ id: 're_test_other', payment_intent: 'pi_unknown' }) }
+        });
+        assert.deepEqual(await refunds(), [], 'another account, currency or payment records nothing');
+
+        await sendWebhook({ id: 'evt_r4', type: 'refund.updated', account: ACCOUNT, data: { object: refund() } });
+        await sendWebhook({ id: 'evt_r5', type: 'refund.created', account: ACCOUNT, data: { object: refund() } });
+        assert.deepEqual(await refunds(), [['50.00', 'card']], 'recorded once however often Stripe reports it');
+        assert.equal((await payments()).length, before + 2);
+        const page = textOf((await planner.get(`/invoices/${invoiceId}`)).body);
+        assert.match(page, /50\.00/);
+
+        await sendWebhook({
+            id: 'evt_r6',
+            type: 'refund.failed',
+            account: 'acct_someone',
+            data: { object: refund({ status: 'failed' }) }
+        });
+        assert.equal((await refunds()).length, 1, 'only the issuing account can take a refund off');
+        await sendWebhook({
+            id: 'evt_r7',
+            type: 'refund.failed',
+            account: ACCOUNT,
+            data: { object: refund({ status: 'failed' }) }
+        });
+        assert.deepEqual(await refunds(), [], 'a failed refund leaves the payment standing');
+    });
+
     it('only the couple pays: the planner side is told so and viewers get a 404', async () => {
         await planner.post('/invoices', { title: 'Extras', package_id: '', issued_on: '2027-03-01' });
         const extras = (await q(`SELECT id FROM invoices WHERE title = 'Extras';`)).rows[0].id;
