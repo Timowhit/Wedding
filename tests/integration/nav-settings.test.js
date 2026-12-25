@@ -120,7 +120,7 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.deepEqual(groupLinks(html, 'Pinned'), ['/budget']);
         assert.deepEqual(groupLinks(html, 'Plan').slice(0, 2), ['/vendors', '/']);
         assert.deepEqual(groupLinks(html, 'Money'), null, 'money is empty once budget is pinned and vendors moved');
-        assert.match(html, /<a href="\/checklist">To do<\/a>/);
+        assert.match(html, /<a href="\/checklist"[^>]*>To do<\/a>/);
         assert.equal(shortcutsOf(html).gc, '/checklist');
         assert.doesNotMatch(html, /href="\/gifts"/);
         assert.match((await couple.get('/gifts')).body, /href="\/gifts" aria-current="page"/, 'shown while on it');
@@ -159,13 +159,22 @@ describe('menu settings: hide, rename, move, pin and shortcuts', { skip: skipWit
         assert.match(form, /id="nav-shortcuts" name="shortcuts"[^>]*checked/);
 
         await couple.post('/settings/navigation', { ...defaultForm(), key_budget: 'a b' });
-        const own = shortcutsOf((await couple.get('/')).body);
+        const ownPage = (await couple.get('/')).body;
+        const own = shortcutsOf(ownPage);
         assert.equal(own.ab, '/budget');
+        // Screen readers hear each link's keys, as ARIA has no way to write a two-key sequence (CLD-038).
+        assert.match(
+            ownPage,
+            /<a href="\/budget"[^>]* aria-describedby="nav-keys-budget">[^<]+<\/a><span class="visually-hidden" id="nav-keys-budget">Shortcut: A then B<\/span>/
+        );
+        assert.match(ownPage, /id="nav-keys-vendors">Shortcut: M then 2</);
         assert.equal(own.m1, undefined, 'the page answers to its own keys only');
         assert.equal(own.m2, '/vendors');
 
         await couple.post('/settings/navigation', { ...defaultForm(), shortcuts: null });
-        assert.equal(shortcutsOf((await couple.get('/')).body), null, 'off: no shortcuts at all');
+        const offPage = (await couple.get('/')).body;
+        assert.equal(shortcutsOf(offPage), null, 'off: no shortcuts at all');
+        assert.doesNotMatch(offPage, /nav-keys-|aria-describedby="nav-keys/, 'and nothing announced');
         assert.doesNotMatch(
             (await couple.get('/settings/navigation')).body,
             /id="nav-shortcuts" name="shortcuts"[^>]*checked/

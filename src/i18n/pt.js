@@ -35,6 +35,7 @@ export default {
     'picker.period': 'AM ou PM',
     'nav.skip': 'Pular para o conteúdo principal',
     'nav.label': 'Principal',
+    'nav.shortcutSpoken': 'Atalho: {first} e depois {second}',
     'nav.shortcutLeave': 'Há alterações nesta página que não foram salvas. Sair mesmo assim?',
     'nav.shortcutOffline': 'Essa página não está salva neste dispositivo, então não abre sem conexão.',
     'nav.menu': 'Menu',

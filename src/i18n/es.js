@@ -36,6 +36,7 @@ export default {
     'picker.period': 'a. m. o p. m.',
     'nav.skip': 'Saltar al contenido principal',
     'nav.label': 'Principal',
+    'nav.shortcutSpoken': 'Atajo: {first} y luego {second}',
     'nav.shortcutLeave': 'Hay cambios en esta página que no se han guardado. ¿Salir de todos modos?',
     'nav.shortcutOffline': 'Esa página no está guardada en este dispositivo, así que no se puede abrir sin conexión.',
     'nav.menu': 'Menú',
