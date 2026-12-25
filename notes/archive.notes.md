@@ -95,6 +95,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `npm run check` on each branch (results in each pull request).
 - **Not verified:** a manual look in a browser at phone width and in other themes; both changes reuse existing styles.
 
+#### CLD-099 and CLD-104: Drop the retired brand palette and music section columns
+
+- **Source:** follow-ups of REQ-092 (CLD-099, numbered CLD-083 before it was found taken) and REQ-086 (CLD-104), each waiting for its copy migration (054, 066) to run in production; the owner confirmed both had run on a decision card on 2026-12-25 ("Yes, production is migrated"). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-25 (pending merge).
+- **Implementation:** migration `076_drop_retired_columns.sql` drops `users.brand_palette`, `music_tracks.section` and its constraint `uq_music_wedding_section_track` (its old index goes with the column), then makes `music_tracks.section_id` NOT NULL. If a song still has no section (one saved with a blank name before 066, which nothing shows), it says so with a notice and leaves the column nullable instead of deleting anything; running it again once that is fixed finishes the job. The README schema and the frontend doc are updated.
+- **Verification evidence:** `tests/integration/dj.test.js` (066 then 076 on an old-shaped table; 076 drops the column, sets NOT NULL, leaves a song without a section alone and finishes when run again); `tests/integration/themes.test.js` (049 and 054 run on a table with the old column re-added, then 076 drops it). `npm run check` results are in the pull request.
+- **Owner action:** `npm run migrate` in production applies 076.
+
 #### CLD-037: Side header review leftovers
 
 - **Source:** PR #52 review. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-20.

@@ -57,7 +57,7 @@ const WRITABLE_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'pas
 /** Stripe subscription statuses that are final: a new subscription may replace one of these. */
 const ENDED_SUBSCRIPTION_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
 
-/** Colour themes. Values are stored in users.theme_palette / brand_palette and theme_mode. */
+/** Colour themes. Values are stored in users.theme_palette and theme_mode. */
 const PALETTES = Object.freeze(['rose', 'sage', 'navy']);
 // Palettes offered before 2026-12-08, and the current palette closest to each. Migration 049
 // rewrites stored values; resolveTheme folds any it has not reached yet. Never reuse these names.
