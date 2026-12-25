@@ -1672,6 +1672,10 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     margin-top: var(--space-5);
 }
 
+.countdown__change {
+    margin-top: var(--space-3);
+}
+
 /* ---------- Lists of records ---------- */
 .item-list {
     display: grid;
@@ -4684,14 +4688,6 @@ input[type='file'] {
 
 .inline-form--start {
     justify-content: flex-start;
-}
-
-.disclosure--center {
-    text-align: center;
-}
-
-.disclosure--center .inline-form {
-    margin-top: var(--space-3);
 }
 
 .card-footer-action {

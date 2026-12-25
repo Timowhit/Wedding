@@ -66,11 +66,9 @@
         <% } %>
 
         <% if (isOwner) { %>
+            <%# Asked for here only until it is set; later changes are made in Settings (REQ-092). %>
             <% if (wedding.wedding_date) { %>
-                <details class="disclosure disclosure--center">
-                    <summary><%= t('dashboard.changeDate') %></summary>
-                    <%- include('partials/wedding-date-form') %>
-                </details>
+                <p class="countdown__change"><a href="/settings#card-details"><%= t('dashboard.changeDate') %></a></p>
             <% } else { %>
                 <%- include('partials/wedding-date-form') %>
             <% } %>
