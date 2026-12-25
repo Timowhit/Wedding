@@ -84,7 +84,7 @@ const toForm = (values, prefix = '', form = new URLSearchParams()) => {
  */
 const isConnectConfigured = () => Boolean(process.env.STRIPE_SECRET_KEY);
 
-const callStripe = (path, { method = 'GET', body, query, idempotencyKey, connect = false } = {}) => {
+const callStripe = (path, { method = 'GET', body, query, idempotencyKey, connect = false, account } = {}) => {
     if (!(connect ? isConnectConfigured() : isStripeConfigured())) {
         throw new ServiceError('not-configured', 'Stripe settings are missing');
     }
@@ -95,7 +95,9 @@ const callStripe = (path, { method = 'GET', body, query, idempotencyKey, connect
             Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
             'Content-Type': 'application/x-www-form-urlencoded',
             'Stripe-Version': STRIPE_API_VERSION,
-            ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {})
+            ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+            // A request made on a planner's connected account (CLD-033 direct charges).
+            ...(account ? { 'Stripe-Account': account } : {})
         },
         body: body ? toForm(body).toString() : undefined
     });
@@ -262,6 +264,66 @@ const retrieveConnectedAccount = async (accountId) => {
 };
 
 /**
+ * Starts a Stripe Checkout payment for an invoice on the planner's own connected account (a direct
+ * charge: the money, Stripe's fees and any dispute are the planner's). The amount is worked out by
+ * the caller from summarizeInvoice, never taken from a form. Repeats inside the idempotency window
+ * with the same amount get the same session back.
+ * @param {{accountId: string, invoiceId: string, weddingId: string, label: string, amountCents: number, currency: string, successUrl: string, cancelUrl: string}} payment
+ * @returns {Promise<string>} The Checkout page to send the couple to.
+ * @throws {ServiceError}
+ */
+const createInvoiceCheckout = async ({
+    accountId,
+    invoiceId,
+    weddingId,
+    label,
+    amountCents,
+    currency,
+    successUrl,
+    cancelUrl
+}) => {
+    const metadata = { invoice_id: invoiceId, wedding_id: weddingId };
+    const body = {
+        mode: 'payment',
+        client_reference_id: invoiceId,
+        line_items: [
+            {
+                quantity: 1,
+                price_data: {
+                    currency: currency.toLowerCase(),
+                    unit_amount: amountCents,
+                    product_data: { name: label }
+                }
+            }
+        ],
+        metadata,
+        payment_intent_data: { metadata },
+        success_url: successUrl,
+        cancel_url: cancelUrl
+    };
+    const session = await callStripe('/checkout/sessions', {
+        method: 'POST',
+        connect: true,
+        account: accountId,
+        body,
+        idempotencyKey: `invoice-${checkoutIdempotencyKey({ accountId, ...body })}`
+    });
+    const url = stripePageUrl(session?.url);
+    if (!url) throw new ServiceError('unavailable', 'Stripe Checkout answered without a Stripe URL');
+    return url;
+};
+
+/**
+ * Reads a Checkout Session back from the planner's connected account.
+ * @param {string} accountId
+ * @param {string} sessionId
+ * @returns {Promise<Object>} Stripe's Checkout Session.
+ * @throws {ServiceError}
+ */
+const retrieveInvoiceCheckout = (accountId, sessionId) =>
+    callStripe(`/checkout/sessions/${encodeURIComponent(sessionId)}`, { connect: true, account: accountId });
+
+/**
  * Checks a webhook's Stripe-Signature header: an HMAC-SHA256 of "timestamp.body" with the
  * endpoint secret, made within the last five minutes. Any one matching v1 signature is enough
  * (Stripe sends several while a secret is being rotated).
@@ -310,6 +372,8 @@ const readSubscription = (subscription) => {
 };
 
 export {
+    createInvoiceCheckout,
+    retrieveInvoiceCheckout,
     isConnectConfigured,
     createConnectedAccount,
     createAccountLink,

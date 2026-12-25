@@ -32,13 +32,20 @@ const decisionPermissions = (wedding) => {
  * vendors never see them. Voiding and deleting (`canRemove`) is the owner's, and the assistants'
  * (editors) too unless the planner turned that off (`assistants_void_invoices`, CLD-056).
  * @param {{role: string, planner_managed: boolean, planLapsed?: boolean, assistants_void_invoices?: boolean}} wedding
- * @returns {{canView: boolean, canManage: boolean, canRemove: boolean}}
+ * @returns {{canView: boolean, canManage: boolean, canRemove: boolean, canPay: boolean}} canPay: the clients may pay online (CLD-033).
  */
 const invoicePermissions = (wedding) => {
-    if (!wedding?.planner_managed) return { canView: false, canManage: false, canRemove: false };
+    if (!wedding?.planner_managed) return { canView: false, canManage: false, canRemove: false, canPay: false };
     const canManage = (ROLE_RANK[wedding.role] ?? 0) >= ROLE_RANK.editor && wedding.role !== 'client';
     const canRemove = canManage && (wedding.role === 'owner' || wedding.assistants_void_invoices !== false);
-    return { canView: canManage || wedding.role === 'client' || wedding.planLapsed === true, canManage, canRemove };
+    // Paying online (CLD-033) is for the planner's clients only.
+    const canPay = wedding.role === 'client';
+    return {
+        canView: canManage || canPay || wedding.planLapsed === true,
+        canManage,
+        canRemove,
+        canPay
+    };
 };
 
 /**
@@ -99,10 +106,13 @@ const exposeWedding = (req, res, foundWedding, weddings) => {
     res.locals.isPlannerWedding = wedding?.planner_managed === true;
     res.locals.canAskDecisions = decisions.canAsk;
     res.locals.canAnswerDecisions = decisions.canAnswer;
-    const invoices = wedding ? invoicePermissions(wedding) : { canView: false, canManage: false, canRemove: false };
+    const invoices = wedding
+        ? invoicePermissions(wedding)
+        : { canView: false, canManage: false, canRemove: false, canPay: false };
     res.locals.canViewInvoices = invoices.canView;
     res.locals.canManageInvoices = invoices.canManage;
     res.locals.canRemoveInvoices = invoices.canRemove;
+    res.locals.canPayInvoices = invoices.canPay;
 };
 
 /**
@@ -186,11 +196,16 @@ const requireDecisionRight = (action) => {
  * @returns {import('express').RequestHandler}
  */
 const requireInvoiceRight = (action) => {
-    if (!['view', 'manage', 'remove'].includes(action))
-        throw new Error('requireInvoiceRight needs "view", "manage" or "remove"');
+    if (!['view', 'manage', 'remove', 'pay'].includes(action))
+        throw new Error('requireInvoiceRight needs "view", "manage", "remove" or "pay"');
     return named(`requireInvoiceRight:${action}`, (req, res, next) => {
         const rights = invoicePermissions(req.wedding);
         if (!rights.canView) return next('router');
+        if (action === 'pay') {
+            if (rights.canPay) return next();
+            setFlash(req, 'error', 'invoices.cannotPay');
+            return res.redirect(`/invoices/${req.params.id}`);
+        }
         if (action === 'view' || (action === 'manage' ? rights.canManage : rights.canRemove)) return next();
         const message = req.wedding.planLapsed
             ? 'billing.readOnlyWedding'

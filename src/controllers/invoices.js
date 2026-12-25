@@ -23,10 +23,11 @@ import {
 import { findEmailsAbout } from '../models/email-log.js';
 import { findPackage, findPackages } from '../models/packages.js';
 import { findTaxRate, findTaxRates } from '../models/tax-rates.js';
+import { payeeAccount } from './online-payments.js';
 import { isEmailConfigured } from '../services/email.js';
 import { sendInvoice } from '../services/notifications.js';
 import { setFlash } from '../utils/flash.js';
-import { invoiceNumberLabel, lineAmount, refundable, summarizeInvoice } from '../utils/invoices.js';
+import { amountDueNow, invoiceNumberLabel, lineAmount, refundable, summarizeInvoice } from '../utils/invoices.js';
 import { dayIso, weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import {
@@ -136,6 +137,9 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
         // The line form offers the issuing planner's own rates, as invoices start from their packages.
         manageHere && !invoice.voided ? issuerOf(req).then(findTaxRates) : []
     ]);
+    // What the couple can pay online now (CLD-033), offered only when the planner's Stripe account can take it.
+    const dueNow = view === 'invoice' && res.locals.canPayInvoices ? amountDueNow(shown.summary, shown.voided) : 0;
+    const payOnline = dueNow > 0 && (await payeeAccount(invoice)) ? { amount: dueNow } : null;
     res.status(status).render(view, {
         title: `${shown.label} · ${invoice.title}`,
         invoice: shown,
@@ -143,6 +147,7 @@ const renderInvoice = async (req, res, invoice, { status = 200, view = 'invoice'
         emailEnabled: isEmailConfigured(),
         methods: INVOICE_PAYMENT_METHODS,
         kinds: INVOICE_PAYMENT_KINDS,
+        payOnline,
         discountKinds: INVOICE_DISCOUNT_KINDS,
         taxRates,
         limits: INVOICE_LIMITS,

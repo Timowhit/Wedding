@@ -5854,6 +5854,19 @@ input[type='file'] {
     gap: var(--space-4) var(--space-6);
 }
 
+.pay-online {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+}
+
+.pay-online p {
+    margin: 0;
+}
+
 .invoice-totals {
     display: flex;
     flex-wrap: wrap;

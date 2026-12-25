@@ -3012,6 +3012,17 @@ export default {
     'onlinePayments.ready': 'Sua conta Stripe está conectada e pronta para receber pagamentos com cartão.',
     'onlinePayments.incomplete':
         'A Stripe ainda precisa de alguns dados antes que você possa receber com cartão. Conclua a configuração quando quiser.',
+    'invoices.payOnline': 'Pagar {amount} com cartão',
+    'invoices.payOnlineIntro':
+        'Você pode pagar {amount} agora com cartão na página segura da Stripe. O valor vai direto para quem organiza seu casamento.',
+    'invoices.cannotPay': 'Só o casal paga faturas online.',
+    'invoices.nothingToPay': 'Não há nada a pagar nesta fatura agora.',
+    'invoices.payAsAgreed':
+        'O pagamento online não está disponível para esta fatura. Pague como combinado com quem organiza seu casamento.',
+    'invoices.payUnavailable':
+        'Não foi possível falar com a Stripe. Tente de novo em alguns minutos ou pague como combinado com quem organiza seu casamento.',
+    'invoices.paidOnline': 'Obrigado: recebemos seu pagamento. Recibo {number}.',
+    'invoices.paymentPending': 'Seu pagamento está sendo confirmado. Ele vai aparecer aqui quando a Stripe confirmar.',
     'taxRates.heading': 'Alíquotas de imposto',
     'taxRates.intro':
         'Alíquotas com nome que podem ser aplicadas às linhas das suas faturas. Cada linha guarda o nome e a alíquota cobrados, então mudar suas alíquotas nunca altera uma fatura.',

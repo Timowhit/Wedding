@@ -64,7 +64,16 @@ Separate from the app's own billing: couples pay a planner's invoice into the pl
   - `GET /settings/payments/return` reads the account back from Stripe by the planner's own stored id (`retrieveConnectedAccount`), never from the URL, and records `users.stripe_charges_enabled`. `GET /settings/payments/refresh` replaces an expired link.
   - Only `users.stripe_account_id` and `stripe_charges_enabled` are kept (migration 073). Stripe holds identity and bank details.
   - Connect needs only `STRIPE_SECRET_KEY` (`isConnectConfigured`). Without it the panel says online payments are not set up and nothing is sent. A Stripe failure keeps the planner on Settings with a message, and only the reason is logged.
-- **Step 2, paying (not built yet):** "Pay online" for clients, a Checkout Session on the planner's account for the amount `summarizeInvoice` gives, and a verified Connect webhook that records an `invoice_payments` row once per session. See the [plan](../../notes/future/2026-12-20-stripe-tax-and-connect.md) section 4.
+- **Step 2, paying (built):** `src/controllers/online-payments.js`.
+  - Only the planner's clients pay (`invoicePermissions(...).canPay`, `requireInvoiceRight('pay')`, the `invoicePayer` chain). The planner side is told so, and viewers and vendors get a 404.
+  - The couple's invoice page offers "Pay … by card" only when the issuing planner's account can take payments (`payeeAccount`: `issuer_id`'s `stripe_charges_enabled`) and something is due (`amountDueNow`: the next installment still owed, otherwise the balance; nothing on a void or paid invoice). Otherwise `POST /invoices/:id/pay` says to pay as agreed with the planner.
+  - The amount comes only from `summarizeInvoice`, never from the form. The Checkout Session is a direct charge on the planner's account (`Stripe-Account` header, `createInvoiceCheckout`), with no application fee (owner decision C1). It carries `metadata[invoice_id]` and an idempotency key over everything sent, so a double submit gets the same session.
+  - The payment is recorded once per session (`invoice_payments.stripe_session_id`, unique, migration 074; `recordOnlinePayment` under the invoice row lock), by whichever comes first:
+    - The couple's return, `GET /invoices/:id/paid?session_id=…`: the id is format-checked and read back from the planner's account. It is recorded only if it is `paid`, names this invoice and is in its currency.
+    - The Connect webhook, `POST /billing/connect-webhook`: CSRF-exempt, raw body, signed with `STRIPE_CONNECT_WEBHOOK_SECRET`, deduplicated in `stripe_events`. It records only when `event.account` is the issuing planner's account.
+  - The money is already taken by then, so it is recorded even if the invoice was voided meanwhile, and the planner can refund it. The row is `method = 'card'`, dated today in the wedding's zone.
+  - Stripe failures say to try again or pay as agreed. Without the Connect secret, the webhook answers 404.
+- **Not built yet:** refunds made in the Stripe dashboard are not recorded automatically. The planner records them by hand, as today.
 
 ### Setting up Stripe
 
@@ -76,6 +85,7 @@ Do it in test mode first (ENG-012), then again in live mode.
 4. In the customer portal settings, allow switching between the six prices, updating the card and cancelling.
 5. Put the secret key in `STRIPE_SECRET_KEY`, then run one Checkout and one portal cancel and check that `/billing` shows the plan and then the cancellation.
 6. For online invoice payments (CLD-033), turn on Connect in the Stripe dashboard and complete the platform profile, then connect a test planner from Settings > Your business and check that the panel says it is ready.
+7. Add a second webhook endpoint `<APP_URL>/billing/connect-webhook` listening to events on **connected accounts**, sending `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and put its signing secret in `STRIPE_CONNECT_WEBHOOK_SECRET`. Then pay a test invoice as the couple with a test card and check that the payment appears once.
 
 ### Trial and founding offer
 

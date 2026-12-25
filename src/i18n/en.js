@@ -3024,6 +3024,16 @@ export default {
     'onlinePayments.ready': 'Your Stripe account is connected and ready to take card payments.',
     'onlinePayments.incomplete':
         'Stripe still needs some details before you can take card payments. Finish setting up when you’re ready.',
+    'invoices.payOnline': 'Pay {amount} by card',
+    'invoices.payOnlineIntro':
+        'You can pay {amount} now by card on Stripe’s secure page. It goes straight to your planner.',
+    'invoices.cannotPay': 'Only the couple pays invoices online.',
+    'invoices.nothingToPay': 'Nothing is due on this invoice right now.',
+    'invoices.payAsAgreed': 'Online payment isn’t available for this invoice. Please pay as agreed with your planner.',
+    'invoices.payUnavailable':
+        'Stripe could not be reached. Please try again in a few minutes, or pay as agreed with your planner.',
+    'invoices.paidOnline': 'Thank you: your payment was received. Receipt {number}.',
+    'invoices.paymentPending': 'Your payment is being confirmed. It will show here once Stripe confirms it.',
     'taxRates.heading': 'Tax rates',
     'taxRates.intro':
         'Named rates your invoice lines can be taxed at. A line keeps the name and rate it was charged, so changing your rates never changes an invoice.',
