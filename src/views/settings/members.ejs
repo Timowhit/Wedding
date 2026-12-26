@@ -50,7 +50,7 @@
                     <option value="<%= colleague.user_id %>"><%= colleague.display_name || colleague.email %></option>
                 <% }); %>
             </select>
-            <button type="submit" class="btn btn-ghost btn-small"><%= t('settings.addColleagueButton') %></button>
+            <button type="submit" class="btn btn-primary btn-small"><%= t('settings.addColleagueButton') %></button>
             <p class="hint" id="share-colleague-hint"><%= t('settings.addColleagueHint') %></p>
         </form>
     <% } %>

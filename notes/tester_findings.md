@@ -53,7 +53,7 @@ How these were found is under "UX/UI audit of 2026-12-08" in section 1. These ar
 
 - **Classification:** Improvement (consistency). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
 - **Evidence:** a form's main "Save" is `btn-primary` on 21 forms, `btn-secondary` (filled green) on others such as "Save budget", and `btn-ghost btn-small` for "Answers close on". Folding sections use three markers: a round "+" (add panels), the native triangle (RSVP links, import, "Arrange this page") and a chevron (Settings sections). `main.css` also has 20 font sizes and 10 different breakpoints without tokens.
-- **Smallest change:** one rule written into `frontend-and-accessibility.md`: the main action of a form is `btn-primary`, others `btn-secondary` or ghost; one disclosure marker; later, type-scale and breakpoint tokens.
+- **Smallest change:** one rule written into `frontend-and-accessibility.md`: the main action of a form is `btn-primary`, others `btn-secondary` or ghost; one disclosure marker; later, type-scale and breakpoint tokens. Buttons and the marker done 2026-12-26 (REQ-111); the tokens remain.
 
 #### QA-017: Copy and placement that could confuse
 

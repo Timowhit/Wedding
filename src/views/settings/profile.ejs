@@ -19,7 +19,7 @@
             </select>
         </div>
         <p class="hint"><%= t('settings.signedInAs', { email: user.email }) %></p>
-        <%- include('../partials/autosave-status', { buttonClass: 'btn-primary' }) %>
+        <%- include('../partials/autosave-status') %>
     </form>
     <h4 class="subheading" id="email-heading"><%= t('settings.changeEmail') %></h4>
     <% if (!hasPassword) { %>
@@ -39,7 +39,7 @@
                        <%- fieldState(emailForm.errors, 'current_password', 'email-errors') %>>
             </div>
             <p class="hint"><%= t('settings.changeEmailHint') %></p>
-            <button type="submit" class="btn btn-secondary"><%= t('settings.changeEmail') %></button>
+            <button type="submit" class="btn btn-primary"><%= t('settings.changeEmail') %></button>
         </form>
     <% } %>
     <div class="settings-export" id="account-export">

@@ -12,7 +12,7 @@
             <label for="<%= kind %>-template-name"><%= t('templates.name') %></label>
             <input type="text" id="<%= kind %>-template-name" name="name" required maxlength="120" value="<%= templateForm.values.name %>"
                    placeholder="<%= t(`templates.namePlaceholder.${kind}`) %>" <%- fieldState(templateForm.errors, 'name', `${kind}-template-errors`, `${kind}-template-hint`) %>>
-            <button type="submit" class="btn btn-secondary"><%= t('templates.saveSubmit') %></button>
+            <button type="submit" class="btn btn-primary"><%= t('templates.saveSubmit') %></button>
         </form>
         <p class="hint" id="<%= kind %>-template-hint"><%= t(`templates.saveHint.${kind}`) %></p>
     </details>
@@ -30,7 +30,7 @@
                         <option value="<%= template.id %>"><%= t(template.item_count === 1 ? `templates.optionOne.${kind}` : `templates.option.${kind}`, { name: template.name, count: template.item_count }) %></option>
                     <% }); %>
                 </select>
-                <button type="submit" class="btn btn-secondary"><%= t('templates.addSubmit') %></button>
+                <button type="submit" class="btn btn-primary"><%= t('templates.addSubmit') %></button>
             </form>
             <p class="hint"><%= t(`templates.addHint.${kind}`) %> <a href="/templates"><%= t('templates.manage') %></a></p>
         <% } %>

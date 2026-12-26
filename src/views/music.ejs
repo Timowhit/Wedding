@@ -102,7 +102,7 @@
                         <input type="text" id="new-section-name" name="name" required maxlength="<%= sectionLimits.name %>" value="<%= sectionForm.values.name %>"
                                <%- fieldState(sectionForm.errors, 'name', 'new-section-errors') %>>
                     </div>
-                    <div class="form-actions"><button type="submit" class="btn btn-secondary"><%= t('music.addSection') %></button></div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('music.addSection') %></button></div>
                 </form>
             <% } else { %>
                 <p class="notice" role="status"><%= t('music.sectionsFull', { max: sectionLimits.count }) %></p>
