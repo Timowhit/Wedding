@@ -1,27 +1,24 @@
-<%# The add and edit forms of an automation. Locals: values, errors, errorsId, triggers, categories, templates, textMax, idPrefix. %>
-<div class="field field--wide">
-    <label for="<%= idPrefix %>-name"><%= t('automations.name') %></label>
-    <input type="text" id="<%= idPrefix %>-name" name="name" required maxlength="<%= textMax %>" value="<%= values.name %>"
-           placeholder="<%= t('automations.namePlaceholder') %>" <%- fieldState(errors, 'name', errorsId) %>>
-</div>
+<%# The add and edit forms of an automation. With JavaScript only the chosen trigger's filter shows
+    ([data-for-trigger]) and the empty name shows the suggested one ([data-suggest-name]).
+    Locals: values, errors, errorsId, triggers, categories, templates, textMax, idPrefix. %>
 <div class="field field--wide">
     <label for="<%= idPrefix %>-trigger"><%= t('automations.when') %></label>
     <select id="<%= idPrefix %>-trigger" name="trigger" <%- fieldState(errors, 'trigger', errorsId) %>>
         <%- include('options', { options: triggers, selected: values.trigger, prefix: 'automationTrigger' }) %>
     </select>
 </div>
-<div class="field">
+<div class="field field--wide" data-for-trigger="vendor_booked">
     <label for="<%= idPrefix %>-category"><%= t('automations.onlyCategory') %> <span class="optional"><%= t('form.optional') %></span></label>
-    <select id="<%= idPrefix %>-category" name="category" aria-describedby="<%= idPrefix %>-category-hint" <%- fieldState(errors, 'category', errorsId) %>>
+    <select id="<%= idPrefix %>-category" name="category" <%- fieldState(errors, 'category', errorsId, `${idPrefix}-category-hint`) %>>
         <option value=""><%= t('automations.anyCategory') %></option>
         <%- include('options', { options: categories, selected: values.category, prefix: 'vendorCategory' }) %>
     </select>
     <p class="hint" id="<%= idPrefix %>-category-hint"><%= t('automations.onlyCategoryHint') %></p>
 </div>
-<div class="field">
+<div class="field field--wide" data-for-trigger="decision_approved">
     <label for="<%= idPrefix %>-title_contains"><%= t('automations.titleContains') %> <span class="optional"><%= t('form.optional') %></span></label>
     <input type="text" id="<%= idPrefix %>-title_contains" name="title_contains" maxlength="<%= textMax %>" value="<%= values.title_contains %>"
-           aria-describedby="<%= idPrefix %>-title-hint" <%- fieldState(errors, 'title_contains', errorsId) %>>
+           <%- fieldState(errors, 'title_contains', errorsId, `${idPrefix}-title-hint`) %>>
     <p class="hint" id="<%= idPrefix %>-title-hint"><%= t('automations.titleContainsHint') %></p>
 </div>
 <div class="field field--wide">
@@ -30,4 +27,11 @@
         <option value=""><%= t('automations.pickTemplate') %></option>
         <% templates.forEach((template) => { %><option value="<%= template.id %>" <%= template.id === values.template_id ? 'selected' : '' %>><%= template.name %></option><% }); %>
     </select>
+</div>
+<div class="field field--wide">
+    <label for="<%= idPrefix %>-name"><%= t('automations.name') %> <span class="optional"><%= t('form.optional') %></span></label>
+    <input type="text" id="<%= idPrefix %>-name" name="name" maxlength="<%= textMax %>" value="<%= values.name %>"
+           placeholder="<%= t('automations.namePlaceholder') %>"
+           data-suggest-name="<%= t('automations.suggestedName') %>" <%- fieldState(errors, 'name', errorsId, `${idPrefix}-name-hint`) %>>
+    <p class="hint" id="<%= idPrefix %>-name-hint"><%= t('automations.nameHint') %></p>
 </div>

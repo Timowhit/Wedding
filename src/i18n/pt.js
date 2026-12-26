@@ -3281,6 +3281,8 @@ export default {
         'As mudanças valem daqui em diante. Um fornecedor ou uma decisão para os quais ela já rodou não são tratados de novo.',
     'automations.name': 'Nome',
     'automations.namePlaceholder': 'ex.: Acompanhamento do fotógrafo',
+    'automations.nameHint': 'Deixe vazio para usar o nome sugerido.',
+    'automations.suggestedName': '{what}: {template}',
     'automations.when': 'Quando',
     'automationTrigger.vendor_booked': 'Um fornecedor é contratado',
     'automationTrigger.decision_approved': 'Uma decisão é aprovada',

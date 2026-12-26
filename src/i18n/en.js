@@ -3286,6 +3286,8 @@ export default {
     'automations.editHint': 'Changes apply from now on. A vendor or decision it already ran for is not run again.',
     'automations.name': 'Name',
     'automations.namePlaceholder': 'e.g. Photographer follow-up',
+    'automations.nameHint': 'Leave it empty to use the suggested name.',
+    'automations.suggestedName': '{what}: {template}',
     'automations.when': 'When',
     'automationTrigger.vendor_booked': 'A vendor is booked',
     'automationTrigger.decision_approved': 'A decision is approved',
