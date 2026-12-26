@@ -89,8 +89,9 @@ const findPlannerOverview = async (userId, { q = '', when = 'upcoming' } = {}, t
  * those waiting on couples, like the per-wedding cards; sent-back ones are shown on each card.
  * @param {string} userId
  * @param {string} [today] - YYYY-MM-DD in the app's time zone (see todayIso). "This month" is the
- *        app's; a task is overdue by the day where its wedding is (weddingDaySql).
- * @returns {Promise<{weddingsThisMonth: number, openDecisions: number, overdueTasks: number}>}
+ *        app's; a task is overdue by the day where its wedding is (weddingDaySql). hasWeddings
+ *        also counts past and archived weddings.
+ * @returns {Promise<{hasWeddings: boolean, weddingsThisMonth: number, openDecisions: number, overdueTasks: number}>}
  */
 const findPlannerWorkload = async (userId, today = todayIso()) => {
     const { zones, days } = await findMemberZoneDays(userId, today);
@@ -98,6 +99,7 @@ const findPlannerWorkload = async (userId, today = todayIso()) => {
         `WITH mine AS (SELECT wm.wedding_id FROM wedding_members wm JOIN weddings aw ON aw.id = wm.wedding_id
                        WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND aw.archived_at IS NULL)
          SELECT
+           EXISTS (SELECT 1 FROM wedding_members wm WHERE wm.user_id = $1 AND wm.role <> 'vendor') AS has_weddings,
            (SELECT COUNT(*) FROM weddings w JOIN mine ON mine.wedding_id = w.id
              WHERE date_trunc('month', w.wedding_date) = date_trunc('month', $2::date))::int AS weddings_this_month,
            (SELECT COUNT(*) FROM decisions d JOIN mine ON mine.wedding_id = d.wedding_id
@@ -108,6 +110,7 @@ const findPlannerWorkload = async (userId, today = todayIso()) => {
     );
     const row = result.rows[0];
     return {
+        hasWeddings: row.has_weddings,
         weddingsThisMonth: row.weddings_this_month,
         openDecisions: row.open_decisions,
         overdueTasks: row.overdue_tasks
