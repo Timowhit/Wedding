@@ -117,6 +117,31 @@ const findPlannerWorkload = async (userId, today = todayIso()) => {
     };
 };
 
+/**
+ * How far a planner is with setting up the app, for the setup list on their home (REQ-101).
+ * @param {string} userId
+ * @returns {Promise<{hidden: boolean, inquiryForm: boolean, automations: boolean}>} hidden: they
+ *   hid the list; inquiryForm: their public inquiry form is on; automations: they have a rule.
+ */
+const findPlannerSetup = async (userId) => {
+    const result = await db.query(
+        `SELECT setup_hidden_at IS NOT NULL AS hidden, inquiry_on AS "inquiryForm",
+                EXISTS (SELECT 1 FROM automations a WHERE a.user_id = users.id) AS automations
+         FROM users WHERE id = $1;`,
+        [userId]
+    );
+    return result.rows[0] ?? { hidden: true, inquiryForm: false, automations: false };
+};
+
+/**
+ * Hides the setup list on a planner's home for good.
+ * @param {string} userId
+ * @returns {Promise<void>}
+ */
+const hidePlannerSetup = async (userId) => {
+    await db.query('UPDATE users SET setup_hidden_at = COALESCE(setup_hidden_at, NOW()) WHERE id = $1;', [userId]);
+};
+
 // The weddings a planner works on now: every membership except as a vendor, archived ones left out.
 const CURRENT_WEDDINGS = `SELECT wm.wedding_id FROM wedding_members wm JOIN weddings cw ON cw.id = wm.wedding_id
                           WHERE wm.user_id = $1 AND wm.role <> 'vendor' AND cw.archived_at IS NULL`;
@@ -189,6 +214,8 @@ const createClientWedding = async (plannerId, { name, weddingDate, timeZone = nu
 };
 
 export {
+    findPlannerSetup,
+    hidePlannerSetup,
     findPlannerOverview,
     findPlannerWorkload,
     findCurrentWeddingDates,

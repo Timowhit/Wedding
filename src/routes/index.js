@@ -135,7 +135,12 @@ import {
 } from '../middleware/auth.js';
 import { processTry, showTry } from '../controllers/trial.js';
 import { processDeleteField, processNewField, showFields } from '../controllers/custom-fields.js';
-import { processNewClientWedding, processOpenWedding, showPlannerDashboard } from '../controllers/planner.js';
+import {
+    processHideSetup,
+    processNewClientWedding,
+    processOpenWedding,
+    showPlannerDashboard
+} from '../controllers/planner.js';
 import { showBusiness, showTeam } from '../controllers/business.js';
 import {
     processAcceptAgencyJoin,
@@ -461,6 +466,7 @@ router.post('/billing/portal', billingPage, processPortal);
 // Stripe's own calls: the signature is the only way in (no session, no CSRF token).
 router.post('/billing/webhook', processWebhook);
 router.post('/billing/connect-webhook', processConnectWebhook);
+router.post('/planner/setup/hide', planner, processHideSetup);
 router.post('/planner/weddings', planner, requireRealAccount, processNewClientWedding);
 // Opening a wedding only switches to it, so it stays open to a planner whose plan ended.
 router.post('/planner/weddings/:id/open', billingPage, processOpenWedding);

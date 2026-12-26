@@ -1,9 +1,15 @@
-import { foundingDiscountPct } from '../utils/billing.js';
+import { foundingDiscountPct, hasFeature } from '../utils/billing.js';
 import { PLANNER_PAYMENT_FILTERS } from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
 import { countPlannerOverdue, findPlannerPaymentsDue } from '../models/payments.js';
 import { countLeadsDue } from '../models/leads.js';
-import { createClientWedding, findPlannerOverview, findPlannerWorkload } from '../models/planner.js';
+import {
+    createClientWedding,
+    findPlannerOverview,
+    findPlannerSetup,
+    findPlannerWorkload,
+    hidePlannerSetup
+} from '../models/planner.js';
 import { findTimeTotals } from '../models/time.js';
 import { applyWeddingTemplate, findTemplates } from '../models/templates.js';
 import { chosenWeddingTemplate } from './templates.js';
@@ -21,6 +27,33 @@ const SEARCH_MAX = 100;
 
 const EMPTY_WEDDING = { name: '', wedding_date: '', time_zone: '' };
 
+/**
+ * The setup list on a planner's home (REQ-101): only steps their plan includes, and nothing once
+ * all are done, once they hid it, or while the account is read-only.
+ * @returns {Array<{key: string, href: string, done: boolean}>}
+ */
+const setupStepsFor = (req, setup, hasWeddings) => {
+    if (setup.hidden || !req.planAccess?.canWrite) return [];
+    const steps = [
+        {
+            key: 'plannerSetup.businessName',
+            href: '/settings#card-business',
+            done: Boolean(req.session.user.businessName)
+        },
+        { key: 'plannerSetup.firstWedding', href: '#add-client-wedding', done: hasWeddings },
+        { key: 'plannerSetup.automation', href: '/automations', done: setup.automations, feature: 'automations' },
+        {
+            key: 'plannerSetup.inquiryForm',
+            href: '/leads#inquiry-form-heading',
+            done: setup.inquiryForm,
+            feature: 'leads'
+        }
+    ]
+        .filter(({ feature }) => !feature || hasFeature(req.planAccess, feature))
+        .map(({ key, href, done }) => ({ key, href, done }));
+    return steps.every((step) => step.done) ? [] : steps;
+};
+
 const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => {
     const filters = {
         q: readText(req.query.q).slice(0, SEARCH_MAX),
@@ -29,7 +62,7 @@ const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => 
     };
     const today = todayIso();
     const userId = req.session.user.id;
-    const [weddings, workload, spotsLeft, paymentsDue, overduePayments, weddingTemplates, timeTotals, leadsDue] =
+    const [weddings, workload, spotsLeft, paymentsDue, overduePayments, weddingTemplates, timeTotals, leadsDue, setup] =
         await Promise.all([
             findPlannerOverview(userId, filters, today),
             findPlannerWorkload(userId, today),
@@ -38,12 +71,14 @@ const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => 
             countPlannerOverdue(userId, today),
             findTemplates(userId, 'wedding'),
             findTimeTotals(userId, { month: today.slice(0, 7) }),
-            countLeadsDue(userId, today)
+            countLeadsDue(userId, today),
+            findPlannerSetup(userId)
         ]);
 
     res.status(status).render('planner', {
         title: req.t('planner.title'),
         weddings,
+        setupSteps: setupStepsFor(req, setup, workload.hasWeddings),
         timeThisMonth: new Map(timeTotals.map((row) => [row.wedding_id, row.minutes])),
         workload: { ...workload, overduePayments, leadsDue },
         filters,
@@ -59,6 +94,13 @@ const renderDashboard = async (req, res, { status = 200, weddingForm } = {}) => 
 };
 
 const showPlannerDashboard = (req, res) => renderDashboard(req, res);
+
+/** POST /planner/setup/hide: "Hide this list" on the setup list. */
+const processHideSetup = async (req, res) => {
+    await hidePlannerSetup(req.session.user.id);
+    setFlash(req, 'success', 'plannerSetup.hidden');
+    res.redirect('/planner');
+};
 
 /** "Add a client wedding". The first one also claims the planner's founding number. */
 const processNewClientWedding = async (req, res) => {
@@ -94,4 +136,4 @@ const processOpenWedding = async (req, res, next) => {
     res.redirect(isLocalPath(returnTo) && returnTo.startsWith('/vendors/') ? returnTo : '/');
 };
 
-export { showPlannerDashboard, processNewClientWedding, processOpenWedding };
+export { processHideSetup, showPlannerDashboard, processNewClientWedding, processOpenWedding };
