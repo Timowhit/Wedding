@@ -28,18 +28,48 @@ const DASHBOARD_APPOINTMENTS = 3;
 const DASHBOARD_TASKS = 5;
 
 /**
+ * Whether the dashboard speaks to a planner about their clients rather than to the couple
+ * (REQ-107): in a planner's client wedding, for a planner who is not there as a client. Their own
+ * wedding, and the couple in a client wedding, keep the couple's wording. Wording only: what
+ * someone may do still comes from their role.
+ * @param {{planner_managed: boolean, role: string}} wedding
+ * @param {{isPlanner: boolean}} user
+ * @returns {boolean}
+ */
+const speaksToPlanner = (wedding, user) =>
+    Boolean(wedding.planner_managed) && user.isPlanner && wedding.role !== 'client';
+
+/**
  * First steps for a new wedding, shown until they are all done. Only steps the member's role
  * can do are listed (viewers see none; inviting is for the owner).
  * @returns {Array<{key: string, href: string, done: boolean}>}
  */
-const gettingStartedSteps = (wedding, stats, memberCount) => {
+const gettingStartedSteps = (wedding, stats, memberCount, forPlanner) => {
     if (wedding.role === 'viewer') return [];
     const steps = [
-        { key: 'onboarding.setDate', href: '#wedding-date-form', done: Boolean(wedding.wedding_date), ownerOnly: true },
+        {
+            key: forPlanner ? 'onboarding.planner.setDate' : 'onboarding.setDate',
+            href: '#wedding-date-form',
+            done: Boolean(wedding.wedding_date),
+            ownerOnly: true
+        },
         { key: 'onboarding.setBudget', href: '/budget', done: stats.budgetLimit > 0 },
-        { key: 'onboarding.addGuests', href: '/guests', done: stats.guests.total > 0 },
-        { key: 'onboarding.addTasks', href: '/checklist', done: stats.tasks.total > 0 },
-        { key: 'onboarding.invitePartner', href: '/settings#invite-heading', done: memberCount > 1, ownerOnly: true }
+        {
+            key: forPlanner ? 'onboarding.planner.addGuests' : 'onboarding.addGuests',
+            href: '/guests',
+            done: stats.guests.total > 0
+        },
+        {
+            key: forPlanner ? 'onboarding.planner.addTasks' : 'onboarding.addTasks',
+            href: '/checklist',
+            done: stats.tasks.total > 0
+        },
+        {
+            key: forPlanner ? 'onboarding.planner.inviteCouple' : 'onboarding.invitePartner',
+            href: '/settings#invite-heading',
+            done: memberCount > 1,
+            ownerOnly: true
+        }
     ];
     return steps
         .filter((step) => !step.ownerOnly || wedding.role === 'owner')
@@ -104,7 +134,8 @@ const showDashboard = async (req, res, next) => {
         tracks,
         photos
     };
-    const steps = gettingStartedSteps(req.wedding, stats, memberCount);
+    const forPlanner = speaksToPlanner(req.wedding, req.session.user);
+    const steps = gettingStartedSteps(req.wedding, stats, memberCount, forPlanner);
     const weddingIso = toIsoDate(req.wedding.wedding_date);
     const milestones = await progressMilestones(req, { money, guests, vendors }, weddingIso, today);
     const wrapUp =
@@ -118,6 +149,7 @@ const showDashboard = async (req, res, next) => {
 
     res.render('dashboard', {
         title: req.t('dashboard.title'),
+        forPlanner,
         stats,
         paymentsDue,
         appointments,

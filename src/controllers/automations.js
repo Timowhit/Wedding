@@ -6,6 +6,7 @@ import {
     findAutomation,
     findAutomations,
     findRecentRuns,
+    findRepeatableDecisions,
     findRulesToRun,
     runRule,
     setAutomationEnabled,
@@ -15,7 +16,7 @@ import { findDefaultTemplate, findTemplates } from '../models/templates.js';
 import { findVendorTaskPrefs } from '../models/users.js';
 import { isEmailConfigured } from '../services/email.js';
 import { isStripeConfigured } from '../services/stripe.js';
-import { suggestedAutomationName } from '../utils/automation-name.js';
+import { fitText, suggestedAutomationName } from '../utils/automation-name.js';
 import { availableStarters } from '../utils/automation-starters.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
 import { builtInAutomations } from '../utils/built-in-automations.js';
@@ -99,8 +100,24 @@ const namedRule = (req, data, templates) => ({
         })
 });
 
-/** GET /automations */
-const showAutomations = (req, res) => renderAutomations(req, res);
+/**
+ * GET /automations. `?decision=<id>` (the "Do this every time" link on Decisions, REQ-106) opens
+ * the form filled in from that decision; an id that is not one of theirs to repeat is ignored.
+ */
+const showAutomations = async (req, res) => {
+    const decisionId = readText(req.query.decision);
+    const [decision] = isUuid(decisionId) ? await findRepeatableDecisions(req.session.user.id, { decisionId }) : [];
+    if (!decision) return renderAutomations(req, res);
+    const title = fitText(decision.title);
+    const values = {
+        ...EMPTY_FORM,
+        name: title,
+        trigger: 'decision_approved',
+        title_contains: title,
+        template_id: decision.template_id
+    };
+    return renderAutomations(req, res, { form: { values, errors: [], fromDecision: decision.title } });
+};
 
 /** POST /automations */
 const processNewAutomation = async (req, res) => {

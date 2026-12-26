@@ -315,6 +315,19 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** the add and edit forms show only the filter that fits the chosen trigger. The name moved to the end and is optional: the empty field shows the name the rule will get ("Photographer: Photography tasks"), and the server gives that name when it is left empty (`src/utils/automation-name.js`, `src/views/partials/automation-fields.ejs`, `public/js/app.js`). Without JavaScript both filters show as before and an empty name works too. Existing rules keep their names. No new route, no migration.
 - **Verification evidence:** `tests/integration/automations.test.js`; the form's script was checked by hand in Chromium. `npm run check` results are in the pull request.
 
+#### REQ-106: Do this every time
+
+- **Source:** idea 8 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to continue with as many tasks as possible. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** once a decision's own checklist template was added on approval, the planner whose template it is sees "Do this every time" on Decisions. It opens the automation form filled in: name and title text from the decision, trigger "A decision is approved", the same template. Nothing is saved until the planner sends the form. The link goes away once a rule of theirs covers that title and template, also a rule they turned off, and at the limit of 20 (`findRepeatableDecisions` in `src/models/automations.js`, `showAutomations`). Professional and Agency only, like the rules themselves. No new route, no migration.
+- **Verification evidence:** `tests/integration/repeat-decision.test.js`. `npm run check` results are in the pull request.
+
+#### REQ-107: Planner wording in client weddings
+
+- **Source:** idea 9 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** on a client wedding's dashboard a planner reads "Client wedding dashboard", "Set the wedding date", "Add the first guests", "Start the checklist", "Invite the couple" and, afterwards, "The wedding was on …" (`speaksToPlanner` in `src/controllers/dashboard.js`). The couple in that wedding, and anyone in a wedding without a planner, keep the couple's wording. Wording only: steps, links and permissions are unchanged. No migration.
+- **Not included:** other pages that say "your wedding", such as the public website's heading.
+- **Verification evidence:** `tests/integration/planner-wording.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

@@ -214,6 +214,32 @@ const findRulesToRun = async (client, trigger, weddingId, filterText) => {
 };
 
 /**
+ * Decisions whose approval added one of the planner's own checklist templates and that no rule of
+ * theirs covers yet, so it can be offered as a rule (REQ-106). Only in client weddings they own or
+ * edit; none at AUTOMATION_LIMIT. A rule that is turned off still counts: they chose that.
+ * @param {string} userId
+ * @param {{weddingId?: string|null, decisionId?: string|null}} where - All of one wedding's, or one decision.
+ * @returns {Promise<Array<{id: string, title: string, template_id: string}>>}
+ */
+const findRepeatableDecisions = async (userId, { weddingId = null, decisionId = null }) => {
+    const result = await db.query(
+        `SELECT d.id, d.title, t.id AS template_id
+         FROM decisions d
+         JOIN weddings w ON w.id = d.wedding_id AND w.planner_managed
+         JOIN wedding_members wm ON wm.wedding_id = w.id AND wm.user_id = $1 AND wm.role IN ('owner', 'editor')
+         JOIN templates t ON t.id = d.on_approve_template_id AND t.user_id = $1 AND t.kind = 'checklist'
+         WHERE d.on_approve_applied_at IS NOT NULL
+           AND (d.wedding_id = $2 OR d.id = $3)
+           AND (SELECT count(*) FROM automations WHERE user_id = $1) < $4
+           AND NOT EXISTS (SELECT 1 FROM automations a
+                           WHERE a.user_id = $1 AND a.trigger = 'decision_approved' AND a.template_id = t.id
+                             AND (a.filter_value IS NULL OR strpos(lower(d.title), lower(a.filter_value)) > 0));`,
+        [userId, weddingId, decisionId, AUTOMATION_LIMIT]
+    );
+    return result.rows;
+};
+
+/**
  * Runs one rule for one vendor or decision inside a savepoint of the caller's transaction: a rule
  * that already ran for it adds nothing (the unique 'done' run decides, also between two requests
  * at once), and a rule that fails is rolled back alone and recorded as failed, so the change
@@ -265,5 +291,6 @@ export {
     deleteAutomation,
     findRecentRuns,
     findRulesToRun,
+    findRepeatableDecisions,
     runRule
 };
