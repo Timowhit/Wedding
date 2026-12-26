@@ -3,6 +3,7 @@
     current order. Widths are grid columns; the default keeps the card's own width. %>
 <details class="disclosure settings-arrange" id="arrange"<%= layoutForm.errors.length > 0 ? ' open' : '' %>>
     <summary><%= t('settingsLayout.arrange') %></summary>
+    <p class="hint" id="layout-drag-help" data-show-with-js hidden><%= t('settingsLayout.dragHelp') %></p>
     <p class="hint"><%= t('settingsLayout.arrangeHelp') %></p>
     <%- include('../partials/form-errors', { errors: layoutForm.errors, id: 'layout-errors' }) %>
     <form method="post" action="/settings/layout" class="settings-arrange__form" data-layout-form>

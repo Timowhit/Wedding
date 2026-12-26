@@ -730,6 +730,8 @@ export default {
     'settings.title': 'Configurações',
     'settings.heading': 'Configurações do *casamento*',
     'settings.subtitle': 'Gerencie seu casamento, colaboradores e conta.',
+    'settings.headingAccount': 'Suas *configurações*',
+    'settings.subtitleAccount': 'Gerencie sua conta e suas preferências.',
     'settings.weddingDetails': 'Detalhes do casamento',
     'settings.noDate': 'Não definida',
     'settings.timeZoneHint':

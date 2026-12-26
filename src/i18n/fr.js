@@ -737,6 +737,8 @@ export default {
     'settings.title': 'Paramètres',
     'settings.heading': 'Paramètres du *mariage*',
     'settings.subtitle': 'Gérez votre mariage, vos collaborateurs et votre compte.',
+    'settings.headingAccount': 'Vos *paramètres*',
+    'settings.subtitleAccount': 'Gérez votre compte et vos préférences.',
     'settings.weddingDetails': 'Détails du mariage',
     'settings.noDate': 'Non définie',
     'settings.timeZoneHint':
