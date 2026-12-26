@@ -95,6 +95,10 @@ const dynamicKeys = () => [
     ...AUTOMATION_STARTERS.flatMap(({ id, tasks }) =>
         ['name', ...tasks.map((task) => task.key)].map((key) => `automationStarter.${id}.${key}`)
     ),
+    ...['vendorTasks', 'template', 'reminders', 'emails'].flatMap((id) =>
+        ['on', 'off'].map((state) => `automationBuiltin.${id}.${state}`)
+    ),
+    ...['inquiries', 'decisions', 'rsvps.each', 'rsvps.daily'].map((kind) => `automationBuiltin.email.${kind}`),
     ...['owner', 'editor', 'client', 'viewer', 'vendor'].map((r) => `role.${r}`),
     ...Object.keys(AGENCY_ROLE_RANK).map((r) => `agency.role.${r}`),
     ...['upcoming', 'past', 'archived', 'all'].map((w) => `planner.when.${w}`),

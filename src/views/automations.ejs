@@ -73,7 +73,7 @@
                 <% automations.forEach((automation) => { %>
                     <li class="item-card">
                         <div class="item-info">
-                            <p class="item-name"><%= automation.name %><% if (!automation.enabled) { %> <span class="tag"><%= t('automations.off') %></span><% } %></p>
+                            <p class="item-name"><%= automation.name %> <span class="tag<%= automation.enabled ? ' tag--done' : '' %>"><%= t(automation.enabled ? 'automations.on' : 'automations.off') %></span></p>
                             <% const filterLabel = automation.filter_value && automation.trigger === 'vendor_booked' ? t(`vendorCategory.${automation.filter_value}`) : automation.filter_value; %>
                             <p class="item-meta"><%= t(`automations.${automation.filter_value ? 'summaryFiltered' : 'summary'}.${automation.trigger}`, { filter: filterLabel, template: automation.template_name }) %></p>
                             <p class="item-meta"><%= t(automation.runs === 1 ? 'automations.ranOne' : 'automations.ran', { count: automation.runs, tasks: automation.tasks_added }) %></p>
@@ -90,6 +90,23 @@
                 <% }); %>
             </ul>
         <% } %>
+    </section>
+
+    <section class="card" aria-labelledby="built-in-heading">
+        <h2 class="card-title" id="built-in-heading"><%= t('automationBuiltin.heading') %></h2>
+        <p class="hint"><%= t('automationBuiltin.hint') %></p>
+        <% if (!emailEnabled) { %><p class="hint"><%= t('notify.hintOff') %></p><% } %>
+        <ul class="item-list">
+            <% builtIns.forEach((item) => { %>
+                <li class="item-card">
+                    <div class="item-info">
+                        <p class="item-name"><%= item.name %> <span class="tag<%= item.on ? ' tag--done' : '' %>"><%= t(item.on ? 'automations.on' : 'automations.off') %></span></p>
+                        <p class="item-meta"><%= item.detail %></p>
+                    </div>
+                    <% if (item.href) { %><a class="btn btn-ghost btn-small" href="<%= item.href %>" aria-label="<%= t('automationBuiltin.changeNamed', { name: item.name }) %>"><%= t('automationBuiltin.change') %></a><% } %>
+                </li>
+            <% }); %>
+        </ul>
     </section>
 
     <section class="card" aria-labelledby="automation-runs-heading">

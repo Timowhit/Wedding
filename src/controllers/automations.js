@@ -11,10 +11,13 @@ import {
     setAutomationEnabled,
     updateAutomation
 } from '../models/automations.js';
-import { findTemplates } from '../models/templates.js';
+import { findDefaultTemplate, findTemplates } from '../models/templates.js';
+import { findVendorTaskPrefs } from '../models/users.js';
+import { isEmailConfigured } from '../services/email.js';
 import { isStripeConfigured } from '../services/stripe.js';
 import { availableStarters } from '../utils/automation-starters.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
+import { builtInAutomations } from '../utils/built-in-automations.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { weddingToday } from '../utils/today.js';
@@ -44,16 +47,24 @@ const checklistTemplates = (req) => findTemplates(req.session.user.id, 'checklis
 
 const renderAutomations = async (req, res, { status = 200, form } = {}) => {
     const userId = req.session.user.id;
-    const [automations, templates, runs] = await Promise.all([
+    const [automations, templates, runs, vendorTaskPrefs, defaultTemplate] = await Promise.all([
         findAutomations(userId),
         checklistTemplates(req),
-        findRecentRuns(userId)
+        findRecentRuns(userId),
+        findVendorTaskPrefs(userId),
+        findDefaultTemplate(userId)
     ]);
     res.status(status).render('automations', {
         title: req.t('automations.title'),
         ...formLocals,
         automations,
         starters: availableStarters(req.t, automations),
+        builtIns: builtInAutomations(req.t, req.session.user, {
+            vendorTaskPrefs,
+            defaultTemplateName: defaultTemplate?.name,
+            isVendor: res.locals.isVendor === true
+        }),
+        emailEnabled: isEmailConfigured(),
         templates,
         runs,
         limit: AUTOMATION_LIMIT,

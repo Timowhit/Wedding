@@ -3204,6 +3204,28 @@ export default {
     'automationStarter.music.keySongs': 'Escolher a primeira dança e outras músicas importantes',
     'automationStarter.music.doNotPlay': 'Escrever a lista de músicas que não devem tocar',
     'automationStarter.music.names': 'Enviar ao DJ ou à banda os nomes a anunciar e como se pronunciam',
+    'automationBuiltin.heading': 'O que já funciona sozinho',
+    'automationBuiltin.hint':
+        'Estas automações funcionam sem uma regra sua. Aqui você vê se cada uma está ligada; cada uma é alterada na sua própria página.',
+    'automationBuiltin.change': 'Alterar',
+    'automationBuiltin.changeNamed': 'Alterar {name}',
+    'automationBuiltin.vendorTasks.on':
+        'Quando um fornecedor é contratado em um casamento seu, estas tarefas são adicionadas: {tasks}.',
+    'automationBuiltin.vendorTasks.off':
+        'Nenhuma tarefa é adicionada quando um fornecedor é contratado em um casamento seu.',
+    'automationBuiltin.template.name': 'Modelo para novos casamentos de clientes',
+    'automationBuiltin.template.on':
+        'Novos casamentos de clientes e leads contratados começam com “{name}”, a menos que você escolha outra coisa ao adicioná-los.',
+    'automationBuiltin.template.off':
+        'Novos casamentos de clientes começam vazios, a menos que você escolha um modelo ao adicioná-los.',
+    'automationBuiltin.reminders.on': '{frequency}, {days}, só quando há algo pendente: {kinds}.',
+    'automationBuiltin.reminders.off': 'Você não recebe nenhum resumo do que está pendente.',
+    'automationBuiltin.emails.on': 'Você recebe um e-mail sobre: {kinds}.',
+    'automationBuiltin.emails.off': 'Você não recebe nenhum e-mail quando algo acontece nos seus casamentos.',
+    'automationBuiltin.email.inquiries': 'novos pedidos',
+    'automationBuiltin.email.decisions': 'decisões respondidas',
+    'automationBuiltin.email.rsvps.each': 'respostas de convidados (um e-mail para cada)',
+    'automationBuiltin.email.rsvps.daily': 'respostas de convidados (um resumo por dia)',
     'automations.title': 'Automações',
     'automations.heading': 'Suas *automações*',
     'automations.subtitle':
