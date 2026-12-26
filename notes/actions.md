@@ -78,7 +78,7 @@ Status is "Not Started" unless a line says otherwise. Items were checked against
 
 ### 2.8 UX/UI audit defects (2026-12-08)
 
-None open. CLD-061 to CLD-066 are in the archive.
+None open. CLD-061 to CLD-066 and CLD-106 are in the archive.
 
 ### 2.9 Roadmap Priority 1 (owner approved the order on 2026-12-08)
 
