@@ -389,7 +389,7 @@ describe('event emails: inquiries, RSVPs, decisions, invoices and billing notice
             await q(`UPDATE users SET language = 'es' WHERE id = $1;`, [patId]);
             try {
                 const spanish = await approve(await ask('Pick the cake topper'));
-                assert.match(spanish.text, /Se añadieron 2 tareas de «Cake tasks» a la lista de tareas\./);
+                assert.match(spanish.text, /Se agregaron 2 tareas de «Cake tasks» a la lista de tareas\./);
             } finally {
                 await q(`UPDATE users SET language = 'en' WHERE id = $1;`, [patId]);
             }

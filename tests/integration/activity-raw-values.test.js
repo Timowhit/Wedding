@@ -49,8 +49,8 @@ describe('activity log: default names in each reader’s language (CLD-011)', { 
 
         assert.match(textOf((await ana.get('/activity')).body), /Room 2 added to the plan\./);
         const spanish = textOf((await eva.get('/activity')).body);
-        assert.match(spanish, /Se añadió Sala 2 al plano\./);
-        assert.match(spanish, /Se añadió Terrace al plano\./);
+        assert.match(spanish, /Se agregó Sala 2 al plano\./);
+        assert.match(spanish, /Se agregó Terrace al plano\./);
         assert.doesNotMatch(spanish, /Room 2|Sala Sala/);
     });
 
