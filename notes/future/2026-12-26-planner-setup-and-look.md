@@ -1,6 +1,6 @@
 # Faster planner setup, ready-made automations and a calmer look
 
-- **Status:** PROPOSED. Nothing here is approved or scheduled. An idea becomes work only when the owner approves it and it gets a task ID in [actions.md](../actions.md).
+- **Status:** PARTLY APPROVED. On 2026-12-26 the owner chose "The first round of four" on a decision card: ideas 1 to 4 (REQ-099 to REQ-102), with ready-made automations off until a planner turns each one on (S1) and their wording checked by the owner before it merges (S2). Ideas 5 to 15 stay proposed.
 - **Date:** 2026-12-26, checked against `main` at commit `3a444fa`.
 - **Source:** the owner in the project chat, 2026-12-26: "come up with another list of ideas for improvement cleaning up the look and making user experience easier to get started and configure all the automation as fast as possible for the planner".
 - **Method:** signed up as a new planner on a local copy with an empty database, added a client wedding and went as far as the form for a first automation, in Chromium at desktop (1280 px) and phone (390 px) width, in English. The main wedding pages were also opened in a trial with example data. No planner was interviewed, so impact is a judgement.

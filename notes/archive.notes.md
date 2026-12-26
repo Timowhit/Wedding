@@ -270,6 +270,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/form-spacing.test.js`; checked in Chromium at 1280 px and at 390 px with touch (summaries 44 px high, no sideways scrolling). `npm run check` results are in the pull request.
 - **Not verified:** a real phone, Safari and Firefox.
 
+#### REQ-099: A calmer first screen for a new planner
+
+- **Source:** idea 3 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md), approved by the owner on a decision card, 2026-12-26. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** until a planner has a wedding (past and archived ones count, vendor seats do not), `/planner` leaves out the search box, the counts, Payments due and the wedding list, so the form to add a wedding is what is left. The counts still show when a lead is due for follow-up. `hasWeddings` in `findPlannerWorkload` (`src/models/planner.js`), `src/views/planner.ejs`.
+- **Verification evidence:** `tests/integration/planner-first-day.test.js` (no wedding, a refused form, a lead to follow up, a past wedding). `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening
