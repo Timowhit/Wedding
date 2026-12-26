@@ -3250,6 +3250,28 @@ export default {
     'automationStarter.music.keySongs': 'Choisir la première danse et les autres chansons clés',
     'automationStarter.music.doNotPlay': 'Écrire la liste des chansons à ne pas jouer',
     'automationStarter.music.names': 'Envoyer au DJ ou au groupe les noms à annoncer et leur prononciation',
+    'automationBuiltin.heading': 'Ce qui fonctionne déjà tout seul',
+    'automationBuiltin.hint':
+        'Ces automatisations fonctionnent sans règle de votre part. Vous voyez ici si chacune est activée ; chacune se modifie sur sa propre page.',
+    'automationBuiltin.change': 'Modifier',
+    'automationBuiltin.changeNamed': 'Modifier {name}',
+    'automationBuiltin.vendorTasks.on':
+        'Quand un prestataire est réservé dans un mariage dont vous êtes propriétaire, ces tâches sont ajoutées : {tasks}.',
+    'automationBuiltin.vendorTasks.off':
+        'Aucune tâche n’est ajoutée quand un prestataire est réservé dans un mariage dont vous êtes propriétaire.',
+    'automationBuiltin.template.name': 'Modèle pour les nouveaux mariages clients',
+    'automationBuiltin.template.on':
+        'Les nouveaux mariages clients et les prospects réservés partent de « {name} », sauf si vous choisissez autre chose en les ajoutant.',
+    'automationBuiltin.template.off':
+        'Les nouveaux mariages clients commencent vides, sauf si vous choisissez un modèle en les ajoutant.',
+    'automationBuiltin.reminders.on': '{frequency}, {days}, seulement s’il y a quelque chose à signaler : {kinds}.',
+    'automationBuiltin.reminders.off': 'Vous ne recevez aucun résumé des échéances.',
+    'automationBuiltin.emails.on': 'Vous recevez un e-mail pour : {kinds}.',
+    'automationBuiltin.emails.off': 'Vous ne recevez aucun e-mail quand il se passe quelque chose dans vos mariages.',
+    'automationBuiltin.email.inquiries': 'les nouvelles demandes',
+    'automationBuiltin.email.decisions': 'les décisions répondues',
+    'automationBuiltin.email.rsvps.each': 'les réponses des invités (un e-mail par réponse)',
+    'automationBuiltin.email.rsvps.daily': 'les réponses des invités (un résumé par jour)',
     'automations.title': 'Automatisations',
     'automations.heading': 'Vos *automatisations*',
     'automations.subtitle':

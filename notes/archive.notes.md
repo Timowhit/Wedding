@@ -302,6 +302,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not included:** the tasks inside a whole-wedding template, and changing what a task waits for.
 - **Verification evidence:** `tests/integration/template-editor.test.js`, `tests/unit/templates.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-104: One Automations page
+
+- **Source:** idea 6 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to continue with as many tasks as possible. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** `/automations` has a card "What already runs by itself": tasks for booked vendors, the template for new client weddings, reminder emails and email notifications, each marked On or Off, with what it does now and a link to where it is changed (`src/utils/built-in-automations.js`). A line says so when the site has no email set up. The planner's own rules are now marked On as well as Off. The settings stay where they are. No new route, no migration.
+- **Not included:** the page stays Professional and Agency only, so Solo planners do not see the list; showing it to them would change what a plan includes. A decision's own checklist template is chosen per decision and is not listed.
+- **Verification evidence:** `tests/unit/built-in-automations.test.js`, `tests/integration/built-in-automations.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

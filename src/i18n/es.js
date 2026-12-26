@@ -3259,6 +3259,27 @@ export default {
     'automationStarter.music.keySongs': 'Elegir el primer baile y otras canciones clave',
     'automationStarter.music.doNotPlay': 'Escribir la lista de canciones que no deben sonar',
     'automationStarter.music.names': 'Enviar al DJ o a la banda los nombres que anunciar y cómo se pronuncian',
+    'automationBuiltin.heading': 'Lo que ya funciona solo',
+    'automationBuiltin.hint':
+        'Estas automatizaciones funcionan sin que crees una regla. Aquí ves si cada una está activada; cada una se cambia en su propia página.',
+    'automationBuiltin.change': 'Cambiar',
+    'automationBuiltin.changeNamed': 'Cambiar {name}',
+    'automationBuiltin.vendorTasks.on':
+        'Cuando se reserva un proveedor en una boda tuya, se agregan estas tareas: {tasks}.',
+    'automationBuiltin.vendorTasks.off': 'No se agregan tareas cuando se reserva un proveedor en una boda tuya.',
+    'automationBuiltin.template.name': 'Plantilla para nuevas bodas de clientes',
+    'automationBuiltin.template.on':
+        'Las nuevas bodas de clientes y los clientes potenciales contratados empiezan con “{name}”, salvo que elijas otra cosa al agregarlos.',
+    'automationBuiltin.template.off':
+        'Las nuevas bodas de clientes empiezan vacías, salvo que elijas una plantilla al agregarlas.',
+    'automationBuiltin.reminders.on': '{frequency}, {days}, solo cuando hay algo pendiente: {kinds}.',
+    'automationBuiltin.reminders.off': 'No recibes ningún resumen de lo pendiente.',
+    'automationBuiltin.emails.on': 'Recibes un correo sobre: {kinds}.',
+    'automationBuiltin.emails.off': 'No recibes ningún correo cuando pasa algo en tus bodas.',
+    'automationBuiltin.email.inquiries': 'nuevas consultas',
+    'automationBuiltin.email.decisions': 'decisiones respondidas',
+    'automationBuiltin.email.rsvps.each': 'respuestas de invitados (un correo por cada una)',
+    'automationBuiltin.email.rsvps.daily': 'respuestas de invitados (un resumen al día)',
     'automations.title': 'Automatizaciones',
     'automations.heading': 'Tus *automatizaciones*',
     'automations.subtitle': 'Reglas que configuras una vez y que agregan tareas en todas las bodas de tus clientes.',
