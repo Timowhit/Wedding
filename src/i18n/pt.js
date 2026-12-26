@@ -1590,7 +1590,7 @@ export default {
     'templates.kind.checklist': 'Listas de tarefas',
     'templates.kind.schedule': 'Cronogramas do dia',
     'templates.empty.checklist':
-        'Nenhum modelo de lista ainda. Na lista de tarefas de um casamento, abra “Salvar como modelo”.',
+        'Nenhum modelo de lista ainda. Escreva um ou, na lista de tarefas de um casamento, abra “Salvar como modelo”.',
     'templates.empty.schedule':
         'Nenhum modelo de cronograma ainda. No cronograma do dia de um casamento, abra “Salvar como modelo”.',
     'templates.openSaveAs.checklist': 'Abrir “Salvar como modelo” na lista de tarefas de {name}',
@@ -1603,6 +1603,18 @@ export default {
     'templates.newName': 'Novo nome',
     'templates.saveAs': 'Salvar como modelo',
     'templates.name': 'Nome do modelo',
+    'templates.write': 'Escrever um modelo de tarefas',
+    'templates.newTitle': 'Novo modelo de tarefas',
+    'templates.editTitle': 'Editar modelo de tarefas',
+    'templates.taskN': 'Tarefa {n}',
+    'templates.removeTaskN': 'Remover a tarefa {n}',
+    'templates.addTaskUnderN': 'Adicionar uma tarefa abaixo da tarefa {n}',
+    'templates.daysHint':
+        'Deixe os dias vazios para uma tarefa sem data. Um sinal de menos, como -7, a coloca depois do casamento. Tarefas vazias não são salvas.',
+    'templates.duplicateTask': 'Esta tarefa já está no modelo.',
+    'templates.needTask': 'Adicione pelo menos uma tarefa.',
+    'templates.badDays': 'Digite um número inteiro de dias, até {max}, ou deixe vazio.',
+    'templates.updated': '“{name}” salvo. As tarefas já adicionadas a casamentos não mudam.',
     'templates.saveSubmit': 'Salvar modelo',
     'templates.namePlaceholder.checklist': 'ex.: Serviço completo, 12 meses',
     'templates.namePlaceholder.schedule': 'ex.: Cerimônia no jardim',
@@ -3198,7 +3210,9 @@ export default {
         'Regras que você define uma vez e que adicionam tarefas em todos os casamentos de clientes que você planeja.',
     'automations.needTemplateHeading': 'Comece com um modelo de tarefas',
     'automations.needTemplate':
-        'Uma automação adiciona as tarefas de um dos seus modelos de tarefas. Salve primeiro uma lista de tarefas como modelo e depois volte aqui.',
+        'Uma automação adiciona as tarefas de um dos seus modelos de tarefas. Escreva um agora ou salve a lista de tarefas de um casamento como modelo.',
+    'automations.editTasks': 'Editar as tarefas',
+    'automations.editTasksNamed': 'Editar as tarefas de {name}',
     'automations.toTemplates': 'Ir para modelos',
     'automations.limit': 'Você tem {count} automações, o máximo possível. Exclua uma para adicionar outra.',
     'automations.add': 'Adicionar uma automação',

@@ -1,0 +1,59 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content">
+    <header class="page-header"><h1><%= title %></h1></header>
+    <section class="card">
+        <%- include('partials/form-errors', { errors, id: 'template-errors' }) %>
+        <form method="post" action="<%= id ? `/templates/${id}/edit` : '/templates/new' %>" class="form-stack" data-question-builder data-max-rows="<%= maxRows %>">
+            <%- include('partials/csrf-field') %>
+            <div class="field">
+                <label for="template-name"><%= t('templates.templateName') %></label>
+                <input type="text" id="template-name" name="name" required maxlength="120" value="<%= values.name %>" <%- fieldState(errors, 'name', 'template-errors') %>>
+            </div>
+            <p class="hint" id="template-days-hint"><%= t('templates.daysHint') %></p>
+            <%# Pressing Enter in a field clicks the form's first submit button: make that Save, not a task's −. %>
+            <button type="submit" class="visually-hidden" tabindex="-1" aria-hidden="true"><%= t('templates.saveSubmit') %></button>
+            <ol class="question-rows" data-legend="<%= t('templates.taskN', { n: '{n}' }) %>"
+                data-remove-label="<%= t('templates.removeTaskN', { n: '{n}' }) %>" data-add-label="<%= t('templates.addTaskUnderN', { n: '{n}' }) %>">
+                <% values.rows.forEach((row, i) => { %>
+                    <li class="question-row question-row--task" data-question-row>
+                        <fieldset>
+                            <legend data-question-legend><%= t('templates.taskN', { n: i + 1 }) %></legend>
+                            <input type="hidden" name="q<%= i %>_was" value="<%= row.was %>">
+                            <%# Without JavaScript these post the form and it comes back changed; with it they work in place. %>
+                            <div class="step-pill" data-row-tools>
+                                <button type="submit" name="row_action" value="remove:<%= i %>" class="step-pill__btn" data-remove-question
+                                        aria-label="<%= t('templates.removeTaskN', { n: i + 1 }) %>" title="<%= t('templates.removeTaskN', { n: i + 1 }) %>"
+                                        <%- values.rows.length <= 1 ? 'disabled' : '' %>><span aria-hidden="true">&minus;</span></button>
+                                <button type="submit" name="row_action" value="add:<%= i %>" class="step-pill__btn" data-add-question
+                                        aria-label="<%= t('templates.addTaskUnderN', { n: i + 1 }) %>" title="<%= t('templates.addTaskUnderN', { n: i + 1 }) %>"
+                                        <%- values.rows.length >= maxRows ? 'disabled' : '' %>><span aria-hidden="true">+</span></button>
+                            </div>
+                            <div class="field">
+                                <label for="q<%= i %>-text"><%= t('field.text') %></label>
+                                <input type="text" id="q<%= i %>-text" name="q<%= i %>_text" maxlength="500" value="<%= row.text %>" <%- fieldState(errors, `q${i}_text`, 'template-errors') %><%- focus === i ? ' autofocus' : '' %>>
+                            </div>
+                            <div class="field">
+                                <label for="q<%= i %>-category"><%= t('field.category') %></label>
+                                <select id="q<%= i %>-category" name="q<%= i %>_category" data-blank="Other">
+                                    <%- include('partials/options', { options: categories, selected: row.category, prefix: 'taskCategory' }) %>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="q<%= i %>-days"><%= t('vendorTaskPrefs.daysBefore') %></label>
+                                <input type="number" id="q<%= i %>-days" name="q<%= i %>_days" value="<%= row.days %>" min="-<%= daysMax %>" max="<%= daysMax %>" step="1" <%- fieldState(errors, `q${i}_days`, 'template-errors', 'template-days-hint') %>>
+                            </div>
+                        </fieldset>
+                    </li>
+                <% }); %>
+            </ol>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><%= t('templates.saveSubmit') %></button>
+                <a class="btn btn-ghost" href="/templates"><%= t('action.cancel') %></a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

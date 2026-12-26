@@ -1650,7 +1650,7 @@ export default {
     'templates.kind.checklist': 'Listas de tareas',
     'templates.kind.schedule': 'Programas del día',
     'templates.empty.checklist':
-        'Aún no hay plantillas de tareas. En la lista de tareas de una boda, abre «Guardar como plantilla».',
+        'Aún no hay plantillas de tareas. Escribe una o, en la lista de tareas de una boda, abre «Guardar como plantilla».',
     'templates.empty.schedule':
         'Aún no hay plantillas de programa. En el programa del día de una boda, abre «Guardar como plantilla».',
     'templates.openSaveAs.checklist': 'Abrir «Guardar como plantilla» en la lista de tareas de {name}',
@@ -1663,6 +1663,18 @@ export default {
     'templates.newName': 'Nombre nuevo',
     'templates.saveAs': 'Guardar como plantilla',
     'templates.name': 'Nombre de la plantilla',
+    'templates.write': 'Escribir una plantilla de tareas',
+    'templates.newTitle': 'Nueva plantilla de tareas',
+    'templates.editTitle': 'Editar plantilla de tareas',
+    'templates.taskN': 'Tarea {n}',
+    'templates.removeTaskN': 'Quitar la tarea {n}',
+    'templates.addTaskUnderN': 'Agregar una tarea debajo de la tarea {n}',
+    'templates.daysHint':
+        'Deja los días vacíos para una tarea sin fecha. Un signo menos, como -7, la pone después de la boda. Las tareas vacías no se guardan.',
+    'templates.duplicateTask': 'Esta tarea ya está en la plantilla.',
+    'templates.needTask': 'Agrega al menos una tarea.',
+    'templates.badDays': 'Escribe un número entero de días, hasta {max}, o déjalo vacío.',
+    'templates.updated': '«{name}» guardada. Las tareas ya agregadas a bodas no cambian.',
     'templates.saveSubmit': 'Guardar plantilla',
     'templates.namePlaceholder.checklist': 'p. ej. Servicio completo, 12 meses',
     'templates.namePlaceholder.schedule': 'p. ej. Ceremonia en jardín',
@@ -3252,7 +3264,9 @@ export default {
     'automations.subtitle': 'Reglas que configuras una vez y que agregan tareas en todas las bodas de tus clientes.',
     'automations.needTemplateHeading': 'Empieza con una plantilla de tareas',
     'automations.needTemplate':
-        'Una automatización agrega las tareas de una de tus plantillas de tareas. Guarda primero una lista de tareas como plantilla y vuelve aquí.',
+        'Una automatización agrega las tareas de una de tus plantillas de tareas. Escribe una ahora o guarda la lista de tareas de una boda como plantilla.',
+    'automations.editTasks': 'Editar sus tareas',
+    'automations.editTasksNamed': 'Editar las tareas de {name}',
     'automations.toTemplates': 'Ir a plantillas',
     'automations.limit': 'Tienes {count} automatizaciones, el máximo posible. Elimina una para agregar otra.',
     'automations.add': 'Agregar una automatización',

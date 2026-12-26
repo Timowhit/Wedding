@@ -47,6 +47,11 @@ const LIBRARY_PATHS = /^\/(library|questionnaires)(\/|$)/;
 // A pasted guest list: up to GUEST_IMPORT_TEXT_MAX characters, each up to 9 bytes once form-encoded.
 const GUEST_IMPORT_PATHS = /^\/guests\/import(\/confirm)?$/;
 const GUEST_IMPORT_BODY_LIMIT = GUEST_IMPORT_TEXT_MAX * 9;
+// The template editor sends every task at once: up to MAX_TEMPLATE_ITEMS rows of a few fields each,
+// more fields than the parser's default of 1,000 allows.
+const TEMPLATE_EDIT_PATHS = /^\/templates\/(new|[^/]+\/edit)$/;
+const TEMPLATE_BODY_LIMIT = '1mb';
+const TEMPLATE_FIELD_LIMIT = 2000;
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
@@ -124,11 +129,17 @@ const createApp = (env = process.env) => {
     const formParser = express.urlencoded({ extended: false, limit: BODY_LIMIT });
     const libraryFormParser = express.urlencoded({ extended: false, limit: LIBRARY_BODY_LIMIT });
     const guestImportParser = express.urlencoded({ extended: false, limit: GUEST_IMPORT_BODY_LIMIT });
+    const templateParser = express.urlencoded({
+        extended: false,
+        limit: TEMPLATE_BODY_LIMIT,
+        parameterLimit: TEMPLATE_FIELD_LIMIT
+    });
     // Stripe signs the exact bytes it sends, so its webhook gets the raw body.
     const webhookParser = express.raw({ type: () => true, limit: WEBHOOK_BODY_LIMIT });
     app.use((req, res, next) => {
         if (req.path === STRIPE_WEBHOOK_PATH || req.path === CONNECT_WEBHOOK_PATH) return webhookParser(req, res, next);
         if (GUEST_IMPORT_PATHS.test(req.path)) return guestImportParser(req, res, next);
+        if (TEMPLATE_EDIT_PATHS.test(req.path)) return templateParser(req, res, next);
         return (LIBRARY_PATHS.test(req.path) ? libraryFormParser : formParser)(req, res, next);
     });
 

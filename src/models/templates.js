@@ -1,4 +1,4 @@
-import { VENDOR_STATUSES } from '../constants.js';
+import { MAX_TEMPLATES_PER_USER, VENDOR_STATUSES } from '../constants.js';
 import { toIsoDate } from '../utils/format.js';
 import {
     dependencyPairsOf,
@@ -107,6 +107,40 @@ const saveTemplate = async (userId, kind, name, items) => {
         [userId, kind, name, JSON.stringify(items)]
     );
     return result.rows[0];
+};
+
+/**
+ * Adds a checklist template written by hand. Unlike saveTemplate it never replaces one.
+ * @param {string} userId
+ * @param {{name: string, items: Array<object>}} data - Already validated.
+ * @returns {Promise<boolean>} False when they already have MAX_TEMPLATES_PER_USER templates.
+ * @throws {Error} PG_ERRORS.UNIQUE_VIOLATION when they already have a checklist template of that name.
+ */
+const createChecklistTemplate = async (userId, { name, items }) => {
+    const result = await db.query(
+        `INSERT INTO templates (user_id, kind, name, items)
+         SELECT $1, 'checklist', $2, $3::jsonb
+         WHERE (SELECT count(*) FROM templates WHERE user_id = $1) < $4;`,
+        [userId, name, JSON.stringify(items), MAX_TEMPLATES_PER_USER]
+    );
+    return result.rowCount > 0;
+};
+
+/**
+ * Changes a checklist template's name and tasks.
+ * @param {string} id
+ * @param {string} userId
+ * @param {{name: string, items: Array<object>}} data - Already validated.
+ * @returns {Promise<boolean>} False when it isn't one of their checklist templates.
+ * @throws {Error} PG_ERRORS.UNIQUE_VIOLATION when another of theirs has that name.
+ */
+const updateChecklistTemplate = async (id, userId, { name, items }) => {
+    const result = await db.query(
+        `UPDATE templates SET name = $3, items = $4::jsonb
+         WHERE id = $1 AND user_id = $2 AND kind = 'checklist';`,
+        [id, userId, name, JSON.stringify(items)]
+    );
+    return result.rowCount > 0;
 };
 
 /**
@@ -238,6 +272,8 @@ const applyWeddingTemplate = async (wedding, storedItems) => {
 };
 
 export {
+    createChecklistTemplate,
+    updateChecklistTemplate,
     applyWeddingTemplate,
     applyChecklistTemplate,
     findAskerTemplate,

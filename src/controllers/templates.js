@@ -1,5 +1,11 @@
 import { noteActivity } from '../middleware/activity.js';
-import { MAX_TEMPLATE_ITEMS, MAX_TEMPLATES_PER_USER } from '../constants.js';
+import {
+    MAX_TEMPLATE_ITEMS,
+    MAX_TEMPLATES_PER_USER,
+    SPARE_TEMPLATE_ROWS,
+    TASK_CATEGORIES,
+    TEMPLATE_DAYS_MAX
+} from '../constants.js';
 import { findBudgetCategories } from '../models/budget.js';
 import { findCustomFields } from '../models/custom-fields.js';
 import { findVendors } from '../models/vendors.js';
@@ -11,22 +17,27 @@ import {
     applyChecklistTemplate,
     applyWeddingTemplate,
     countTemplates,
+    createChecklistTemplate,
     deleteTemplate,
     findDefaultTemplate,
     findTemplate,
     findTemplates,
     renameTemplate,
     setDefaultTemplate,
-    saveTemplate
+    saveTemplate,
+    updateChecklistTemplate
 } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { toIsoDate } from '../utils/format.js';
-import { isUuid } from '../validators/common.js';
+import { isUuid, readText } from '../validators/common.js';
 import {
+    MAX_TEMPLATE_ROWS,
     checklistItemsFrom,
+    normaliseChecklistItems,
     normaliseScheduleItems,
     scheduleItemsFrom,
+    validateChecklistTemplate,
     validateTemplateName,
     weddingTemplateFrom,
     weddingTemplateSize
@@ -195,6 +206,114 @@ const chosenWeddingTemplate = async (req) => {
 /** GET /templates: the person's templates, by kind. */
 const showTemplates = (req, res) => renderTemplates(req, res);
 
+const blankRow = () => ({ text: '', category: 'Other', days: '', was: '' });
+const spareRows = () => Array.from({ length: SPARE_TEMPLATE_ROWS }, blankRow);
+const ROW_FIELD = /^q(\d+)_/;
+
+const renderChecklistEditor = (req, res, { status = 200, id = null, values, errors = [], focus = null }) =>
+    res.status(status).render('edit-template', {
+        title: req.t(id ? 'templates.editTitle' : 'templates.newTitle'),
+        id,
+        values: { ...values, rows: values.rows.length > 0 ? values.rows : spareRows() },
+        // An error in a row names the task it is in.
+        errors: errors.map((error) => {
+            const row = ROW_FIELD.exec(error.field);
+            return row ? { ...error, label: req.t('templates.taskN', { n: Number(row[1]) + 1 }) } : error;
+        }),
+        categories: TASK_CATEGORIES,
+        maxRows: MAX_TEMPLATE_ROWS,
+        daysMax: TEMPLATE_DAYS_MAX,
+        focus
+    });
+
+/** GET /templates/new: write a checklist template without a wedding (REQ-103). */
+const showNewTemplate = (req, res) => renderChecklistEditor(req, res, { values: { name: '', rows: spareRows() } });
+
+const loadChecklistTemplate = async (req) => {
+    const template = isUuid(req.params.id) ? await findTemplate(req.params.id, req.session.user.id) : null;
+    return template?.kind === 'checklist' ? template : null;
+};
+
+/** GET /templates/:id/edit: the tasks inside one of the person's checklist templates. */
+const showEditTemplate = async (req, res, next) => {
+    const template = await loadChecklistTemplate(req);
+    if (!template) return next();
+    const rows = normaliseChecklistItems(template.items).map((item) => ({
+        text: item.text,
+        category: item.category,
+        days: item.daysBefore === null ? '' : String(item.daysBefore),
+        was: item.text
+    }));
+    renderChecklistEditor(req, res, {
+        id: template.id,
+        values: { name: template.name, rows: [...rows, ...spareRows()] }
+    });
+};
+
+const ROW_ACTION = /^(add|remove):(\d{1,3})$/;
+
+/**
+ * A task's −/+ pill without JavaScript posts the form with row_action, like the questionnaire
+ * builder: show the form again with the row added or removed, saving nothing.
+ */
+const changeTemplateRows = (req, res, id = null) => {
+    const { values } = validateChecklistTemplate(req.body);
+    const rows = [...values.rows];
+    const [, action, at] = ROW_ACTION.exec(readText(req.body.row_action)) ?? [];
+    const index = Number(at);
+    let focus = null;
+    if (action === 'add' && index < rows.length && rows.length < MAX_TEMPLATE_ROWS) {
+        rows.splice(index + 1, 0, blankRow());
+        focus = index + 1;
+    } else if (action === 'remove' && index < rows.length && rows.length > 1) {
+        rows.splice(index, 1);
+    }
+    renderChecklistEditor(req, res, { id, values: { ...values, rows }, focus });
+};
+
+/** Saves the editor through `save`, or shows it again with what is wrong. */
+const saveChecklistEditor = async (req, res, { id = null, stored = [], save }) => {
+    const { values, data, errors } = validateChecklistTemplate(req.body, stored);
+    if (errors.length === 0) {
+        try {
+            return await save(data);
+        } catch (error) {
+            if (error.code !== PG_ERRORS.UNIQUE_VIOLATION) throw error;
+            errors.push({ field: 'name', key: 'templates.nameTaken' });
+        }
+    }
+    renderChecklistEditor(req, res, { status: 400, id, values, errors });
+};
+
+/** POST /templates/new */
+const processNewTemplate = async (req, res) => {
+    if (req.body?.row_action) return changeTemplateRows(req, res);
+    await saveChecklistEditor(req, res, {
+        save: async (data) => {
+            if (await createChecklistTemplate(req.session.user.id, data))
+                setFlash(req, 'success', 'templates.saved', { name: data.name });
+            else setFlash(req, 'error', 'templates.limit', { max: MAX_TEMPLATES_PER_USER });
+            res.redirect('/templates');
+        }
+    });
+};
+
+/** POST /templates/:id/edit: weddings that already have the tasks keep them as they are. */
+const processEditTemplate = async (req, res, next) => {
+    const template = await loadChecklistTemplate(req);
+    if (!template) return next();
+    if (req.body?.row_action) return changeTemplateRows(req, res, template.id);
+    await saveChecklistEditor(req, res, {
+        id: template.id,
+        stored: normaliseChecklistItems(template.items),
+        save: async (data) => {
+            if (!(await updateChecklistTemplate(template.id, req.session.user.id, data))) return next();
+            setFlash(req, 'success', 'templates.updated', { name: data.name });
+            res.redirect('/templates');
+        }
+    });
+};
+
 const processRenameTemplate = async (req, res, next) => {
     const template = isUuid(req.params.id) ? await findTemplate(req.params.id, req.session.user.id) : null;
     if (!template) return next();
@@ -221,6 +340,10 @@ const processDeleteTemplate = async (req, res, next) => {
 };
 
 export {
+    showNewTemplate,
+    processNewTemplate,
+    showEditTemplate,
+    processEditTemplate,
     chosenWeddingTemplate,
     processDefaultTemplate,
     processSaveTemplate,

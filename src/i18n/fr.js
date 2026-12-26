@@ -1611,7 +1611,7 @@ export default {
     'templates.kind.checklist': 'Listes de tâches',
     'templates.kind.schedule': 'Déroulés du jour J',
     'templates.empty.checklist':
-        'Aucun modèle de liste pour l’instant. Dans la liste des tâches d’un mariage, ouvrez « Enregistrer comme modèle ».',
+        'Aucun modèle de liste pour l’instant. Écrivez-en un ou, dans la liste des tâches d’un mariage, ouvrez « Enregistrer comme modèle ».',
     'templates.empty.schedule':
         'Aucun modèle de déroulé pour l’instant. Dans le déroulé du jour J d’un mariage, ouvrez « Enregistrer comme modèle ».',
     'templates.openSaveAs.checklist': 'Ouvrir « Enregistrer comme modèle » dans la liste des tâches de {name}',
@@ -1624,6 +1624,18 @@ export default {
     'templates.newName': 'Nouveau nom',
     'templates.saveAs': 'Enregistrer comme modèle',
     'templates.name': 'Nom du modèle',
+    'templates.write': 'Écrire un modèle de tâches',
+    'templates.newTitle': 'Nouveau modèle de tâches',
+    'templates.editTitle': 'Modifier le modèle de tâches',
+    'templates.taskN': 'Tâche {n}',
+    'templates.removeTaskN': 'Retirer la tâche {n}',
+    'templates.addTaskUnderN': 'Ajouter une tâche sous la tâche {n}',
+    'templates.daysHint':
+        'Laissez les jours vides pour une tâche sans date. Un signe moins, comme -7, la place après le mariage. Les tâches vides ne sont pas enregistrées.',
+    'templates.duplicateTask': 'Cette tâche est déjà dans le modèle.',
+    'templates.needTask': 'Ajoutez au moins une tâche.',
+    'templates.badDays': 'Indiquez un nombre entier de jours, jusqu’à {max}, ou laissez vide.',
+    'templates.updated': '« {name} » enregistré. Les tâches déjà ajoutées à des mariages ne changent pas.',
     'templates.saveSubmit': 'Enregistrer le modèle',
     'templates.namePlaceholder.checklist': 'p. ex. Formule complète, 12 mois',
     'templates.namePlaceholder.schedule': 'p. ex. Cérémonie au jardin',
@@ -3244,7 +3256,9 @@ export default {
         'Des règles définies une fois, qui ajoutent des tâches dans chaque mariage client que vous organisez.',
     'automations.needTemplateHeading': 'Commencez par un modèle de tâches',
     'automations.needTemplate':
-        'Une automatisation ajoute les tâches d’un de vos modèles de tâches. Enregistrez d’abord une liste de tâches comme modèle, puis revenez ici.',
+        'Une automatisation ajoute les tâches d’un de vos modèles de tâches. Écrivez-en un maintenant, ou enregistrez la liste de tâches d’un mariage comme modèle.',
+    'automations.editTasks': 'Modifier ses tâches',
+    'automations.editTasksNamed': 'Modifier les tâches de {name}',
     'automations.toTemplates': 'Aller aux modèles',
     'automations.limit':
         'Vous avez {count} automatisations, le maximum possible. Supprimez-en une pour en ajouter une autre.',

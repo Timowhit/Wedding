@@ -33,6 +33,8 @@
                             <div class="item-info">
                                 <p class="item-name"><%= template.name %><% if (template.is_default) { %> <span class="tag"><%= t('templates.defaultTag') %></span><% } %></p>
                                 <p class="item-meta"><%= t(template.item_count === 1 ? `templates.countOne.${kind}` : `templates.count.${kind}`, { count: template.item_count }) %> · <%= t('templates.savedOn', { date: formatDate(template.updated_at) }) %></p>
+                                <%# A checklist's name is changed with its tasks, on its Edit page. %>
+                                <% if (kind !== 'checklist' || editing) { %>
                                 <details class="disclosure" <%= editing ? 'open' : '' %>>
                                     <summary aria-label="<%= t('templates.renameNamed', { name: template.name }) %>"><%= t('templates.rename') %></summary>
                                     <% if (editing) { %><%- include('partials/form-errors', { errors: renameForm.errors, id: `rename-errors-${template.id}` }) %><% } %>
@@ -45,6 +47,7 @@
                                         <button type="submit" class="btn btn-secondary btn-small"><%= t('action.save') %></button>
                                     </form>
                                 </details>
+                                <% } %>
                             </div>
                             <% if (kind === 'wedding' && user.isPlanner) { %>
                                 <form method="post" action="/templates/<%= template.id %>/default">
@@ -60,10 +63,13 @@
                                     <button type="submit" class="btn btn-secondary btn-small"><%= t('templates.applyTo', { wedding: wedding.name }) %></button>
                                 </form>
                             <% } %>
-                            <%- include('partials/row-actions', { deleteAction: `/templates/${template.id}/delete`, name: template.name, confirm: t('confirm.deleteTemplate', { name: template.name }) }) %>
+                            <%- include('partials/row-actions', { editHref: kind === 'checklist' ? `/templates/${template.id}/edit` : null, deleteAction: `/templates/${template.id}/delete`, name: template.name, confirm: t('confirm.deleteTemplate', { name: template.name }) }) %>
                         </li>
                     <% }); %>
                 </ul>
+            <% } %>
+            <% if (kind === 'checklist') { %>
+                <div class="card-footer-action"><a class="btn btn-secondary btn-small" href="/templates/new"><%= t('templates.write') %></a></div>
             <% } %>
         </section>
     <% }); %>

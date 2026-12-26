@@ -294,7 +294,7 @@
         });
     });
 
-    // Questionnaire builder: each question's −/+ pill removes it or adds an empty one under it, in
+    // Questionnaire builder and checklist template editor: each question's (or task's) −/+ pill removes it or adds an empty one under it, in
     // place. Without JavaScript the same buttons post the form and the server sends it back changed.
     const builder = document.querySelector('[data-question-builder]');
     if (builder) {
@@ -325,13 +325,16 @@
         };
         const blank = function (template) {
             const row = template.cloneNode(true);
-            row.querySelectorAll('input[type="text"], textarea').forEach(function (el) {
+            row.querySelectorAll('input, textarea').forEach(function (el) {
                 el.value = '';
                 el.removeAttribute('aria-invalid');
                 el.removeAttribute('autofocus');
             });
             row.querySelectorAll('select').forEach(function (el) {
-                el.selectedIndex = 0;
+                // A row may name the choice an empty one starts with; otherwise it is the first.
+                const start = el.getAttribute('data-blank');
+                if (start) el.value = start;
+                else el.selectedIndex = 0;
             });
             return row;
         };
