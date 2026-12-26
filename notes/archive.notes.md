@@ -276,6 +276,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** until a planner has a wedding (past and archived ones count, vendor seats do not), `/planner` leaves out the search box, the counts, Payments due and the wedding list, so the form to add a wedding is what is left. The counts still show when a lead is due for follow-up. `hasWeddings` in `findPlannerWorkload` (`src/models/planner.js`), `src/views/planner.ejs`.
 - **Verification evidence:** `tests/integration/planner-first-day.test.js` (no wedding, a refused form, a lead to follow up, a past wedding). `npm run check` results are in the pull request.
 
+#### REQ-100: Dated example tasks
+
+- **Source:** idea 4 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md), approved by the owner on a decision card, 2026-12-26. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** "Start with example tasks" gives each task a due date counted back from the wedding day, the same dates as the trial (`exampleTasks` in `src/utils/example-tasks.js`, used by both). A wedding closer than 160 days gets the same order squeezed into the days left, so nothing starts overdue; a wedding without a date, or one that is over, gets undated tasks as before. Tasks already added are not changed.
+- **Verification evidence:** `tests/unit/example-tasks.test.js`, `tests/integration/planning.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

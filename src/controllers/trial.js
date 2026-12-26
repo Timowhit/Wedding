@@ -1,13 +1,11 @@
-import { EXAMPLE_TASKS, TRIAL_WEDDING_DAYS_AHEAD } from '../constants.js';
+import { TRIAL_WEDDING_DAYS_AHEAD } from '../constants.js';
 import { createTrial, deleteExpiredTrials } from '../models/trials.js';
+import { exampleTasks } from '../utils/example-tasks.js';
 import { setFlash } from '../utils/flash.js';
 import { startUserSession } from '../utils/session.js';
 import { todayIso } from '../utils/today.js';
 import { dueDateFrom } from '../validators/templates.js';
 
-// The first example task is due this many days before the wedding, the next ones a fortnight later each.
-const FIRST_TASK_DAYS_BEFORE = 160;
-const TASK_SPACING_DAYS = 14;
 const EXAMPLE_BUDGET = 25000;
 // Names are the same in every language; everything else is translated.
 const EXAMPLE_GUESTS = Object.freeze([
@@ -20,11 +18,7 @@ const EXAMPLE_GUESTS = Object.freeze([
 
 /** The example wedding, in the visitor's language. */
 const examplesFor = (t, weddingIso) => ({
-    tasks: EXAMPLE_TASKS.map(({ key, category }, i) => ({
-        text: t(key),
-        category,
-        dueDate: dueDateFrom(weddingIso, FIRST_TASK_DAYS_BEFORE - i * TASK_SPACING_DAYS)
-    })),
+    tasks: exampleTasks(t, weddingIso, todayIso()),
     budget: EXAMPLE_BUDGET,
     expenses: [
         { name: t('trial.example.venueDeposit'), category: 'Venue', amount: 3000 },

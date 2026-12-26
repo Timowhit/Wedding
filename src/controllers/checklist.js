@@ -1,5 +1,5 @@
 import { noteActivity } from '../middleware/activity.js';
-import { DEFAULT_TASK_PRIORITY, EXAMPLE_TASKS, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES } from '../constants.js';
+import { DEFAULT_TASK_PRIORITY, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES } from '../constants.js';
 import { findMembers } from '../models/weddings.js';
 import { PG_ERRORS, withTransaction } from '../models/db.js';
 import {
@@ -18,6 +18,7 @@ import { findTemplates } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { toIsoDate } from '../utils/format.js';
+import { exampleTasks } from '../utils/example-tasks.js';
 import { weddingToday } from '../utils/today.js';
 import { celebrationFor, nextStreak } from '../utils/celebrate.js';
 import { findCustomFields, saveCustomValues } from '../models/custom-fields.js';
@@ -222,9 +223,9 @@ const processDeleteTask = async (req, res, next) => {
     res.redirect(fromDashboard ? DASHBOARD_PATH : backTo(req, '/checklist'));
 };
 
-/** Adds the example tasks (in the current language), skipping any the wedding already has. */
+/** Adds the example tasks (in the current language, dated from the wedding day), skipping any the wedding already has. */
 const processExampleTasks = async (req, res) => {
-    const tasks = EXAMPLE_TASKS.map(({ key, category }) => ({ text: req.t(key), category }));
+    const tasks = exampleTasks(req.t, toIsoDate(req.wedding.wedding_date) || null, weddingToday(req.wedding));
     const added = await createTasksIfMissing(req.wedding.id, tasks);
     if (added > 0) setFlash(req, 'success', 'checklist.examplesAdded', { count: added });
     else setFlash(req, 'info', 'checklist.examplesNone');

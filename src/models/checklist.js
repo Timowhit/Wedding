@@ -254,16 +254,21 @@ const deleteTask = async (id, weddingId) => {
 /**
  * Inserts several tasks in one statement, skipping any whose text the wedding already has.
  * @param {string} weddingId
- * @param {Array<{text: string, category: string}>} tasks
+ * @param {Array<{text: string, category: string, dueDate?: string|null}>} tasks - dueDate as YYYY-MM-DD.
  * @returns {Promise<number>} How many were added.
  */
 const createTasksIfMissing = async (weddingId, tasks) => {
     const result = await db.query(
-        `INSERT INTO checklist_tasks (wedding_id, text, category, sort_order)
-         SELECT $1, t.text, t.category, t.ord
-         FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS t(text, category, ord)
+        `INSERT INTO checklist_tasks (wedding_id, text, category, due_date, sort_order)
+         SELECT $1, t.text, t.category, t.due::date, t.ord
+         FROM unnest($2::text[], $3::text[], $4::text[]) WITH ORDINALITY AS t(text, category, due, ord)
          ON CONFLICT (wedding_id, text) DO NOTHING;`,
-        [weddingId, tasks.map((task) => task.text), tasks.map((task) => task.category)]
+        [
+            weddingId,
+            tasks.map((task) => task.text),
+            tasks.map((task) => task.category),
+            tasks.map((task) => task.dueDate ?? null)
+        ]
     );
     return result.rowCount;
 };

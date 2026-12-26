@@ -1,6 +1,8 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
+import { exampleTasks } from '../../src/utils/example-tasks.js';
+import { todayIso } from '../../src/utils/today.js';
 
 const idOf = (body, pattern) => body.match(pattern)?.[1];
 
@@ -108,10 +110,30 @@ describe('planning pages', { skip: skipWithoutDb }, () => {
     });
 
     it('checklist: examples, duplicates, toggle, edit and filters', async () => {
+        const setDate = (days) =>
+            app.pool.query(
+                `UPDATE weddings SET wedding_date = CURRENT_DATE + $1::int
+                 WHERE id IN (SELECT wm.wedding_id FROM wedding_members wm JOIN users u ON u.id = wm.user_id
+                              WHERE u.email = 'owner@example.com');`,
+                [days]
+            );
+        await setDate(200);
         await owner.get('/checklist');
         await owner.post('/checklist/examples');
         let page = await owner.get('/checklist');
         assert.match(page.body, /10 example tasks added/);
+        // Dated from the wedding day (REQ-100), exactly as exampleTasks works them out.
+        const saved = await app.pool.query(
+            `SELECT t.text, to_char(t.due_date, 'YYYY-MM-DD') AS due, to_char(w.wedding_date, 'YYYY-MM-DD') AS wedding
+             FROM checklist_tasks t JOIN weddings w ON w.id = t.wedding_id ORDER BY t.sort_order;`
+        );
+        const expected = exampleTasks((key) => key, saved.rows[0].wedding, todayIso()).map((task) => task.dueDate);
+        assert.deepEqual(
+            saved.rows.map((task) => task.due),
+            expected
+        );
+        assert.ok(expected.every(Boolean), 'every example task has a date');
+        await setDate(null);
         await owner.post('/checklist/examples');
         assert.match((await owner.get('/checklist')).body, /already on your list/);
 
