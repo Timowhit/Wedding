@@ -1,5 +1,6 @@
 import { AUTOMATION_LIMIT, AUTOMATION_TEXT_MAX, AUTOMATION_TRIGGERS, VENDOR_CATEGORIES } from '../constants.js';
 import {
+    addStarterAutomations,
     createAutomation,
     deleteAutomation,
     findAutomation,
@@ -12,12 +13,13 @@ import {
 } from '../models/automations.js';
 import { findTemplates } from '../models/templates.js';
 import { isStripeConfigured } from '../services/stripe.js';
+import { availableStarters } from '../utils/automation-starters.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { weddingToday } from '../utils/today.js';
 import { validateAutomation } from '../validators/automations.js';
-import { isUuid } from '../validators/common.js';
+import { isUuid, readText } from '../validators/common.js';
 
 const EMPTY_FORM = Object.freeze({
     name: '',
@@ -51,6 +53,7 @@ const renderAutomations = async (req, res, { status = 200, form } = {}) => {
         title: req.t('automations.title'),
         ...formLocals,
         automations,
+        starters: availableStarters(req.t, automations),
         templates,
         runs,
         limit: AUTOMATION_LIMIT,
@@ -92,6 +95,21 @@ const processNewAutomation = async (req, res) => {
         });
     }
     setFlash(req, 'success', 'automations.added', { name: data.name });
+    res.redirect('/automations');
+};
+
+/** POST /automations/ready-made: turns on the one named by `starter`, or every one left (`all`). */
+const processStarterAutomations = async (req, res) => {
+    const userId = req.session.user.id;
+    const available = availableStarters(req.t, await findAutomations(userId));
+    const wanted = readText(req.body?.starter);
+    const added = await addStarterAutomations(
+        userId,
+        available.filter(({ id }) => wanted === 'all' || wanted === id)
+    );
+    if (added.length === 0) setFlash(req, 'info', 'automationStarter.nothingAdded');
+    else if (added.length === 1) setFlash(req, 'success', 'automations.turnedOn', { name: added[0] });
+    else setFlash(req, 'success', 'automationStarter.addedAll', { count: added.length });
     res.redirect('/automations');
 };
 
@@ -167,6 +185,7 @@ const runAutomations = async (req, client, trigger, subject) => {
 };
 
 export {
+    processStarterAutomations,
     showAutomations,
     processNewAutomation,
     showEditAutomation,

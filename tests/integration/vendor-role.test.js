@@ -356,6 +356,7 @@ describe('vendor role: a vendor sees only what they need for the day', { skip: s
             // where they are a vendor, and rules never run in such a wedding.
             'GET /automations',
             'POST /automations',
+            'POST /automations/ready-made',
             'GET /automations/:id',
             'POST /automations/:id/edit',
             'POST /automations/:id/toggle',

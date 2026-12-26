@@ -288,6 +288,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** `/planner` lists four steps with links: business name, first client wedding, first automation, inquiry form. Steps outside the person's plan are left out, a done step is ticked from the data itself, and the list goes away when all are done or the person hides it (`POST /planner/setup/hide`, `users.setup_hidden_at`, migration `077_planner_setup.sql`; the owner runs `npm run migrate`). It is not shown on a read-only account. The couple's "Getting started" list uses the same partial (`src/views/partials/setup-steps.ejs`). The emails step from the idea is left out: emails are on by default, so there is nothing that would tick it.
 - **Verification evidence:** `tests/integration/planner-first-day.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-102: Ready-made automations
+
+- **Source:** idea 1 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md), approved by the owner on a decision card, 2026-12-26: off until turned on, wording checked by the owner before the merge. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** `/automations` offers five ready-made rules (venue, caterer, photographer, florist, DJ or band booked), each with four dated tasks to look at first, and a button for one or for all. Turning one on makes an ordinary rule and checklist template of the planner's, in their language (`AUTOMATION_STARTERS`, `src/utils/automation-starters.js`, `addStarterAutomations` in `src/models/automations.js`, `POST /automations/ready-made`). One is no longer offered once the planner has a rule for that vendor category; a template that already has the name is used as it is. Professional and Agency only, like the other rules. No migration.
+- **Left out:** a rule for an approved menu, because decision rules match words in the title and that word differs per language. Changing the tasks inside a template needs idea 5, still proposed.
+- **Verification evidence:** `tests/integration/automation-starters.test.js`, `tests/unit/i18n.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

@@ -89,9 +89,7 @@ Done: every item of the band (CLD-068 to CLD-074, with CLD-007, CLD-010 and CLD-
 
 ### 2.11 Faster planner setup (owner approved the first round on 2026-12-26)
 
-From [planner setup and look](future/2026-12-26-planner-setup-and-look.md), ideas 1 to 4, one pull request each, in this order. Ideas 5 to 15 stay proposed.
-
-- [ ] **REQ-102** — Ready-made automations: dated task lists a planner turns on with one click, off until then. The owner checks the task wording before it merges. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: idea 1, REQ-090 (archived)
+None open. REQ-099 to REQ-102 are in the archive; ideas 5 to 15 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md) stay proposed.
 
 ## 3. Shared responsibilities
 

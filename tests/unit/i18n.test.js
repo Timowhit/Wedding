@@ -14,6 +14,7 @@ import {
     BUDGET_CATEGORIES,
     CUSTOM_FIELD_ENTITIES,
     CUSTOM_FIELD_TYPES,
+    AUTOMATION_STARTERS,
     EXAMPLE_TASKS,
     PALETTES,
     PLAN_COMPARISON,
@@ -91,6 +92,9 @@ const dynamicKeys = () => [
     ...RSVP_STATUSES.flatMap((v) => [`rsvp.${v}`, `rsvpPlural.${v}`]),
     ...MUSIC_SECTIONS.map((s) => `music.section.${s.slug}`),
     ...EXAMPLE_TASKS.map((task) => task.key),
+    ...AUTOMATION_STARTERS.flatMap(({ id, tasks }) =>
+        ['name', ...tasks.map((task) => task.key)].map((key) => `automationStarter.${id}.${key}`)
+    ),
     ...['owner', 'editor', 'client', 'viewer', 'vendor'].map((r) => `role.${r}`),
     ...Object.keys(AGENCY_ROLE_RANK).map((r) => `agency.role.${r}`),
     ...['upcoming', 'past', 'archived', 'all'].map((w) => `planner.when.${w}`),

@@ -13,6 +13,7 @@ const UNLOGGED_SECTIONS = Object.freeze({
     // The person's own account and pages: never in a wedding's log.
     agency: 'personal',
     auth: 'personal',
+    automationStarter: 'personal',
     automations: 'personal',
     billing: 'personal',
     calendar: 'personal',
