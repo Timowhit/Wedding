@@ -179,7 +179,6 @@ describe('automations (REQ-090)', { skip: skipWithoutDb }, () => {
             { template_id: quinnTemplate },
             { trigger: 'payment_due' },
             { category: 'Astrologer' },
-            { name: '' },
             { name: 'x'.repeat(121) }
         ];
         for (const fields of cases) {
@@ -188,6 +187,55 @@ describe('automations (REQ-090)', { skip: skipWithoutDb }, () => {
             assert.doesNotMatch(response.body, /field\.[a-z_]+/, 'errors name the field in words');
         }
         assert.equal((await one('SELECT count(*)::int AS n FROM automations;')).n, 0, 'nothing saved');
+    });
+
+    it('names a rule left without a name after what starts it and its template (REQ-105)', async () => {
+        const cases = [
+            [{ category: 'Photographer' }, 'Photographer: Photography tasks'],
+            [{ category: '', title_contains: 'ignored' }, 'A vendor is booked: Photography tasks'],
+            [
+                { trigger: 'decision_approved', title_contains: 'venue', template_id: venueTemplate },
+                'venue: Venue follow-up'
+            ],
+            [{ trigger: 'decision_approved', template_id: venueTemplate }, 'A decision is approved: Venue follow-up']
+        ];
+        for (const [fields, name] of cases) {
+            await clear();
+            const added = await addRule(pat, { name: '   ', ...fields });
+            assert.equal(added.location, '/automations', JSON.stringify(fields));
+            assert.deepEqual((await q('SELECT name FROM automations;')).rows, [{ name }]);
+        }
+
+        // The edit form does the same when the name is cleared.
+        const id = await ruleId('A decision is approved: Venue follow-up');
+        await pat.get(`/automations/${id}`);
+        await pat.post(`/automations/${id}/edit`, {
+            name: '',
+            trigger: 'vendor_booked',
+            category: 'Florist',
+            template_id: photoTemplate
+        });
+        assert.equal(
+            (await one('SELECT name FROM automations WHERE id = $1;', [id])).name,
+            'Florist: Photography tasks'
+        );
+
+        // A long title filter and template name are cut to what a name may hold.
+        await clear();
+        await addRule(pat, { name: '', trigger: 'decision_approved', title_contains: 'v'.repeat(120) });
+        assert.equal((await one('SELECT name FROM automations;')).name, 'v'.repeat(120));
+    });
+
+    it('the form marks each filter with its trigger, and keeps hint and error on a refused name', async () => {
+        await clear();
+        const refused = (await addRule(pat, { name: 'x'.repeat(121) })).body;
+        assert.match(refused, /data-for-trigger="vendor_booked">\s*<label for="new-automation-category"/);
+        assert.match(refused, /data-for-trigger="decision_approved">\s*<label for="new-automation-title_contains"/);
+        assert.doesNotMatch(refused, /data-for-trigger="[a-z_]+"[^>]*hidden/, 'both show without JavaScript');
+        const [nameInput] = refused.match(/<input[^>]*id="new-automation-name"[^>]*>/);
+        assert.match(nameInput, /aria-describedby="new-automation-name-hint automation-errors"/);
+        assert.match(nameInput, /data-suggest-name="\{what\}: \{template\}"/);
+        assert.doesNotMatch(nameInput, /required/);
     });
 
     it('another planner cannot see, change or delete the rules, and their rules never run here', async () => {

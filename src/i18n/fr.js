@@ -3318,6 +3318,8 @@ export default {
         'Les changements s’appliquent à partir de maintenant. Un prestataire ou une décision déjà traités ne le sont pas à nouveau.',
     'automations.name': 'Nom',
     'automations.namePlaceholder': 'p. ex. Suivi du photographe',
+    'automations.nameHint': 'Laissez vide pour utiliser le nom proposé.',
+    'automations.suggestedName': '{what} : {template}',
     'automations.when': 'Quand',
     'automationTrigger.vendor_booked': 'Un prestataire est réservé',
     'automationTrigger.decision_approved': 'Une décision est approuvée',
