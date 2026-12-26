@@ -13,6 +13,10 @@
         <p class="founding-note founding-note--banner"><%= t('planner.foundingBadge', { number: user.foundingNumber, pct: foundingPct }) %> <a href="/feedback"><%= t('feedback.link') %></a></p>
     <% } %>
 
+    <% if (setupSteps.length > 0) { %>
+        <%- include('partials/setup-steps', { heading: t('plannerSetup.heading'), steps: setupSteps, hideAction: '/planner/setup/hide' }) %>
+    <% } %>
+
     <% if (workload.hasWeddings || workload.leadsDue > 0) { %>
     <section aria-labelledby="workload-heading">
         <h2 class="visually-hidden" id="workload-heading"><%= t('planner.workload') %></h2>

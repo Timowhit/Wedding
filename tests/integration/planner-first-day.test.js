@@ -45,4 +45,61 @@ describe('a new planner’s home', { skip: skipWithoutDb }, () => {
         page = await client.get('/planner');
         for (const part of rest) assert.match(page.body, part);
     });
+
+    it('lists the setup steps until they are done or the list is hidden (REQ-101)', async () => {
+        const join = async (name) => {
+            const client = new TestClient(app.baseUrl);
+            await client.get('/register?as=planner');
+            await client.post('/register', {
+                as: 'planner',
+                name,
+                email: `${name.toLowerCase()}@example.com`,
+                business_name: '',
+                password: PASSWORD,
+                confirm_password: PASSWORD
+            });
+            return client;
+        };
+        const idOf = async (name) =>
+            (await app.pool.query('SELECT id FROM users WHERE email = $1;', [`${name.toLowerCase()}@example.com`]))
+                .rows[0].id;
+        const gwen = await join('Gwen');
+        const gwenId = await idOf('Gwen');
+        let page = await gwen.get('/planner');
+        assert.match(page.body, /Set up your business/);
+        assert.match(page.body, /0 of 4 done/);
+        for (const href of [
+            '/settings#card-business',
+            '#add-client-wedding',
+            '/automations',
+            '/leads#inquiry-form-heading'
+        ])
+            assert.ok(page.body.includes(`<a href="${href}">`), href);
+
+        await gwen.post('/planner/weddings', { name: 'Ana & Luis', wedding_date: '' });
+        await gwen.get('/leads');
+        await gwen.post('/leads/form', { action: 'on' });
+        assert.match((await gwen.get('/planner')).body, /2 of 4 done/);
+
+        const hal = await join('Hal');
+        await hal.get('/planner');
+        const hidden = await hal.post('/planner/setup/hide');
+        assert.equal(hidden.location, '/planner');
+        page = await hal.get('/planner');
+        assert.match(page.body, /The setup list is hidden/);
+        assert.doesNotMatch(page.body, /Set up your business/);
+        assert.match((await gwen.get('/planner')).body, /Set up your business/, 'only for the person who hid it');
+
+        // Every step done: the list goes away by itself.
+        await app.pool.query(
+            `WITH tpl AS (INSERT INTO templates (user_id, kind, name, items) VALUES ($1, 'checklist', 'Photo', '[]') RETURNING id)
+             INSERT INTO automations (user_id, name, trigger, template_id) SELECT $1, 'Photo', 'vendor_booked', id FROM tpl;`,
+            [gwenId]
+        );
+        await app.pool.query(`UPDATE users SET business_name = 'Gwen Events' WHERE id = $1;`, [gwenId]);
+        const again = new TestClient(app.baseUrl);
+        await again.get('/login');
+        await again.post('/login', { email: 'gwen@example.com', password: PASSWORD });
+        assert.doesNotMatch((await again.get('/planner')).body, /Set up your business/);
+    });
 });

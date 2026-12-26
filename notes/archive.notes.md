@@ -282,6 +282,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** "Start with example tasks" gives each task a due date counted back from the wedding day, the same dates as the trial (`exampleTasks` in `src/utils/example-tasks.js`, used by both). A wedding closer than 160 days gets the same order squeezed into the days left, so nothing starts overdue; a wedding without a date, or one that is over, gets undated tasks as before. Tasks already added are not changed.
 - **Verification evidence:** `tests/unit/example-tasks.test.js`, `tests/integration/planning.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-101: Setup list on the planner's home
+
+- **Source:** idea 2 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md), approved by the owner on a decision card, 2026-12-26. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** `/planner` lists four steps with links: business name, first client wedding, first automation, inquiry form. Steps outside the person's plan are left out, a done step is ticked from the data itself, and the list goes away when all are done or the person hides it (`POST /planner/setup/hide`, `users.setup_hidden_at`, migration `077_planner_setup.sql`; the owner runs `npm run migrate`). It is not shown on a read-only account. The couple's "Getting started" list uses the same partial (`src/views/partials/setup-steps.ejs`). The emails step from the idea is left out: emails are on by default, so there is nothing that would tick it.
+- **Verification evidence:** `tests/integration/planner-first-day.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening
