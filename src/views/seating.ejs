@@ -33,7 +33,7 @@
         <section class="seating__tables" aria-labelledby="tables-heading">
             <h2 class="section-heading" id="tables-heading"><%= t('seating.tables') %></h2>
             <% if (tables.length === 0) { %>
-                <p class="empty-state"><span aria-hidden="true">🪑</span> <%= t('seating.noTables') %></p>
+                <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('users') }) %> <%= t('seating.noTables') %></p>
             <% } else { %>
                 <ul class="table-cards">
                     <% tables.forEach((table) => { %>

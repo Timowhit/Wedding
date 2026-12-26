@@ -6,7 +6,7 @@
     <%- include('partials/flash') %>
 
     <% if (emails.length === 0) { %>
-        <p class="empty-state"><span aria-hidden="true">✉️</span> <%= t('emails.empty') %></p>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('mail') }) %> <%= t('emails.empty') %></p>
     <% } else { %>
         <div class="table-scroll">
             <table class="time-totals sent-emails">

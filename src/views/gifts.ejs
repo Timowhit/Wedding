@@ -44,7 +44,7 @@
             <p class="hint"><%= toThank === 0 ? t('gifts.allThanked') : t(toThank === 1 ? 'gifts.toThankOne' : 'gifts.toThank', { count: toThank }) %></p>
         <% } %>
         <% if (gifts.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🎁</span> <%= t('gifts.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('gift') }) %> <%= t('gifts.empty') %></p>
         <% } else { %>
             <ul class="item-list">
                 <% gifts.forEach((gift) => { %>

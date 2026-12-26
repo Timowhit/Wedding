@@ -72,7 +72,7 @@
         </div>
 
         <% if (tasks.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">📋</span> <%= t(filters.status || filters.category || filters.priority || filters.who ? 'filter.noMatches' : 'checklist.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('check') }) %> <%= t(filters.status || filters.category || filters.priority || filters.who ? 'filter.noMatches' : 'checklist.empty') %></p>
         <% } else { %>
             <ul class="item-list">
                 <% tasks.forEach((task) => { %>

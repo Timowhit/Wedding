@@ -66,6 +66,8 @@ Cards sit on a 12-column grid. Each card's width (`data-width`, from `settingsCa
 
 Buttons (REQ-111): the button that saves what a person filled in is `btn-primary`, one per form, with `btn-small` where space is tight. A second choice in the same form, a one-tap action with nothing to fill in and the small buttons repeated in list rows are `btn-secondary`; filters, cancel and undo are `btn-ghost`. Sections that fold (`.disclosure`, `.add-panel`, Settings sections, business months and a few page-specific ones) share one chevron, drawn by a single rule in `main.css`: add a new kind of fold to that rule instead of styling its own marker. Menus, badges and actions that open a small panel show no marker. `tests/unit/consistent-controls.test.js` checks both.
 
+Icons on the dashboard's counts and in empty messages (REQ-112) come from the menu's icon library: `include('partials/nav-icon', { icon: navIcon('users') })`, decorative, beside text that says the same. Do not add emoji there: they ignore the chosen colours and differ per device.
+
 Delete under a list row (`partials/row-actions.ejs`) is red at all times and, when the row passes a `confirm` message, opens a small panel with that message and the real Delete button (`<details class="row-actions__delete">`), so deleting takes two taps with or without JavaScript; that form carries no `data-confirm`, so there is only one confirmation (CLD-100). Other destructive forms still use `data-confirm`, which only works with JavaScript.
 
 On phones (under 40rem) summary tiles (`.stats-grid--compact`, `.budget-summary`) sit two to a row so the page's main list starts sooner, and setup panels above a list (RSVP links, import) start folded, with a short note in the heading when something waits there (CLD-103).

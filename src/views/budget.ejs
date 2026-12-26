@@ -170,7 +170,7 @@
         <% } %>
 
         <% if (expenses.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">💸</span> <%= t(activeCategory ? 'filter.noMatches' : 'budget.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('wallet') }) %> <%= t(activeCategory ? 'filter.noMatches' : 'budget.empty') %></p>
         <% } else { %>
             <ul class="item-list">
                 <% expenses.forEach((expense) => { %>

@@ -47,7 +47,7 @@
     <% } %>
 
     <% if (invoices.length === 0) { %>
-        <p class="empty-state"><span aria-hidden="true">🧾</span> <%= t(canManageInvoices ? 'invoices.empty' : 'invoices.emptyClient') %></p>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('file') }) %> <%= t(canManageInvoices ? 'invoices.empty' : 'invoices.emptyClient') %></p>
     <% } else { %>
         <div class="table-scroll">
             <table class="invoice-table">

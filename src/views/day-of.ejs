@@ -30,7 +30,7 @@
     <% } %>
 
     <% if (items.length === 0) { %>
-        <p class="empty-state"><span aria-hidden="true">🕰️</span> <%= t('schedule.empty') %></p>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('clock') }) %> <%= t('schedule.empty') %></p>
     <% } else { %>
         <p class="dayof__progress" role="status" data-dayof-progress="<%= t('dayof.progress') %>" data-all-done="<%= t('dayof.allDone') %>">
             <%= t('dayof.progress', { done: doneCount, total: items.length }) %>

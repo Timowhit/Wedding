@@ -7,7 +7,7 @@
     <%- include('partials/flash') %>
 
     <% if (weddings.length === 0) { %>
-        <p class="empty-state"><span aria-hidden="true">⏱️</span> <%= t('time.noWeddings') %> <a href="/planner"><%= t('nav.allWeddings') %></a></p>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('clock') }) %> <%= t('time.noWeddings') %> <a href="/planner"><%= t('nav.allWeddings') %></a></p>
     <% } else { %>
         <% if (loggable.length > 0) { %>
         <%- include('partials/add-panel-start', { id: 'log-time', labelKey: 'time.add', open: entries.length === 0 || entryForm.errors.length > 0 }) %>
