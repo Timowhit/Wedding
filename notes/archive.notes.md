@@ -256,6 +256,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/integration/themes.test.js` (company colours apply to the planner only, clients keep their own, a posted `brand_palette` is ignored, couples see no "Company colours", wedding colours leave the app alone, migration 054 copies and is idempotent), `tests/integration/colors.test.js` (the switch saves the website colours and leaves every member's app unchanged), `tests/integration/website.test.js` (the site wears the wedding's colours), `tests/unit/custom-theme.test.js` and `tests/unit/themes.test.js` (`resolveTheme`, `siteTheme`). `npm run check` and the browser checks: see the pull request.
 - **Not verified:** Safari and Firefox, native-speaker review of the new es, fr and pt text.
 
+#### CLD-106: Small layout defects on planner and checklist pages
+
+- **Source:** QA-025 (found by Claude while testing setup as a new planner, 2026-12-26). **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** on touch screens `.disclosure summary` and `.playlist__export summary` reach 44 px with padding instead of `inline-flex`, so their triangle shows again; `.hint + .form-grid` and `.inline-form + .form-stack` keep a space above the form (`public/css/main.css`); the inquiry form's buttons on Leads are left-aligned (`src/views/leads.ejs`).
+- **Verification evidence:** `tests/unit/form-spacing.test.js`; checked in Chromium at 1280 px and at 390 px with touch (summaries 44 px high, no sideways scrolling). `npm run check` results are in the pull request.
+- **Not verified:** a real phone, Safari and Firefox.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening
@@ -1445,6 +1452,14 @@ All completed 2026-11-27 (PR #20), owner Claude, evidence static as described ab
 - **Source:** the owner, project chat, 2026-12-09, with three iPhone screenshots (dark mode, English). **Classification:** Defect. **Owner:** Claude. **Final status:** Resolved. **Completed:** 2026-12-09 (CLD-080).
 - **Cause:** Safari on iPhone draws date and time fields with its own appearance, which ignores `width: 100%` and adds the padding on top (WebKit bug 301648).
 - **Verification evidence:** see the CLD-080 record above; the owner confirmed the fix on a real iPhone.
+
+#### QA-025: Three small layout defects on planner and checklist pages
+
+- **Source:** Claude, while testing setup as a new planner, 2026-12-26 (commit `3a444fa`, Chromium). **Classification:** Defect (visual), confirmed. **Status:** Fixed 2026-12-26 (CLD-106).
+- **Folding sections lose their triangle on touch screens.** "Save as template" and "Add from template" on the checklist and schedule look like plain text, because the touch-target rule sets `.disclosure summary` to `display: inline-flex`, which drops the native marker (`public/css/main.css`).
+- **"Turn on the form" on Leads sits in the middle of its card** while everything around it is left-aligned, and "Ask couples for" touches it from below (`views/leads.ejs`).
+- **The explanation on Automations touches the "Name" label** below it, with no space between (`views/automations.ejs`).
+- **Implementation task:** CLD-106.
 
 ## 3. Cancelled, superseded and retired
 

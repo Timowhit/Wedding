@@ -1512,6 +1512,12 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     margin-bottom: var(--space-3);
 }
 
+/* An explanation or a button right above a form keeps its distance from the first label. */
+.hint + .form-grid,
+.inline-form + .form-stack {
+    margin-top: var(--space-4);
+}
+
 /* ---------- Buttons ---------- */
 .btn {
     display: inline-flex;
@@ -4793,11 +4799,15 @@ input[type='file'] {
     .step a,
     .due__vendor,
     .link-button,
-    .disclosure summary,
-    .playlist__export summary,
     .footer-links a {
         display: inline-flex;
         align-items: center;
+    }
+
+    /* Grown with padding, not flex: a flex summary loses the triangle that says it opens. */
+    .disclosure summary,
+    .playlist__export summary {
+        padding-block: calc((var(--target) - 1lh) / 2);
     }
 
     .row-actions {

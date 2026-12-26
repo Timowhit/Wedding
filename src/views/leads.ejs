@@ -33,12 +33,12 @@
             </div>
             <p class="hint" id="inquiry-form-embed-hint"><%= t('inquiryForm.embedHint') %></p>
             <div class="form-actions">
-                <form method="post" action="/leads/form" class="inline-form" data-confirm="<%= t('inquiryForm.newLinkConfirm') %>">
+                <form method="post" action="/leads/form" class="inline-form inline-form--start" data-confirm="<%= t('inquiryForm.newLinkConfirm') %>">
                     <%- include('partials/csrf-field') %>
                     <input type="hidden" name="action" value="new">
                     <button type="submit" class="btn btn-secondary btn-small"><%= t('inquiryForm.newLink') %></button>
                 </form>
-                <form method="post" action="/leads/form" class="inline-form">
+                <form method="post" action="/leads/form" class="inline-form inline-form--start">
                     <%- include('partials/csrf-field') %>
                     <input type="hidden" name="action" value="off">
                     <button type="submit" class="btn btn-ghost btn-small"><%= t('inquiryForm.turnOff') %></button>
@@ -46,7 +46,7 @@
             </div>
         <% } else { %>
             <p class="hint"><%= t('inquiryForm.offHint') %></p>
-            <form method="post" action="/leads/form" class="inline-form">
+            <form method="post" action="/leads/form" class="inline-form inline-form--start">
                 <%- include('partials/csrf-field') %>
                 <input type="hidden" name="action" value="on">
                 <button type="submit" class="btn btn-secondary"><%= t('inquiryForm.turnOn') %></button>
