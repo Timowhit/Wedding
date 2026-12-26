@@ -25,7 +25,7 @@ describe('folding sections and forms (public/css/main.css)', () => {
         });
     }
 
-    for (const selector of ['.hint + .form-grid', '.inline-form + .form-stack']) {
+    for (const selector of ['.hint + .form-grid', '.notice + .form-grid', '.inline-form + .form-stack']) {
         it(`leaves a space at ${selector}`, () => {
             const rule = rules.find(({ selectors }) => selectors.includes(selector));
             assert.match(rule?.body ?? '', /margin-top:\s*var\(--space-4\)/);

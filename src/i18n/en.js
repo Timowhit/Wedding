@@ -1166,6 +1166,8 @@ export default {
         'One of your checklist templates. Its tasks are added, dated from the wedding day, the first time the couple approves.',
     'decisions.onApproveShown': 'When approved, adds the tasks of “{name}”',
     'decisions.onApproveDone': 'Tasks of “{name}” added on approval',
+    'decisions.everyTime': 'Do this every time',
+    'decisions.everyTimeNamed': 'Do this every time: {name}',
     'decisionStatus.open': 'Waiting for an answer',
     'decisionStatus.approved': 'Approved',
     'decisionStatus.changes_requested': 'Changes requested',
@@ -3254,6 +3256,8 @@ export default {
     'automations.add': 'Add an automation',
     'automations.howItWorks':
         'When this happens in one of your client weddings, the template’s tasks are added to its checklist, dated from the wedding day. Each automation runs once per vendor or decision, and tasks already on the checklist are not added twice.',
+    'automations.fromDecision':
+        'Filled in from “{title}”. To match similar decisions in other weddings, shorten the title text to the words they share.',
     'automations.addSubmit': 'Add automation',
     'automations.yours': 'Your automations',
     'automations.empty': 'No automations yet.',
