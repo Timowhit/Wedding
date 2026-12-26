@@ -53,8 +53,9 @@
     <% } else if (atLimit) { %>
         <p class="notice" role="note"><%= t('automations.limit', { count: limit }) %></p>
     <% } else { %>
-        <%- include('partials/add-panel-start', { id: 'add-automation', labelKey: 'automations.add', open: (automations.length === 0 && starters.length === 0) || form.errors.length > 0 }) %>
+        <%- include('partials/add-panel-start', { id: 'add-automation', labelKey: 'automations.add', open: (automations.length === 0 && starters.length === 0) || form.errors.length > 0 || Boolean(form.fromDecision) }) %>
             <p class="hint"><%= t('automations.howItWorks') %></p>
+            <% if (form.fromDecision) { %><p class="notice" role="note"><%= t('automations.fromDecision', { title: form.fromDecision }) %></p><% } %>
             <%- include('partials/form-errors', { errors: form.errors, id: 'automation-errors' }) %>
             <form method="post" action="/automations" class="form-grid">
                 <%- include('partials/csrf-field') %>

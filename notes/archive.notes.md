@@ -309,6 +309,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not included:** the page stays Professional and Agency only, so Solo planners do not see the list; showing it to them would change what a plan includes. A decision's own checklist template is chosen per decision and is not listed.
 - **Verification evidence:** `tests/unit/built-in-automations.test.js`, `tests/integration/built-in-automations.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-106: Do this every time
+
+- **Source:** idea 8 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to continue with as many tasks as possible. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** once a decision's own checklist template was added on approval, the planner whose template it is sees "Do this every time" on Decisions. It opens the automation form filled in: name and title text from the decision, trigger "A decision is approved", the same template. Nothing is saved until the planner sends the form. The link goes away once a rule of theirs covers that title and template, also a rule they turned off, and at the limit of 20 (`findRepeatableDecisions` in `src/models/automations.js`, `showAutomations`). Professional and Agency only, like the rules themselves. No new route, no migration.
+- **Verification evidence:** `tests/integration/repeat-decision.test.js`. `npm run check` results are in the pull request.
+
 #### REQ-107: Planner wording in client weddings
 
 - **Source:** idea 9 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).

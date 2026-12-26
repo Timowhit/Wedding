@@ -9,10 +9,12 @@ import {
     updateDecision
 } from '../models/decisions.js';
 import { runAutomations } from './automations.js';
+import { findRepeatableDecisions } from '../models/automations.js';
 import { withTransaction } from '../models/db.js';
 import { applyChecklistTemplate, findAskerTemplate, findTemplates } from '../models/templates.js';
 import { sendInBackground } from '../services/email.js';
 import { notifyDecisionAnswered } from '../services/notifications.js';
+import { hasFeature } from '../utils/billing.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
 import { weddingToday } from '../utils/today.js';
@@ -36,11 +38,23 @@ const templateOptions = async (req, decision = null) => {
     return own;
 };
 
+/**
+ * The decisions whose used template the planner may turn into an automation (REQ-106): none for
+ * anyone who could not open Automations and add one.
+ */
+const repeatableIds = async (req, res) => {
+    if (!res.locals.canAskDecisions || !req.session.user.isPlanner) return new Set();
+    if (!hasFeature(req.planAccess, 'automations')) return new Set();
+    const found = await findRepeatableDecisions(req.session.user.id, { weddingId: req.wedding.id });
+    return new Set(found.map((decision) => decision.id));
+};
+
 const renderDecisions = async (req, res, { status = 200, decisionForm, answerForm } = {}) => {
     const decisions = await findDecisions(req.wedding.id);
     res.status(status).render('decisions', {
         title: req.t('decisions.title'),
         decisions,
+        repeatable: await repeatableIds(req, res),
         taskTemplates: res.locals.canAskDecisions ? await templateOptions(req) : [],
         today: weddingToday(req.wedding),
         decisionForm: decisionForm ?? { values: EMPTY_DECISION, errors: [] },
