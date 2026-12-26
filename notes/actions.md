@@ -91,7 +91,6 @@ Done: every item of the band (CLD-068 to CLD-074, with CLD-007, CLD-010 and CLD-
 
 From [planner setup and look](future/2026-12-26-planner-setup-and-look.md), ideas 1 to 4, one pull request each, in this order. Ideas 5 to 15 stay proposed.
 
-- [ ] **REQ-100** — Dated example tasks: "Start with example tasks" gives each task a due date counted back from the wedding day, as the trial does. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: idea 4; `processExampleTasks` in `src/controllers/checklist.js`
 - [ ] **REQ-101** — Setup list on the planner's home until done or dismissed: business name, first wedding, ready-made automations, inquiry form, emails. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: idea 2
 - [ ] **REQ-102** — Ready-made automations: dated task lists a planner turns on with one click, off until then. The owner checks the task wording before it merges. | Owner: Claude | Status: Not Started | Priority: Unprioritized | Refs: idea 1, REQ-090 (archived)
 
