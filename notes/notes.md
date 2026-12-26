@@ -52,7 +52,7 @@ The owner's 2026-12-09 idea from the design review, that a message telling someo
 
 The owner asked on 2026-12-09 for a focus on more automation and workflow options for planners. The ideas already scattered through the records, with what each would take, are gathered in [future/2026-12-09-automation-workflow-options.md](future/2026-12-09-automation-workflow-options.md) (PROPOSED, nothing approved).
 
-The owner's 2026-12-26 request for ideas on a cleaner look, an easier start and faster automation setup for planners is answered in [future/2026-12-26-planner-setup-and-look.md](future/2026-12-26-planner-setup-and-look.md) (the owner approved ideas 1 to 5 on 2026-12-26, then asked for the ideas to continue: REQ-099 to REQ-104, REQ-106 and REQ-107 so far; the rest stays proposed).
+The owner's 2026-12-26 request for ideas on a cleaner look, an easier start and faster automation setup for planners is answered in [future/2026-12-26-planner-setup-and-look.md](future/2026-12-26-planner-setup-and-look.md) (the owner approved ideas 1 to 5 on 2026-12-26, then asked for the ideas to continue: REQ-099 to REQ-107 so far; the rest stays proposed).
 
 The Agency plan's team features (CLD-018: a planning company with several planner accounts, client weddings shared between them, and team workload with the administrator's totals from decision D2) are planned in [future/2026-12-08-agency-teams.md](future/2026-12-08-agency-teams.md) (approved 2026-12-08 with 5 planners per company; built in three releases under CLD-018; release 1 merged 2026-12-09, PR #98).
 

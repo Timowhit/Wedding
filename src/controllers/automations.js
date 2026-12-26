@@ -16,6 +16,7 @@ import { findDefaultTemplate, findTemplates } from '../models/templates.js';
 import { findVendorTaskPrefs } from '../models/users.js';
 import { isEmailConfigured } from '../services/email.js';
 import { isStripeConfigured } from '../services/stripe.js';
+import { fitText, suggestedAutomationName } from '../utils/automation-name.js';
 import { availableStarters } from '../utils/automation-starters.js';
 import { hasFeature, planAccess } from '../utils/billing.js';
 import { builtInAutomations } from '../utils/built-in-automations.js';
@@ -88,12 +89,16 @@ const renderEdit = async (req, res, automation, { status = 200, form } = {}) => 
 const ownAutomation = (req) =>
     isUuid(req.params.id) ? findAutomation(req.params.id, req.session.user.id) : Promise.resolve(null);
 
-/** Text cut to what an automation's fields hold, never through the middle of an emoji. */
-const fitText = (text) =>
-    text
-        .slice(0, AUTOMATION_TEXT_MAX)
-        .replace(/[\uD800-\uDBFF]$/, '')
-        .trim();
+/** What to save: the form's data, with a suggested name when it was left empty. */
+const namedRule = (req, data, templates) => ({
+    ...data,
+    name:
+        data.name ??
+        suggestedAutomationName(req.t, {
+            ...data,
+            templateName: templates.find((template) => template.id === data.templateId).name
+        })
+});
 
 /**
  * GET /automations. `?decision=<id>` (the "Do this every time" link on Decisions, REQ-106) opens
@@ -122,14 +127,15 @@ const processNewAutomation = async (req, res) => {
         templates.map((template) => template.id)
     );
     if (errors.length > 0) return renderAutomations(req, res, { status: 400, form: { values, errors } });
-    if (!(await createAutomation(req.session.user.id, data))) {
+    const rule = namedRule(req, data, templates);
+    if (!(await createAutomation(req.session.user.id, rule))) {
         // The only way past a valid form: the limit was reached (perhaps by a second tab).
         return renderAutomations(req, res, {
             status: 400,
             form: { values, errors: [{ field: 'name', key: 'automations.limit', vars: { count: AUTOMATION_LIMIT } }] }
         });
     }
-    setFlash(req, 'success', 'automations.added', { name: data.name });
+    setFlash(req, 'success', 'automations.added', { name: rule.name });
     res.redirect('/automations');
 };
 
@@ -165,8 +171,9 @@ const processEditAutomation = async (req, res, next) => {
         templates.map((template) => template.id)
     );
     if (errors.length > 0) return renderEdit(req, res, automation, { status: 400, form: { values, errors } });
-    if (!(await updateAutomation(automation.id, req.session.user.id, data))) return next();
-    setFlash(req, 'success', 'automations.saved', { name: data.name });
+    const rule = namedRule(req, data, templates);
+    if (!(await updateAutomation(automation.id, req.session.user.id, rule))) return next();
+    setFlash(req, 'success', 'automations.saved', { name: rule.name });
     res.redirect('/automations');
 };
 

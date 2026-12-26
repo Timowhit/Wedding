@@ -73,6 +73,41 @@
         element.hidden = false;
     });
 
+    // An automation's form (REQ-105): only the filter that fits the chosen trigger shows, and the
+    // empty name field shows the name it will get. Without this script both filters show, each
+    // saying when it is used, and the server names the automation the same way.
+    document.querySelectorAll('[data-suggest-name]').forEach(function (nameInput) {
+        const form = nameInput.form;
+        const fallback = nameInput.placeholder;
+        const chosenText = function (select) {
+            return select.value ? select.options[select.selectedIndex].text : '';
+        };
+        const update = function () {
+            const trigger = form.elements.trigger;
+            form.querySelectorAll('[data-for-trigger]').forEach(function (field) {
+                field.hidden = field.getAttribute('data-for-trigger') !== trigger.value;
+            });
+            const template = chosenText(form.elements.template_id);
+            const filter =
+                trigger.value === 'vendor_booked'
+                    ? chosenText(form.elements.category)
+                    : form.elements.title_contains.value.trim();
+            const parts = { what: filter || chosenText(trigger), template: template };
+            nameInput.placeholder = template
+                ? nameInput
+                      .getAttribute('data-suggest-name')
+                      .replace(/\{(what|template)\}/g, function (match, part) {
+                          return parts[part];
+                      })
+                      .slice(0, nameInput.maxLength)
+                : fallback;
+        };
+        form.addEventListener('input', update);
+        form.addEventListener('change', update);
+        window.addEventListener('pageshow', update); // Back can restore other choices after loading
+        update();
+    });
+
     // Settings forms marked [data-autosave] save themselves as people change them (the rules on
     // timing and order are in autosave.js). Which settings may do this, and which keep an explicit
     // Save, is listed in docs/architecture/frontend-and-accessibility.md ("Auto-saving settings").

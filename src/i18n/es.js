@@ -3334,6 +3334,8 @@ export default {
         'Los cambios se aplican a partir de ahora. No vuelve a ejecutarse para un proveedor o una decisión que ya trató.',
     'automations.name': 'Nombre',
     'automations.namePlaceholder': 'p. ej. Seguimiento del fotógrafo',
+    'automations.nameHint': 'Déjalo vacío para usar el nombre sugerido.',
+    'automations.suggestedName': '{what}: {template}',
     'automations.when': 'Cuándo',
     'automationTrigger.vendor_booked': 'Se contrata un proveedor',
     'automationTrigger.decision_approved': 'Se aprueba una decisión',
