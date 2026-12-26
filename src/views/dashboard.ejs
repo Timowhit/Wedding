@@ -2,7 +2,7 @@
 <%- include('partials/header') %>
 
 <main id="main-content">
-    <%- include('partials/page-header', { heading: 'dashboard.heading', subtitle: 'dashboard.subtitle' }) %>
+    <%- include('partials/page-header', { heading: forPlanner ? 'dashboard.planner.heading' : 'dashboard.heading', subtitle: 'dashboard.subtitle' }) %>
     <%- include('partials/flash') %>
     <%- include('partials/read-only-notice') %>
 
@@ -53,7 +53,7 @@
     <section class="card countdown" aria-labelledby="countdown-heading">
         <h2 class="visually-hidden" id="countdown-heading"><%= t('dashboard.countdown') %></h2>
         <% if (daysLeft === null) { %>
-            <p class="countdown__label"><%= t('dashboard.noDate') %></p>
+            <p class="countdown__label"><%= t(forPlanner ? 'dashboard.planner.noDate' : 'dashboard.noDate') %></p>
         <% } else if (daysLeft > 0) { %>
             <p class="countdown__number"><%= daysLeft %></p>
             <p class="countdown__label"><%= t(daysLeft === 1 ? 'dashboard.dayLeft' : 'dashboard.daysLeft') %></p>
@@ -62,7 +62,7 @@
             <p class="countdown__number" aria-hidden="true">🎉</p>
             <p class="countdown__label"><%= t('dashboard.today') %></p>
         <% } else { %>
-            <p class="countdown__label"><%= t('dashboard.married', { date: formatDate(wedding.wedding_date) }) %></p>
+            <p class="countdown__label"><%= t(forPlanner ? 'dashboard.planner.married' : 'dashboard.married', { date: formatDate(wedding.wedding_date) }) %></p>
         <% } %>
 
         <% if (isOwner) { %>
