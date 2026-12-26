@@ -316,6 +316,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not included:** other pages that say "your wedding", such as the public website's heading.
 - **Verification evidence:** `tests/integration/planner-wording.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-108: Tighter task rows on desktop
+
+- **Source:** idea 10 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** above 52rem a checklist task's category, date, Edit and Delete sit on the task's own line, so a one-line task takes about 46 px instead of 104 px (`.item-card--task` in `public/css/main.css`). A long task, what it waits for, custom values and an open delete question still use more lines. Phones and narrow windows are unchanged. Styles only.
+- **Verification evidence:** `tests/unit/task-row.test.js`; row heights measured in Chromium at 1280, 1024, 840 and 390 px. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

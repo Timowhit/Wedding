@@ -4781,6 +4781,40 @@ input[type='file'] {
     border-top: 1px solid var(--border);
 }
 
+/* A checklist task on a wide screen (REQ-108): category, date, Edit and Delete share the task's
+   own line. They drop below a long task by themselves; what it waits for, its custom values and an
+   open delete question always do. */
+@media (min-width: 52.0625rem) {
+    .item-card--task {
+        padding-block: var(--space-2);
+    }
+
+    .item-card--task .item-info {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-4);
+    }
+
+    .item-card--task .item-name {
+        flex: 1 1 20rem;
+    }
+
+    .item-card--task .item-meta,
+    .item-card--task .row-actions {
+        margin-top: 0;
+    }
+
+    .item-card--task .item-meta:not(.item-name + .item-meta) {
+        flex: 1 1 100%;
+        order: 1;
+    }
+
+    .item-card--task .row-actions:has(.row-actions__delete[open]) {
+        flex: 1 1 100%;
+    }
+}
+
 /* ---------- Touch ---------- */
 /* Fingers need bigger targets than mouse pointers. Narrow screens count too, because not every
    touch device reports a coarse pointer. Desktop layouts stay compact. */
