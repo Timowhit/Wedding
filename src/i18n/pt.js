@@ -1116,6 +1116,8 @@ export default {
         'Um dos seus modelos de checklist. As tarefas dele são adicionadas, com datas a partir do dia do casamento, na primeira vez que o casal aprovar.',
     'decisions.onApproveShown': 'Ao ser aprovada, adiciona as tarefas de “{name}”',
     'decisions.onApproveDone': 'Tarefas de “{name}” adicionadas na aprovação',
+    'decisions.everyTime': 'Fazer isso sempre',
+    'decisions.everyTimeNamed': 'Fazer isso sempre: {name}',
     'decisionStatus.open': 'Aguardando resposta',
     'decisionStatus.approved': 'Aprovada',
     'decisionStatus.changes_requested': 'Alterações pedidas',
@@ -3240,6 +3242,8 @@ export default {
     'automations.add': 'Adicionar uma automação',
     'automations.howItWorks':
         'Quando isso acontece em um dos casamentos dos seus clientes, as tarefas do modelo são adicionadas à lista dele, com datas contadas a partir do dia do casamento. Cada automação roda uma vez por fornecedor ou decisão, e tarefas que já estão na lista não são adicionadas de novo.',
+    'automations.fromDecision':
+        'Preenchido a partir de “{title}”. Para incluir decisões parecidas de outros casamentos, encurte o texto do título para as palavras que elas têm em comum.',
     'automations.addSubmit': 'Adicionar automação',
     'automations.yours': 'Suas automações',
     'automations.empty': 'Nenhuma automação ainda.',

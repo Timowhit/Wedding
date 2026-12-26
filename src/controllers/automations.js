@@ -6,6 +6,7 @@ import {
     findAutomation,
     findAutomations,
     findRecentRuns,
+    findRepeatableDecisions,
     findRulesToRun,
     runRule,
     setAutomationEnabled,
@@ -87,8 +88,31 @@ const renderEdit = async (req, res, automation, { status = 200, form } = {}) => 
 const ownAutomation = (req) =>
     isUuid(req.params.id) ? findAutomation(req.params.id, req.session.user.id) : Promise.resolve(null);
 
-/** GET /automations */
-const showAutomations = (req, res) => renderAutomations(req, res);
+/** Text cut to what an automation's fields hold, never through the middle of an emoji. */
+const fitText = (text) =>
+    text
+        .slice(0, AUTOMATION_TEXT_MAX)
+        .replace(/[\uD800-\uDBFF]$/, '')
+        .trim();
+
+/**
+ * GET /automations. `?decision=<id>` (the "Do this every time" link on Decisions, REQ-106) opens
+ * the form filled in from that decision; an id that is not one of theirs to repeat is ignored.
+ */
+const showAutomations = async (req, res) => {
+    const decisionId = readText(req.query.decision);
+    const [decision] = isUuid(decisionId) ? await findRepeatableDecisions(req.session.user.id, { decisionId }) : [];
+    if (!decision) return renderAutomations(req, res);
+    const title = fitText(decision.title);
+    const values = {
+        ...EMPTY_FORM,
+        name: title,
+        trigger: 'decision_approved',
+        title_contains: title,
+        template_id: decision.template_id
+    };
+    return renderAutomations(req, res, { form: { values, errors: [], fromDecision: decision.title } });
+};
 
 /** POST /automations */
 const processNewAutomation = async (req, res) => {

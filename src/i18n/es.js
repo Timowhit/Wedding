@@ -1168,6 +1168,8 @@ export default {
         'Una de tus plantillas de lista de tareas. Sus tareas se agregan, con fechas según el día de la boda, la primera vez que la pareja aprueba.',
     'decisions.onApproveShown': 'Al aprobarse, agrega las tareas de «{name}»',
     'decisions.onApproveDone': 'Tareas de «{name}» agregadas al aprobarse',
+    'decisions.everyTime': 'Hacerlo siempre',
+    'decisions.everyTimeNamed': 'Hacerlo siempre: {name}',
     'decisionStatus.open': 'Esperando respuesta',
     'decisionStatus.approved': 'Aprobada',
     'decisionStatus.changes_requested': 'Cambios pedidos',
@@ -3293,6 +3295,8 @@ export default {
     'automations.add': 'Agregar una automatización',
     'automations.howItWorks':
         'Cuando esto ocurre en una de las bodas de tus clientes, las tareas de la plantilla se agregan a su lista, con fechas contadas desde el día de la boda. Cada automatización se ejecuta una vez por proveedor o decisión, y las tareas que ya están en la lista no se agregan dos veces.',
+    'automations.fromDecision':
+        'Completado a partir de «{title}». Para que coincida con decisiones parecidas de otras bodas, acorta el texto del título a las palabras que comparten.',
     'automations.addSubmit': 'Agregar automatización',
     'automations.yours': 'Tus automatizaciones',
     'automations.empty': 'Aún no hay automatizaciones.',

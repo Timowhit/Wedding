@@ -1514,6 +1514,7 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
 
 /* An explanation or a button right above a form keeps its distance from the first label. */
 .hint + .form-grid,
+.notice + .form-grid,
 .inline-form + .form-stack {
     margin-top: var(--space-4);
 }

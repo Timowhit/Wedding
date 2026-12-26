@@ -89,7 +89,7 @@ Done: every item of the band (CLD-068 to CLD-074, with CLD-007, CLD-010 and CLD-
 
 ### 2.11 Faster planner setup (owner approved the first round on 2026-12-26)
 
-None open. REQ-099 to REQ-104 are in the archive; ideas 7 to 15 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md) stay proposed.
+None open. REQ-099 to REQ-104 and REQ-106 are in the archive; ideas 7 and 9 to 15 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md) stay proposed.
 
 ## 3. Shared responsibilities
 

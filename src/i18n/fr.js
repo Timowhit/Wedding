@@ -1131,6 +1131,8 @@ export default {
         'Un de vos modèles de liste de tâches. Ses tâches sont ajoutées, datées à partir du jour du mariage, la première fois que le couple approuve.',
     'decisions.onApproveShown': 'Une fois approuvée, ajoute les tâches de « {name} »',
     'decisions.onApproveDone': 'Tâches de « {name} » ajoutées à l’approbation',
+    'decisions.everyTime': 'Le faire à chaque fois',
+    'decisions.everyTimeNamed': 'Le faire à chaque fois : {name}',
     'decisionStatus.open': 'En attente de réponse',
     'decisionStatus.approved': 'Approuvée',
     'decisionStatus.changes_requested': 'Changements demandés',
@@ -3287,6 +3289,8 @@ export default {
     'automations.add': 'Ajouter une automatisation',
     'automations.howItWorks':
         'Quand cela se produit dans un de vos mariages clients, les tâches du modèle sont ajoutées à sa liste, datées à partir du jour du mariage. Chaque automatisation s’exécute une fois par prestataire ou décision, et les tâches déjà présentes ne sont pas ajoutées deux fois.',
+    'automations.fromDecision':
+        'Rempli à partir de « {title} ». Pour inclure des décisions semblables d’autres mariages, raccourcissez le texte du titre aux mots qu’elles ont en commun.',
     'automations.addSubmit': 'Ajouter l’automatisation',
     'automations.yours': 'Vos automatisations',
     'automations.empty': 'Aucune automatisation pour l’instant.',
