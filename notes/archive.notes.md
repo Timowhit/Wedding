@@ -309,6 +309,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Not included:** the page stays Professional and Agency only, so Solo planners do not see the list; showing it to them would change what a plan includes. A decision's own checklist template is chosen per decision and is not listed.
 - **Verification evidence:** `tests/unit/built-in-automations.test.js`, `tests/integration/built-in-automations.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-107: Planner wording in client weddings
+
+- **Source:** idea 9 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** on a client wedding's dashboard a planner reads "Client wedding dashboard", "Set the wedding date", "Add the first guests", "Start the checklist", "Invite the couple" and, afterwards, "The wedding was on …" (`speaksToPlanner` in `src/controllers/dashboard.js`). The couple in that wedding, and anyone in a wedding without a planner, keep the couple's wording. Wording only: steps, links and permissions are unchanged. No migration.
+- **Not included:** other pages that say "your wedding", such as the public website's heading.
+- **Verification evidence:** `tests/integration/planner-wording.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening
