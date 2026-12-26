@@ -5,16 +5,52 @@
     <%- include('partials/page-header', { heading: 'automations.heading', subtitle: 'automations.subtitle' }) %>
     <%- include('partials/flash') %>
 
+    <% if (starters.length > 0 && !atLimit) { %>
+        <section class="card" aria-labelledby="starters-heading">
+            <h2 class="card-title" id="starters-heading"><%= t('automationStarter.heading') %></h2>
+            <p class="hint"><%= t('automationStarter.hint') %></p>
+            <ul class="item-list">
+                <% starters.forEach((starter) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= starter.name %></p>
+                            <details class="disclosure">
+                                <summary aria-label="<%= starter.name %>: <%= t('automationStarter.see', { count: starter.items.length }) %>"><%= t('automationStarter.see', { count: starter.items.length }) %></summary>
+                                <ul class="starter-tasks">
+                                    <% starter.items.forEach((item) => { %>
+                                        <li><%= item.text %> <span class="item-meta"><%= t('automationStarter.daysBefore', { count: item.daysBefore }) %></span></li>
+                                    <% }); %>
+                                </ul>
+                            </details>
+                        </div>
+                        <form method="post" action="/automations/ready-made">
+                            <%- include('partials/csrf-field') %>
+                            <input type="hidden" name="starter" value="<%= starter.id %>">
+                            <button type="submit" class="btn btn-secondary btn-small" aria-label="<%= t('automationStarter.turnOnNamed', { name: starter.name }) %>"><%= t('automationStarter.turnOn') %></button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+            <% if (starters.length > 1) { %>
+                <form method="post" action="/automations/ready-made" class="card-footer-action">
+                    <%- include('partials/csrf-field') %>
+                    <input type="hidden" name="starter" value="all">
+                    <button type="submit" class="btn btn-primary"><%= t('automationStarter.turnOnAll', { count: starters.length }) %></button>
+                </form>
+            <% } %>
+        </section>
+    <% } %>
+
     <% if (templates.length === 0) { %>
         <section class="card" aria-labelledby="automations-start-heading">
-            <h2 class="card-title" id="automations-start-heading"><%= t('automations.needTemplateHeading') %></h2>
+            <h2 class="card-title" id="automations-start-heading"><%= t(starters.length > 0 ? 'automationStarter.ownHeading' : 'automations.needTemplateHeading') %></h2>
             <p class="hint"><%= t('automations.needTemplate') %></p>
             <p><a class="btn btn-secondary btn-small" href="/templates"><%= t('automations.toTemplates') %></a></p>
         </section>
     <% } else if (atLimit) { %>
         <p class="notice" role="note"><%= t('automations.limit', { count: limit }) %></p>
     <% } else { %>
-        <%- include('partials/add-panel-start', { id: 'add-automation', labelKey: 'automations.add', open: automations.length === 0 || form.errors.length > 0 }) %>
+        <%- include('partials/add-panel-start', { id: 'add-automation', labelKey: 'automations.add', open: (automations.length === 0 && starters.length === 0) || form.errors.length > 0 }) %>
             <p class="hint"><%= t('automations.howItWorks') %></p>
             <%- include('partials/form-errors', { errors: form.errors, id: 'automation-errors' }) %>
             <form method="post" action="/automations" class="form-grid">

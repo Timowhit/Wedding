@@ -1,5 +1,5 @@
-import { AUTOMATION_LIMIT } from '../constants.js';
-import db from './db.js';
+import { AUTOMATION_LIMIT, MAX_TEMPLATES_PER_USER } from '../constants.js';
+import db, { withTransaction } from './db.js';
 import { applyChecklistTemplate } from './templates.js';
 import { AGENCY_OF_USER } from './users.js';
 
@@ -59,6 +59,45 @@ const createAutomation = async (userId, { name, trigger, filterValue, templateId
     );
     return result.rows[0] ?? null;
 };
+
+/**
+ * Turns on ready-made automations (REQ-102): for each, a rule for its vendor category and the
+ * checklist template it adds. A template of the planner's that already has the name is used as it
+ * is, never overwritten. The person's row is locked, so a double click adds each only once; a
+ * category that already has a rule, and anything past the limits, is skipped.
+ * @param {string} userId
+ * @param {Array<{name: string, category: string, items: Array<object>}>} starters - From availableStarters.
+ * @returns {Promise<string[]>} The names of the rules added.
+ */
+const addStarterAutomations = (userId, starters) =>
+    withTransaction(async (client) => {
+        await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE;', [userId]);
+        const added = [];
+        for (const { name, category, items } of starters) {
+            const free = await client.query(
+                `SELECT 1 WHERE (SELECT count(*) FROM automations WHERE user_id = $1) < $3
+                   AND NOT EXISTS (SELECT 1 FROM automations
+                                   WHERE user_id = $1 AND trigger = 'vendor_booked' AND filter_value = $2);`,
+                [userId, category, AUTOMATION_LIMIT]
+            );
+            if (free.rowCount === 0) continue;
+            await client.query(
+                `INSERT INTO templates (user_id, kind, name, items)
+                 SELECT $1, 'checklist', $2, $3::jsonb
+                 WHERE (SELECT count(*) FROM templates WHERE user_id = $1) < $4
+                 ON CONFLICT (user_id, kind, name) DO NOTHING;`,
+                [userId, name, JSON.stringify(items), MAX_TEMPLATES_PER_USER]
+            );
+            const rule = await client.query(
+                `INSERT INTO automations (user_id, name, trigger, filter_value, template_id)
+                 SELECT $1, $2, 'vendor_booked', $3, id FROM templates
+                 WHERE user_id = $1 AND kind = 'checklist' AND name = $2;`,
+                [userId, name, category]
+            );
+            if (rule.rowCount === 1) added.push(name);
+        }
+        return added;
+    });
 
 /**
  * Changes an automation. Its past runs are kept, so a rule that already ran for a vendor or
@@ -217,6 +256,7 @@ const runRule = async (client, rule, wedding, subjectId) => {
 };
 
 export {
+    addStarterAutomations,
     findAutomations,
     findAutomation,
     createAutomation,

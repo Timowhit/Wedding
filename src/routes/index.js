@@ -3,6 +3,7 @@ import {
     processDeleteAutomation,
     processEditAutomation,
     processNewAutomation,
+    processStarterAutomations,
     processToggleAutomation,
     showAutomations,
     showEditAutomation
@@ -524,6 +525,7 @@ router.post('/leads/:id/delete', planner, leadsPlan, processDeleteLead);
 /* Automations (a planner's own rules; see models/automations.js) ------------------------------ */
 router.get('/automations', planner, automationsPlan, showAutomations);
 router.post('/automations', planner, automationsPlan, processNewAutomation);
+router.post('/automations/ready-made', planner, automationsPlan, processStarterAutomations);
 router.get('/automations/:id', planner, automationsPlan, showEditAutomation);
 router.post('/automations/:id/edit', planner, automationsPlan, processEditAutomation);
 router.post('/automations/:id/toggle', planner, automationsPlan, processToggleAutomation);

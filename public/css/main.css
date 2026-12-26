@@ -1518,6 +1518,13 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     margin-top: var(--space-4);
 }
 
+/* The tasks of a ready-made automation (Automations page). */
+.starter-tasks {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+}
+
 /* ---------- Buttons ---------- */
 .btn {
     display: inline-flex;

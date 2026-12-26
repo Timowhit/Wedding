@@ -762,11 +762,69 @@ const AUTOMATION_TRIGGERS = Object.freeze(['vendor_booked', 'decision_approved']
 const AUTOMATION_LIMIT = 20;
 /** Longest rule name and filter text (also CHECKs in migration 053). */
 const AUTOMATION_TEXT_MAX = 120;
+/**
+ * Ready-made automations (REQ-102): one per vendor category, off until a planner turns it on, which
+ * makes an ordinary rule and checklist template of theirs. `id` and each task's `key` name their
+ * translations (`automationStarter.<id>.<key>`); the texts are stored in the planner's language.
+ */
+const AUTOMATION_STARTERS = Object.freeze([
+    {
+        id: 'venue',
+        category: 'Venue',
+        tasks: [
+            { key: 'walkThrough', category: 'Venue', daysBefore: 90 },
+            { key: 'access', category: 'Venue', daysBefore: 45 },
+            { key: 'rainPlan', category: 'Venue', daysBefore: 45 },
+            { key: 'layout', category: 'Venue', daysBefore: 14 }
+        ]
+    },
+    {
+        id: 'caterer',
+        category: 'Caterer',
+        tasks: [
+            { key: 'tasting', category: 'Catering', daysBefore: 120 },
+            { key: 'menu', category: 'Catering', daysBefore: 60 },
+            { key: 'dietary', category: 'Catering', daysBefore: 30 },
+            { key: 'headcount', category: 'Catering', daysBefore: 14 }
+        ]
+    },
+    {
+        id: 'photographer',
+        category: 'Photographer',
+        tasks: [
+            { key: 'style', category: 'Photography', daysBefore: 90 },
+            { key: 'family', category: 'Photography', daysBefore: 30 },
+            { key: 'locations', category: 'Photography', daysBefore: 30 },
+            { key: 'timeline', category: 'Photography', daysBefore: 14 }
+        ]
+    },
+    {
+        id: 'florist',
+        category: 'Florist',
+        tasks: [
+            { key: 'colours', category: 'Flowers', daysBefore: 120 },
+            { key: 'proposal', category: 'Flowers', daysBefore: 90 },
+            { key: 'counts', category: 'Flowers', daysBefore: 30 },
+            { key: 'delivery', category: 'Flowers', daysBefore: 10 }
+        ]
+    },
+    {
+        id: 'music',
+        category: 'DJ / Band',
+        tasks: [
+            { key: 'style', category: 'Other', daysBefore: 60 },
+            { key: 'keySongs', category: 'Other', daysBefore: 45 },
+            { key: 'doNotPlay', category: 'Other', daysBefore: 30 },
+            { key: 'names', category: 'Other', daysBefore: 14 }
+        ]
+    }
+]);
 
 export {
     AUTOMATION_TRIGGERS,
     AUTOMATION_LIMIT,
     AUTOMATION_TEXT_MAX,
+    AUTOMATION_STARTERS,
     INQUIRY_DAILY_LIMIT,
     INQUIRY_EMBED_TOKEN_MS,
     FORM_TOKEN_FIELD,
