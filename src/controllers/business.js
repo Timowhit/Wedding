@@ -211,6 +211,9 @@ const showBusiness = async (req, res) => {
     // Every month opens in place (a <details> dropdown); ?month= opens one when the page loads.
     const openMonth = readDrillMonth(req.query.month, thisMonth, BUSINESS_MONTHS);
 
+    // Months with nothing in them share one line (REQ-110), but never this month or one asked for.
+    const canFold = (month) => month !== thisMonth && month !== openMonth;
+
     res.render('business', {
         title: req.t('business.title'),
         formatCurrency: (amount) => formatCurrency(amount, req.lang, currency),
@@ -222,11 +225,19 @@ const showBusiness = async (req, res) => {
         moneyMonths: revenue.months
             .slice()
             .reverse()
-            .map((row) => ({ ...row, detail: monthDetail(row.month, context) })),
+            .map((row) => {
+                const detail = monthDetail(row.month, context);
+                const idle = row.invoiced === 0 && row.collected === 0 && detail.hours.minutes === 0;
+                return { ...row, detail, quiet: idle && canFold(row.month) };
+            }),
         openMonth,
         pipeline: { ...pipeline, stages: LEAD_STAGES, due: leadsDue, conversion: conversionPct(pipeline) },
         capacity: {
-            months: perMonth.map((row) => ({ ...row, detail: monthDetail(row.month, context) })),
+            months: perMonth.map((row) => ({
+                ...row,
+                detail: monthDetail(row.month, context),
+                quiet: row.weddings === 0 && canFold(row.month)
+            })),
             largest: Math.max(0, ...perMonth.map((row) => row.weddings)),
             minutes: planners.reduce(
                 (sum, p) =>

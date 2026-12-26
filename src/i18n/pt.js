@@ -2556,6 +2556,8 @@ export default {
     'business.risk.installments': 'Parcelas do cliente atrasadas: {amount}',
     'business.risk.overBudget': 'Comprometido acima do orçamento em {amount}',
     'business.risk.noDate': 'Ainda sem data de casamento',
+    'business.quiet.money': '{count} meses sem nada faturado, recebido ou registrado',
+    'business.quiet.ahead': '{count} meses sem casamentos',
     'business.drillHint':
         'Abra um mês para ver como os cerimonialistas usaram as horas, o que o trabalho rendeu e se a empresa pode aceitar mais.',
     'business.otherCurrencyOne': '1 fatura em outra moeda não entra aqui: estes valores estão em {currency}.',

@@ -1,5 +1,6 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { BUSINESS_MONTHS } from '../../src/constants.js';
 import { TestClient, registeredClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
 import { todayIso } from '../../src/utils/today.js';
 import { shiftMonth } from '../../src/utils/business.js';
@@ -150,6 +151,34 @@ describe('business view month dropdowns (CLD-084)', { skip: skipWithoutDb }, () 
         assert.match(drillOf(page.body, `money-${thisMonth}`), /Planner usage in /);
         assert.match(drillOf(page.body, `ahead-${ahead}`), /Ada and Ben/);
         assert.doesNotMatch(page.body, /data-row-link/);
+    });
+
+    it('months with nothing in them share one line at the end of each list (REQ-110)', async () => {
+        const { body } = await pia.get('/business');
+        const start = (kind) => body.indexOf(`id="${kind}-quiet"`);
+        assert.ok(start('money') > 0 && start('ahead') > start('money'));
+        assert.doesNotMatch(body, /id="(money|ahead)-quiet" open/, 'folded at first');
+        const isFolded = (kind, month) => body.indexOf(`id="${kind}-${month}"`) > start(kind);
+
+        // Hours or a wedding keep a month in the list, and so does being the current month.
+        for (const back of [0, -1, -2, -4])
+            assert.equal(isFolded('money', shiftMonth(thisMonth, back)), false, `money ${back}`);
+        for (const back of [-3, -5])
+            assert.equal(isFolded('money', shiftMonth(thisMonth, back)), true, `money ${back}`);
+        assert.equal(isFolded('ahead', thisMonth), false);
+        assert.equal(isFolded('ahead', ahead), false);
+        assert.equal(isFolded('ahead', shiftMonth(thisMonth, 1)), true);
+        assert.match(
+            textOf(body),
+            new RegExp(`${BUSINESS_MONTHS - 4} months with nothing invoiced, collected or logged`)
+        );
+        assert.match(textOf(body), new RegExp(`${BUSINESS_MONTHS - 2} months without a wedding`));
+
+        // A folded month that is asked for comes back into the list, open.
+        const asked = shiftMonth(thisMonth, -3);
+        const page = (await pia.get(`/business?month=${asked}`)).body;
+        assert.deepEqual(openIds(page), [`money-${asked}`]);
+        assert.ok(page.indexOf(`id="money-${asked}"`) < page.indexOf('id="money-quiet"'));
     });
 
     it('?month= opens that month on load, in the money list or the weddings-ahead list', async () => {

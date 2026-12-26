@@ -17,7 +17,7 @@ const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body
 }));
 
 describe('folding sections and forms (public/css/main.css)', () => {
-    for (const selector of ['.disclosure summary', '.playlist__export summary']) {
+    for (const selector of ['.disclosure > summary', '.playlist__export summary']) {
         it(`keeps the triangle of ${selector}`, () => {
             const own = rules.filter(({ selectors }) => selectors.includes(selector));
             assert.ok(own.some(({ body }) => /min-height:\s*var\(--target\)/.test(body)));

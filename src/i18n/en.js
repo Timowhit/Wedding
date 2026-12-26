@@ -2584,6 +2584,8 @@ export default {
     'business.risk.installments': 'Client installments overdue: {amount}',
     'business.risk.overBudget': 'Committed over the budget by {amount}',
     'business.risk.noDate': 'No wedding date yet',
+    'business.quiet.money': '{count} months with nothing invoiced, collected or logged',
+    'business.quiet.ahead': '{count} months without a wedding',
     'business.drillHint':
         'Open a month to see how the planners used their hours, what the work brought in and whether the business can take on more.',
     'business.otherCurrencyOne': '1 invoice in another currency is not counted here: these figures are in {currency}.',
