@@ -413,6 +413,10 @@ const LAYOUT_FIXTURES = Object.freeze({
 });
 /** Per template; more than any real checklist or timeline. */
 const MAX_TEMPLATE_ITEMS = 300;
+// Empty rows at the end of the template editor, to add tasks without JavaScript.
+const SPARE_TEMPLATE_ROWS = 3;
+// Furthest a template task may lie before (or, negative, after) the wedding: ten years.
+const TEMPLATE_DAYS_MAX = 3650;
 
 /** email_log rows are deleted after this many months (CLD-057): long enough to cover a booking's invoices. */
 const EMAIL_LOG_RETENTION_MONTHS = 12;
@@ -978,6 +982,8 @@ export {
     LAYOUT_SHAPES,
     LAYOUT_FIXTURES,
     MAX_TEMPLATE_ITEMS,
+    SPARE_TEMPLATE_ROWS,
+    TEMPLATE_DAYS_MAX,
     EMAIL_LOG_RETENTION_MONTHS,
     EMAIL_ALARM_WINDOW_HOURS,
     EMAIL_ALARM_MIN_FAILED,

@@ -295,6 +295,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Left out:** a rule for an approved menu, because decision rules match words in the title and that word differs per language. Changing the tasks inside a template needs idea 5, still proposed.
 - **Verification evidence:** `tests/integration/automation-starters.test.js`, `tests/unit/i18n.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-103: Write and edit checklist templates
+
+- **Source:** idea 5 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md), approved by the owner in the project thread ("Build it"), 2026-12-26. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** `/templates/new` writes a checklist template without a wedding; `/templates/:id/edit` changes a template's name, tasks, categories and days before the wedding (`src/views/edit-template.ejs`, `validateChecklistTemplate`, `createChecklistTemplate` and `updateChecklistTemplate` in `src/models/templates.js`). It reuses the questionnaire builder's −/+ rows, with and without JavaScript. Links between tasks are kept and follow a reworded task. Each automation links to its tasks. The separate Rename control is gone for checklist templates, because Edit holds the name. Tasks already added to weddings do not change. No migration.
+- **Not included:** the tasks inside a whole-wedding template, and changing what a task waits for.
+- **Verification evidence:** `tests/integration/template-editor.test.js`, `tests/unit/templates.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

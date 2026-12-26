@@ -358,9 +358,13 @@ import {
     processApplyWeddingTemplate,
     processDefaultTemplate,
     processDeleteTemplate,
+    processEditTemplate,
+    processNewTemplate,
     processRenameTemplate,
     processSaveTemplate,
     processSaveWeddingTemplate,
+    showEditTemplate,
+    showNewTemplate,
     showTemplates
 } from '../controllers/templates.js';
 import {
@@ -702,6 +706,10 @@ router.post('/fields/:id/delete', editor, processDeleteField);
 
 /* Templates (a person's own; see models/templates.js) ------------------------------------------- */
 router.get('/templates', account, showTemplates);
+router.get('/templates/new', account, showNewTemplate);
+router.post('/templates/new', account, processNewTemplate);
+router.get('/templates/:id/edit', account, showEditTemplate);
+router.post('/templates/:id/edit', account, processEditTemplate);
 router.post('/templates/wedding', editor, processSaveWeddingTemplate);
 router.post('/templates/:id/apply', editor, processApplyWeddingTemplate);
 

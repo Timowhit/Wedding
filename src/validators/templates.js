@@ -3,7 +3,9 @@ import {
     BUDGET_CATEGORY_NAME_MAX,
     MAX_TEMPLATE_ITEMS,
     SCHEDULE_PHASES,
+    SPARE_TEMPLATE_ROWS,
     TASK_CATEGORIES,
+    TEMPLATE_DAYS_MAX,
     VENDOR_CATEGORIES
 } from '../constants.js';
 import { validateCustomField } from './custom-fields.js';
@@ -224,7 +226,70 @@ const validateTemplateName = (body = {}) => {
     return { values, data: { name: values.name }, errors };
 };
 
+const WHOLE_DAYS = /^-?\d{1,4}$/;
+// The editor reads rows q0…q{MAX_TEMPLATE_ROWS - 1}: the most tasks plus the spare empty rows.
+const MAX_TEMPLATE_ROWS = MAX_TEMPLATE_ITEMS + SPARE_TEMPLATE_ROWS;
+
+/**
+ * The checklist template editor (REQ-103): a name and numbered rows q0_text, q0_category,
+ * q0_days (before the wedding, negative after it, empty for no date) and q0_was (the task's text
+ * before this edit, empty for a new one). Empty rows are dropped. What a task waits for isn't on
+ * the form: it is kept from the stored items, following tasks that were reworded.
+ * @param {object} [body] - req.body
+ * @param {ReturnType<typeof normaliseChecklistItems>} [stored] - The template's tasks today.
+ * @returns {{values: {name: string, rows: Array<{text: string, category: string, days: string, was: string}>}, data: {name: string, items: Array<{text: string, category: string, daysBefore: number|null, waitsFor?: string[]}>}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validateChecklistTemplate = (body = {}, stored = []) => {
+    const rows = [];
+    for (let i = 0; i < MAX_TEMPLATE_ROWS; i += 1) {
+        if (!(`q${i}_text` in body)) continue; // removed in the browser
+        rows.push({
+            text: readText(body[`q${i}_text`]),
+            category: readText(body[`q${i}_category`]),
+            days: readText(body[`q${i}_days`]),
+            was: readText(body[`q${i}_was`])
+        });
+    }
+    const values = { name: readText(body.name), rows };
+    const { errors, fail } = collectErrors();
+    checkText(fail, 'name', values.name, { required: true, max: NAME_MAX });
+
+    const tasks = [];
+    const seen = new Set();
+    rows.forEach((row, index) => {
+        if (!row.text && !row.days) return;
+        const field = `q${index}_text`;
+        checkText(fail, field, row.text, { required: true, max: LIMITS.taskText });
+        // A checklist holds each text once, so a repeated task would never be added.
+        if (row.text && seen.has(row.text)) fail(field, 'templates.duplicateTask');
+        seen.add(row.text);
+        const days = Number(row.days);
+        if (row.days && (!WHOLE_DAYS.test(row.days) || Math.abs(days) > TEMPLATE_DAYS_MAX))
+            fail(`q${index}_days`, 'templates.badDays', { max: TEMPLATE_DAYS_MAX });
+        tasks.push({
+            was: row.was,
+            text: row.text,
+            category: TASK_CATEGORIES.includes(row.category) ? row.category : 'Other',
+            daysBefore: row.days ? days : null
+        });
+    });
+    const beyondLimit = `q${MAX_TEMPLATE_ROWS}_text` in body;
+    if (tasks.length === 0) fail('q0_text', 'templates.needTask');
+    if (tasks.length > MAX_TEMPLATE_ITEMS || beyondLimit)
+        fail('q0_text', 'templates.tooManyItems', { max: MAX_TEMPLATE_ITEMS });
+
+    const textNow = new Map(tasks.filter((task) => task.was).map((task) => [task.was, task.text]));
+    const linksOf = new Map(stored.map((item) => [item.text, item.waitsFor]));
+    const items = tasks.map(({ was, ...task }) => {
+        const waitsFor = (linksOf.get(was) ?? []).map((other) => textNow.get(other)).filter(Boolean);
+        return { ...task, ...(waitsFor.length > 0 ? { waitsFor } : {}) };
+    });
+    return { values, data: { name: values.name, items }, errors };
+};
+
 export {
+    MAX_TEMPLATE_ROWS,
+    validateChecklistTemplate,
     weddingTemplateFrom,
     normaliseWeddingTemplate,
     weddingTemplateSize,

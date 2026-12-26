@@ -8,6 +8,7 @@ import {
     normaliseChecklistItems,
     normaliseScheduleItems,
     scheduleItemsFrom,
+    validateChecklistTemplate,
     validateTemplateName
 } from '../../src/validators/templates.js';
 
@@ -139,6 +140,64 @@ describe('template helpers', () => {
             ['setup', 'teardown', 'event'],
             'a part of the day that does not exist becomes the event itself'
         );
+    });
+
+    it('the editor reads its rows, drops empty ones and keeps links through a rewording (REQ-103)', () => {
+        const stored = normaliseChecklistItems([
+            { text: 'Book venue', category: 'Venue', daysBefore: 200 },
+            { text: 'Tasting', category: 'Catering', daysBefore: 60 },
+            { text: 'Invitations', category: 'Invitations', waitsFor: ['Book venue', 'Tasting'] }
+        ]);
+        const { data, errors } = validateChecklistTemplate(
+            {
+                name: ' Garden ',
+                q0_text: 'Sign the venue',
+                q0_category: 'Venue',
+                q0_days: '180',
+                q0_was: 'Book venue',
+                // The tasting was removed (q1 is gone); the order changed.
+                q2_text: 'Thank-you notes',
+                q2_category: 'Fireworks',
+                q2_days: '-7',
+                q2_was: '',
+                q3_text: 'Invitations',
+                q3_category: 'Invitations',
+                q3_days: '',
+                q3_was: 'Invitations',
+                q4_text: '  ',
+                q4_category: 'Other',
+                q4_days: '',
+                q4_was: ''
+            },
+            stored
+        );
+        assert.deepEqual(errors, []);
+        assert.deepEqual(data, {
+            name: 'Garden',
+            items: [
+                { text: 'Sign the venue', category: 'Venue', daysBefore: 180 },
+                { text: 'Thank-you notes', category: 'Other', daysBefore: -7 },
+                {
+                    text: 'Invitations',
+                    category: 'Invitations',
+                    daysBefore: null,
+                    waitsFor: ['Sign the venue']
+                }
+            ]
+        });
+    });
+
+    it('the editor refuses repeated, missing, overlong and badly dated tasks (REQ-103)', () => {
+        const keys = (body) => validateChecklistTemplate({ name: 'A', ...body }).errors.map((e) => [e.field, e.key]);
+        assert.deepEqual(keys({}), [['q0_text', 'templates.needTask']]);
+        assert.deepEqual(keys({ q0_text: 'Same', q1_text: 'Same' }), [['q1_text', 'templates.duplicateTask']]);
+        assert.deepEqual(keys({ q0_text: '', q0_days: '5' }), [['q0_text', 'validation.required']]);
+        assert.deepEqual(keys({ q0_text: 'x'.repeat(501) }), [['q0_text', 'validation.tooLong']]);
+        for (const days of ['1.5', 'soon', '3651', '-3651', '99999'])
+            assert.deepEqual(keys({ q0_text: 'A', q0_days: days }), [['q0_days', 'templates.badDays']], days);
+        const many = Object.fromEntries(Array.from({ length: 301 }, (_, i) => [`q${i}_text`, `Task ${i}`]));
+        assert.deepEqual(keys(many), [['q0_text', 'templates.tooManyItems']]);
+        assert.deepEqual(keys({ q0_text: 'A', q303_text: 'B' }), [['q0_text', 'templates.tooManyItems']]);
     });
 
     it('template names are required and at most 120 characters', () => {

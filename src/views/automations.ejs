@@ -45,7 +45,10 @@
         <section class="card" aria-labelledby="automations-start-heading">
             <h2 class="card-title" id="automations-start-heading"><%= t(starters.length > 0 ? 'automationStarter.ownHeading' : 'automations.needTemplateHeading') %></h2>
             <p class="hint"><%= t('automations.needTemplate') %></p>
-            <p><a class="btn btn-secondary btn-small" href="/templates"><%= t('automations.toTemplates') %></a></p>
+            <div class="form-actions">
+                <a class="btn btn-secondary btn-small" href="/templates/new"><%= t('templates.write') %></a>
+                <a class="btn btn-ghost btn-small" href="/templates"><%= t('automations.toTemplates') %></a>
+            </div>
         </section>
     <% } else if (atLimit) { %>
         <p class="notice" role="note"><%= t('automations.limit', { count: limit }) %></p>
@@ -74,6 +77,7 @@
                             <% const filterLabel = automation.filter_value && automation.trigger === 'vendor_booked' ? t(`vendorCategory.${automation.filter_value}`) : automation.filter_value; %>
                             <p class="item-meta"><%= t(`automations.${automation.filter_value ? 'summaryFiltered' : 'summary'}.${automation.trigger}`, { filter: filterLabel, template: automation.template_name }) %></p>
                             <p class="item-meta"><%= t(automation.runs === 1 ? 'automations.ranOne' : 'automations.ran', { count: automation.runs, tasks: automation.tasks_added }) %></p>
+                            <p><a class="link-action" href="/templates/<%= automation.template_id %>/edit" aria-label="<%= t('automations.editTasksNamed', { name: automation.name }) %>"><%= t('automations.editTasks') %></a></p>
                         </div>
                         <form method="post" action="/automations/<%= automation.id %>/toggle">
                             <%- include('partials/csrf-field') %>
