@@ -59,7 +59,7 @@ How these were found is under "UX/UI audit of 2026-12-08" in section 1. These ar
 
 - **Classification:** Improvement (copy). **Suggested priority:** P3. **Status:** Not Started, needs owner review.
 - **Evidence:** "Manage templates" (checklist templates) is the first line of the Appearance card (`settings/appearance.ejs` line 4); day-of mode states the offline status twice (the green banner, then "Saved for offline…" just below); the calendar's month bar holds a search of the whole app whose placeholder is cut off at 390 px; the Settings page always shows the drag instructions above its sections.
-- **Smallest change:** move the templates link to the checklist card or Settings section it belongs to; keep one offline status line; move search out of the calendar toolbar; show the drag hint only inside "Arrange this page".
+- **Smallest change:** move the templates link to the checklist card or Settings section it belongs to; keep one offline status line; move search out of the calendar toolbar; show the drag hint only inside "Arrange this page" (done 2026-12-26, REQ-109).
 
 #### QA-019: The wedding name is cut short with room to spare
 

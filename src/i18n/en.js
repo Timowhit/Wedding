@@ -762,6 +762,8 @@ export default {
     'settings.title': 'Settings',
     'settings.heading': '*Wedding* settings',
     'settings.subtitle': 'Manage your wedding, collaborators and account.',
+    'settings.headingAccount': 'Your *settings*',
+    'settings.subtitleAccount': 'Manage your account and preferences.',
     'settings.weddingDetails': 'Wedding details',
     'settings.noDate': 'Not set',
     'settings.timeZoneHint':
