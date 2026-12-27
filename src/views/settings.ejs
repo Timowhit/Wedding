@@ -2,7 +2,7 @@
 <%- include('partials/header') %>
 
 <main id="main-content">
-    <%- include('partials/page-header', { heading: 'settings.heading', subtitle: 'settings.subtitle' }) %>
+    <%- include('partials/page-header', locals.wedding ? { heading: 'settings.heading', subtitle: 'settings.subtitle' } : { heading: 'settings.headingAccount', subtitle: 'settings.subtitleAccount' }) %>
     <%- include('partials/flash') %>
 
     <% if (createdInviteUrl) { %>
@@ -19,8 +19,8 @@
     <%# Sections fold (all start folded, unless one holds a mistake to fix) and can be reordered;
         cards can be moved within and between them and resized on a 12-column grid: by drag and drop
         or the arrow keys on their handles (app.js), or with the arrange form below. Only cards the
-        person can use are here. %>
-    <p class="hint" id="layout-drag-help" data-show-with-js hidden><%= t('settingsLayout.dragHelp') %></p>
+        person can use are here. How to drag is explained in the arrange section (REQ-109); the handles
+        point to it with aria-describedby. %>
     <p class="visually-hidden" role="status" data-layout-status data-saved="<%= t('settingsLayout.savedLive') %>" data-failed="<%= t('settingsLayout.failedLive') %>" data-moved="<%= t('settingsLayout.movedLive', { name: '{name}', section: '{section}', position: '{position}', total: '{total}' }) %>" data-moved-section="<%= t('settingsLayout.movedSectionLive', { name: '{name}', position: '{position}', total: '{total}' }) %>" data-width-text="<%= t('settingsLayout.widthValue', { n: '{n}', max: layoutLimits.columns }) %>"></p>
     <%# Shown as well as announced, so a failed save is seen and not only heard. %>
     <p class="notice" data-layout-failed hidden><%= t('settingsLayout.failedLive') %></p>

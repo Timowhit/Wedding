@@ -765,6 +765,8 @@ export default {
     'settings.title': 'Configuración',
     'settings.heading': '*Configuración* de la boda',
     'settings.subtitle': 'Gestiona tu boda, tus colaboradores y tu cuenta.',
+    'settings.headingAccount': 'Tu *configuración*',
+    'settings.subtitleAccount': 'Gestiona tu cuenta y tus preferencias.',
     'settings.weddingDetails': 'Detalles de la boda',
     'settings.noDate': 'Sin fecha',
     'settings.timeZoneHint':
