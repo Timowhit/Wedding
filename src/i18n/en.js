@@ -3248,6 +3248,7 @@ export default {
     'automations.title': 'Automations',
     'automations.heading': 'Your *automations*',
     'automations.subtitle': 'Rules you set once that add tasks in every client wedding you plan.',
+    'automations.needsPlan': 'Making your own automations is part of Professional and Agency.',
     'automations.needTemplateHeading': 'Start with a checklist template',
     'automations.needTemplate':
         'An automation adds the tasks of one of your checklist templates. Write one now, or save a wedding’s checklist as a template.',

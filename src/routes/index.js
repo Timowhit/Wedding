@@ -527,7 +527,8 @@ router.post('/leads/:id/book', planner, leadsPlan, requireRealAccount, processBo
 router.post('/leads/:id/delete', planner, leadsPlan, processDeleteLead);
 
 /* Automations (a planner's own rules; see models/automations.js) ------------------------------ */
-router.get('/automations', planner, automationsPlan, showAutomations);
+// Every planner may open the page: on Solo it lists only what already runs by itself (REQ-113).
+router.get('/automations', planner, showAutomations);
 router.post('/automations', planner, automationsPlan, processNewAutomation);
 router.post('/automations/ready-made', planner, automationsPlan, processStarterAutomations);
 router.get('/automations/:id', planner, automationsPlan, showEditAutomation);

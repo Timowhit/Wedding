@@ -395,17 +395,30 @@ describe('automations (REQ-090)', { skip: skipWithoutDb }, () => {
         assert.equal(await ruleId('One too many'), undefined);
     });
 
-    it('Solo planners are sent to upgrade, and their rules do not run; a lapsed plan can only read', async () => {
+    it('Solo planners cannot reach their rules, which do not run; a lapsed plan can only read', async () => {
         await clear();
         await addRule(pat, { name: 'Plan rule' });
+        await pat.get('/automations'); // shows the "added" message, which names the rule
         Object.assign(process.env, STRIPE_ENV);
         try {
             await q(
                 `UPDATE users SET plan = 'solo', subscription_status = 'active', trial_ends_at = NOW() - INTERVAL '1 day'
                  WHERE email = 'pat@example.com';`
             );
+            const id = await ruleId('Plan rule');
             const page = await pat.get('/automations');
-            assert.equal(page.location, '/billing');
+            assert.equal(page.status, 200, 'the page opens, with what already runs by itself (REQ-113)');
+            assert.doesNotMatch(page.body, /Plan rule/, 'a rule that no longer runs is not listed as on');
+            assert.equal((await pat.get(`/automations/${id}`)).location, '/billing');
+            const writes = [
+                ['/automations', { name: 'Solo rule', trigger: 'vendor_booked', template_id: photoTemplate }],
+                [`/automations/${id}/edit`, { name: 'Changed', trigger: 'vendor_booked', template_id: photoTemplate }],
+                [`/automations/${id}/toggle`, { enabled: 'off' }],
+                [`/automations/${id}/delete`, {}]
+            ];
+            for (const [path, body] of writes) assert.equal((await pat.post(path, body)).location, '/billing', path);
+            const { rows } = await q('SELECT name, enabled FROM automations;');
+            assert.deepEqual(rows, [{ name: 'Plan rule', enabled: true }], 'nothing was added, changed or deleted');
             assert.match(textOf((await pat.get('/billing')).body), /Automations are part of Professional and Agency\./);
             await addVendor(pat, 'Solo snap', 'Photographer', 'Booked');
             assert.deepEqual(await tasks(), [], "a Solo planner's rule does not run");
@@ -413,7 +426,7 @@ describe('automations (REQ-090)', { skip: skipWithoutDb }, () => {
             await q(
                 `UPDATE users SET plan = 'professional', subscription_status = 'canceled' WHERE email = 'pat@example.com';`
             );
-            assert.equal((await pat.get('/automations')).status, 200, 'a lapsed planner can still read');
+            assert.match((await pat.get('/automations')).body, /Plan rule/, 'a lapsed planner can still read');
             const refused = await pat.post(`/automations/${await ruleId('Plan rule')}/toggle`, { enabled: 'off' });
             assert.equal(refused.location, '/billing');
             assert.equal((await one(`SELECT enabled FROM automations WHERE name = 'Plan rule';`)).enabled, true);

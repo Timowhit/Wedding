@@ -340,6 +340,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** the explanation of dragging and resizing moved from the top of Settings into "Arrange this page"; the handles still point to it for screen readers. Without an open wedding the page is headed "Your settings" instead of "Wedding settings". The handles, the arrange form and what is saved are unchanged. No migration.
 - **Verification evidence:** `tests/integration/settings-calm.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-113: Solo planners see what already runs by itself
+
+- **Source:** the open question of REQ-104; the owner chose "Yes, include Solo" on a decision card. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-27 (pending merge).
+- **Implementation:** a planner on Solo can open `/automations` and sees the card "What already runs by itself" and a line that their own automations are part of Professional and Agency, with a link to Billing (`showAutomations` in `src/controllers/automations.js`, `src/views/automations.ejs`). Rules, ready-made automations and the run history are not shown, and every route that opens or changes a rule still sends Solo to Billing. Rules kept from an earlier plan still do not run. Prices, plan features and other roles are unchanged. No migration.
+- **Verification evidence:** `tests/integration/built-in-automations.test.js`, `tests/integration/automations.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

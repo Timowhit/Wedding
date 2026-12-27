@@ -3241,6 +3241,7 @@ export default {
     'automations.heading': 'Suas *automações*',
     'automations.subtitle':
         'Regras que você define uma vez e que adicionam tarefas em todos os casamentos de clientes que você planeja.',
+    'automations.needsPlan': 'Criar suas próprias automações faz parte do Professional e do Agency.',
     'automations.needTemplateHeading': 'Comece com um modelo de tarefas',
     'automations.needTemplate':
         'Uma automação adiciona as tarefas de um dos seus modelos de tarefas. Escreva um agora ou salve a lista de tarefas de um casamento como modelo.',

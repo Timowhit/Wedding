@@ -4,6 +4,16 @@ import { TestClient, skipWithoutDb, startTestApp } from '../helpers/app.js';
 
 // REQ-104: the Automations page also lists what already runs by itself, with its state and a link.
 
+const STRIPE_ENV = {
+    STRIPE_SECRET_KEY: 'sk_test_fake',
+    STRIPE_WEBHOOK_SECRET: 'whsec_test',
+    STRIPE_PRICE_SOLO_MONTH: 'price_solo_m',
+    STRIPE_PRICE_SOLO_YEAR: 'price_solo_y',
+    STRIPE_PRICE_PROFESSIONAL_MONTH: 'price_pro_m',
+    STRIPE_PRICE_PROFESSIONAL_YEAR: 'price_pro_y',
+    STRIPE_PRICE_AGENCY_MONTH: 'price_agency_m',
+    STRIPE_PRICE_AGENCY_YEAR: 'price_agency_y'
+};
 const PASSWORD = 'correct horse battery';
 
 /** The "already runs by itself" card, as the text a person reads. */
@@ -100,5 +110,89 @@ describe('what already runs by itself, on Automations (REQ-104)', { skip: skipWi
         const { rows } = await q('SELECT id FROM automations;');
         await quinn.post(`/automations/${rows[0].id}/toggle`, { enabled: 'off' });
         assert.match(await yours(), /Florist booked Off /);
+    });
+
+    describe('with plans on (REQ-113)', () => {
+        let sol; // on Solo
+        const RULE_FORMS = /action="\/automations/;
+        const setPlan = (name, plan) =>
+            q(
+                `UPDATE users SET plan = $2, subscription_status = 'active', trial_ends_at = NOW() - INTERVAL '1 day'
+                 WHERE email = $1;`,
+                [`${name}@example.com`, plan]
+            );
+
+        before(async () => {
+            sol = await register('Sol');
+            await setPlan('sol', 'solo');
+            Object.assign(process.env, STRIPE_ENV);
+        });
+        after(() => {
+            for (const key of Object.keys(STRIPE_ENV)) delete process.env[key];
+        });
+
+        it('a Solo planner sees the list and how to get rules, but no rule controls', async () => {
+            const page = await sol.get('/automations');
+            assert.equal(page.status, 200);
+            const text = builtInCard(page.body);
+            assert.match(text, /Tasks for booked vendors On /);
+            assert.match(text, /Template for new client weddings Off /);
+            assert.match(text, /Reminder emails On /);
+            assert.match(text, /Email notifications On /);
+            assert.match(
+                page.body,
+                /Making your own automations is part of Professional and Agency\. <a href="\/billing">/
+            );
+            assert.doesNotMatch(page.body, RULE_FORMS);
+            assert.doesNotMatch(page.body, /id="(starters|automations|automation-runs)-heading"/);
+        });
+
+        it('a Solo planner can open every page the list links to', async () => {
+            const settings = await sol.get('/settings');
+            for (const id of ['card-vendorTasks', 'reminders-heading', 'notifications-heading']) {
+                assert.ok(settings.body.includes(`id="${id}"`), `Settings has ${id}`);
+            }
+            assert.ok((await sol.get('/templates')).body.includes('id="wedding-templates-heading"'));
+        });
+
+        it('a Solo planner reads it in every language', async () => {
+            const expected = {
+                es: /Lo que ya funciona solo[\s\S]*Crear tus propias automatizaciones/,
+                fr: /Ce qui fonctionne déjà tout seul[\s\S]*Créer vos propres automatisations/,
+                pt: /O que já funciona sozinho[\s\S]*Criar suas próprias automações/
+            };
+            try {
+                for (const [language, pattern] of Object.entries(expected)) {
+                    await q(`UPDATE users SET language = $1 WHERE email = 'sol@example.com';`, [language]);
+                    assert.match((await sol.get('/automations')).body, pattern, language);
+                }
+            } finally {
+                await q(`UPDATE users SET language = 'en' WHERE email = 'sol@example.com';`);
+            }
+        });
+
+        it('Professional and Agency planners keep the full page', async () => {
+            for (const plan of ['professional', 'agency']) {
+                await setPlan('quinn', plan);
+                const { body } = await quinn.get('/automations');
+                assert.match(body, RULE_FORMS, plan);
+                assert.match(body, /id="built-in-heading"/, plan);
+                assert.doesNotMatch(body, /Making your own automations is part of/, plan);
+            }
+        });
+
+        it('couples and signed-out visitors still cannot open it', async () => {
+            const couple = new TestClient(app.baseUrl);
+            await couple.get('/register');
+            await couple.post('/register', {
+                name: 'Cora',
+                email: 'cora@example.com',
+                password: PASSWORD,
+                confirm_password: PASSWORD
+            });
+            assert.equal((await couple.get('/settings')).status, 200, 'signed in');
+            assert.equal((await couple.get('/automations')).status, 404);
+            assert.equal((await new TestClient(app.baseUrl).get('/automations')).location, '/login');
+        });
     });
 });
