@@ -334,6 +334,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** above 52rem a checklist task's category, date, Edit and Delete sit on the task's own line, so a one-line task takes about 46 px instead of 104 px (`.item-card--task` in `public/css/main.css`). A long task, what it waits for, custom values and an open delete question still use more lines. Phones and narrow windows are unchanged. Styles only.
 - **Verification evidence:** `tests/unit/task-row.test.js`; row heights measured in Chromium at 1280, 1024, 840 and 390 px. `npm run check` results are in the pull request.
 
+#### REQ-109: Calmer Settings
+
+- **Source:** idea 11 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md) and part of QA-017; the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** the explanation of dragging and resizing moved from the top of Settings into "Arrange this page"; the handles still point to it for screen readers. Without an open wedding the page is headed "Your settings" instead of "Wedding settings". The handles, the arrange form and what is saved are unchanged. No migration.
+- **Verification evidence:** `tests/integration/settings-calm.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening
