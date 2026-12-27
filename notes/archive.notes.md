@@ -346,6 +346,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** on `/business`, two or more months with nothing invoiced, collected or logged share one folded line at the end of the money list; so do months without a wedding in the weddings-ahead list. This month and a month opened with `?month=` are never folded, and each folded month still opens in place. Figures and totals are unchanged. No migration.
 - **Verification evidence:** a new test in `tests/integration/business-month.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-113: Solo planners see what already runs by itself
+
+- **Source:** the open question of REQ-104; the owner chose "Yes, include Solo" on a decision card. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-27 (pending merge).
+- **Implementation:** a planner on Solo can open `/automations` and sees the card "What already runs by itself" and a line that their own automations are part of Professional and Agency, with a link to Billing (`showAutomations` in `src/controllers/automations.js`, `src/views/automations.ejs`). Rules, ready-made automations and the run history are not shown, and every route that opens or changes a rule still sends Solo to Billing. Rules kept from an earlier plan still do not run. Prices, plan features and other roles are unchanged. No migration.
+- **Verification evidence:** `tests/integration/built-in-automations.test.js`, `tests/integration/automations.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

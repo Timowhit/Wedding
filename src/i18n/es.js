@@ -3296,6 +3296,7 @@ export default {
     'automations.title': 'Automatizaciones',
     'automations.heading': 'Tus *automatizaciones*',
     'automations.subtitle': 'Reglas que configuras una vez y que agregan tareas en todas las bodas de tus clientes.',
+    'automations.needsPlan': 'Crear tus propias automatizaciones forma parte de Professional y Agency.',
     'automations.needTemplateHeading': 'Empieza con una plantilla de tareas',
     'automations.needTemplate':
         'Una automatización agrega las tareas de una de tus plantillas de tareas. Escribe una ahora o guarda la lista de tareas de una boda como plantilla.',

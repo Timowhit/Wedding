@@ -47,26 +47,38 @@ const formValues = (automation) => ({
 
 const checklistTemplates = (req) => findTemplates(req.session.user.id, 'checklist');
 
-const renderAutomations = async (req, res, { status = 200, form } = {}) => {
+/** What the "already runs by itself" card shows: the same for every planner, whatever their plan. */
+const builtInLocals = async (req, res) => {
     const userId = req.session.user.id;
-    const [automations, templates, runs, vendorTaskPrefs, defaultTemplate] = await Promise.all([
-        findAutomations(userId),
-        checklistTemplates(req),
-        findRecentRuns(userId),
+    const [vendorTaskPrefs, defaultTemplate] = await Promise.all([
         findVendorTaskPrefs(userId),
         findDefaultTemplate(userId)
     ]);
-    res.status(status).render('automations', {
-        title: req.t('automations.title'),
-        ...formLocals,
-        automations,
-        starters: availableStarters(req.t, automations),
+    return {
         builtIns: builtInAutomations(req.t, req.session.user, {
             vendorTaskPrefs,
             defaultTemplateName: defaultTemplate?.name,
             isVendor: res.locals.isVendor === true
         }),
-        emailEnabled: isEmailConfigured(),
+        emailEnabled: isEmailConfigured()
+    };
+};
+
+const renderAutomations = async (req, res, { status = 200, form } = {}) => {
+    const userId = req.session.user.id;
+    const [automations, templates, runs, builtIn] = await Promise.all([
+        findAutomations(userId),
+        checklistTemplates(req),
+        findRecentRuns(userId),
+        builtInLocals(req, res)
+    ]);
+    res.status(status).render('automations', {
+        title: req.t('automations.title'),
+        hasRules: true,
+        ...formLocals,
+        ...builtIn,
+        automations,
+        starters: availableStarters(req.t, automations),
         templates,
         runs,
         limit: AUTOMATION_LIMIT,
@@ -103,8 +115,14 @@ const namedRule = (req, data, templates) => ({
 /**
  * GET /automations. `?decision=<id>` (the "Do this every time" link on Decisions, REQ-106) opens
  * the form filled in from that decision; an id that is not one of theirs to repeat is ignored.
+ * A planner whose live plan has no automations (Solo) sees only what already runs by itself
+ * (REQ-113). One whose plan ended still reads their rules, as requireFeature allows elsewhere.
  */
 const showAutomations = async (req, res) => {
+    if (req.planAccess.canWrite && !hasFeature(req.planAccess, 'automations')) {
+        const title = req.t('automations.title');
+        return res.render('automations', { title, hasRules: false, ...(await builtInLocals(req, res)) });
+    }
     const decisionId = readText(req.query.decision);
     const [decision] = isUuid(decisionId) ? await findRepeatableDecisions(req.session.user.id, { decisionId }) : [];
     if (!decision) return renderAutomations(req, res);
