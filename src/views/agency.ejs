@@ -54,7 +54,7 @@
                     <label for="agency-name"><%= t('agency.name') %></label>
                     <input type="text" id="agency-name" name="name" required maxlength="<%= nameMax %>" value="<%= nameForm.values.name %>" autocomplete="organization"
                            <%- fieldState(nameForm.errors, 'name', 'agency-name-errors') %>>
-                    <button type="submit" class="btn btn-ghost btn-small"><%= t('agency.rename') %></button>
+                    <button type="submit" class="btn btn-primary btn-small"><%= t('agency.rename') %></button>
                 </form>
             <% } %>
         </section>

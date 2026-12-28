@@ -142,7 +142,7 @@
                             <%- include('partials/options', { options: units, selected: roomForm.values.unit, prefix: 'layoutUnit' }) %>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-secondary"><%= t('layout.roomSubmit') %></button>
+                    <button type="submit" class="btn btn-primary"><%= t('layout.roomSubmit') %></button>
                 </form>
                 <p class="hint"><%= t('layout.roomHint') %></p>
                 <% if (rooms.length > 1) { %>
@@ -177,7 +177,7 @@
                                 <%- include('partials/options', { options: units, selected: newRoomForm.values.unit, prefix: 'layoutUnit' }) %>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-secondary"><%= t('layout.addRoomSubmit') %></button>
+                        <button type="submit" class="btn btn-primary"><%= t('layout.addRoomSubmit') %></button>
                     </form>
                 <%- include('partials/add-panel-end') %>
             <% } %>

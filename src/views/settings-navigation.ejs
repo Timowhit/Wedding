@@ -153,7 +153,7 @@
         <p class="field-hint keyboard-only" id="nav-shortcut-hint"><%= t('navSettings.shortcutHint') %></p>
         <p class="field-hint"><%= t('navSettings.settingsStays') %></p>
         <div class="form-actions">
-            <%- include('partials/autosave-status', { buttonClass: 'btn-primary', savedKey: 'navSettings.savedLive', heldKey: 'navSettings.removeHeld' }) %>
+            <%- include('partials/autosave-status', { savedKey: 'navSettings.savedLive', heldKey: 'navSettings.removeHeld' }) %>
         </div>
     </form>
 
@@ -186,7 +186,7 @@
                 <p class="field-hint" id="nav-icon-file-hint"><%= t('navSettings.iconFileHint', { kb: iconLimits.kb, max: iconLimits.count }) %></p>
             </div>
             <div class="form-actions">
-                <button type="submit" class="btn btn-secondary"><%= t('navSettings.uploadIcon') %></button>
+                <button type="submit" class="btn btn-primary"><%= t('navSettings.uploadIcon') %></button>
             </div>
         </form>
     </section>

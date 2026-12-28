@@ -16,7 +16,7 @@
                     <label for="wedding-template-name"><%= t('templates.templateName') %></label>
                     <input type="text" id="wedding-template-name" name="name" required maxlength="120" value="<%= weddingForm.values.name %>"
                            placeholder="<%= t('templates.namePlaceholder.wedding') %>" <%- fieldState(weddingForm.errors, 'name', 'wedding-template-errors') %>>
-                    <button type="submit" class="btn btn-secondary btn-small"><%= t('templates.saveWedding', { name: wedding.name }) %></button>
+                    <button type="submit" class="btn btn-primary btn-small"><%= t('templates.saveWedding', { name: wedding.name }) %></button>
                 </form>
             <% } %>
             <% if (templates.length === 0) { %>

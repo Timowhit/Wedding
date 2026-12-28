@@ -46,7 +46,7 @@
                     <label for="hold_until"><%= t('field.holdUntil') %> <span class="optional"><%= t('vendor.holdOnly') %></span></label>
                     <input type="date" id="hold_until" name="hold_until" value="<%= availabilityForm.values.hold_until %>" <%- fieldState(availabilityForm.errors, 'hold_until', 'availability-errors') %>>
                 </div>
-                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('action.save') %></button></div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary btn-small"><%= t('action.save') %></button></div>
             </form>
         <% } %>
     </section>
@@ -221,7 +221,7 @@
                     <input type="email" id="invite_email" name="email" required maxlength="254" value="<%= inviteForm.values.email %>"
                            <%- fieldState(inviteForm.errors, 'invite_email', 'vendor-access-errors', 'vendor-access-hint') %>>
                 </div>
-                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('vendorAccess.submit') %></button></div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary btn-small"><%= t('vendorAccess.submit') %></button></div>
             </form>
         </section>
     <% } %>

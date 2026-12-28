@@ -49,7 +49,7 @@
                     <input type="text" inputmode="decimal" id="total" name="total" required maxlength="16"
                            value="<%= limitForm.values.total %>" placeholder="25000"
                            <%- fieldState(limitForm.errors, 'total', 'limit-errors') %>>
-                    <button type="submit" class="btn btn-secondary"><%= t('budget.saveLimit') %></button>
+                    <button type="submit" class="btn btn-primary"><%= t('budget.saveLimit') %></button>
                 </form>
             </details>
         <% } %>
@@ -119,7 +119,7 @@
                             <input type="text" inputmode="decimal" id="category-planned" name="planned" maxlength="16" value="<%= categoryForm.values.planned %>"
                                    placeholder="0.00" <%- fieldState(categoryForm.errors, 'planned', 'category-errors') %>>
                         </div>
-                        <div class="form-actions"><button type="submit" class="btn btn-secondary"><%= t('budget.addCategorySubmit') %></button></div>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('budget.addCategorySubmit') %></button></div>
                     </form>
                     <% if (missingSuggested) { %>
                         <form method="post" action="/budget/categories/suggested" class="inline-form">

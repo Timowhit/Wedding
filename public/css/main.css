@@ -1492,6 +1492,62 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     content: '';
 }
 
+/* One marker for everything that folds: a chevron that points at the text and turns down when open.
+   Menus, badges and actions that open a small panel (Edit, Delete) are not folds and have none. */
+.disclosure > summary,
+.appointments__past > summary,
+.playlist__export > summary,
+.timeline__includes > summary,
+.emergency__summary,
+.add-panel__summary,
+.settings-section__summary,
+.business__month-summary {
+    list-style: none;
+}
+
+.disclosure > summary::-webkit-details-marker,
+.appointments__past > summary::-webkit-details-marker,
+.playlist__export > summary::-webkit-details-marker,
+.timeline__includes > summary::-webkit-details-marker,
+.emergency__summary::-webkit-details-marker,
+.add-panel__summary::-webkit-details-marker,
+.settings-section__summary::-webkit-details-marker,
+.business__month-summary::-webkit-details-marker {
+    display: none;
+}
+
+.disclosure > summary::before,
+.appointments__past > summary::before,
+.playlist__export > summary::before,
+.timeline__includes > summary::before,
+.emergency__summary::before,
+.add-panel__summary::before,
+.settings-section__summary::before,
+.business__month-name::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline: 0.125rem 0.5rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    vertical-align: 0.1em;
+    transform: rotate(-45deg);
+    transition: transform var(--transition);
+}
+
+.disclosure[open] > summary::before,
+.appointments__past[open] > summary::before,
+.playlist__export[open] > summary::before,
+.timeline__includes[open] > summary::before,
+.emergency[open] > .emergency__summary::before,
+.add-panel[open] > .add-panel__summary::before,
+.settings-section__fold[open] > .settings-section__summary::before,
+.business__month[open] > .business__month-summary .business__month-name::before {
+    transform: rotate(45deg);
+}
+
 .disclosure {
     margin-top: var(--space-4);
 }
@@ -4444,35 +4500,12 @@ input[type='file'] {
 .add-panel__summary {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
     padding: var(--space-4) var(--space-5);
     color: var(--primary);
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 600;
-    list-style: none;
     cursor: pointer;
-}
-
-.add-panel__summary::-webkit-details-marker {
-    display: none;
-}
-
-.add-panel__icon {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: var(--primary-soft);
-    font-family: var(--font-body);
-    font-size: 1.25rem;
-    line-height: 1;
-    transition: transform var(--transition);
-}
-
-.add-panel[open] .add-panel__icon {
-    transform: rotate(45deg);
 }
 
 .add-panel__body {
@@ -4855,7 +4888,7 @@ input[type='file'] {
         align-items: center;
     }
 
-    /* Grown with padding, not flex: a flex summary loses the triangle that says it opens. */
+    /* Grown with padding, not flex, so a long line with a note in it wraps as ordinary text. */
     .disclosure > summary,
     .playlist__export summary {
         padding-block: calc((var(--target) - 1lh) / 2);
@@ -5231,11 +5264,6 @@ input[type='file'] {
 .business__month-summary {
     min-height: var(--target);
     cursor: pointer;
-    list-style: none;
-}
-
-.business__month-summary::-webkit-details-marker {
-    display: none;
 }
 
 .business__month-summary:hover,
@@ -5251,29 +5279,7 @@ input[type='file'] {
 .business__month-name {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
     font-weight: 600;
-}
-
-.business__month-name::before {
-    content: '';
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(-45deg);
-    transition: transform 0.15s ease;
-}
-
-.business__month[open] > .business__month-summary .business__month-name::before {
-    transform: rotate(45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .business__month-name::before {
-        transition: none;
-    }
 }
 
 .business__cell {
@@ -6545,32 +6551,10 @@ input[type='file'] {
 .settings-section__summary {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
     padding: var(--space-4) var(--space-5);
     /* Room for the section's move handle in the corner. */
     padding-right: calc(var(--space-5) + 2.75rem);
     cursor: pointer;
-    list-style: none;
-}
-
-.settings-section__summary::-webkit-details-marker {
-    display: none;
-}
-
-/* A chevron that turns when the section opens (CSS only: no JavaScript needed to fold). */
-.settings-section__summary::before {
-    content: '';
-    flex: none;
-    width: 0.55rem;
-    height: 0.55rem;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(-45deg);
-    transition: transform 0.15s ease;
-}
-
-.settings-section__fold[open] > .settings-section__summary::before {
-    transform: rotate(45deg);
 }
 
 .settings-section__title {
@@ -6833,12 +6817,6 @@ body.is-layout-resizing * {
     margin-top: var(--space-3);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .settings-section__summary::before {
-        transition: none;
-    }
-}
-
 .nav-settings__removed-title {
     margin: var(--space-5) 0 var(--space-2);
     font-size: 1rem;
@@ -6866,7 +6844,7 @@ body.is-layout-resizing * {
     min-height: var(--target);
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 600;

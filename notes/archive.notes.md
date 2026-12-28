@@ -346,6 +346,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** on `/business`, two or more months with nothing invoiced, collected or logged share one folded line at the end of the money list; so do months without a wedding in the weddings-ahead list. This month and a month opened with `?month=` are never folded, and each folded month still opens in place. Figures and totals are unchanged. No migration.
 - **Verification evidence:** a new test in `tests/integration/business-month.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-111: One style for buttons and folding sections
+
+- **Source:** idea 13 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md) and QA-016; the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** the button that saves what a person filled in is `btn-primary` on every form, small ones in cards included; second choices, one-tap actions and the small buttons repeated in rows stay secondary or ghost. Everything that folds shows the same chevron, from one rule in `main.css`; the round plus and the browser's triangle are gone. The rule is in [frontend-and-accessibility.md](../docs/architecture/frontend-and-accessibility.md). What the forms do is unchanged. No migration.
+- **Verification evidence:** `tests/unit/consistent-controls.test.js`. `npm run check` results are in the pull request.
+- **Outcome:** the type-scale and breakpoint tokens QA-016 mentions for later are not part of this.
+
 #### REQ-113: Solo planners see what already runs by itself
 
 - **Source:** the open question of REQ-104; the owner chose "Yes, include Solo" on a decision card. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-27 (pending merge).

@@ -49,7 +49,7 @@
                     <input type="date" id="rsvp_closes_on" name="rsvp_closes_on" value="<%= rsvpSettingsForm.values.rsvp_closes_on %>" <%- fieldState(rsvpSettingsForm.errors, 'rsvp_closes_on', 'rsvp-settings-errors', 'rsvp-closes-hint') %>>
                     <p class="hint" id="rsvp-closes-hint"><%= t('rsvpLinks.closesHint') %></p>
                 </div>
-                <div class="form-actions"><button type="submit" class="btn btn-ghost btn-small"><%= t('action.save') %></button></div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary btn-small"><%= t('action.save') %></button></div>
             </form>
         </details>
 
@@ -65,7 +65,7 @@
                     <textarea id="guest-import-text" name="text" rows="6" maxlength="<%= importTextMax %>" class="guest-import__text" placeholder="<%= t('guestImport.placeholder') %>"
                               <%- fieldState(importForm.errors, 'text', 'guest-import-errors', 'guest-import-hint') %>><%= importForm.values.text %></textarea>
                 </div>
-                <div class="form-actions"><button type="submit" class="btn btn-secondary btn-small"><%= t('guestImport.preview') %></button></div>
+                <div class="form-actions"><button type="submit" class="btn btn-primary btn-small"><%= t('guestImport.preview') %></button></div>
             </form>
         </details>
     <% } %>
