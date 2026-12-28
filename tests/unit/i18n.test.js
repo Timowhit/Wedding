@@ -99,6 +99,7 @@ const dynamicKeys = () => [
         ['on', 'off'].map((state) => `automationBuiltin.${id}.${state}`)
     ),
     ...['inquiries', 'decisions', 'rsvps.each', 'rsvps.daily'].map((kind) => `automationBuiltin.email.${kind}`),
+    ...['money', 'ahead'].map((kind) => `business.quiet.${kind}`),
     ...['owner', 'editor', 'client', 'viewer', 'vendor'].map((r) => `role.${r}`),
     ...Object.keys(AGENCY_ROLE_RANK).map((r) => `agency.role.${r}`),
     ...['upcoming', 'past', 'archived', 'all'].map((w) => `planner.when.${w}`),

@@ -2592,6 +2592,8 @@ export default {
     'business.risk.installments': 'Échéances client en retard : {amount}',
     'business.risk.overBudget': 'Engagé au-delà du budget de {amount}',
     'business.risk.noDate': 'Pas encore de date de mariage',
+    'business.quiet.money': '{count} mois sans facture, encaissement ni heure saisie',
+    'business.quiet.ahead': '{count} mois sans mariage',
     'business.drillHint':
         'Ouvrez un mois pour voir comment les organisateurs ont utilisé leurs heures, ce que le travail a rapporté et si l’entreprise peut en prendre plus.',
     'business.otherCurrencyOne':

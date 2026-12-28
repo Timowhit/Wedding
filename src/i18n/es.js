@@ -2611,6 +2611,8 @@ export default {
     'business.risk.installments': 'Cuotas del cliente vencidas: {amount}',
     'business.risk.overBudget': 'Comprometido por encima del presupuesto en {amount}',
     'business.risk.noDate': 'Aún sin fecha de boda',
+    'business.quiet.money': '{count} meses sin nada facturado, cobrado ni registrado',
+    'business.quiet.ahead': '{count} meses sin bodas',
     'business.drillHint':
         'Abre un mes para ver cómo usaron sus horas las personas organizadoras, qué generó el trabajo y si el negocio puede aceptar más.',
     'business.otherCurrencyOne': '1 factura en otra moneda no se cuenta aquí: estas cifras están en {currency}.',

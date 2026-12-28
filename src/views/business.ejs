@@ -25,7 +25,7 @@
             kind: 'money',
             caption: t('business.byMonth', { months }),
             columns: [t('business.invoiced'), t('business.collected')],
-            rows: moneyMonths.map((row) => ({ month: row.month, detail: row.detail, cells: [
+            rows: moneyMonths.map((row) => ({ month: row.month, quiet: row.quiet, detail: row.detail, cells: [
                 { text: formatCurrency(row.invoiced), bar: bar(row.invoiced, revenue.largest) },
                 { text: formatCurrency(row.collected), bar: bar(row.collected, revenue.largest) }
             ] })),
@@ -64,7 +64,7 @@
             kind: 'ahead',
             caption: t('business.weddingsAhead', { months }),
             columns: [t('business.weddings')],
-            rows: capacity.months.map((row) => ({ month: row.month, detail: row.detail, cells: [
+            rows: capacity.months.map((row) => ({ month: row.month, quiet: row.quiet, detail: row.detail, cells: [
                 { text: String(row.weddings), bar: bar(row.weddings, capacity.largest) }
             ] })),
             openMonth: openMonth && openMonth > thisMonth ? openMonth : null

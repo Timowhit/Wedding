@@ -340,6 +340,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** the explanation of dragging and resizing moved from the top of Settings into "Arrange this page"; the handles still point to it for screen readers. Without an open wedding the page is headed "Your settings" instead of "Wedding settings". The handles, the arrange form and what is saved are unchanged. No migration.
 - **Verification evidence:** `tests/integration/settings-calm.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-110: Shorter Business page
+
+- **Source:** idea 12 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** on `/business`, two or more months with nothing invoiced, collected or logged share one folded line at the end of the money list; so do months without a wedding in the weddings-ahead list. This month and a month opened with `?month=` are never folded, and each folded month still opens in place. Figures and totals are unchanged. No migration.
+- **Verification evidence:** a new test in `tests/integration/business-month.test.js`. `npm run check` results are in the pull request.
+
 #### REQ-113: Solo planners see what already runs by itself
 
 - **Source:** the open question of REQ-104; the owner chose "Yes, include Solo" on a decision card. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-27 (pending merge).
