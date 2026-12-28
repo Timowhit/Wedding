@@ -353,6 +353,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Verification evidence:** `tests/unit/consistent-controls.test.js`. `npm run check` results are in the pull request.
 - **Outcome:** the type-scale and breakpoint tokens QA-016 mentions for later are not part of this.
 
+#### REQ-112: Line icons instead of emoji
+
+- **Source:** idea 14 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner asked in the project chat on 2026-12-26 to keep building the ideas. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-26 (pending merge).
+- **Implementation:** the dashboard's counts and the messages on empty lists use the menu's line icons (`partials/nav-icon.ejs` with `navIcon(name)`), which follow the chosen colours and look the same on every device. Emoji stay on the wedding-day countdown, invitations and the emergency card. No migration.
+- **Verification evidence:** `tests/unit/line-icons.test.js`. `npm run check` results are in the pull request.
+
 #### REQ-113: Solo planners see what already runs by itself
 
 - **Source:** the open question of REQ-104; the owner chose "Yes, include Solo" on a decision card. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-27 (pending merge).

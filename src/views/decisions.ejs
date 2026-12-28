@@ -22,7 +22,7 @@
     <section aria-labelledby="decisions-heading">
         <h2 class="section-heading" id="decisions-heading"><%= t('decisions.list') %></h2>
         <% if (decisions.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🗳️</span> <%= t(canAskDecisions ? 'decisions.emptyAsker' : 'decisions.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('check') }) %> <%= t(canAskDecisions ? 'decisions.emptyAsker' : 'decisions.empty') %></p>
         <% } else { %>
             <ul class="item-list">
                 <% decisions.forEach((d) => { %>

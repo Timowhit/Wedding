@@ -110,7 +110,7 @@
         </form>
 
         <% if (weddings.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">💍</span> <%= t(filters.q || filters.when !== 'upcoming' ? 'filter.noMatches' : 'planner.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('ring') }) %> <%= t(filters.q || filters.when !== 'upcoming' ? 'filter.noMatches' : 'planner.empty') %></p>
         <% } else { %>
             <ul class="wedding-cards">
                 <% weddings.forEach((w) => { %>

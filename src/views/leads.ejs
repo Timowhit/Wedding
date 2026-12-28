@@ -69,7 +69,7 @@
     </section>
 
     <% if (!hasLeads) { %>
-        <p class="empty-state"><span aria-hidden="true">💌</span> <%= t('leads.empty') %></p>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('mail') }) %> <%= t('leads.empty') %></p>
     <% } else { %>
         <div class="lead-board">
             <% boardStages.forEach((stage) => { const leads = leadsByStage.get(stage); %>

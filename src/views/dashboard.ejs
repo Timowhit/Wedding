@@ -185,33 +185,33 @@
         <h2 class="section-heading" id="overview-heading"><%= t('dashboard.overview') %></h2>
         <ul class="stats-grid">
             <li><a class="stat-card stat-card--link" href="/budget">
-                <span class="stat-icon" aria-hidden="true">💰</span>
+                <span class="stat-icon"><%- include('partials/nav-icon', { icon: navIcon('wallet') }) %></span>
                 <span class="stat-value"><%= formatCurrency(stats.committed) %></span>
                 <span class="stat-label"><%= stats.budgetLimit > 0 ? t('dashboard.committedOf', { total: formatCurrency(stats.budgetLimit) }) : t('dashboard.committed') %></span>
                 <% if (stats.owed > 0) { %><span class="stat-label"><%= t('dashboard.stillOwed', { amount: formatCurrency(stats.owed) }) %></span><% } %>
             </a></li>
             <li><a class="stat-card stat-card--link" href="/guests">
-                <span class="stat-icon" aria-hidden="true">👥</span>
+                <span class="stat-icon"><%- include('partials/nav-icon', { icon: navIcon('users') }) %></span>
                 <span class="stat-value"><%= stats.guests.total %></span>
                 <span class="stat-label"><%= t('dashboard.guestsConfirmed', { count: stats.guests.confirmed }) %></span>
             </a></li>
             <li><a class="stat-card stat-card--link" href="/checklist">
-                <span class="stat-icon" aria-hidden="true">✅</span>
+                <span class="stat-icon"><%- include('partials/nav-icon', { icon: navIcon('check') }) %></span>
                 <span class="stat-value"><%= stats.tasks.pct %>%</span>
                 <span class="stat-label"><%= t('dashboard.tasksDone', { done: stats.tasks.done, total: stats.tasks.total }) %></span>
             </a></li>
             <li><a class="stat-card stat-card--link" href="/vendors">
-                <span class="stat-icon" aria-hidden="true">🤝</span>
+                <span class="stat-icon"><%- include('partials/nav-icon', { icon: navIcon('briefcase') }) %></span>
                 <span class="stat-value"><%= stats.vendors.total %></span>
                 <span class="stat-label"><%= t('dashboard.vendorsBooked', { count: stats.vendors.booked }) %></span>
             </a></li>
             <li><a class="stat-card stat-card--link" href="/music">
-                <span class="stat-icon" aria-hidden="true">🎵</span>
+                <span class="stat-icon"><%- include('partials/nav-icon', { icon: navIcon('music') }) %></span>
                 <span class="stat-value"><%= stats.tracks %></span>
                 <span class="stat-label"><%= t('dashboard.songs') %></span>
             </a></li>
             <% if (features.inspiration || stats.photos > 0) { %><li><a class="stat-card stat-card--link" href="/inspiration">
-                <span class="stat-icon" aria-hidden="true">🌸</span>
+                <span class="stat-icon"><%- include('partials/nav-icon', { icon: navIcon('camera') }) %></span>
                 <span class="stat-value"><%= stats.photos %></span>
                 <span class="stat-label"><%= t('dashboard.photos') %></span>
             </a></li><% } %>

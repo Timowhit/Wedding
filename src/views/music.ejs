@@ -113,7 +113,7 @@
     <section aria-labelledby="playlists-heading">
         <h2 class="section-heading" id="playlists-heading"><%= t('music.playlists') %></h2>
         <% if (trackCount === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🎶</span> <%= t('music.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('music') }) %> <%= t('music.empty') %></p>
         <% } else { %>
             <p class="hint"><%= t('music.playerHint') %></p>
             <p><a href="/music/export.txt"><%= t('music.exportAll') %></a></p>

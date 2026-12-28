@@ -55,7 +55,7 @@
     <section aria-labelledby="timeline-heading">
         <h2 class="section-heading<%= print ? ' visually-hidden' : '' %>" id="timeline-heading"><%= t('schedule.timeline') %></h2>
         <% if (items.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🕰️</span> <%= t('schedule.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('clock') }) %> <%= t('schedule.empty') %></p>
         <% } else { %>
             <% phases.groups.forEach((group) => { %>
                 <% if (phases.headed) { %><h3 class="timeline__phase" id="timeline-<%= group.phase %>"><%= t(`schedulePhase.${group.phase}`) %></h3><% } %>

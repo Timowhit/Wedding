@@ -20,7 +20,7 @@
     <section aria-labelledby="hotel-list-heading">
         <h2 class="section-heading" id="hotel-list-heading"><%= t('hotels.list') %></h2>
         <% if (blocks.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🏨</span> <%= t('hotels.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('home') }) %> <%= t('hotels.empty') %></p>
         <% } %>
         <% blocks.forEach((block) => { %>
             <article class="card hotel-block" aria-labelledby="hotel-<%= block.id %>">

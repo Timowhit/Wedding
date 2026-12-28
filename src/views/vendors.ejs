@@ -37,7 +37,7 @@
             </nav>
         <% } %>
         <% if (vendors.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🤝</span> <%= t(activeStatus ? 'filter.noMatches' : 'vendors.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('briefcase') }) %> <%= t(activeStatus ? 'filter.noMatches' : 'vendors.empty') %></p>
         <% } else { %>
             <ul class="item-list">
                 <% vendors.forEach((vendor) => { %>

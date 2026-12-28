@@ -1031,6 +1031,11 @@ main > * + * {
     text-align: center;
 }
 
+.empty-state .nav-icon {
+    margin-right: var(--space-1);
+    vertical-align: -0.3em;
+}
+
 /* A link to where the empty list gets filled, right under its message. */
 .empty-state__action {
     margin-top: calc(-1 * var(--space-4));
@@ -1685,7 +1690,13 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
 }
 
 .stat-icon {
-    font-size: 1.5rem;
+    color: var(--primary);
+    line-height: 1;
+}
+
+.stat-icon .nav-icon {
+    width: 1.5rem;
+    height: 1.5rem;
 }
 
 .stat-value,

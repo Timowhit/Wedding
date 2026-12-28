@@ -85,7 +85,7 @@
         </nav>
 
         <% if (guests.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">👥</span> <%= t(activeRsvp ? 'filter.noMatches' : 'guests.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('users') }) %> <%= t(activeRsvp ? 'filter.noMatches' : 'guests.empty') %></p>
         <% } else { %>
             <ul class="item-list">
                 <% guests.forEach((guest) => { %>

@@ -63,7 +63,7 @@
             <% } %>
         </div>
         <% if (photos.length === 0) { %>
-            <p class="empty-state"><span aria-hidden="true">🌸</span> <%= t('inspiration.empty') %></p>
+            <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('camera') }) %> <%= t('inspiration.empty') %></p>
         <% } else { %>
             <ul class="photo-grid">
                 <% photos.forEach((photo) => { %>

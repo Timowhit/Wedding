@@ -9,7 +9,7 @@
     <% if (isOlderPage) { %><p class="back-link"><a href="/activity"><%= t('activity.newest') %></a></p><% } %>
 
     <% if (days.length === 0) { %>
-        <p class="empty-state"><span aria-hidden="true">📝</span> <%= t('activity.empty') %></p>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('file') }) %> <%= t('activity.empty') %></p>
     <% } else { %>
         <% days.forEach((group) => { %>
             <section class="activity-day" aria-labelledby="day-<%= group.day %>">
