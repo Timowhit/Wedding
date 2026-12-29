@@ -67,10 +67,11 @@ const createAutomation = async (userId, { name, trigger, filterValue, templateId
  * category that already has a rule, and anything past the limits, is skipped.
  * @param {string} userId
  * @param {Array<{name: string, category: string, items: Array<object>}>} starters - From availableStarters.
+ * @param {import('pg').PoolClient} [joined] - Join an existing transaction instead of starting one.
  * @returns {Promise<string[]>} The names of the rules added.
  */
-const addStarterAutomations = (userId, starters) =>
-    withTransaction(async (client) => {
+const addStarterAutomations = (userId, starters, joined) => {
+    const add = async (client) => {
         await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE;', [userId]);
         const added = [];
         for (const { name, category, items } of starters) {
@@ -97,7 +98,9 @@ const addStarterAutomations = (userId, starters) =>
             if (rule.rowCount === 1) added.push(name);
         }
         return added;
-    });
+    };
+    return joined ? add(joined) : withTransaction(add);
+};
 
 /**
  * Changes an automation. Its past runs are kept, so a rule that already ran for a vendor or

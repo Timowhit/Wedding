@@ -16,7 +16,7 @@ export default {
     'meta.start':
         'Empieza con Forever Planner: una cuenta de organizador para las bodas de tus clientes, o una cuenta gratis para tu propia boda.',
     'meta.try':
-        'Prueba Forever Planner sin crear una cuenta: organiza una boda de ejemplo con tareas, invitados, presupuesto y programa del día. Nada se guarda sin registro.',
+        'Prueba Forever Planner sin crear una cuenta, como pareja o como organizador, con bodas de ejemplo para explorar. Nada se guarda sin registro.',
     'meta.login':
         'Inicia sesión en Forever Planner para seguir planificando: tus bodas, tareas, presupuesto, invitados, proveedores y programa del día te esperan.',
     'meta.registerCouple':
@@ -2291,21 +2291,27 @@ export default {
     'library.addQuestionUnderN': 'Agregar una pregunta debajo de la pregunta {n}',
     'trial.title': 'Prueba Forever Planner',
     'trial.heading': 'Pruébalo *primero*',
-    'trial.subtitle': 'Planifica una boda de ejemplo sin registrarte.',
+    'trial.subtitle': 'Explora con datos de ejemplo, sin registrarte.',
     'trial.pointExample':
         'Tendrás una boda con tareas, invitados, un presupuesto y un horario del día de ejemplo. Cambia lo que quieras.',
     'trial.pointPrivate': 'Es solo tuya: nadie más la ve.',
     'trial.pointKept':
         'No se guarda nada si no te registras. Si lo haces, todo lo que creaste se queda contigo; si la dejas un día, se borra.',
     'trial.start': 'Empezar mi boda de prueba',
+    'trial.plannerBody':
+        'Tendrás dos bodas de ejemplo, clientes potenciales, una factura y una automatización ya preparada, con lo que incluye el plan Professional.',
+    'trial.startPlanner': 'Empezar mi prueba de organizador',
     'trial.cta': 'Pruébalo sin registrarte',
     'trial.guestName': 'Invitado',
     'trial.weddingName': 'Tu boda de prueba',
     'trial.started': '¡Bienvenido! Esta es tu boda de prueba: explora y cambia lo que quieras.',
+    'trial.startedPlanner':
+        '¡Bienvenido! Explora y cambia lo que quieras. Para ver una automatización en marcha, abre {name} y marca al fotógrafo como Reservado en Proveedores.',
     'trial.banner': 'Estás probando Forever Planner: no se guarda nada si no te registras.',
     'trial.bannerLink': 'Crear mi cuenta y guardarla',
-    'trial.signUpFirst': 'Crea tu cuenta para hacer eso. Tu boda de prueba se queda contigo.',
+    'trial.signUpFirst': 'Crea tu cuenta para hacer eso. Todo lo de tu prueba se queda contigo.',
     'trial.kept': '¡Bienvenido, {name}! Tu cuenta está lista y tu boda está guardada.',
+    'trial.keptPlanner': '¡Bienvenido, {name}! Tu cuenta está lista y todo lo de tu prueba está guardado.',
     'trial.expired': 'Tu prueba terminó porque estuvo un día sin usarse. Regístrate para empezar una boda nueva.',
     'trial.example.venueDeposit': 'Anticipo del lugar',
     'trial.example.photoDeposit': 'Anticipo del fotógrafo',
@@ -2316,6 +2322,11 @@ export default {
     'trial.example.firstDance': 'Primer baile',
     'trial.example.garden': 'Jardín',
     'trial.example.hall': 'Salón principal',
+    'trial.example.fullPlanning': 'Organización completa',
+    'trial.example.fullPlanningLine': 'Organización completa y coordinación del día',
+    'trial.example.deposit': 'Anticipo',
+    'trial.example.balance': 'Pago final',
+    'trial.example.weddingFair': 'Feria de bodas',
     'errors.tooManyTrials': 'Demasiadas pruebas desde esta dirección. Inténtalo de nuevo en una hora.',
     'nav.fields': 'Campos propios',
     'fields.title': 'Campos propios',

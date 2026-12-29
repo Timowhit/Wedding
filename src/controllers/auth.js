@@ -90,7 +90,13 @@ const processLogin = async (req, res) => {
 };
 
 const showRegisterForm = (req, res) =>
-    renderRegister(req, res, 200, readSignupKind(req.query.as), { name: '', email: '', business_name: '' }, []);
+    renderRegister(req, res, 200, signupKindFor(req), { name: '', email: '', business_name: '' }, []);
+
+/** Which form /register opens: the one asked for, else a planner's for someone in a planner's trial. */
+const signupKindFor = (req) => {
+    const { user } = req.session;
+    return readSignupKind(req.query.as ?? (user?.isTrial && user.isPlanner ? 'planner' : undefined));
+};
 
 const processRegister = async (req, res) => {
     const signupAs = readSignupKind(req.body?.as);
@@ -164,7 +170,9 @@ const finishTrialSignup = async (req, res, signupAs, values, passwordHash) => {
     }
     // Back to the invite (or other page) that sent them to sign up, if any.
     const next = await startUserSession(req, user);
-    setFlash(req, 'success', 'trial.kept', { name: req.session.user.name });
+    setFlash(req, 'success', signupAs === 'planner' ? 'trial.keptPlanner' : 'trial.kept', {
+        name: req.session.user.name
+    });
     res.redirect(next);
 };
 

@@ -365,6 +365,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** a planner on Solo can open `/automations` and sees the card "What already runs by itself" and a line that their own automations are part of Professional and Agency, with a link to Billing (`showAutomations` in `src/controllers/automations.js`, `src/views/automations.ejs`). Rules, ready-made automations and the run history are not shown, and every route that opens or changes a rule still sends Solo to Billing. Rules kept from an earlier plan still do not run. Prices, plan features and other roles are unchanged. No migration.
 - **Verification evidence:** `tests/integration/built-in-automations.test.js`, `tests/integration/automations.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-114: Try it as a planner
+
+- **Source:** idea 15 of [planner setup and look](future/2026-12-26-planner-setup-and-look.md); the owner chose "Professional features" on a decision card on 2026-12-29. **Owner:** Claude. **Final status:** Completed. **Completed:** 2026-12-29 (pending merge).
+- **Implementation:** `/try` offers a planner's trial beside the couple's: a planner account with two example client weddings, two leads, an invoice and the ready-made "Photographer booked" automation, in the visitor's language (`src/utils/trial-examples.js`, `createPlannerTrial` in `src/models/trials.js`). It has Professional features and takes no founding number. Signing up as a planner keeps everything and starts a fresh 14-day trial; signing up as a couple keeps the weddings and deletes the planner-only records. Turning on the inquiry form, emailing an invoice and connecting Stripe now need a real account, as inviting people already did. Idle trials are deleted after a day as before. No migration.
+- **Verification evidence:** `tests/integration/planner-trial.test.js`, `tests/integration/trial.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

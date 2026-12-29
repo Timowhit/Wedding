@@ -106,10 +106,11 @@ const valuesOf = (data) => [
  * Adds a lead the planner typed in.
  * @param {string} userId
  * @param {object} data - From validateLead.
+ * @param {import('pg').PoolClient|typeof db} [client] - Pass a transaction client to join a transaction.
  * @returns {Promise<{id: string}>}
  */
-const createLead = async (userId, data) => {
-    const result = await db.query(
+const createLead = async (userId, data, client = db) => {
+    const result = await client.query(
         `INSERT INTO leads (user_id, name, email, phone, wedding_date, guests, budget, source, notes, stage, follow_up_on)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          RETURNING id;`,

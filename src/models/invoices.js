@@ -99,10 +99,11 @@ const findInvoiceIssuer = async (weddingId) => {
  * @param {string} issuerId
  * @param {{title: string, issuedOn: string, dueOn: string|null, notes: string|null, line: {description: string, quantity: number, unitPrice: number}|null}} invoice
  *   dueOn null means INVOICE_DUE_DAYS after the issue date. The issuer's name and email are kept as they are now.
+ * @param {import('pg').PoolClient} [joined] - Join an existing transaction instead of starting one.
  * @returns {Promise<{id: string, number: number}>}
  */
-const createInvoice = (weddingId, issuerId, { title, issuedOn, dueOn = null, notes, line }) =>
-    withTransaction(async (client) => {
+const createInvoice = (weddingId, issuerId, { title, issuedOn, dueOn = null, notes, line }, joined) => {
+    const create = async (client) => {
         const counter = await client.query(
             `UPDATE users SET next_invoice_number = next_invoice_number + 1 WHERE id = $1
              RETURNING next_invoice_number - 1 AS number, COALESCE(NULLIF(business_name, ''), display_name) AS name, email,
@@ -124,7 +125,9 @@ const createInvoice = (weddingId, issuerId, { title, issuedOn, dueOn = null, not
             );
         }
         return { id, number };
-    });
+    };
+    return joined ? create(joined) : withTransaction(create);
+};
 
 /**
  * Changes an open invoice's title, dates and notes. The issuer stays as issued.
@@ -148,8 +151,8 @@ const updateInvoice = async (id, weddingId, { title, issuedOn, dueOn = null, not
  * Adds one row to an open invoice of this wedding, below its limit. The invoice row is locked
  * first, so two adds at once cannot pass the limit and an add cannot race a delete of the invoice.
  */
-const addToOpenInvoice = (table, invoiceId, weddingId, limit, insert, values) =>
-    withTransaction(async (client) => {
+const addToOpenInvoice = (table, invoiceId, weddingId, limit, insert, values, joined) => {
+    const add = async (client) => {
         const invoice = await client.query(
             `SELECT 1 FROM invoices WHERE id = $1 AND wedding_id = $2 AND voided_at IS NULL FOR UPDATE;`,
             [invoiceId, weddingId]
@@ -159,7 +162,9 @@ const addToOpenInvoice = (table, invoiceId, weddingId, limit, insert, values) =>
         if (count.rows[0].n >= limit) return false;
         await client.query(insert, [invoiceId, ...values]);
         return true;
-    });
+    };
+    return joined ? add(joined) : withTransaction(add);
+};
 
 /**
  * Adds a line (what is charged) to an open invoice.
@@ -201,16 +206,18 @@ const setInvoiceDiscount = async (id, weddingId, { kind, value }) => {
  * @param {string} invoiceId
  * @param {string} weddingId
  * @param {{label: string, amount: number, dueOn: string}} installment
+ * @param {import('pg').PoolClient} [joined] - Join an existing transaction instead of starting one.
  * @returns {Promise<boolean>} False when the invoice is missing, void or full.
  */
-const addInstallment = (invoiceId, weddingId, { label, amount, dueOn }) =>
+const addInstallment = (invoiceId, weddingId, { label, amount, dueOn }, joined) =>
     addToOpenInvoice(
         'invoice_installments',
         invoiceId,
         weddingId,
         MAX_INVOICE_INSTALLMENTS,
         'INSERT INTO invoice_installments (invoice_id, label, amount, due_on) VALUES ($1, $2, $3, $4);',
-        [label, amount, dueOn]
+        [label, amount, dueOn],
+        joined
     );
 
 /**

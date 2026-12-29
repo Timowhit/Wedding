@@ -7,16 +7,32 @@
 
     <section class="card try-card">
         <ul class="try-points">
-            <li><%= t('trial.pointExample') %></li>
             <li><%= t('trial.pointPrivate') %></li>
             <li><%= t('trial.pointKept') %></li>
         </ul>
-        <form method="post" action="/try">
-            <%- include('partials/csrf-field') %>
-            <button type="submit" class="btn btn-primary btn-large"><%= t('trial.start') %></button>
-        </form>
-        <p class="form-footnote"><%= t('auth.haveAccount') %> <a href="/login"><%= t('auth.signIn') %></a></p>
     </section>
+
+    <ul class="start-choices">
+        <li class="card start-choice start-choice--planner">
+            <h2 class="card-title"><%= t('start.plannerTitle') %></h2>
+            <p><%= t('trial.plannerBody') %></p>
+            <form method="post" action="/try">
+                <%- include('partials/csrf-field') %>
+                <input type="hidden" name="as" value="planner">
+                <button type="submit" class="btn btn-primary"><%= t('trial.startPlanner') %></button>
+            </form>
+        </li>
+        <li class="card start-choice">
+            <h2 class="card-title"><%= t('start.coupleTitle') %></h2>
+            <p><%= t('trial.pointExample') %></p>
+            <form method="post" action="/try">
+                <%- include('partials/csrf-field') %>
+                <input type="hidden" name="as" value="couple">
+                <button type="submit" class="btn btn-secondary"><%= t('trial.start') %></button>
+            </form>
+        </li>
+    </ul>
+    <p class="form-footnote"><%= t('auth.haveAccount') %> <a href="/login"><%= t('auth.signIn') %></a></p>
 </main>
 
 <%- include('partials/footer') %>

@@ -19,7 +19,7 @@ export default {
     'meta.start':
         'Start wedding planning with Forever Planner: a planner account for your client weddings, or a free couple account for your own wedding.',
     'meta.try':
-        'Try Forever Planner without signing up: plan an example wedding with tasks, guests, a budget and an event-day schedule. Nothing is kept unless you join.',
+        'Try Forever Planner without signing up, as a couple or as a wedding planner, with example weddings to look around in. Nothing is kept unless you join.',
     'meta.login':
         'Sign in to Forever Planner to keep planning: your weddings, checklist, budget, guests, vendors and event-day schedule are waiting for you.',
     'meta.registerCouple':
@@ -2269,21 +2269,27 @@ export default {
     'library.addQuestionUnderN': 'Add a question under question {n}',
     'trial.title': 'Try Forever Planner',
     'trial.heading': 'Try it *first*',
-    'trial.subtitle': 'Plan an example wedding without signing up.',
+    'trial.subtitle': 'Look around with example data, without signing up.',
     'trial.pointExample':
         'You get a wedding filled with example tasks, guests, a budget and an event-day schedule. Change anything.',
     'trial.pointPrivate': 'It’s yours alone: nobody else sees it.',
     'trial.pointKept':
         'Nothing is kept unless you sign up. If you do, everything you made comes with you; if you leave it for a day, it’s deleted.',
     'trial.start': 'Start my trial wedding',
+    'trial.plannerBody':
+        'You get two example weddings, leads, an invoice and a ready-made automation, with what the Professional plan includes.',
+    'trial.startPlanner': 'Start my planner trial',
     'trial.cta': 'Try it without signing up',
     'trial.guestName': 'Guest',
     'trial.weddingName': 'Your trial wedding',
     'trial.started': 'Welcome! This is your trial wedding: look around and change anything.',
+    'trial.startedPlanner':
+        'Welcome! Look around and change anything. To see an automation work, open {name} and mark the photographer as Booked under Vendors.',
     'trial.banner': 'You’re trying Forever Planner: nothing here is kept unless you sign up.',
     'trial.bannerLink': 'Create my account and keep it',
-    'trial.signUpFirst': 'Create your account to do that. Your trial wedding comes with you.',
+    'trial.signUpFirst': 'Create your account to do that. Everything in your trial comes with you.',
     'trial.kept': 'Welcome, {name}! Your account is ready, and your wedding is saved.',
+    'trial.keptPlanner': 'Welcome, {name}! Your account is ready, and everything in your trial is saved.',
     'trial.expired': 'Your trial ended because it was left alone for a day. Sign up to start a new wedding.',
     'trial.example.venueDeposit': 'Venue deposit',
     'trial.example.photoDeposit': 'Photographer deposit',
@@ -2294,6 +2300,11 @@ export default {
     'trial.example.firstDance': 'First dance',
     'trial.example.garden': 'Garden',
     'trial.example.hall': 'Main hall',
+    'trial.example.fullPlanning': 'Full planning',
+    'trial.example.fullPlanningLine': 'Full planning and coordination on the day',
+    'trial.example.deposit': 'Deposit',
+    'trial.example.balance': 'Final balance',
+    'trial.example.weddingFair': 'Wedding fair',
     'errors.tooManyTrials': 'Too many trials from this address. Please try again in an hour.',
     'nav.fields': 'Custom fields',
     'fields.title': 'Custom fields',
