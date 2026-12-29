@@ -15,7 +15,7 @@ export default {
     'meta.start':
         'Comece a planejar com o Forever Planner: uma conta de cerimonialista para os casamentos dos seus clientes, ou uma conta grátis para o seu casamento.',
     'meta.try':
-        'Experimente o Forever Planner sem cadastro: um casamento de exemplo com tarefas, convidados, orçamento e cronograma do dia. Nada fica salvo sem uma conta.',
+        'Experimente o Forever Planner sem cadastro, como casal ou como cerimonialista, com casamentos de exemplo para explorar. Nada fica salvo sem uma conta.',
     'meta.login':
         'Entre no Forever Planner para continuar planejando: seus casamentos, tarefas, orçamento, convidados, fornecedores e cronograma do dia esperam por você.',
     'meta.registerCouple':
@@ -2237,21 +2237,27 @@ export default {
     'library.addQuestionUnderN': 'Adicionar uma pergunta abaixo da pergunta {n}',
     'trial.title': 'Experimente o Forever Planner',
     'trial.heading': 'Experimente *antes*',
-    'trial.subtitle': 'Planeje um casamento de exemplo sem se cadastrar.',
+    'trial.subtitle': 'Explore com dados de exemplo, sem se cadastrar.',
     'trial.pointExample':
         'Você recebe um casamento com tarefas, convidados, orçamento e cronograma do dia de exemplo. Mude o que quiser.',
     'trial.pointPrivate': 'É só seu: ninguém mais vê.',
     'trial.pointKept':
         'Nada é guardado se você não se cadastrar. Se cadastrar, tudo o que criou vai junto; se deixar um dia parado, é excluído.',
     'trial.start': 'Começar meu casamento de teste',
+    'trial.plannerBody':
+        'Você recebe dois casamentos de exemplo, leads, uma fatura e uma automação pronta, com o que o plano Professional inclui.',
+    'trial.startPlanner': 'Começar meu teste de cerimonialista',
     'trial.cta': 'Experimente sem se cadastrar',
     'trial.guestName': 'Visitante',
     'trial.weddingName': 'Seu casamento de teste',
     'trial.started': 'Boas-vindas! Este é o seu casamento de teste: explore e mude o que quiser.',
+    'trial.startedPlanner':
+        'Boas-vindas! Explore e mude o que quiser. Para ver uma automação em ação, abra {name} e marque o fotógrafo como Contratado em Fornecedores.',
     'trial.banner': 'Você está experimentando o Forever Planner: nada é guardado se você não se cadastrar.',
     'trial.bannerLink': 'Criar minha conta e guardar',
-    'trial.signUpFirst': 'Crie sua conta para fazer isso. Seu casamento de teste vai junto.',
+    'trial.signUpFirst': 'Crie sua conta para fazer isso. Tudo o que está no seu teste vai junto.',
     'trial.kept': 'Boas-vindas, {name}! Sua conta está pronta e seu casamento foi salvo.',
+    'trial.keptPlanner': 'Boas-vindas, {name}! Sua conta está pronta e tudo do seu teste foi salvo.',
     'trial.expired': 'Seu teste terminou porque ficou um dia sem uso. Cadastre-se para começar um novo casamento.',
     'trial.example.venueDeposit': 'Sinal do local',
     'trial.example.photoDeposit': 'Sinal do fotógrafo',
@@ -2262,6 +2268,11 @@ export default {
     'trial.example.firstDance': 'Primeira dança',
     'trial.example.garden': 'Jardim',
     'trial.example.hall': 'Salão principal',
+    'trial.example.fullPlanning': 'Assessoria completa',
+    'trial.example.fullPlanningLine': 'Assessoria completa e coordenação do dia',
+    'trial.example.deposit': 'Sinal',
+    'trial.example.balance': 'Pagamento final',
+    'trial.example.weddingFair': 'Feira de casamentos',
     'errors.tooManyTrials': 'Muitos testes deste endereço. Tente novamente em uma hora.',
     'nav.fields': 'Campos próprios',
     'fields.title': 'Campos próprios',

@@ -517,7 +517,7 @@ router.post('/agency/codes/:id/delete', planner, requireAgencyAdmin, processDele
 // Leads: each planner's own sales pipeline. Booking one creates a client wedding (real accounts only).
 router.get('/leads', planner, leadsPlan, showLeads);
 router.post('/leads', planner, leadsPlan, processNewLead);
-router.post('/leads/form', planner, leadsPlan, processInquiryForm);
+router.post('/leads/form', planner, leadsPlan, requireRealAccount, processInquiryForm);
 router.post('/leads/form/fields', planner, leadsPlan, processInquiryFields);
 router.post('/leads/delete-selected', planner, leadsPlan, processDeleteSelectedLeads);
 router.get('/leads/:id', planner, leadsPlan, showLead);
@@ -780,7 +780,7 @@ router.post('/invoices/:id/installments/:iid/delete', invoiceManager, processDel
 router.post('/invoices/:id/payments', invoiceManager, processNewInvoicePayment);
 router.post('/invoices/:id/payments/:pid/delete', invoiceManager, processDeleteInvoicePayment);
 router.post('/invoices/:id/void', invoiceRemover, processVoid);
-router.post('/invoices/:id/send', invoiceManager, invoiceEmailLimiter, processSendInvoice);
+router.post('/invoices/:id/send', invoiceManager, requireRealAccount, invoiceEmailLimiter, processSendInvoice);
 router.post('/invoices/:id/pay', invoicePayer, processPayOnline);
 router.get('/invoices/:id/paid', invoicePayer, showPaid);
 router.post('/invoices/:id/delete', invoiceRemover, processDeleteInvoice);
@@ -845,7 +845,7 @@ router.post('/settings/vendor-tasks', account, processVendorTasks);
 router.get('/reminders/unsubscribe', showUnsubscribe);
 router.post('/reminders/unsubscribe', processUnsubscribe);
 router.post('/settings/business', accountWrite, processBusiness);
-router.post('/settings/payments/connect', planner, processConnect);
+router.post('/settings/payments/connect', planner, requireRealAccount, processConnect);
 router.get('/settings/payments/refresh', planner, showRefresh);
 router.get('/settings/payments/return', planner, showReturn);
 router.post('/settings/become-planner', account, requireRealAccount, processBecomePlanner);

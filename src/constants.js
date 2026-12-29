@@ -385,6 +385,8 @@ const INQUIRY_EMBED_HEIGHT = 1100;
 const INQUIRY_REPEAT_SECONDS = 60;
 // A trial wedding is dated this many days ahead, so its countdown and deadlines look real.
 const TRIAL_WEDDING_DAYS_AHEAD = 180;
+// A planner's trial also has a nearer wedding, so its dashboard shows one that is close.
+const TRIAL_SOON_WEDDING_DAYS_AHEAD = 60;
 // Custom fields: what they belong to, their types, and limits.
 const CUSTOM_FIELD_ENTITIES = Object.freeze(['guest', 'vendor', 'task']);
 const CUSTOM_FIELD_TYPES = Object.freeze(['text', 'number', 'yesno', 'choice']);
@@ -969,6 +971,7 @@ export {
     BANDWIDTH_ROOM_PCT,
     BANDWIDTH_AUTOMATE_PCT,
     TRIAL_WEDDING_DAYS_AHEAD,
+    TRIAL_SOON_WEDDING_DAYS_AHEAD,
     CUSTOM_FIELD_ENTITIES,
     CUSTOM_FIELD_TYPES,
     MAX_CUSTOM_FIELDS,

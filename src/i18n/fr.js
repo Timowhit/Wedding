@@ -15,7 +15,7 @@ export default {
     'meta.start':
         'Commencez à planifier avec Forever Planner : un compte organisateur pour les mariages de vos clients, ou un compte gratuit pour votre propre mariage.',
     'meta.try':
-        'Essayez Forever Planner sans inscription : un mariage d’exemple avec tâches, invités, budget et déroulé du jour J. Rien n’est conservé sans compte.',
+        'Essayez Forever Planner sans inscription, en couple ou en tant qu’organisateur, avec des mariages d’exemple à explorer. Rien n’est conservé sans compte.',
     'meta.login':
         'Connectez-vous à Forever Planner pour continuer : vos mariages, vos tâches, votre budget, vos invités, prestataires et déroulé vous attendent.',
     'meta.registerCouple':
@@ -2268,21 +2268,27 @@ export default {
     'library.addQuestionUnderN': 'Ajouter une question sous la question {n}',
     'trial.title': 'Essayer Forever Planner',
     'trial.heading': 'Essayez *d’abord*',
-    'trial.subtitle': 'Organisez un mariage d’exemple sans vous inscrire.',
+    'trial.subtitle': 'Explorez avec des données d’exemple, sans vous inscrire.',
     'trial.pointExample':
         'Vous obtenez un mariage rempli de tâches, d’invités, d’un budget et d’un déroulé du jour J d’exemple. Modifiez ce que vous voulez.',
     'trial.pointPrivate': 'Il n’est qu’à vous : personne d’autre ne le voit.',
     'trial.pointKept':
         'Rien n’est gardé si vous ne vous inscrivez pas. Si vous le faites, tout ce que vous avez créé vous suit ; si vous le laissez une journée, il est supprimé.',
     'trial.start': 'Commencer mon mariage d’essai',
+    'trial.plannerBody':
+        'Vous obtenez deux mariages d’exemple, des prospects, une facture et une automatisation prête à l’emploi, avec ce que comprend le forfait Professional.',
+    'trial.startPlanner': 'Commencer mon essai organisateur',
     'trial.cta': 'Essayer sans s’inscrire',
     'trial.guestName': 'Visiteur',
     'trial.weddingName': 'Votre mariage d’essai',
     'trial.started': 'Bienvenue ! Voici votre mariage d’essai : explorez et modifiez ce que vous voulez.',
+    'trial.startedPlanner':
+        'Bienvenue ! Explorez et modifiez ce que vous voulez. Pour voir une automatisation à l’œuvre, ouvrez {name} et marquez le photographe comme Réservé dans Prestataires.',
     'trial.banner': 'Vous essayez Forever Planner : rien n’est gardé si vous ne vous inscrivez pas.',
     'trial.bannerLink': 'Créer mon compte et le garder',
-    'trial.signUpFirst': 'Créez votre compte pour faire cela. Votre mariage d’essai vous suit.',
+    'trial.signUpFirst': 'Créez votre compte pour faire cela. Tout le contenu de votre essai vous suit.',
     'trial.kept': 'Bienvenue, {name} ! Votre compte est prêt et votre mariage est enregistré.',
+    'trial.keptPlanner': 'Bienvenue, {name} ! Votre compte est prêt et tout le contenu de votre essai est enregistré.',
     'trial.expired':
         'Votre essai a pris fin car il est resté une journée sans être utilisé. Inscrivez-vous pour commencer un nouveau mariage.',
     'trial.example.venueDeposit': 'Acompte du lieu',
@@ -2294,6 +2300,11 @@ export default {
     'trial.example.firstDance': 'Première danse',
     'trial.example.garden': 'Jardin',
     'trial.example.hall': 'Grande salle',
+    'trial.example.fullPlanning': 'Organisation complète',
+    'trial.example.fullPlanningLine': 'Organisation complète et coordination du jour J',
+    'trial.example.deposit': 'Acompte',
+    'trial.example.balance': 'Solde',
+    'trial.example.weddingFair': 'Salon du mariage',
     'errors.tooManyTrials': 'Trop d’essais depuis cette adresse. Réessayez dans une heure.',
     'nav.fields': 'Champs personnalisés',
     'fields.title': 'Champs personnalisés',

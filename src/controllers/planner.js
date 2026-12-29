@@ -29,11 +29,11 @@ const EMPTY_WEDDING = { name: '', wedding_date: '', time_zone: '' };
 
 /**
  * The setup list on a planner's home (REQ-101): only steps their plan includes, and nothing once
- * all are done, once they hid it, or while the account is read-only.
+ * all are done, once they hid it, or while the account is read-only or a trial with examples (/try).
  * @returns {Array<{key: string, href: string, done: boolean}>}
  */
 const setupStepsFor = (req, setup, hasWeddings) => {
-    if (setup.hidden || !req.planAccess?.canWrite) return [];
+    if (setup.hidden || req.session.user.isTrial || !req.planAccess?.canWrite) return [];
     const steps = [
         {
             key: 'plannerSetup.businessName',
