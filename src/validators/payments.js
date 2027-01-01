@@ -1,4 +1,5 @@
-import { checkText, collectErrors, isValidDate, parseMoney, readText } from './common.js';
+import { DEPOSIT_KINDS, VENDOR_TASK_DAYS_MAX } from '../constants.js';
+import { checkText, collectErrors, isValidDate, parseMoney, readChoice, readText } from './common.js';
 
 /** Longest values kept for a vendor's contract (characters). */
 const CONTRACT_LIMITS = Object.freeze({ url: 2000, includes: 2000, cancellation: 1000 });
@@ -95,4 +96,44 @@ const validatePayment = (body = {}) => {
     };
 };
 
-export { CONTRACT_LIMITS, PAYMENT_LIMITS, validateContract, validatePayment };
+const WHOLE_DAYS = /^\d{1,3}$/;
+const PERCENT_MAX = 100;
+
+/**
+ * Validates a payment plan made from a vendor's contract (REQ-116): an optional deposit and how
+ * many days before the wedding the rest is due. Whether the deposit fits what is still
+ * unscheduled is checked when the plan is saved (createPaymentPlan).
+ * @param {object} [body] - req.body
+ * @returns {{values: {deposit: string, deposit_kind: string, deposit_due: string, final_days: string}, data: {deposit: {kind: 'percent'|'amount', value: number}|null, depositDue: string|null, finalDays: number}, errors: Array<{field: string, key: string, vars?: object}>}}
+ */
+const validatePaymentPlan = (body = {}) => {
+    const values = {
+        deposit: readText(body.deposit),
+        deposit_kind: readText(body.deposit_kind),
+        deposit_due: readText(body.deposit_due),
+        final_days: readText(body.final_days)
+    };
+    const { errors, fail } = collectErrors();
+
+    const kind = readChoice(values.deposit_kind, DEPOSIT_KINDS);
+    if (!kind) fail('deposit_kind', 'validation.choice');
+    const value = values.deposit === '' ? null : parseMoney(values.deposit.replace(/\s*%$/, ''));
+    if (kind === 'percent' && values.deposit !== '' && !(value > 0 && value < PERCENT_MAX)) {
+        fail('deposit', 'paymentPlan.percentInvalid');
+    } else if (kind === 'amount' && values.deposit !== '' && !(value > 0 && !values.deposit.includes('%'))) {
+        fail('deposit', 'validation.positiveAmount');
+    }
+    if (values.deposit_due !== '' && !isValidDate(values.deposit_due)) fail('deposit_due', 'validation.date');
+    const finalDays = Number(values.final_days);
+    if (!WHOLE_DAYS.test(values.final_days) || finalDays > VENDOR_TASK_DAYS_MAX) {
+        fail('final_days', 'vendorTaskPrefs.days', { max: VENDOR_TASK_DAYS_MAX });
+    }
+
+    return {
+        values,
+        data: { deposit: value === null ? null : { kind, value }, depositDue: orNull(values.deposit_due), finalDays },
+        errors
+    };
+};
+
+export { CONTRACT_LIMITS, PAYMENT_LIMITS, validateContract, validatePayment, validatePaymentPlan };

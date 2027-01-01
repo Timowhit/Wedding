@@ -1,18 +1,22 @@
 import {
+    DEPOSIT_KINDS,
     FILE_KINDS,
     FILE_NOTE_MAX,
+    FINAL_PAYMENT_DAYS,
     MAX_FILE_MB,
     PROPOSAL_STATUSES,
     RATING_MAX,
     VENDOR_AVAILABILITY,
     VENDOR_MONEY_CHANGES_SHOWN,
-    VENDOR_STATUSES
+    VENDOR_STATUSES,
+    VENDOR_TASK_DAYS_MAX
 } from '../constants.js';
 import { findFiles } from '../models/files.js';
 import { findMoneyChanges } from '../models/money-changes.js';
 import { findProposals } from '../models/proposals.js';
 import {
     createPayment,
+    createPaymentPlan,
     deletePayment,
     findPayment,
     findPayments,
@@ -27,10 +31,17 @@ import { toIsoDate } from '../utils/format.js';
 import { describeMoneyChange } from '../utils/money-changes.js';
 import { weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
-import { validateContract, validatePayment } from '../validators/payments.js';
+import { validateContract, validatePayment, validatePaymentPlan } from '../validators/payments.js';
+import { dueDateFrom } from '../validators/templates.js';
 import { validateRating } from '../validators/wrapup.js';
 
 const EMPTY_PAYMENT = { label: '', amount: '', due_date: '', paid_on: '', note: '' };
+const EMPTY_PLAN = {
+    deposit: '',
+    deposit_kind: DEPOSIT_KINDS[0],
+    deposit_due: '',
+    final_days: String(FINAL_PAYMENT_DAYS)
+};
 const EMPTY_PROPOSAL = { title: '', amount: '', valid_until: '', file_id: '', notes: '' };
 
 /** The vendor named in the route, if it belongs to the active wedding. */
@@ -62,7 +73,7 @@ const renderVendorPage = async (
     req,
     res,
     vendor,
-    { status = 200, paymentForm, ratingForm, uploadForm, availabilityForm, proposalForm, inviteForm } = {}
+    { status = 200, paymentForm, planForm, ratingForm, uploadForm, availabilityForm, proposalForm, inviteForm } = {}
 ) => {
     const today = weddingToday(req.wedding);
     const [payments, money, vendorFiles, proposals, history] = await Promise.all([
@@ -91,6 +102,10 @@ const renderVendorPage = async (
         })),
         today,
         paymentForm: paymentForm ?? { values: EMPTY_PAYMENT, errors: [] },
+        planForm: planForm ?? { values: EMPTY_PLAN, errors: [] },
+        depositKinds: DEPOSIT_KINDS,
+        finalDaysMax: VENDOR_TASK_DAYS_MAX,
+        hasWeddingDate: Boolean(req.wedding.wedding_date),
         ratingForm: ratingForm ?? {
             values: { rating: vendor.rating ? String(vendor.rating) : '', review: vendor.review ?? '' },
             errors: []
@@ -177,6 +192,43 @@ const processNewPayment = async (req, res, next) => {
     res.redirect(`/vendors/${vendor.id}`);
 };
 
+/** The day a plan's final payment is due: never in the past, and none without a wedding date. */
+const finalDueDate = (wedding, days) => {
+    const due = dueDateFrom(toIsoDate(wedding.wedding_date) || null, days);
+    const today = weddingToday(wedding);
+    return due && due < today ? today : due;
+};
+
+/** POST /vendors/:id/payments/plan: a deposit and a final payment from the contract total. */
+const processPaymentPlan = async (req, res, next) => {
+    const vendor = await routeVendor(req);
+    if (!vendor) return next();
+    const { values, data, errors } = validatePaymentPlan(req.body);
+    const invalid = () => renderVendorPage(req, res, vendor, { status: 400, planForm: { values, errors } });
+    if (errors.length > 0) return invalid();
+
+    const outcome = await createPaymentPlan(
+        vendor.id,
+        req.wedding.id,
+        {
+            deposit: data.deposit,
+            depositLabel: req.t('paymentPlan.depositLabel'),
+            depositDue: data.depositDue,
+            finalLabel: req.t('paymentPlan.finalLabel'),
+            finalDue: finalDueDate(req.wedding, data.finalDays)
+        },
+        actorOf(req)
+    );
+    if (!outcome) return next();
+    if (outcome === 'deposit_too_large') {
+        errors.push({ field: 'deposit', key: 'paymentPlan.depositTooLarge' });
+        return invalid();
+    }
+    if (outcome === 'planned') setFlash(req, 'success', 'paymentPlan.saved', { name: vendor.name });
+    else setFlash(req, 'error', 'paymentPlan.nothingLeft', { name: vendor.name });
+    res.redirect(`/vendors/${vendor.id}`);
+};
+
 const renderEditPayment = async (req, res, payment, { status = 200, values, errors = [] }) => {
     const vendor = await findVendor(payment.vendor_id, req.wedding.id);
     res.status(status).render('edit-payment', {
@@ -236,6 +288,7 @@ export {
     showEditContract,
     processContract,
     processNewPayment,
+    processPaymentPlan,
     showEditPayment,
     processEditPayment,
     processPaid,
