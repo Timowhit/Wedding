@@ -373,6 +373,7 @@ import {
     processDeletePayment,
     processEditPayment,
     processNewPayment,
+    processPaymentPlan,
     processPaid,
     showEditContract,
     showEditPayment,
@@ -694,6 +695,7 @@ router.get('/vendors/:id', team, ownVendorOnly, showVendor);
 router.get('/vendors/:id/contract', editor, showEditContract);
 router.post('/vendors/:id/contract', editor, processContract);
 router.post('/vendors/:id/payments', editor, processNewPayment);
+router.post('/vendors/:id/payments/plan', editor, processPaymentPlan);
 router.post('/vendors/:id/rating', editor, processRating);
 router.post('/vendors/:id/rating/clear', editor, processClearRating);
 router.post('/vendors/:id/availability', editor, processAvailability);

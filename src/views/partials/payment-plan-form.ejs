@@ -1,0 +1,32 @@
+<%# Plans what a contract still has unscheduled (REQ-116). Expects vendor, money, form, kinds, daysMax, hasDate. %>
+<% const { values, errors } = form; %>
+<p class="hint"><%= t('paymentPlan.hint', { amount: formatCurrency(money.unscheduled) }) %></p>
+<%- include('form-errors', { errors, id: 'plan-errors' }) %>
+<form method="post" action="/vendors/<%= vendor.id %>/payments/plan" class="form-grid">
+    <%- include('csrf-field') %>
+    <div class="field">
+        <label for="plan-deposit"><%= t('field.deposit') %> <span class="optional"><%= t('form.optional') %></span></label>
+        <input type="text" id="plan-deposit" name="deposit" inputmode="decimal" maxlength="20" value="<%= values.deposit %>"
+               <%- fieldState(errors, 'deposit', 'plan-errors') %>>
+    </div>
+    <div class="field">
+        <label for="plan-kind"><%= t('field.deposit_kind') %></label>
+        <select id="plan-kind" name="deposit_kind" <%- fieldState(errors, 'deposit_kind', 'plan-errors') %>>
+            <% kinds.forEach((kind) => { %>
+                <option value="<%= kind %>" <%= values.deposit_kind === kind ? 'selected' : '' %>><%= t(`paymentPlan.kind.${kind}`) %></option>
+            <% }); %>
+        </select>
+    </div>
+    <div class="field">
+        <label for="plan-deposit-due"><%= t('field.deposit_due') %> <span class="optional"><%= t('form.optional') %></span></label>
+        <input type="date" id="plan-deposit-due" name="deposit_due" min="1900-01-01" max="2100-12-31" value="<%= values.deposit_due %>"
+               <%- fieldState(errors, 'deposit_due', 'plan-errors') %>>
+    </div>
+    <div class="field">
+        <label for="plan-final-days"><%= t('field.final_days') %></label>
+        <input type="number" id="plan-final-days" name="final_days" min="0" max="<%= daysMax %>" step="1" required value="<%= values.final_days %>"
+               <%- fieldState(errors, 'final_days', 'plan-errors', 'plan-final-hint') %>>
+        <p class="hint" id="plan-final-hint"><%= t(hasDate ? 'paymentPlan.finalHint' : 'paymentPlan.noDateHint') %></p>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary"><%= t('paymentPlan.submit') %></button></div>
+</form>

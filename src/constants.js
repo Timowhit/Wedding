@@ -490,6 +490,7 @@ const ACTIVITY_SECTIONS = Object.freeze({
     inspiration: 'nav.inspiration',
     layout: 'nav.layout',
     music: 'nav.music',
+    paymentPlan: 'nav.vendors',
     payments: 'nav.vendors',
     proposals: 'nav.vendors',
     questionnaires: 'nav.questionnaires',
@@ -597,6 +598,10 @@ const DAY_OF_CHANGES_LIMIT = 10;
 const ACTIVITY_PAGE_SIZE = 100;
 /** Money changes shown on a vendor's own page; the money history has them all (REQ-115). */
 const VENDOR_MONEY_CHANGES_SHOWN = 10;
+/** How a payment plan's deposit is given (REQ-116): a share of the contract total, or an amount. */
+const DEPOSIT_KINDS = Object.freeze(['percent', 'amount']);
+/** Days before the wedding a payment plan's final payment is due unless changed, like the booked-vendor task. */
+const FINAL_PAYMENT_DAYS = BOOKED_VENDOR_TASKS.find(({ key }) => key === 'finalPayment').daysBefore;
 
 /**
  * The Settings page's sections and the cards each holds by default. Each person can fold
@@ -846,6 +851,8 @@ export {
     ACTIVITY_WORDING,
     ACTIVITY_PAGE_SIZE,
     VENDOR_MONEY_CHANGES_SHOWN,
+    DEPOSIT_KINDS,
+    FINAL_PAYMENT_DAYS,
     DAY_OF_CHANGE_KEYS,
     DAY_OF_CHANGES_HOURS,
     DAY_OF_CHANGES_LIMIT,

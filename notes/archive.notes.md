@@ -378,6 +378,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Left out:** invoice lines, which the audit also named: invoices have their own currency, readers and void rules, so they need their own view.
 - **Verification evidence:** `tests/integration/money-history.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-116: Payment plan from a vendor's contract
+
+- **Source:** item 9 of section 7 in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) ("Payment schedules"); same owner request as REQ-115. **Owner:** Claude. **Final status:** Completed. **Completed:** 2027-01-01 (pending merge).
+- **Implementation:** while a contract has something unscheduled, editors get "Plan payments from the contract" on the vendor page: an optional deposit (percentage or amount, with a due date) and a final payment a number of days before the wedding (30 unless changed, like the booked-vendor task). `splitContract` and `createPaymentPlan` in `src/models/payments.js`; no migration. The payments are ordinary ones afterwards and do not follow later changes to the contract or the wedding date.
+- **Verification evidence:** `tests/unit/payment-plan.test.js`, `tests/integration/payment-plan.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

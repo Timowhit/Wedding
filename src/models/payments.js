@@ -2,6 +2,7 @@ import db, { withTransaction } from './db.js';
 import { COUNTED_STATUS, PAID_ONLY_STATUS, PAYMENT_DUE_WINDOW_DAYS, VENDOR_BUDGET_CATEGORY } from '../constants.js';
 import { todayIso } from '../utils/today.js';
 import { recordMoneyChanges } from './money-changes.js';
+import { lockVendorContract } from './vendors.js';
 import { findMemberZoneDays, weddingDaySql } from './weddings.js';
 
 /*
@@ -420,6 +421,71 @@ const createPayment = (vendorId, weddingId, { label, amount, dueDate, paidOn, no
         return payment;
     });
 
+const PERCENT = 100;
+
+/**
+ * The deposit and final payment that cover what a contract still has unscheduled (REQ-116),
+ * worked out in whole cents so the two always add up to it exactly.
+ * @param {{contractTotal: number, scheduled: number, deposit: {kind: 'percent'|'amount', value: number}|null}} plan
+ *   A percentage is of the whole contract.
+ * @returns {{deposit: number|null, final: number}|'nothing_left'|'deposit_too_large'} deposit is null
+ *   without one; 'deposit_too_large' when it would leave nothing for the final payment.
+ */
+const splitContract = ({ contractTotal, scheduled, deposit }) => {
+    const left = toCents(contractTotal) - toCents(scheduled);
+    if (left <= 0) return 'nothing_left';
+    if (!deposit) return { deposit: null, final: left / CENTS_PER_UNIT };
+    const wanted =
+        deposit.kind === 'percent'
+            ? Math.round((toCents(contractTotal) * toCents(deposit.value)) / (PERCENT * CENTS_PER_UNIT))
+            : toCents(deposit.value);
+    if (wanted >= left) return 'deposit_too_large';
+    // A tiny share of a tiny contract rounds to nothing: then there is only the final payment.
+    if (wanted === 0) return { deposit: null, final: left / CENTS_PER_UNIT };
+    return { deposit: wanted / CENTS_PER_UNIT, final: (left - wanted) / CENTS_PER_UNIT };
+};
+
+/**
+ * Schedules everything a vendor's contract still has unscheduled as a deposit and a final
+ * payment, in one transaction. The vendor is locked and its figures read under the lock (adding a
+ * payment waits for it too), so sending the form twice can't schedule the same money twice.
+ * @param {string} vendorId
+ * @param {string} weddingId
+ * @param {{deposit: {kind: 'percent'|'amount', value: number}|null, depositLabel: string, depositDue: string|null, finalLabel: string, finalDue: string|null}} plan - Already validated.
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
+ * @returns {Promise<'planned'|'nothing_left'|'deposit_too_large'|null>} Null when the vendor is not in this wedding.
+ */
+const createPaymentPlan = (vendorId, weddingId, plan, actor) =>
+    withTransaction(async (client) => {
+        const vendor = await lockVendorContract(client, vendorId, weddingId);
+        if (!vendor) return null;
+        const scheduled = await client.query(
+            'SELECT COALESCE(SUM(amount), 0) AS total FROM vendor_payments WHERE vendor_id = $1 AND wedding_id = $2;',
+            [vendorId, weddingId]
+        );
+        const split = splitContract({
+            contractTotal: vendor.contract_total,
+            scheduled: scheduled.rows[0].total,
+            deposit: plan.deposit
+        });
+        if (typeof split === 'string') return split;
+        const payments = [
+            { label: plan.depositLabel, amount: split.deposit, dueDate: plan.depositDue },
+            { label: plan.finalLabel, amount: split.final, dueDate: plan.finalDue }
+        ].filter(({ amount }) => amount !== null);
+        for (const { label, amount, dueDate } of payments) {
+            await client.query(
+                `INSERT INTO vendor_payments (wedding_id, vendor_id, label, amount, due_date, created_at)
+                 VALUES ($1, $2, $3, $4, $5, clock_timestamp());`,
+                [weddingId, vendorId, label, amount, dueDate]
+            );
+            await recordMoneyChanges(client, weddingId, actor, [
+                { subject: 'payment', name: label, vendorId, vendorName: vendor.name, before: null, after: amount }
+            ]);
+        }
+        return 'planned';
+    });
+
 /**
  * @param {string} id
  * @param {string} weddingId
@@ -540,6 +606,8 @@ export {
     findPayments,
     findPayment,
     createPayment,
+    createPaymentPlan,
+    splitContract,
     updatePayment,
     setPaymentPaid,
     deletePayment

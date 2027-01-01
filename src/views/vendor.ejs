@@ -276,6 +276,12 @@
             <p class="hint"><%= t('payments.overScheduled', { amount: formatCurrency(-money.unscheduled) }) %></p>
         <% } %>
 
+        <% if (canEdit && money.unscheduled > 0 && vendor.status !== 'Declined') { %>
+            <details class="disclosure" id="payment-plan" <%= planForm.errors.length > 0 ? 'open' : '' %>>
+                <summary><%= t('paymentPlan.heading') %></summary>
+                <%- include('partials/payment-plan-form', { vendor, money, form: planForm, kinds: depositKinds, daysMax: finalDaysMax, hasDate: hasWeddingDate }) %>
+            </details>
+        <% } %>
         <% if (canEdit) { %>
             <%- include('partials/add-panel-start', { id: 'add-payment', labelKey: 'payments.add', open: payments.length === 0 || paymentForm.errors.length > 0 }) %>
                 <%- include('partials/form-errors', { errors: paymentForm.errors, id: 'payment-errors' }) %>
