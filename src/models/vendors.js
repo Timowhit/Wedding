@@ -1,4 +1,5 @@
-import db from './db.js';
+import db, { withTransaction } from './db.js';
+import { recordMoneyChanges } from './money-changes.js';
 
 const VENDOR_COLUMNS = `id, name, category, phone, email, website, status, notes, created_at,
     contract_total::float AS contract_total, contract_signed_on, contract_url, contract_includes, contract_cancellation,
@@ -106,34 +107,79 @@ const updateVendorStatus = async (id, weddingId, status, client = db) => {
 };
 
 /**
+ * A vendor's name and contract total, locked until the transaction ends, so the money history
+ * records the total this change replaces.
+ * @param {import('pg').PoolClient} client
  * @param {string} id
  * @param {string} weddingId
+ * @returns {Promise<{name: string, contract_total: string|null}|null>} Null when not in this wedding.
+ */
+const lockVendorContract = async (client, id, weddingId) => {
+    const result = await client.query(
+        'SELECT name, contract_total FROM vendors WHERE id = $1 AND wedding_id = $2 FOR UPDATE;',
+        [id, weddingId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/**
+ * Deletes a vendor with its payments; the money history keeps what its contract and payments were.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<string|null>} The deleted row's name (for the activity log), or null when it is not in this wedding.
  */
-const deleteVendor = async (id, weddingId) => {
-    const result = await db.query('DELETE FROM vendors WHERE id = $1 AND wedding_id = $2 RETURNING name;', [
-        id,
-        weddingId
-    ]);
-    return result.rows[0]?.name ?? null;
-};
+const deleteVendor = (id, weddingId, actor) =>
+    withTransaction(async (client) => {
+        const vendor = await lockVendorContract(client, id, weddingId);
+        if (!vendor) return null;
+        const payments = await client.query(
+            'SELECT label, amount FROM vendor_payments WHERE vendor_id = $1 AND wedding_id = $2 ORDER BY created_at, id;',
+            [id, weddingId]
+        );
+        await client.query('DELETE FROM vendors WHERE id = $1 AND wedding_id = $2;', [id, weddingId]);
+        await recordMoneyChanges(client, weddingId, actor, [
+            { subject: 'contract', vendorName: vendor.name, before: vendor.contract_total, after: null },
+            ...payments.rows.map(({ label, amount }) => ({
+                subject: 'payment',
+                name: label,
+                vendorName: vendor.name,
+                before: amount,
+                after: null
+            }))
+        ]);
+        return vendor.name;
+    });
 
 /**
  * Saves a vendor's contract details. All-null values clear the contract.
  * @param {string} id
  * @param {string} weddingId
  * @param {{total: number|null, signedOn: string|null, url: string|null, includes: string|null, cancellation: string|null}} contract - Already validated.
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<boolean>} False when the vendor is not in this wedding.
  */
-const updateContract = async (id, weddingId, { total, signedOn, url, includes, cancellation }) => {
-    const result = await db.query(
-        `UPDATE vendors SET contract_total = $3, contract_signed_on = $4, contract_url = $5,
-                contract_includes = $6, contract_cancellation = $7
-         WHERE id = $1 AND wedding_id = $2;`,
-        [id, weddingId, total, signedOn, url, includes, cancellation]
-    );
-    return result.rowCount > 0;
-};
+const updateContract = (id, weddingId, { total, signedOn, url, includes, cancellation }, actor) =>
+    withTransaction(async (client) => {
+        const previous = await lockVendorContract(client, id, weddingId);
+        if (!previous) return false;
+        await client.query(
+            `UPDATE vendors SET contract_total = $3, contract_signed_on = $4, contract_url = $5,
+                    contract_includes = $6, contract_cancellation = $7
+             WHERE id = $1 AND wedding_id = $2;`,
+            [id, weddingId, total, signedOn, url, includes, cancellation]
+        );
+        await recordMoneyChanges(client, weddingId, actor, [
+            {
+                subject: 'contract',
+                vendorId: id,
+                vendorName: previous.name,
+                before: previous.contract_total,
+                after: total
+            }
+        ]);
+        return true;
+    });
 
 /**
  * Whether a payment to this vendor is already marked paid: a vendor booked after paying needs no
@@ -241,5 +287,6 @@ export {
     hasPaidVendorPayment,
     deleteVendor,
     updateContract,
+    lockVendorContract,
     countVendorPayments
 };

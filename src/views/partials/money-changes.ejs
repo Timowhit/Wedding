@@ -1,0 +1,10 @@
+<%# Rows of the money history. Expects: changes (with subjectKey and text), showDay. %>
+<ul class="activity-list">
+    <% changes.forEach((change) => { %>
+        <li class="activity">
+            <span class="tag"><%= t(change.subjectKey) %></span>
+            <span class="activity__what"><%= change.text %></span>
+            <span class="activity__who"><%= change.actor_name %> · <time datetime="<%= change.day %>T<%= change.time %>"><% if (showDay) { %><%= formatDate(change.day) %>, <% } %><%= formatTime(change.time) %></time></span>
+        </li>
+    <% }); %>
+</ul>

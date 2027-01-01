@@ -1,3 +1,4 @@
+import { actorOf } from '../utils/actor.js';
 import { foundingDiscountPct, hasFeature } from '../utils/billing.js';
 import { PLANNER_PAYMENT_FILTERS } from '../constants.js';
 import { countFoundingSpotsLeft } from '../models/founding.js';
@@ -110,7 +111,8 @@ const processNewClientWedding = async (req, res) => {
     // Deleted in another tab, or not theirs: the wedding is made, just without it.
     const { template, missing: templateMissing } = await chosenWeddingTemplate(req);
     const { wedding, foundingNumber } = await createClientWedding(req.session.user.id, data);
-    if (template) await applyWeddingTemplate({ id: wedding.id, wedding_date: data.weddingDate }, template.items);
+    if (template)
+        await applyWeddingTemplate({ id: wedding.id, wedding_date: data.weddingDate }, template.items, actorOf(req));
     const refreshed = await findUserById(req.session.user.id);
     if (refreshed) req.session.user = toSessionUser(refreshed);
 

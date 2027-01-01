@@ -312,6 +312,7 @@ import { downloadFile, processDeleteFile, processUpload, showFiles } from '../co
 import { parseUpload, verifyUploadCsrf } from '../middleware/upload.js';
 import { processArchive, processWrapUpTasks } from '../controllers/wrapup.js';
 import { showActivity } from '../controllers/activity.js';
+import { showMoneyHistory } from '../controllers/money-history.js';
 import { showSentEmails } from '../controllers/emails.js';
 import { showCalendar, showSearch } from '../controllers/calendar.js';
 import { processCheckout, processPortal, processWebhook, showBilling } from '../controllers/billing.js';
@@ -643,6 +644,7 @@ router.post('/seating/guests/:id', editor, processAssignGuest);
 
 /* Budget -------------------------------------------------------------------------------------- */
 router.get('/budget', member, showBudget);
+router.get('/budget/history', member, showMoneyHistory);
 router.get('/budget/what-if', member, showWhatIf);
 router.post('/budget/what-if', editor, processWhatIf);
 router.post('/budget/limit', editor, processBudgetLimit);

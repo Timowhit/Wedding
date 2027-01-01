@@ -202,6 +202,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/`                                                            | Member                             | Dashboard                                                                                                                         |
 | POST   | `/wedding/date`                                                | Owner                              | Set the date from the dashboard while none is set                                                                                 |
 | GET    | `/budget`                                                      | Member                             | Budget (`?category=` filter)                                                                                                      |
+| GET    | `/budget/history`                                              | Member                             | Money history: each budget, contract and payment figure changed, old and new, newest first (`?before=`)                           |
 | GET    | `/budget/what-if`                                              | Member                             | Try plans, guests and a cost per guest; see the total (saves nothing)                                                             |
 | POST   | `/budget/what-if`                                              | Editor                             | Keep the tried category plans                                                                                                     |
 | POST   | `/budget/limit`, `/budget/expenses`                            | Editor                             | Set the total / add an expense                                                                                                    |
@@ -479,6 +480,7 @@ message_templates (016) (id PK, user_id FK CASCADE, kind email|follow_up|proposa
 questionnaires (016)    (id PK, user_id FK CASCADE, title, intro, questions JSONB)
 wedding_questionnaires  (id PK, wedding_id FK CASCADE, title, intro, questions JSONB (a copy), answers JSONB, sent_by, answered_by, answered_at)
 vendor_payments    (id PK, wedding_id FK, vendor_id FK CASCADE, label, amount > 0, due_date, paid_on NULL = unpaid, note)
+money_changes      (id PK, wedding_id FK, user_id FK SET NULL, actor_name, vendor_id FK SET NULL, vendor_name, subject, name, field, old/new amount, old/new date, created_at)
 music_tracks       (id PK, wedding_id, section_id FK music_sections, track_id, track_name, artist_name, artwork_url, UNIQUE (section_id, track_id))
 inspiration_photos (id PK, wedding_id, photo_id, thumb_url, full_url, alt_desc, source_link, UNIQUE (wedding_id, photo_id))
 session            (sid PK, sess, expire)  -- connect-pg-simple

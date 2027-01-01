@@ -55,7 +55,7 @@
         <% } %>
     </section>
 
-    <p class="budget__what-if print-hide"><a href="/budget/what-if"><%= t('whatIf.link') %></a></p>
+    <p class="budget__what-if print-hide"><a href="/budget/what-if"><%= t('whatIf.link') %></a> · <a href="/budget/history"><%= t('moneyHistory.link') %></a></p>
     <% if (categoryRows.length > 0 || canEdit) { %>
         <section class="card" aria-labelledby="by-category-heading">
             <h2 class="card-title" id="by-category-heading"><%= t('budget.byCategory') %></h2>

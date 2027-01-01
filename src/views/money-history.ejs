@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main-content" class="narrow">
+    <p class="back-link"><a href="/budget"><span aria-hidden="true">←</span> <%= t('moneyHistory.back') %></a></p>
+    <%- include('partials/page-header', { heading: 'moneyHistory.heading', subtitle: 'moneyHistory.subtitle' }) %>
+    <%- include('partials/flash') %>
+
+    <% if (isOlderPage) { %><p class="back-link"><a href="/budget/history"><%= t('activity.newest') %></a></p><% } %>
+
+    <% if (days.length === 0) { %>
+        <p class="empty-state"><%- include('partials/nav-icon', { icon: navIcon('wallet') }) %> <%= t('moneyHistory.empty') %></p>
+    <% } else { %>
+        <% days.forEach((group) => { %>
+            <section class="activity-day" aria-labelledby="day-<%= group.day %>">
+                <h2 class="section-heading" id="day-<%= group.day %>"><%= formatDate(group.day) %></h2>
+                <%- include('partials/money-changes', { changes: group.changes, showDay: false }) %>
+            </section>
+        <% }); %>
+        <% if (olderHref) { %><p><a class="btn btn-ghost" href="<%= olderHref %>"><%= t('activity.older') %></a></p><% } %>
+    <% } %>
+</main>
+
+<%- include('partials/footer') %>

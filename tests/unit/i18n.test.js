@@ -100,6 +100,8 @@ const dynamicKeys = () => [
     ),
     ...['inquiries', 'decisions', 'rsvps.each', 'rsvps.daily'].map((kind) => `automationBuiltin.email.${kind}`),
     ...['money', 'ahead'].map((kind) => `business.quiet.${kind}`),
+    ...['budget_limit', 'category_plan', 'expense', 'contract', 'payment'].map((k) => `moneyHistory.subject.${k}`),
+    ...['due_date', 'paid_on'].map((k) => `moneyHistory.field.${k}`),
     ...['owner', 'editor', 'client', 'viewer', 'vendor'].map((r) => `role.${r}`),
     ...Object.keys(AGENCY_ROLE_RANK).map((r) => `agency.role.${r}`),
     ...['upcoming', 'past', 'archived', 'all'].map((w) => `planner.when.${w}`),

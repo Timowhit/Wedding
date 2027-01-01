@@ -1,4 +1,5 @@
 import { countProposalsByVendor, findComparableCategories } from '../models/proposals.js';
+import { actorOf } from '../utils/actor.js';
 import { weddingToday } from '../utils/today.js';
 import { COUNTED_STATUS, VENDOR_CATEGORIES, VENDOR_STATUSES, RATING_MAX } from '../constants.js';
 import { addTasksIfMissing, renameVendorTasks } from '../models/checklist.js';
@@ -198,7 +199,7 @@ const processSetStatus = async (req, res, next) => {
 };
 
 const processDeleteVendor = async (req, res, next) => {
-    const name = isUuid(req.params.id) ? await deleteVendor(req.params.id, req.wedding.id) : null;
+    const name = isUuid(req.params.id) ? await deleteVendor(req.params.id, req.wedding.id, actorOf(req)) : null;
     if (name === null) return next();
     setFlash(req, 'success', 'vendors.removed', { name });
     res.redirect(backTo(req, '/vendors'));

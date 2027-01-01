@@ -1,6 +1,7 @@
 import { findBudgetCategories, setCategoryPlans } from '../models/budget.js';
 import { findGuestStats } from '../models/guests.js';
 import { findMoneySummary, whatIfTotals } from '../models/payments.js';
+import { actorOf } from '../utils/actor.js';
 import { setFlash } from '../utils/flash.js';
 import { planField, validateWhatIf } from '../validators/what-if.js';
 import { BUDGET_CATEGORIES } from '../constants.js';
@@ -69,7 +70,7 @@ const processWhatIf = async (req, res) => {
         setFlash(req, 'info', 'whatIf.nothingSaved');
         return res.redirect('/budget');
     }
-    await setCategoryPlans(req.wedding.id, sent);
+    await setCategoryPlans(req.wedding.id, sent, actorOf(req));
     setFlash(req, 'success', 'whatIf.saved');
     res.redirect('/budget');
 };

@@ -1,3 +1,4 @@
+import { actorOf } from '../utils/actor.js';
 import { foundingDiscountPct } from '../utils/billing.js';
 import {
     INQUIRY_DAILY_LIMIT,
@@ -170,7 +171,8 @@ const processBookLead = async (req, res, next) => {
     const refreshed = await findUserById(userId);
     if (refreshed) req.session.user = toSessionUser(refreshed);
     await switchActiveWedding(req, wedding.id);
-    if (template) await applyWeddingTemplate({ id: wedding.id, wedding_date: weddingDate }, template.items);
+    if (template)
+        await applyWeddingTemplate({ id: wedding.id, wedding_date: weddingDate }, template.items, actorOf(req));
 
     if (foundingNumber)
         setFlash(req, 'success', 'planner.foundingClaimed', {
