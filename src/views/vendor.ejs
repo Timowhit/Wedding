@@ -288,6 +288,13 @@
                 </form>
             <%- include('partials/add-panel-end') %>
         <% } %>
+        <% if (moneyChanges.length > 0) { %>
+            <details class="disclosure">
+                <summary><%= t('moneyHistory.vendorHeading') %></summary>
+                <%- include('partials/money-changes', { changes: moneyChanges, showDay: true }) %>
+                <p><a class="link-action" href="/budget/history"><%= t('moneyHistory.link') %></a></p>
+            </details>
+        <% } %>
     </section>
 </main>
 

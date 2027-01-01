@@ -27,6 +27,7 @@ import {
     saveTemplate,
     updateChecklistTemplate
 } from '../models/templates.js';
+import { actorOf } from '../utils/actor.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { toIsoDate } from '../utils/format.js';
@@ -163,7 +164,7 @@ const processSaveWeddingTemplate = async (req, res) => {
 const processApplyWeddingTemplate = async (req, res, next) => {
     const template = isUuid(req.params.id) ? await findTemplate(req.params.id, req.session.user.id) : null;
     if (!template || template.kind !== 'wedding') return next();
-    await applyWeddingTemplate(req.wedding, template.items);
+    await applyWeddingTemplate(req.wedding, template.items, actorOf(req));
     // Its message names the template section, which is personal: the wedding's log says it here.
     noteActivity(req, 'dashboard.templateApplied', { name: template.name });
     setFlash(req, 'success', 'templates.appliedWedding', { name: template.name, wedding: req.wedding.name });

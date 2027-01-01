@@ -76,6 +76,12 @@ const WEDDING_TABLES = Object.freeze([
               SELECT 'expense', category, name, amount FROM budget_items WHERE wedding_id = $1`
     },
     {
+        name: 'money-changes',
+        sql: `SELECT created_at, actor_name AS changed_by, subject, vendor_name AS vendor, name, field, old_amount, new_amount,
+                     ${day('old_date')}, ${day('new_date')}
+              FROM money_changes WHERE wedding_id = $1 ORDER BY created_at, id`
+    },
+    {
         name: 'checklist',
         sql: `SELECT id, text, category, priority, ${day('due_date')}, done, custom, created_at
               FROM checklist_tasks WHERE wedding_id = $1 ORDER BY sort_order, created_at, id`

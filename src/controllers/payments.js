@@ -5,9 +5,11 @@ import {
     PROPOSAL_STATUSES,
     RATING_MAX,
     VENDOR_AVAILABILITY,
+    VENDOR_MONEY_CHANGES_SHOWN,
     VENDOR_STATUSES
 } from '../constants.js';
 import { findFiles } from '../models/files.js';
+import { findMoneyChanges } from '../models/money-changes.js';
 import { findProposals } from '../models/proposals.js';
 import {
     createPayment,
@@ -19,9 +21,11 @@ import {
     updatePayment
 } from '../models/payments.js';
 import { findVendor, rateVendor, updateContract } from '../models/vendors.js';
+import { actorOf } from '../utils/actor.js';
 import { setFlash } from '../utils/flash.js';
 import { toIsoDate } from '../utils/format.js';
-import { weddingToday } from '../utils/today.js';
+import { describeMoneyChange } from '../utils/money-changes.js';
+import { weddingTimeZone, weddingToday } from '../utils/today.js';
 import { isUuid } from '../validators/common.js';
 import { validateContract, validatePayment } from '../validators/payments.js';
 import { validateRating } from '../validators/wrapup.js';
@@ -61,11 +65,19 @@ const renderVendorPage = async (
     { status = 200, paymentForm, ratingForm, uploadForm, availabilityForm, proposalForm, inviteForm } = {}
 ) => {
     const today = weddingToday(req.wedding);
-    const [payments, money, vendorFiles, proposals] = await Promise.all([
+    const [payments, money, vendorFiles, proposals, history] = await Promise.all([
         findPayments(vendor.id, req.wedding.id),
         findVendorMoney(req.wedding.id, today),
         findFiles(req.wedding.id, { vendorId: vendor.id }),
-        findProposals(vendor.id, req.wedding.id)
+        findProposals(vendor.id, req.wedding.id),
+        // The couple's side only: a vendor sees the figures as they are, not how they got there.
+        res.locals.isVendor
+            ? { changes: [] }
+            : findMoneyChanges(req.wedding.id, {
+                  vendorId: vendor.id,
+                  limit: VENDOR_MONEY_CHANGES_SHOWN,
+                  timeZone: weddingTimeZone(req.wedding)
+              })
     ]);
     res.status(status).render('vendor', {
         title: vendor.name,
@@ -73,6 +85,10 @@ const renderVendorPage = async (
         statuses: VENDOR_STATUSES,
         payments,
         money: money.get(vendor.id),
+        moneyChanges: history.changes.map((change) => ({
+            ...change,
+            ...describeMoneyChange(req.t, res.locals, change)
+        })),
         today,
         paymentForm: paymentForm ?? { values: EMPTY_PAYMENT, errors: [] },
         ratingForm: ratingForm ?? {
@@ -144,7 +160,7 @@ const processContract = async (req, res, next) => {
     const { values, data, errors } = validateContract(req.body);
     if (errors.length > 0) return renderContractForm(req, res, vendor, { status: 400, values, errors });
 
-    await updateContract(vendor.id, req.wedding.id, data);
+    await updateContract(vendor.id, req.wedding.id, data, actorOf(req));
     const cleared = Object.values(data).every((value) => value === null);
     setFlash(req, 'success', cleared ? 'contract.cleared' : 'contract.saved', { name: vendor.name });
     res.redirect(`/vendors/${vendor.id}`);
@@ -156,7 +172,7 @@ const processNewPayment = async (req, res, next) => {
     const { values, data, errors } = validatePayment(req.body);
     if (errors.length > 0) return renderVendorPage(req, res, vendor, { status: 400, paymentForm: { values, errors } });
 
-    if (!(await createPayment(vendor.id, req.wedding.id, data))) return next();
+    if (!(await createPayment(vendor.id, req.wedding.id, data, actorOf(req)))) return next();
     setFlash(req, 'success', 'payments.added', { name: vendor.name });
     res.redirect(`/vendors/${vendor.id}`);
 };
@@ -184,7 +200,7 @@ const processEditPayment = async (req, res, next) => {
     const { values, data, errors } = validatePayment(req.body);
     if (errors.length > 0) return renderEditPayment(req, res, payment, { status: 400, values, errors });
 
-    await updatePayment(payment.id, req.wedding.id, data);
+    await updatePayment(payment.id, req.wedding.id, data, actorOf(req));
     setFlash(req, 'success', 'payments.saved');
     res.redirect(`/vendors/${payment.vendor_id}`);
 };
@@ -193,14 +209,19 @@ const processEditPayment = async (req, res, next) => {
 const processPaid = async (req, res, next) => {
     if (!isUuid(req.params.id)) return next();
     const paid = req.body.paid === '1';
-    const payment = await setPaymentPaid(req.params.id, req.wedding.id, paid ? weddingToday(req.wedding) : null);
+    const payment = await setPaymentPaid(
+        req.params.id,
+        req.wedding.id,
+        paid ? weddingToday(req.wedding) : null,
+        actorOf(req)
+    );
     if (!payment) return next();
     setFlash(req, 'success', paid ? 'payments.markedPaid' : 'payments.markedUnpaid');
     res.redirect(`/vendors/${payment.vendor_id}`);
 };
 
 const processDeletePayment = async (req, res, next) => {
-    const deleted = isUuid(req.params.id) ? await deletePayment(req.params.id, req.wedding.id) : null;
+    const deleted = isUuid(req.params.id) ? await deletePayment(req.params.id, req.wedding.id, actorOf(req)) : null;
     if (!deleted) return next();
     setFlash(req, 'success', 'payments.deleted', { name: deleted.vendor_name });
     res.redirect(`/vendors/${deleted.vendor_id}`);

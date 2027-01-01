@@ -5,6 +5,8 @@ import {
     UNCOMPARABLE_CATEGORIES
 } from '../constants.js';
 import db, { withTransaction } from './db.js';
+import { recordMoneyChanges } from './money-changes.js';
+import { lockVendorContract } from './vendors.js';
 
 // The file join is scoped to the same wedding and vendor, so a link never shows someone else's file.
 const PROPOSAL_SELECT = `SELECT p.id, p.vendor_id, p.title, p.amount::float AS amount, p.valid_until, p.notes, p.status,
@@ -107,13 +109,13 @@ const setProposalStatus = async (id, weddingId, status) => {
  * transaction: all of it happens or none.
  * @param {string} id
  * @param {string} weddingId
- * @param {{book: boolean}} options
+ * @param {{book: boolean, actor: {userId: string, name: string}}} options - actor: who accepts it, for the money history.
  * @param {import('pg').PoolClient} [outer] - The caller's transaction (it adds the booked vendor's
  *   tasks in the same one); without it, the proposal gets a transaction of its own.
  * @returns {Promise<{id: string, vendor_id: string, title: string, booked: boolean, vendor: {id: string, name: string, category: string, status: string, previous_status: string}|null}|null>}
  *   Null when not in this wedding; `vendor` is the booked vendor, with its status before.
  */
-const acceptProposal = (id, weddingId, { book }, outer = null) => {
+const acceptProposal = (id, weddingId, { book, actor }, outer = null) => {
     const work = async (client) => {
         const result = await client.query(
             `UPDATE vendor_proposals SET status = 'accepted' WHERE id = $1 AND wedding_id = $2
@@ -131,6 +133,7 @@ const acceptProposal = (id, weddingId, { book }, outer = null) => {
         );
         const booked = book && proposal.amount !== null;
         if (!booked) return { ...proposal, booked, vendor: null };
+        const previous = await lockVendorContract(client, proposal.vendor_id, weddingId);
         // The self-join reads the status from before the UPDATE: only a newly booked vendor gets tasks.
         const vendor = await client.query(
             `UPDATE vendors v SET contract_total = $3, status = $4
@@ -138,6 +141,15 @@ const acceptProposal = (id, weddingId, { book }, outer = null) => {
              RETURNING v.id, v.name, v.category, v.status, prev.status AS previous_status;`,
             [proposal.vendor_id, weddingId, proposal.amount, COUNTED_STATUS]
         );
+        await recordMoneyChanges(client, weddingId, actor, [
+            {
+                subject: 'contract',
+                vendorId: proposal.vendor_id,
+                vendorName: previous.name,
+                before: previous.contract_total,
+                after: proposal.amount
+            }
+        ]);
         return { ...proposal, booked, vendor: vendor.rows[0] ?? null };
     };
     return outer ? work(outer) : withTransaction(work);

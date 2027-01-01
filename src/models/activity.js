@@ -23,7 +23,12 @@ const dayAndTime = (moment, zone) => {
     return { day: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 };
 
-/** Adds `day` and `time` in the zone to each row, dropping the raw timestamp. */
+/**
+ * Adds `day` and `time` in the zone to each row, dropping the raw timestamp.
+ * @param {Array<{created_at: Date}>} rows
+ * @param {string} timeZone - An unknown zone falls back to the app's.
+ * @returns {Array<{day: string, time: string}>}
+ */
 const withLocalTimes = (rows, timeZone) => {
     const zone = isValidTimeZone(timeZone) ? timeZone : appTimeZone();
     return rows.map(({ created_at: createdAt, ...row }) => ({ ...row, ...dayAndTime(createdAt, zone) }));
@@ -105,4 +110,4 @@ const findRecentActivity = async (weddingId, { keys, hours, limit, timeZone = ap
     return withLocalTimes(result.rows, timeZone);
 };
 
-export { recordActivity, findActivity, findRecentActivity };
+export { withLocalTimes, recordActivity, findActivity, findRecentActivity };

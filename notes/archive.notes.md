@@ -371,6 +371,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** `/try` offers a planner's trial beside the couple's: a planner account with two example client weddings, two leads, an invoice and the ready-made "Photographer booked" automation, in the visitor's language (`src/utils/trial-examples.js`, `createPlannerTrial` in `src/models/trials.js`). It has Professional features and takes no founding number. Signing up as a planner keeps everything and starts a fresh 14-day trial; signing up as a couple keeps the weddings and deletes the planner-only records. Turning on the inquiry form, emailing an invoice and connecting Stripe now need a real account, as inviting people already did. Idle trials are deleted after a day as before. No migration.
 - **Verification evidence:** `tests/integration/planner-trial.test.js`, `tests/integration/trial.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-115: Money history
+
+- **Source:** item 8 of section 7 in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) ("Financial change history"); the owner asked on 2026-12-31 to continue with the future list, three at a time. **Owner:** Claude. **Final status:** Completed. **Completed:** 2027-01-01 (pending merge).
+- **Implementation:** each change to the budget limit, a category plan, an expense, a contract total or a vendor payment (amount, due date, paid date) is recorded with its old and new value, who and when, in the same transaction (`src/models/money-changes.js`, migration 078 `money_changes`; the owner runs `npm run migrate`). Shown on `/budget/history`, linked from the budget and the activity log, and under Payments on the vendor page; vendors never see it. Included in the owner's data download. Rows are kept as long as the wedding, like the activity log.
+- **Left out:** invoice lines, which the audit also named: invoices have their own currency, readers and void rules, so they need their own view.
+- **Verification evidence:** `tests/integration/money-history.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

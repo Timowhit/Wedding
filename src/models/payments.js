@@ -1,6 +1,7 @@
-import db from './db.js';
+import db, { withTransaction } from './db.js';
 import { COUNTED_STATUS, PAID_ONLY_STATUS, PAYMENT_DUE_WINDOW_DAYS, VENDOR_BUDGET_CATEGORY } from '../constants.js';
 import { todayIso } from '../utils/today.js';
+import { recordMoneyChanges } from './money-changes.js';
 import { findMemberZoneDays, weddingDaySql } from './weddings.js';
 
 /*
@@ -367,71 +368,126 @@ const findPayment = async (id, weddingId) => {
     return result.rows[0] ?? null;
 };
 
+/** A payment as the money history compares it, locked until the transaction ends. */
+const lockPayment = async (client, id, weddingId) => {
+    const result = await client.query(
+        `SELECT p.vendor_id, v.name AS vendor_name, p.amount, p.due_date::text AS due_date, p.paid_on::text AS paid_on
+         FROM vendor_payments p JOIN vendors v ON v.id = p.vendor_id
+         WHERE p.id = $1 AND p.wedding_id = $2 FOR UPDATE OF p;`,
+        [id, weddingId]
+    );
+    return result.rows[0] ?? null;
+};
+
+/** Records what a payment's figures became next to what lockPayment read. */
+const recordPaymentChange = (client, weddingId, actor, previous, label, after) => {
+    const payment = { subject: 'payment', name: label, vendorId: previous.vendor_id, vendorName: previous.vendor_name };
+    return recordMoneyChanges(client, weddingId, actor, [
+        { ...payment, before: previous.amount, after: after.amount },
+        { ...payment, field: 'due_date', before: previous.due_date, after: after.dueDate },
+        { ...payment, field: 'paid_on', before: previous.paid_on, after: after.paidOn }
+    ]);
+};
+
 /**
  * Adds a payment to a vendor, only if that vendor belongs to the wedding (checked in the same
  * statement, so a forged vendor id adds nothing).
  * @param {string} vendorId
  * @param {string} weddingId
  * @param {{label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null}} data - Already validated.
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<{id: string, vendor_id: string}|null>} Null when the vendor is not in this wedding.
  */
-const createPayment = async (vendorId, weddingId, { label, amount, dueDate, paidOn, note }) => {
-    const result = await db.query(
-        `INSERT INTO vendor_payments (wedding_id, vendor_id, label, amount, due_date, paid_on, note)
-         SELECT wedding_id, id, $3, $4, $5, $6, $7 FROM vendors WHERE id = $1 AND wedding_id = $2
-         RETURNING ${PAYMENT_COLUMNS};`,
-        [vendorId, weddingId, label, amount, dueDate, paidOn, note]
-    );
-    return result.rows[0] ?? null;
-};
+const createPayment = (vendorId, weddingId, { label, amount, dueDate, paidOn, note }, actor) =>
+    withTransaction(async (client) => {
+        const result = await client.query(
+            `INSERT INTO vendor_payments (wedding_id, vendor_id, label, amount, due_date, paid_on, note)
+             SELECT wedding_id, id, $3, $4, $5, $6, $7 FROM vendors WHERE id = $1 AND wedding_id = $2
+             RETURNING ${PAYMENT_COLUMNS}, (SELECT name FROM vendors WHERE id = $1) AS vendor_name;`,
+            [vendorId, weddingId, label, amount, dueDate, paidOn, note]
+        );
+        const payment = result.rows[0];
+        if (!payment) return null;
+        // The due date is part of adding it; only a payment added as already paid says so too.
+        await recordPaymentChange(
+            client,
+            weddingId,
+            actor,
+            { ...payment, amount: null, due_date: null, paid_on: null },
+            label,
+            { amount, dueDate: null, paidOn }
+        );
+        return payment;
+    });
 
 /**
  * @param {string} id
  * @param {string} weddingId
  * @param {{label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null}} data - Already validated.
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<{id: string, vendor_id: string}|null>}
  */
-const updatePayment = async (id, weddingId, { label, amount, dueDate, paidOn, note }) => {
-    const result = await db.query(
-        `UPDATE vendor_payments SET label = $3, amount = $4, due_date = $5, paid_on = $6, note = $7
-         WHERE id = $1 AND wedding_id = $2 RETURNING ${PAYMENT_COLUMNS};`,
-        [id, weddingId, label, amount, dueDate, paidOn, note]
-    );
-    return result.rows[0] ?? null;
-};
+const updatePayment = (id, weddingId, { label, amount, dueDate, paidOn, note }, actor) =>
+    withTransaction(async (client) => {
+        const previous = await lockPayment(client, id, weddingId);
+        if (!previous) return null;
+        const result = await client.query(
+            `UPDATE vendor_payments SET label = $3, amount = $4, due_date = $5, paid_on = $6, note = $7
+             WHERE id = $1 AND wedding_id = $2 RETURNING ${PAYMENT_COLUMNS};`,
+            [id, weddingId, label, amount, dueDate, paidOn, note]
+        );
+        await recordPaymentChange(client, weddingId, actor, previous, label, { amount, dueDate, paidOn });
+        return result.rows[0];
+    });
 
 /**
  * Marks a payment paid on a date (keeping an existing paid date), or unpaid (null).
  * @param {string} id
  * @param {string} weddingId
  * @param {string|null} paidOn - YYYY-MM-DD or null.
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<{id: string, vendor_id: string}|null>}
  */
-const setPaymentPaid = async (id, weddingId, paidOn) => {
-    const result = await db.query(
+const setPaymentPaid = (id, weddingId, paidOn, actor) =>
+    withTransaction(async (client) => {
+        const previous = await lockPayment(client, id, weddingId);
+        if (!previous) return null;
         // Marking paid keeps a paid date that is already set (a page loaded before someone entered
         // the real date must not overwrite it); marking unpaid clears it.
-        `UPDATE vendor_payments SET paid_on = CASE WHEN $3::date IS NULL THEN NULL ELSE COALESCE(paid_on, $3::date) END
-         WHERE id = $1 AND wedding_id = $2 RETURNING ${PAYMENT_COLUMNS};`,
-        [id, weddingId, paidOn]
-    );
-    return result.rows[0] ?? null;
-};
+        const kept = paidOn === null ? null : (previous.paid_on ?? paidOn);
+        const result = await client.query(
+            `UPDATE vendor_payments SET paid_on = $3 WHERE id = $1 AND wedding_id = $2 RETURNING ${PAYMENT_COLUMNS};`,
+            [id, weddingId, kept]
+        );
+        await recordPaymentChange(client, weddingId, actor, previous, result.rows[0].label, {
+            amount: previous.amount,
+            dueDate: previous.due_date,
+            paidOn: kept
+        });
+        return result.rows[0];
+    });
 
 /**
  * @param {string} id
  * @param {string} weddingId
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<{vendor_id: string, vendor_name: string}|null>} The deleted payment's vendor (its name
  *   for the activity log), or null if nothing was deleted.
  */
-const deletePayment = async (id, weddingId) => {
-    const result = await db.query(
-        `DELETE FROM vendor_payments p WHERE p.id = $1 AND p.wedding_id = $2
-         RETURNING p.vendor_id, (SELECT v.name FROM vendors v WHERE v.id = p.vendor_id) AS vendor_name;`,
-        [id, weddingId]
-    );
-    return result.rows[0] ?? null;
-};
+const deletePayment = (id, weddingId, actor) =>
+    withTransaction(async (client) => {
+        const result = await client.query(
+            `DELETE FROM vendor_payments p WHERE p.id = $1 AND p.wedding_id = $2
+             RETURNING p.vendor_id, (SELECT v.name FROM vendors v WHERE v.id = p.vendor_id) AS vendor_name, p.label, p.amount;`,
+            [id, weddingId]
+        );
+        if (result.rowCount === 0) return null;
+        const { vendor_id: vendorId, vendor_name: vendorName, label, amount } = result.rows[0];
+        await recordMoneyChanges(client, weddingId, actor, [
+            { subject: 'payment', name: label, vendorId, vendorName, before: amount, after: null }
+        ]);
+        return { vendor_id: vendorId, vendor_name: vendorName };
+    });
 
 const CENTS_PER_UNIT = 100;
 const toCents = (amount) => Math.round((amount ?? 0) * CENTS_PER_UNIT);

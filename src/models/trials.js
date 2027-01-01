@@ -181,6 +181,10 @@ const convertTrial = async (userId, values) =>
         }
         // The log names whoever made each change as they were then: the trial's changes were "Guest".
         await client.query(`UPDATE activity_log SET actor_name = $2 WHERE user_id = $1;`, [userId, values.displayName]);
+        await client.query(`UPDATE money_changes SET actor_name = $2 WHERE user_id = $1;`, [
+            userId,
+            values.displayName
+        ]);
         return updated.rows[0];
     });
 

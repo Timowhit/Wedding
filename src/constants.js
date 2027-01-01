@@ -595,6 +595,8 @@ const DAY_OF_CHANGES_HOURS = 24;
 const DAY_OF_CHANGES_LIMIT = 10;
 /** Entries on one page of the activity log. */
 const ACTIVITY_PAGE_SIZE = 100;
+/** Money changes shown on a vendor's own page; the money history has them all (REQ-115). */
+const VENDOR_MONEY_CHANGES_SHOWN = 10;
 
 /**
  * The Settings page's sections and the cards each holds by default. Each person can fold
@@ -843,6 +845,7 @@ export {
     DRAG_LOG_MINUTES,
     ACTIVITY_WORDING,
     ACTIVITY_PAGE_SIZE,
+    VENDOR_MONEY_CHANGES_SHOWN,
     DAY_OF_CHANGE_KEYS,
     DAY_OF_CHANGES_HOURS,
     DAY_OF_CHANGES_LIMIT,

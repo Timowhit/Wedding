@@ -10,6 +10,7 @@ import {
     setProposalStatus
 } from '../models/proposals.js';
 import { findVendor, setAvailability } from '../models/vendors.js';
+import { actorOf } from '../utils/actor.js';
 import { setFlash } from '../utils/flash.js';
 import { isUuid, readChoice } from '../validators/common.js';
 import { weddingToday } from '../utils/today.js';
@@ -93,7 +94,7 @@ const processProposalStatus = async (req, res, next) => {
             const done = await acceptProposal(
                 proposal.id,
                 req.wedding.id,
-                { book: req.body?.use_amount === 'on' },
+                { book: req.body?.use_amount === 'on', actor: actorOf(req) },
                 client
             );
             const tasks = done?.vendor

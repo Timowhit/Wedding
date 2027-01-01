@@ -254,9 +254,10 @@ const addScheduleItems = async (weddingId, items) => {
  * categories and plans, vendors (as Researching) and custom fields. Nothing is added twice.
  * @param {{id: string, wedding_date: Date|string|null}} wedding
  * @param {unknown} storedItems - The template's items as stored.
+ * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<void>}
  */
-const applyWeddingTemplate = async (wedding, storedItems) => {
+const applyWeddingTemplate = async (wedding, storedItems, actor) => {
     const items = normaliseWeddingTemplate(storedItems);
     const weddingIso = toIsoDate(wedding.wedding_date) || null;
     await addChecklistItems(
@@ -266,7 +267,7 @@ const applyWeddingTemplate = async (wedding, storedItems) => {
     await addDependenciesByText(wedding.id, dependencyPairsOf(items.tasks));
     // Schedule items have no natural key, so they are only added to an empty schedule.
     if ((await findScheduleItems(wedding.id)).length === 0) await addScheduleItems(wedding.id, items.schedule);
-    await addCategoriesWithPlans(wedding.id, items.categories);
+    await addCategoriesWithPlans(wedding.id, items.categories, actor);
     await addVendorsIfMissing(wedding.id, items.vendors, VENDOR_STATUSES[0]);
     await addCustomFieldsIfMissing(wedding.id, items.fields);
 };

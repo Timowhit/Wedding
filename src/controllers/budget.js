@@ -1,3 +1,4 @@
+import { actorOf } from '../utils/actor.js';
 import { withRawVars } from '../utils/activity-wording.js';
 import {
     PAYMENT_DUE_WINDOW_DAYS,
@@ -142,7 +143,7 @@ const processBudgetLimit = async (req, res) => {
     const { values, data, errors } = validateBudgetLimit(req.body);
     if (errors.length > 0) return renderBudget(req, res, { status: 400, limitForm: { values, errors } });
 
-    await saveBudgetLimit(req.wedding.id, data.total);
+    await saveBudgetLimit(req.wedding.id, data.total, actorOf(req));
     setFlash(req, 'success', 'budget.limitSaved');
     res.redirect(backTo(req, '/budget'));
 };
@@ -155,7 +156,7 @@ const processNewExpense = async (req, res) => {
     );
     if (errors.length > 0) return renderBudget(req, res, { status: 400, expenseForm: { values, errors } });
 
-    const expense = await createExpense(req.wedding.id, data);
+    const expense = await createExpense(req.wedding.id, data, actorOf(req));
     setFlash(req, 'success', 'budget.expenseAdded', { name: expense.name });
     res.redirect(backTo(req, '/budget'));
 };
@@ -192,14 +193,14 @@ const processEditExpense = async (req, res, next) => {
         categories.map((category) => category.value)
     );
     if (errors.length > 0) return renderEditExpense(req, res, { status: 400, id: req.params.id, values, errors });
-    const expense = await updateExpense(req.params.id, req.wedding.id, data);
+    const expense = await updateExpense(req.params.id, req.wedding.id, data, actorOf(req));
     if (!expense) return next();
     setFlash(req, 'success', 'budget.expenseSaved', { name: expense.name });
     res.redirect('/budget');
 };
 
 const processDeleteExpense = async (req, res, next) => {
-    const name = isUuid(req.params.id) ? await deleteExpense(req.params.id, req.wedding.id) : null;
+    const name = isUuid(req.params.id) ? await deleteExpense(req.params.id, req.wedding.id, actorOf(req)) : null;
     if (name === null) return next();
     setFlash(req, 'success', 'budget.expenseRemoved', { name });
     res.redirect(backTo(req, '/budget'));
@@ -210,11 +211,15 @@ const processNewCategory = async (req, res) => {
     const { values, data, errors } = validateBudgetCategory(req.body);
     if (errors.length === 0) {
         const builtinKey = suggestedKeyFor(data.name);
-        const outcome = await addBudgetCategory(req.wedding.id, {
-            builtinKey,
-            name: builtinKey ? null : data.name,
-            planned: data.planned
-        });
+        const outcome = await addBudgetCategory(
+            req.wedding.id,
+            {
+                builtinKey,
+                name: builtinKey ? null : data.name,
+                planned: data.planned
+            },
+            actorOf(req)
+        );
         if (outcome === 'added') {
             setFlash(
                 req,
@@ -252,14 +257,16 @@ const processCategoryPlan = async (req, res, next) => {
         if (!known) return next();
         return renderBudget(req, res, { status: 400, planForm: { id: req.params.id, values, errors } });
     }
-    if (!(await setCategoryPlanned(req.params.id, req.wedding.id, data.planned))) return next();
+    if (!(await setCategoryPlanned(req.params.id, req.wedding.id, data.planned, actorOf(req)))) return next();
     setFlash(req, 'success', 'budget.plannedSaved');
     res.redirect(backTo(req, '/budget'));
 };
 
 /** POST /budget/categories/:id/delete: its expenses move to Other. */
 const processDeleteCategory = async (req, res, next) => {
-    const deleted = isUuid(req.params.id) ? await deleteBudgetCategory(req.params.id, req.wedding.id) : null;
+    const deleted = isUuid(req.params.id)
+        ? await deleteBudgetCategory(req.params.id, req.wedding.id, actorOf(req))
+        : null;
     if (!deleted) return next();
     const label = labelFor(req);
     setFlash(
