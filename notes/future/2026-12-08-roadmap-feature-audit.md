@@ -220,7 +220,7 @@ Each line becomes a task in [actions.md](../actions.md) only once approved. Exis
 7. Invoices as a paid feature and the assistant setting (CLD-056, approved), then invoice leftovers CLD-036.
 8. Financial change history (old and new values), with the activity-log follow-ups CLD-011. Built as REQ-115, invoices left out.
 9. Payment schedules from contracts. Built as REQ-116.
-10. Budget and payments CSV, on the CLD-060 export helper.
+10. Budget and payments CSV, on the CLD-060 export helper. Built as REQ-117.
 11. Vendor portal additions (confirm times, own tasks, payment requests), after CLD-008.
 12. Documents linked to vendors and payments; CLD-062.
 13. Organization model and agency business rollup (CLD-018). Needs decision D2.

@@ -357,6 +357,25 @@ const findPayments = async (vendorId, weddingId) => {
 };
 
 /**
+ * Every vendor payment of a wedding with its vendor, for the payments download (REQ-117), by due
+ * date (undated last). Includes vendors that are not booked; their status says so.
+ * @param {string} weddingId
+ * @returns {Promise<Array<{vendor: string, category: string|null, status: string, label: string|null, amount: string, due_date: string|null, paid_on: string|null, note: string|null}>>}
+ *   Amounts as exact decimal text, dates as YYYY-MM-DD.
+ */
+const findWeddingPayments = async (weddingId) => {
+    const result = await db.query(
+        `SELECT v.name AS vendor, v.category, v.status, p.label, p.amount::text AS amount,
+                p.due_date::text AS due_date, p.paid_on::text AS paid_on, p.note
+         FROM vendor_payments p JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
+         WHERE p.wedding_id = $1
+         ORDER BY p.due_date ASC NULLS LAST, v.name ASC, p.created_at ASC, p.id ASC;`,
+        [weddingId]
+    );
+    return result.rows;
+};
+
+/**
  * @param {string} id
  * @param {string} weddingId
  * @returns {Promise<{id: string, vendor_id: string, label: string|null, amount: number, due_date: Date|null, paid_on: Date|null, note: string|null}|null>}
@@ -604,6 +623,7 @@ export {
     findPlannerPaymentsDue,
     countPlannerOverdue,
     findPayments,
+    findWeddingPayments,
     findPayment,
     createPayment,
     createPaymentPlan,

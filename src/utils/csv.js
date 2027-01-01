@@ -31,11 +31,12 @@ const csvCell = (value) => {
  * A whole CSV file: a header row of column names, then one row per record.
  * @param {string[]} columns - The keys to write, in order.
  * @param {Array<Record<string, unknown>>} rows
+ * @param {string[]} [headings] - What the header row says, when not the keys themselves.
  * @returns {string}
  */
-const toCsv = (columns, rows) =>
+const toCsv = (columns, rows, headings = columns) =>
     BOM +
-    [columns, ...rows.map((row) => columns.map((column) => row[column]))]
+    [headings, ...rows.map((row) => columns.map((column) => row[column]))]
         .map((cells) => cells.map(csvCell).join(','))
         .join('\r\n') +
     '\r\n';

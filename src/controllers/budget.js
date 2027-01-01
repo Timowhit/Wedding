@@ -5,7 +5,8 @@ import {
     BUDGET_CATEGORIES,
     BUDGET_CATEGORY_NAME_MAX,
     FALLBACK_BUDGET_CATEGORY,
-    MAX_BUDGET_CATEGORIES
+    MAX_BUDGET_CATEGORIES,
+    VENDOR_CATEGORIES
 } from '../constants.js';
 import { SUPPORTED_LANGUAGES, translate } from '../i18n/index.js';
 import {
@@ -26,8 +27,11 @@ import {
     findBudgetOverview,
     findContractRows,
     findDuplicateExpenseHints,
-    findMoneySummary
+    findMoneySummary,
+    findWeddingPayments
 } from '../models/payments.js';
+import { toCsv } from '../utils/csv.js';
+import { contentDisposition } from '../utils/file-types.js';
 import { setFlash } from '../utils/flash.js';
 import { backTo } from '../utils/redirect.js';
 import { isUuid, readChoice } from '../validators/common.js';
@@ -135,6 +139,70 @@ const renderBudget = async (req, res, { status = 200, limitForm, expenseForm, ca
         categoryForm: categoryForm ?? { values: EMPTY_CATEGORY, errors: [] },
         planForm: planForm ?? null
     });
+};
+
+const CENTS_PER_UNIT = 100;
+/** Two decimals, as a plain number a spreadsheet can add up; empty without an amount. */
+const csvMoney = (amount) => (amount === null ? null : amount.toFixed(2));
+
+/**
+ * Sends a CSV download with translated headings.
+ * @param {import('express').Request} req
+ * @param {import('express').Response} res
+ * @param {string} name - Start of the file name; the wedding's day is added.
+ * @param {Record<string, string>} columns - Row key to heading translation key.
+ * @param {Array<Record<string, unknown>>} rows
+ */
+const sendCsv = (req, res, name, columns, rows) => {
+    const headings = Object.values(columns).map((key) => req.t(key));
+    res.set({
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': contentDisposition(`${name}-${weddingToday(req.wedding)}.csv`, false),
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store'
+    });
+    res.send(toCsv(Object.keys(columns), rows, headings));
+};
+
+/** GET /budget/categories.csv: the "By category" figures of the budget page (REQ-117). */
+const downloadBudgetCategories = async (req, res) => {
+    const [categories, totals] = await Promise.all([
+        findBudgetCategories(req.wedding.id),
+        findBudgetCategoryTotals(req.wedding.id)
+    ]);
+    const rows = categoryRows(categories, totals, labelFor(req)).map(({ label, planned, total }) => ({
+        label,
+        planned: csvMoney(planned),
+        total: csvMoney(total),
+        left: csvMoney(planned === null ? null : Math.round((planned - total) * CENTS_PER_UNIT) / CENTS_PER_UNIT)
+    }));
+    const columns = {
+        label: 'field.category',
+        planned: 'field.planned',
+        total: 'budget.committed',
+        left: 'budget.csvLeft'
+    };
+    sendCsv(req, res, 'budget-by-category', columns, rows);
+};
+
+/** GET /budget/payments.csv: every vendor payment, paid or not (REQ-117). */
+const downloadVendorPayments = async (req, res) => {
+    const rows = (await findWeddingPayments(req.wedding.id)).map((row) => ({
+        ...row,
+        category: VENDOR_CATEGORIES.includes(row.category) ? req.t(`vendorCategory.${row.category}`) : row.category,
+        status: req.t(`vendorStatus.${row.status}`)
+    }));
+    const columns = {
+        vendor: 'field.vendor',
+        category: 'field.category',
+        status: 'field.status',
+        label: 'payments.payment',
+        amount: 'field.amount',
+        due_date: 'field.due_date',
+        paid_on: 'field.paid_on',
+        note: 'field.note'
+    };
+    sendCsv(req, res, 'vendor-payments', columns, rows);
 };
 
 const showBudget = (req, res) => renderBudget(req, res);
@@ -282,6 +350,8 @@ const processDeleteCategory = async (req, res, next) => {
 };
 
 export {
+    downloadBudgetCategories,
+    downloadVendorPayments,
     showBudget,
     processBudgetLimit,
     processNewExpense,

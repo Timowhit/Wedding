@@ -91,12 +91,6 @@ Done: every item of the band (CLD-068 to CLD-074, with CLD-007, CLD-010 and CLD-
 
 None open. All 15 ideas of [planner setup and look](future/2026-12-26-planner-setup-and-look.md) are built; REQ-099 to REQ-114 are in the archive.
 
-### 2.12 Roadmap Priority 2 (owner asked on 2026-12-31 to continue with the future list, three at a time)
-
-Source: section 7 of the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md), items 8 to 10. REQ-115 (money history) and REQ-116 (payment plans) are in the archive.
-
-- [ ] **REQ-117** — Download the budget by category and the vendor payments as CSV files. | Owner: Claude | Status: In Progress | Priority: P2 | Refs: roadmap audit 4.2 "Financial reporting"
-
 ## 3. Shared responsibilities
 
 - [ ] **SHR-001** — Move to your own domain before investing more in search. The owner picks and buys the domain; Claude then updates `APP_URL`, the sitemap and canonical settings. | Owner: Engineer and Claude | Status: Not Started | Priority: Unprioritized | Unblocks: CLD-042 | Refs: REQ-070 (archived)

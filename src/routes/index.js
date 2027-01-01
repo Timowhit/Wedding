@@ -20,6 +20,8 @@ import {
     startGoogleLogin
 } from '../controllers/auth.js';
 import {
+    downloadBudgetCategories,
+    downloadVendorPayments,
     processBudgetLimit,
     processCategoryPlan,
     processDeleteCategory,
@@ -646,6 +648,8 @@ router.post('/seating/guests/:id', editor, processAssignGuest);
 /* Budget -------------------------------------------------------------------------------------- */
 router.get('/budget', member, showBudget);
 router.get('/budget/history', member, showMoneyHistory);
+router.get('/budget/categories.csv', member, downloadBudgetCategories);
+router.get('/budget/payments.csv', member, downloadVendorPayments);
 router.get('/budget/what-if', member, showWhatIf);
 router.post('/budget/what-if', editor, processWhatIf);
 router.post('/budget/limit', editor, processBudgetLimit);

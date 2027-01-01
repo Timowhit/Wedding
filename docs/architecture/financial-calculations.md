@@ -38,6 +38,10 @@ All vendor and budget figures come from `models/payments.js`, so the vendor page
 
 Totals that are compared or summed stay `NUMERIC` inside SQL (`vendorMoneySql(..., { exact: true })`, `findMoneySummary`) and are cast to `float` only for display: adding floats in JavaScript can push 1000.01 + 500.10 over a 1500.11 budget.
 
+### Spreadsheet downloads
+
+`GET /budget/categories.csv` and `GET /budget/payments.csv` (REQ-117) are for everyone who sees the budget, never a vendor. The category file has the rows and figures of "Spending by category" (`findBudgetCategoryTotals`, `categoryRows`); the payment file lists every vendor payment (`findWeddingPayments`), including those of vendors that are not booked, which the status column tells apart. Amounts are plain decimals and dates are YYYY-MM-DD so a spreadsheet can use them; headings, suggested categories and statuses are in the reader's language. Cells that start like a formula are made safe by `utils/csv.js`, and responses are `private, no-store`.
+
 ### Money history
 
 Every change to a budget limit, category plan, expense, vendor contract total or vendor payment (amount, due date, paid date) adds a row to `money_changes` (REQ-115, migration 078): the old and new value, who and when. The models that change a figure take an `actor` (`utils/actor.js` `actorOf(req)`), lock what they replace and call `recordMoneyChanges` in the same transaction, so a change and its history commit together; a figure saved unchanged records nothing. A new write to one of these columns must do the same. Names are copied, so the history survives a deleted vendor; rows go with the wedding. `/budget/history` and the vendor page show it to everyone who sees the budget, never to a vendor. It is a record only: no total is ever worked out from it. Not recorded: invoices (their own currency, readers and void rules), the figures a new wedding starts with from a lead or a trial, and anything from before migration 078.
