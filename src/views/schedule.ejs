@@ -75,6 +75,11 @@
                                     <% if (item.vendor_name && details) { %><a href="/vendors/<%= item.vendor_id %>" data-offline-page><%= item.vendor_name %></a><% } %>
                                     <% if (phone) { %><a href="tel:<%= phone.replace(/[^\d+]/g, '') %>"><%= phone %></a><% } %>
                                 </p>
+                                <% if (!print && item.vendor_id && isVendor && details) { %>
+                                    <%- include('partials/vendor-confirm', { item, returnTo: '/schedule' }) %>
+                                <% } else if (!print && item.vendor_id && !isVendor && (item.vendor_confirmed_at || item.vendor_has_access)) { %>
+                                    <p class="item-meta"><span class="tag<%= item.vendor_confirmed_at ? ' tag--done' : '' %>"><%= item.vendor_confirmed_at ? t('schedule.confirmedOn', { date: formatShortDate(item.vendor_confirmed_at) }) : t('schedule.notConfirmed') %></span></p>
+                                <% } %>
                                 <% if (item.notes && details) { %><p class="item-notes"><%= item.notes %></p><% } %>
                                 <% if (item.contingency && details) { %><p class="timeline__plan-b"><strong><%= t('schedule.planB') %></strong> <%= item.contingency %></p><% } %>
                                 <% if (item.vendor_includes && details) { %>

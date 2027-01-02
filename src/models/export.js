@@ -89,7 +89,7 @@ const WEDDING_TABLES = Object.freeze([
     {
         name: 'schedule',
         sql: `SELECT s.id, s.phase, s.starts_at, s.ends_at, s.title, s.location, v.name AS vendor, s.contact, s.notes,
-                     s.contingency, s.done_at
+                     s.contingency, s.done_at, s.vendor_confirmed_at
               FROM schedule_items s LEFT JOIN vendors v ON v.id = s.vendor_id AND v.wedding_id = s.wedding_id
               WHERE s.wedding_id = $1 ORDER BY s.starts_at, s.id`
     },

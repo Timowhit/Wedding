@@ -1,0 +1,14 @@
+<%# A vendor member confirms one of their own times, or takes it back. Expects item, returnTo. %>
+<form method="post" action="/schedule/<%= item.id %>/confirm" class="vendor-confirm">
+    <%- include('csrf-field') %>
+    <input type="hidden" name="return_to" value="<%= returnTo %>">
+    <input type="hidden" name="starts_at" value="<%= item.starts_at %>">
+    <input type="hidden" name="ends_at" value="<%= item.ends_at ?? '' %>">
+    <input type="hidden" name="confirmed" value="<%= item.vendor_confirmed_at ? '0' : '1' %>">
+    <% if (item.vendor_confirmed_at) { %>
+        <span class="tag tag--done"><%= t('schedule.confirmedByYou') %></span>
+        <button type="submit" class="link-action" aria-label="<%= t('schedule.unconfirmNamed', { title: item.title }) %>"><%= t('schedule.unconfirm') %></button>
+    <% } else { %>
+        <button type="submit" class="btn btn-primary btn-small" aria-label="<%= t('schedule.confirmNamed', { title: item.title, time: formatTime(item.starts_at) }) %>"><%= t('schedule.confirm') %></button>
+    <% } %>
+</form>

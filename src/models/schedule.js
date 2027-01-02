@@ -3,7 +3,9 @@ import { SCHEDULE_DAY_STARTS_AT } from '../constants.js';
 
 // The vendor join is also scoped to the wedding, so a link can never show another wedding's vendor.
 const ITEM_SELECT = `SELECT s.id, to_char(s.starts_at, 'HH24:MI') AS starts_at, to_char(s.ends_at, 'HH24:MI') AS ends_at,
-                            s.phase, s.title, s.location, s.vendor_id, s.contact, s.notes, s.contingency, s.done_at,
+                            s.phase, s.title, s.location, s.vendor_id, s.contact, s.notes, s.contingency, s.done_at, s.vendor_confirmed_at,
+                            EXISTS (SELECT 1 FROM wedding_members m WHERE m.wedding_id = s.wedding_id
+                                    AND m.vendor_id = s.vendor_id) AS vendor_has_access,
                             v.name AS vendor_name, v.phone AS vendor_phone, v.contract_includes AS vendor_includes
                      FROM schedule_items s
                      LEFT JOIN vendors v ON v.id = s.vendor_id AND v.wedding_id = s.wedding_id`;
@@ -81,6 +83,7 @@ const createScheduleItem = async (weddingId, values) => {
 };
 
 /**
+ * Saves an item. A vendor's confirmation is dropped when its time, place or vendor changes.
  * @param {string} id
  * @param {string} weddingId
  * @param {Object} values - As for createScheduleItem.
@@ -90,7 +93,11 @@ const updateScheduleItem = async (id, weddingId, values) => {
     const result = await db.query(
         `UPDATE schedule_items
          SET phase = $3, starts_at = $4, ends_at = $5, title = $6, location = $7, vendor_id = $8, contact = $9, notes = $10,
-             contingency = $11
+             contingency = $11,
+             vendor_confirmed_at = CASE
+                 WHEN starts_at = $4::time AND ends_at IS NOT DISTINCT FROM $5::time
+                      AND location IS NOT DISTINCT FROM $7 AND vendor_id IS NOT DISTINCT FROM $8::uuid
+                 THEN vendor_confirmed_at END
          WHERE id = $1 AND wedding_id = $2
          RETURNING id, title;`,
         [id, weddingId, ...toParams(values)]
@@ -133,6 +140,34 @@ const setItemDone = async (id, weddingId, done, tappedAt = null) => {
 };
 
 /**
+ * A vendor says they will be there at the time they were shown, or takes that back. The item must
+ * be theirs, and its time still the one on their screen: a time changed meanwhile is not confirmed.
+ * @param {string} id
+ * @param {string} weddingId
+ * @param {string} vendorId - The signed-in vendor member's own vendor.
+ * @param {{confirmed: boolean, startsAt: string, endsAt: string}} shown - Times as "HH:MM"; endsAt '' without one.
+ * @returns {Promise<{title: string}|'changed'|null>} 'changed' when its time is no longer the one shown;
+ *   null when it is not this vendor's item.
+ */
+const setVendorConfirmed = async (id, weddingId, vendorId, { confirmed, startsAt, endsAt }) => {
+    const result = await db.query(
+        `UPDATE schedule_items
+         SET vendor_confirmed_at = CASE WHEN $4 THEN COALESCE(vendor_confirmed_at, NOW()) ELSE NULL END
+         WHERE id = $1 AND wedding_id = $2 AND vendor_id = $3
+           AND (NOT $4 OR (to_char(starts_at, 'HH24:MI') = $5 AND COALESCE(to_char(ends_at, 'HH24:MI'), '') = $6))
+         RETURNING title;`,
+        [id, weddingId, vendorId, confirmed, startsAt, endsAt]
+    );
+    if (result.rows[0]) return result.rows[0];
+    const own = await db.query('SELECT 1 FROM schedule_items WHERE id = $1 AND wedding_id = $2 AND vendor_id = $3;', [
+        id,
+        weddingId,
+        vendorId
+    ]);
+    return own.rowCount > 0 ? 'changed' : null;
+};
+
+/**
  * Clears every tick of the wedding's schedule, e.g. after a rehearsal.
  * @param {string} weddingId
  * @returns {Promise<number>} How many items were done.
@@ -149,6 +184,7 @@ export {
     afterMidnight,
     countScheduleItems,
     setItemDone,
+    setVendorConfirmed,
     clearDone,
     findScheduleItems,
     findScheduleItem,

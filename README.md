@@ -291,6 +291,7 @@ All `POST` routes require the session's CSRF token (see Security Notes).
 | GET    | `/schedule`                                                    | Member                             | Event-day timeline (`?print=1` for the printable version)                                                                         |
 | GET    | `/schedule/day`                                                | Member and vendors                 | Day-of mode: setup, event, teardown; next item marked; vendors see own items' details                                             |
 | POST   | `/schedule/:id/done`, `/schedule/day/reset`                    | Editor                             | Tick an item off (or back on) / clear every tick (with a confirmation box)                                                        |
+| POST   | `/schedule/:id/confirm`                                        | Vendor member                      | Confirm one of their own times (`confirmed=1`) or take it back                                                                    |
 | GET    | `/schedule/emergency`                                          | Editor                             | Emergency information form: venue contact, nearest hospital, notes                                                                |
 | POST   | `/schedule/emergency`                                          | Editor                             | Save it; shown on day-of mode and the schedule (saved for offline)                                                                |
 | POST   | `/schedule`, `/schedule/:id/edit`, `/delete`                   | Editor                             | Add, change or remove a schedule item                                                                                             |
@@ -446,7 +447,7 @@ wedding_invites    (id PK, wedding_id FK, invited_by FK, invited_email NULL, tok
 decisions          (id PK, wedding_id FK, title, details, due_date, status open|approved|changes_requested,
                     comment, created_by, answered_by, answered_at)
 schedule_items     (id PK, wedding_id FK, starts_at TIME, ends_at TIME NULL, title, location, vendor_id FK NULL,
-                    contact, notes, contingency, done_at NULL, phase setup|event|teardown DEFAULT event)
+                    contact, notes, contingency, done_at NULL, vendor_confirmed_at NULL, phase setup|event|teardown DEFAULT event)
 seating_tables     (id PK, wedding_id FK, name, seats 1..30, sort_order, UNIQUE (wedding_id, name))
 budget_limits      (id PK, wedding_id UNIQUE, total)
 budget_items       (id PK, wedding_id, name, category, amount)

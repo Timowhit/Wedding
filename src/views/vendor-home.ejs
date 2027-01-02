@@ -18,6 +18,24 @@
         <% if (hosts.length > 0) { %><p class="item-meta"><%= t('vendorHome.hosts', { names: hosts.join(', ') }) %></p><% } %>
     </section>
 
+    <% if (times.length > 0) { %>
+        <section class="card" aria-labelledby="vendor-times-heading">
+            <h2 class="card-title" id="vendor-times-heading"><%= t('vendorHome.yourTimes') %></h2>
+            <p class="hint"><%= t('vendorHome.yourTimesHint') %></p>
+            <ul class="item-list">
+                <% times.forEach((item) => { %>
+                    <li class="item-card">
+                        <div class="item-info">
+                            <p class="item-name"><%= formatTime(item.starts_at) %><% if (item.ends_at) { %>–<%= formatTime(item.ends_at) %><% } %> · <%= item.title %></p>
+                            <% if (item.location) { %><p class="item-meta"><%= item.location %></p><% } %>
+                        </div>
+                        <%- include('partials/vendor-confirm', { item, returnTo: '/' }) %>
+                    </li>
+                <% }); %>
+            </ul>
+        </section>
+    <% } %>
+
     <section class="card" aria-labelledby="vendor-links-heading">
         <h2 class="card-title" id="vendor-links-heading"><%= t('vendorHome.yourPages') %></h2>
         <ul class="link-list">

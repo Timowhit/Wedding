@@ -204,6 +204,7 @@ import {
     refuseVendor,
     requireEditor,
     requireEditorOrVendor,
+    requireVendorMember,
     requireEmailLogReader,
     requireOwner,
     requireOwnerEvenLapsed
@@ -217,6 +218,7 @@ import {
     showSeating
 } from '../controllers/seating.js';
 import {
+    processVendorConfirm,
     processItemDone,
     processResetDone,
     showDayOf,
@@ -610,6 +612,7 @@ router.post('/schedule/day/reset', editor, processResetDone);
 router.get('/schedule/emergency', editor, showEmergency);
 router.post('/schedule/emergency', editor, processEmergency);
 router.post('/schedule/:id/done', editor, processItemDone);
+router.post('/schedule/:id/confirm', team, requireVendorMember, processVendorConfirm);
 router.post('/schedule/template', editor, processSaveTemplate('schedule'));
 router.post('/schedule/from-template', editor, processApplyTemplate('schedule'));
 router.get('/schedule/:id/edit', editor, showEditItem);
