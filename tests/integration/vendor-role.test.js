@@ -13,6 +13,7 @@ const VENDOR_ROUTES = new Set([
     'GET /',
     'GET /schedule',
     'GET /schedule/day',
+    'POST /schedule/:id/confirm',
     'GET /layout',
     'GET /appointments',
     'GET /appointments/:id/calendar.ics',

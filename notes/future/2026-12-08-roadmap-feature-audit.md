@@ -1,6 +1,6 @@
 # Master development specification: roadmap feature audit and business level
 
-- **Status:** PROPOSED, partly approved and built. The owner answered all five decisions in section 9 on 2026-12-08, and the Priority 1 band (section 8) was built as CLD-068 to CLD-074 (archived; status checked 2026-12-09). On 2026-12-31 the owner asked to continue with the list, three at a time: Priority 2 items 8 to 10 are REQ-115 to REQ-117. Everything else stays proposed: an item becomes work only when the owner approves it and it gets a task ID in [actions.md](../actions.md).
+- **Status:** PROPOSED, partly approved and built. The owner answered all five decisions in section 9 on 2026-12-08, and the Priority 1 band (section 8) was built as CLD-068 to CLD-074 (archived; status checked 2026-12-09). On 2026-12-31 the owner asked to continue with the list, three at a time: Priority 2 items 8 to 10 are REQ-115 to REQ-117, and items 11 and 12 (continued on 2027-01-01) REQ-118 to REQ-120. Everything else stays proposed: an item becomes work only when the owner approves it and it gets a task ID in [actions.md](../actions.md).
 - **Date:** 2026-12-08, checked against `main` at commit `32ea023`.
 - **Source:** the owner's six-phase "Development Action Plan" (pasted in the project thread on 2026-12-08), plus the owner's addition: a **business level** above the client and planner levels, to see the status of the business as a whole.
 - **Method:** each roadmap item was compared with the code (`src/routes/index.js`, models, migrations `000` to `047`, tests), the architecture documents in [docs/architecture](../../docs/architecture/README.md), and the open records in [actions.md](../actions.md), [notes.md](../notes.md) and [tester_findings.md](../tester_findings.md). No tests were run for this audit; it reads the code, it does not exercise it.
@@ -221,7 +221,7 @@ Each line becomes a task in [actions.md](../actions.md) only once approved. Exis
 8. Financial change history (old and new values), with the activity-log follow-ups CLD-011. Built as REQ-115, invoices left out.
 9. Payment schedules from contracts. Built as REQ-116.
 10. Budget and payments CSV, on the CLD-060 export helper. Built as REQ-117.
-11. Vendor portal additions (confirm times, own tasks, payment requests), after CLD-008.
+11. Vendor portal additions (confirm times, own tasks, payment requests), after CLD-008. Confirm times built as REQ-118; payment requests are REQ-120; own tasks stay proposed.
 12. Documents linked to vendors and payments; CLD-062.
 13. Organization model and agency business rollup (CLD-018). Needs decision D2.
 14. Large-wedding performance check; release and rollback documentation; staging environment (owner).

@@ -271,6 +271,13 @@ const requireEditorOrVendor = (req, res, next) => {
     return requireEditor(req, res, next);
 };
 
+/**
+ * For what only a vendor member may do, such as confirming their own times; not found for anyone
+ * else. The controller still limits them to their own vendor's records.
+ * @type {import('express').RequestHandler}
+ */
+const requireVendorMember = (req, res, next) => (req.wedding?.role === 'vendor' ? next() : next('router'));
+
 export {
     ROLE_RANK,
     decisionPermissions,
@@ -283,6 +290,7 @@ export {
     requireDecisionRight,
     requireEditor,
     requireEditorOrVendor,
+    requireVendorMember,
     requireEmailLogReader,
     requireOwner,
     requireOwnerEvenLapsed,

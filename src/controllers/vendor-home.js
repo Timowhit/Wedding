@@ -1,4 +1,5 @@
 import { findUpcomingAppointments } from '../models/appointments.js';
+import { findScheduleItems } from '../models/schedule.js';
 import { findVendor } from '../models/vendors.js';
 import { findMembers } from '../models/weddings.js';
 import { daysUntil } from '../utils/format.js';
@@ -13,10 +14,11 @@ const HOME_APPOINTMENTS = 3;
  */
 const showVendorHome = async (req, res, next) => {
     const vendorId = req.wedding.vendor_id;
-    const [vendor, members, appointments] = await Promise.all([
+    const [vendor, members, appointments, schedule] = await Promise.all([
         findVendor(vendorId, req.wedding.id),
         findMembers(req.wedding.id),
-        findUpcomingAppointments(req.wedding.id, weddingNow(req.wedding), HOME_APPOINTMENTS, vendorId)
+        findUpcomingAppointments(req.wedding.id, weddingNow(req.wedding), HOME_APPOINTMENTS, vendorId),
+        findScheduleItems(req.wedding.id)
     ]);
     if (!vendor) return next();
     res.render('vendor-home', {
@@ -26,6 +28,7 @@ const showVendorHome = async (req, res, next) => {
             .filter((member) => ['owner', 'client', 'editor'].includes(member.role))
             .map((member) => member.display_name || req.t('vendorHome.someone')),
         appointments,
+        times: schedule.filter((item) => item.vendor_id === vendorId),
         daysLeft: daysUntil(req.wedding.wedding_date, weddingToday(req.wedding))
     });
 };

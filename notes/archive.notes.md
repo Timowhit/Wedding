@@ -390,6 +390,13 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Implementation:** two links on the budget page download the budget by category (planned, committed, left of plan) and every vendor payment (vendor, category, status, payment, amount, due, paid, note), with headings in the reader's language. Open to everyone who sees the budget; vendors are refused. `downloadBudgetCategories` and `downloadVendorPayments` in `src/controllers/budget.js`; no migration.
 - **Verification evidence:** `tests/integration/budget-csv.test.js`, `tests/unit/csv.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-118: Vendors confirm their own times
+
+- **Source:** item 11 of section 7 in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) ("Vendor portal additions"); the owner said "Continue" on 2027-01-01 after being told this was next. **Owner:** Claude. **Final status:** Completed. **Completed:** 2027-01-01 (pending merge).
+- **Implementation:** a vendor with access sees "Your times on the day" on their home and a confirm button on their own schedule items; the team sees who confirmed and who has not. A change of time, place or vendor drops the confirmation. Migration 079 (`schedule_items.vendor_confirmed_at`; the owner runs `npm run migrate`), `setVendorConfirmed`, `requireVendorMember`.
+- **Left out:** tasks assigned to a vendor, the third part of item 11: the checklist is private to the couple today, so it needs its own design. No email is sent when a vendor confirms; it is in the activity log.
+- **Verification evidence:** `tests/integration/vendor-confirm.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

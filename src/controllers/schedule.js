@@ -10,13 +10,14 @@ import {
     findScheduleItem,
     findScheduleItems,
     setItemDone,
+    setVendorConfirmed,
     updateScheduleItem
 } from '../models/schedule.js';
 import { findTemplates } from '../models/templates.js';
 import { setFlash } from '../utils/flash.js';
 import { groupByPhase } from '../utils/schedule-phases.js';
 import { timeOfDay, weddingTimeZone, weddingToday } from '../utils/today.js';
-import { isUuid } from '../validators/common.js';
+import { isUuid, readText } from '../validators/common.js';
 import { readTapTime, validateScheduleItem } from '../validators/schedule.js';
 
 const EMPTY_ITEM = {
@@ -177,6 +178,27 @@ const processItemDone = async (req, res, next) => {
     res.redirect(upcoming ? `${page}#item-${upcoming.id}` : page);
 };
 
+/**
+ * POST /schedule/:id/confirm (vendor members): confirms one of their own times (confirmed=1), or
+ * takes it back. The form carries the time they saw.
+ */
+const processVendorConfirm = async (req, res, next) => {
+    if (!isUuid(req.params.id)) return next();
+    const confirmed = req.body?.confirmed === '1';
+    const outcome = await setVendorConfirmed(req.params.id, req.wedding.id, req.wedding.vendor_id, {
+        confirmed,
+        startsAt: readText(req.body?.starts_at),
+        endsAt: readText(req.body?.ends_at)
+    });
+    if (!outcome) return next();
+    if (outcome === 'changed') setFlash(req, 'error', 'schedule.confirmChanged');
+    else
+        setFlash(req, 'success', confirmed ? 'schedule.vendorConfirmed' : 'schedule.vendorUnconfirmed', {
+            title: outcome.title
+        });
+    res.redirect(readText(req.body?.return_to) === '/schedule' ? '/schedule' : '/');
+};
+
 /** POST /schedule/day/reset: clears every tick, e.g. after the rehearsal. */
 const processResetDone = async (req, res) => {
     if (req.body?.confirm !== '1')
@@ -192,6 +214,7 @@ const processResetDone = async (req, res) => {
 export {
     showDayOf,
     processItemDone,
+    processVendorConfirm,
     processResetDone,
     renderSchedule,
     showSchedule,
