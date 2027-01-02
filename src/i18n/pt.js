@@ -1576,6 +1576,12 @@ export default {
     'payments.add': 'Adicionar um pagamento',
     'payments.addSubmit': 'Adicionar pagamento',
     'payments.labelPlaceholder': 'ex.: Sinal',
+    'payments.receipt': 'Recibo ou nota fiscal',
+    'payments.receiptHint': 'Um dos arquivos deste fornecedor. O fornecedor também pode vê-lo na página dele.',
+    'payments.receiptUploadFirst':
+        'Para anexar um recibo ou nota fiscal, adicione-o primeiro aos arquivos deste fornecedor.',
+    'payments.receiptLink': 'Recibo ou nota fiscal: {name}',
+    'files.showVendor': 'Mostrar',
     'payments.paidHint': 'Deixe vazio até ser pago.',
     'payments.editTitle': 'Editar pagamento',
     'payments.editHeading': 'Editar *pagamento*',

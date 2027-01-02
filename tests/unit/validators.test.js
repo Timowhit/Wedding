@@ -274,7 +274,7 @@ describe('validatePayment', () => {
     it('accepts "$1,200" and treats empty optional fields as null', () => {
         const { data, errors } = validatePayment({ ...base, amount: '$1,200' });
         assert.deepEqual(errors, []);
-        assert.deepEqual(data, { label: null, amount: 1200, dueDate: null, paidOn: null, note: null });
+        assert.deepEqual(data, { label: null, amount: 1200, dueDate: null, paidOn: null, note: null, fileId: null });
     });
 
     it('checks dates and lengths', () => {

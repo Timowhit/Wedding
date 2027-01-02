@@ -15,7 +15,7 @@ import { findMemberZoneDays, weddingDaySql } from './weddings.js';
  * money owed to another.
  */
 
-const PAYMENT_COLUMNS = 'id, vendor_id, label, amount::float AS amount, due_date, paid_on, note';
+const PAYMENT_COLUMNS = 'id, vendor_id, label, amount::float AS amount, due_date, paid_on, note, file_id';
 
 /**
  * Per-vendor figures. `scope` picks the weddings ('= $1' for one id, '= ANY($1)' for an array);
@@ -344,13 +344,17 @@ const countPlannerOverdue = async (userId, today = todayIso()) => {
  * A vendor's payments, by due date (undated last).
  * @param {string} vendorId
  * @param {string} weddingId
- * @returns {Promise<Array<{id: string, vendor_id: string, label: string|null, amount: number, due_date: Date|null, paid_on: Date|null, note: string|null}>>}
+ * @returns {Promise<Array<{id: string, vendor_id: string, label: string|null, amount: number, due_date: Date|null, paid_on: Date|null, note: string|null, file_id: string|null, file_name: string|null}>>}
  */
 const findPayments = async (vendorId, weddingId) => {
     const result = await db.query(
-        `SELECT ${PAYMENT_COLUMNS} FROM vendor_payments
-         WHERE vendor_id = $1 AND wedding_id = $2
-         ORDER BY due_date ASC NULLS LAST, created_at ASC, id ASC;`,
+        // The file join is scoped to the same wedding and vendor, so it never shows someone else's file.
+        `SELECT p.id, p.vendor_id, p.label, p.amount::float AS amount, p.due_date, p.paid_on, p.note,
+                f.id AS file_id, f.name AS file_name
+         FROM vendor_payments p
+         LEFT JOIN wedding_files f ON f.id = p.file_id AND f.wedding_id = p.wedding_id AND f.vendor_id = p.vendor_id
+         WHERE p.vendor_id = $1 AND p.wedding_id = $2
+         ORDER BY p.due_date ASC NULLS LAST, p.created_at ASC, p.id ASC;`,
         [vendorId, weddingId]
     );
     return result.rows;
@@ -378,7 +382,7 @@ const findWeddingPayments = async (weddingId) => {
 /**
  * @param {string} id
  * @param {string} weddingId
- * @returns {Promise<{id: string, vendor_id: string, label: string|null, amount: number, due_date: Date|null, paid_on: Date|null, note: string|null}|null>}
+ * @returns {Promise<{id: string, vendor_id: string, label: string|null, amount: number, due_date: Date|null, paid_on: Date|null, note: string|null, file_id: string|null}|null>}
  */
 const findPayment = async (id, weddingId) => {
     const result = await db.query(`SELECT ${PAYMENT_COLUMNS} FROM vendor_payments WHERE id = $1 AND wedding_id = $2;`, [
@@ -414,17 +418,19 @@ const recordPaymentChange = (client, weddingId, actor, previous, label, after) =
  * statement, so a forged vendor id adds nothing).
  * @param {string} vendorId
  * @param {string} weddingId
- * @param {{label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null}} data - Already validated.
+ * @param {{label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null, fileId: string|null}} data - Already validated.
  * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<{id: string, vendor_id: string}|null>} Null when the vendor is not in this wedding.
  */
-const createPayment = (vendorId, weddingId, { label, amount, dueDate, paidOn, note }, actor) =>
+const createPayment = (vendorId, weddingId, { label, amount, dueDate, paidOn, note, fileId }, actor) =>
     withTransaction(async (client) => {
         const result = await client.query(
-            `INSERT INTO vendor_payments (wedding_id, vendor_id, label, amount, due_date, paid_on, note)
-             SELECT wedding_id, id, $3, $4, $5, $6, $7 FROM vendors WHERE id = $1 AND wedding_id = $2
+            `INSERT INTO vendor_payments (wedding_id, vendor_id, label, amount, due_date, paid_on, note, file_id)
+             SELECT wedding_id, id, $3, $4, $5, $6, $7,
+                    (SELECT f.id FROM wedding_files f WHERE f.id = $8 AND f.wedding_id = $2 AND f.vendor_id = $1 FOR KEY SHARE)
+             FROM vendors WHERE id = $1 AND wedding_id = $2
              RETURNING ${PAYMENT_COLUMNS}, (SELECT name FROM vendors WHERE id = $1) AS vendor_name;`,
-            [vendorId, weddingId, label, amount, dueDate, paidOn, note]
+            [vendorId, weddingId, label, amount, dueDate, paidOn, note, fileId]
         );
         const payment = result.rows[0];
         if (!payment) return null;
@@ -508,18 +514,20 @@ const createPaymentPlan = (vendorId, weddingId, plan, actor) =>
 /**
  * @param {string} id
  * @param {string} weddingId
- * @param {{label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null}} data - Already validated.
+ * @param {{label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null, fileId: string|null}} data - Already validated.
  * @param {{userId: string, name: string}} actor - Who is making the change, for the money history.
  * @returns {Promise<{id: string, vendor_id: string}|null>}
  */
-const updatePayment = (id, weddingId, { label, amount, dueDate, paidOn, note }, actor) =>
+const updatePayment = (id, weddingId, { label, amount, dueDate, paidOn, note, fileId }, actor) =>
     withTransaction(async (client) => {
         const previous = await lockPayment(client, id, weddingId);
         if (!previous) return null;
         const result = await client.query(
-            `UPDATE vendor_payments SET label = $3, amount = $4, due_date = $5, paid_on = $6, note = $7
+            `UPDATE vendor_payments SET label = $3, amount = $4, due_date = $5, paid_on = $6, note = $7,
+                    file_id = (SELECT f.id FROM wedding_files f
+                               WHERE f.id = $8 AND f.wedding_id = $2 AND f.vendor_id = vendor_payments.vendor_id FOR KEY SHARE)
              WHERE id = $1 AND wedding_id = $2 RETURNING ${PAYMENT_COLUMNS};`,
-            [id, weddingId, label, amount, dueDate, paidOn, note]
+            [id, weddingId, label, amount, dueDate, paidOn, note, fileId]
         );
         await recordPaymentChange(client, weddingId, actor, previous, label, { amount, dueDate, paidOn });
         return result.rows[0];

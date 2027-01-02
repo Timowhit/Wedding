@@ -8,7 +8,7 @@
         <%- include('partials/form-errors', { errors }) %>
         <form method="post" action="<%= formAction %>" class="form-grid">
             <%- include('partials/csrf-field') %>
-            <%- include('partials/payment-fields', { values, errors, errorsId: 'form-errors' }) %>
+            <%- include('partials/payment-fields', { values, errors, errorsId: 'form-errors', files }) %>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><%= t('action.save') %></button>
                 <a class="btn btn-ghost" href="/vendors/<%= vendor.id %>"><%= t('action.cancel') %></a>

@@ -1638,6 +1638,12 @@ export default {
     'payments.add': 'Agregar un pago',
     'payments.addSubmit': 'Agregar pago',
     'payments.labelPlaceholder': 'p. ej. Señal',
+    'payments.receipt': 'Recibo o factura',
+    'payments.receiptHint': 'Uno de los archivos de este proveedor. El proveedor también puede verlo en su página.',
+    'payments.receiptUploadFirst':
+        'Para adjuntar un recibo o una factura, agrégalo primero en los archivos de este proveedor.',
+    'payments.receiptLink': 'Recibo o factura: {name}',
+    'files.showVendor': 'Mostrar',
     'payments.paidHint': 'Déjalo vacío hasta que esté pagado.',
     'payments.editTitle': 'Editar pago',
     'payments.editHeading': 'Editar *pago*',

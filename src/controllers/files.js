@@ -14,6 +14,7 @@ import {
     deleteFile,
     findFileForDownload,
     findFiles,
+    findFileVendors,
     findStorageUsed,
     readFileChunk
 } from '../models/files.js';
@@ -33,10 +34,16 @@ const EMPTY_UPLOAD = Object.freeze({ kind: 'contract', note: '', vendor_id: '' }
 
 const renderFiles = async (req, res, { status = 200, uploadForm } = {}) => {
     const kind = readChoice(req.query.kind, FILE_KINDS);
+    // Only vendors with files can be picked; any other value shows every vendor's.
+    const fileVendors = await findFileVendors(req.wedding.id);
+    const vendorId = readChoice(
+        req.query.vendor,
+        fileVendors.map((vendor) => vendor.id)
+    );
     const page = PAGE_PARAM.test(String(req.query.page ?? '')) ? Number(req.query.page) : 1;
     const [files, total, used, vendors] = await Promise.all([
-        findFiles(req.wedding.id, { kind, limit: FILES_PER_PAGE, offset: (page - 1) * FILES_PER_PAGE }),
-        countFiles(req.wedding.id, { kind }),
+        findFiles(req.wedding.id, { kind, vendorId, limit: FILES_PER_PAGE, offset: (page - 1) * FILES_PER_PAGE }),
+        countFiles(req.wedding.id, { kind, vendorId }),
         findStorageUsed(req.wedding.id),
         findVendors(req.wedding.id)
     ]);
@@ -45,6 +52,16 @@ const renderFiles = async (req, res, { status = 200, uploadForm } = {}) => {
         files,
         kinds: FILE_KINDS,
         activeKind: kind,
+        fileVendors,
+        activeVendor: vendorId,
+        // The page with other filters: kind and vendor stay unless changed.
+        filesUrl: (changes = {}) => {
+            const query = new URLSearchParams();
+            for (const [name, value] of Object.entries({ kind, vendor: vendorId, ...changes })) {
+                if (value) query.set(name, String(value));
+            }
+            return query.size > 0 ? `/files?${query}` : '/files';
+        },
         vendors,
         page,
         pages: Math.max(1, Math.ceil(total / FILES_PER_PAGE)),

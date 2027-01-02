@@ -1597,6 +1597,12 @@ export default {
     'payments.add': 'Ajouter un paiement',
     'payments.addSubmit': 'Ajouter le paiement',
     'payments.labelPlaceholder': 'p. ex. Acompte',
+    'payments.receipt': 'Reçu ou facture',
+    'payments.receiptHint': 'Un des fichiers de ce prestataire. Il peut aussi le voir sur sa page.',
+    'payments.receiptUploadFirst':
+        'Pour joindre un reçu ou une facture, ajoutez-le d’abord aux fichiers de ce prestataire.',
+    'payments.receiptLink': 'Reçu ou facture : {name}',
+    'files.showVendor': 'Afficher',
     'payments.paidHint': 'Laissez vide tant que ce n’est pas payé.',
     'payments.editTitle': 'Modifier le paiement',
     'payments.editHeading': 'Modifier le *paiement*',
