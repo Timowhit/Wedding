@@ -397,6 +397,12 @@ Permanent historical record for Forever Planner. Active work lives in [actions.m
 - **Left out:** tasks assigned to a vendor, the third part of item 11: the checklist is private to the couple today, so it needs its own design. No email is sent when a vendor confirms; it is in the activity log.
 - **Verification evidence:** `tests/integration/vendor-confirm.test.js`. `npm run check` results are in the pull request.
 
+#### REQ-119: Receipts on payments, and files by vendor
+
+- **Source:** item 12 of section 7 in the [roadmap audit](future/2026-12-08-roadmap-feature-audit.md) ("Documents linked to vendors and payments"); same owner request as REQ-118. Files were already linked to vendors. **Owner:** Claude. **Final status:** Completed. **Completed:** 2027-01-01 (pending merge).
+- **Implementation:** a payment can point at one of its vendor's files, chosen when adding or editing it and linked from the payment; the files page filters by vendor as well as by kind. Migration 080 (`vendor_payments.file_id`; the owner runs `npm run migrate`).
+- **Verification evidence:** `tests/integration/payment-files.test.js`. `npm run check` results are in the pull request.
+
 ### Planning tools
 
 #### CLD-016: Schedule items after midnight come after the evening

@@ -482,7 +482,7 @@ wedding_files (015) (id PK, wedding_id FK CASCADE, vendor_id FK SET NULL, upload
 message_templates (016) (id PK, user_id FK CASCADE, kind email|follow_up|proposal, name, subject, body, UNIQUE (user_id, kind, name))
 questionnaires (016)    (id PK, user_id FK CASCADE, title, intro, questions JSONB)
 wedding_questionnaires  (id PK, wedding_id FK CASCADE, title, intro, questions JSONB (a copy), answers JSONB, sent_by, answered_by, answered_at)
-vendor_payments    (id PK, wedding_id FK, vendor_id FK CASCADE, label, amount > 0, due_date, paid_on NULL = unpaid, note)
+vendor_payments    (id PK, wedding_id FK, vendor_id FK CASCADE, label, amount > 0, due_date, paid_on NULL = unpaid, note, file_id FK SET NULL)
 money_changes      (id PK, wedding_id FK, user_id FK SET NULL, actor_name, vendor_id FK SET NULL, vendor_name, subject, name, field, old/new amount, old/new date, created_at)
 music_tracks       (id PK, wedding_id, section_id FK music_sections, track_id, track_name, artist_name, artwork_url, UNIQUE (section_id, track_id))
 inspiration_photos (id PK, wedding_id, photo_id, thumb_url, full_url, alt_desc, source_link, UNIQUE (wedding_id, photo_id))

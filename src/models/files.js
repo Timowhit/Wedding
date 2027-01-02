@@ -26,15 +26,32 @@ const findFiles = async (weddingId, { kind = null, vendorId = null, limit = null
 };
 
 /**
+ * Vendors that have files, for the files page's filter.
+ * @param {string} weddingId
+ * @returns {Promise<Array<{id: string, name: string}>>} By name.
+ */
+const findFileVendors = async (weddingId) => {
+    const result = await db.query(
+        `SELECT v.id, v.name FROM vendors v
+         WHERE v.wedding_id = $1
+           AND EXISTS (SELECT 1 FROM wedding_files f WHERE f.vendor_id = v.id AND f.wedding_id = $1)
+         ORDER BY v.name, v.id;`,
+        [weddingId]
+    );
+    return result.rows;
+};
+
+/**
  * How many files match (for paging).
  * @param {string} weddingId
- * @param {{kind?: string|null}} [filters]
+ * @param {{kind?: string|null, vendorId?: string|null}} [filters]
  * @returns {Promise<number>}
  */
-const countFiles = async (weddingId, { kind = null } = {}) => {
+const countFiles = async (weddingId, { kind = null, vendorId = null } = {}) => {
     const result = await db.query(
-        `SELECT COUNT(*)::int AS n FROM wedding_files WHERE wedding_id = $1 AND ($2::text IS NULL OR kind = $2);`,
-        [weddingId, kind]
+        `SELECT COUNT(*)::int AS n FROM wedding_files
+         WHERE wedding_id = $1 AND ($2::text IS NULL OR kind = $2) AND ($3::uuid IS NULL OR vendor_id = $3);`,
+        [weddingId, kind, vendorId]
     );
     return result.rows[0].n;
 };
@@ -140,4 +157,13 @@ const deleteFile = async (id, weddingId) => {
     return result.rows[0]?.name ?? null;
 };
 
-export { findFiles, countFiles, findFileForDownload, readFileChunk, findStorageUsed, addFile, deleteFile };
+export {
+    findFiles,
+    findFileVendors,
+    countFiles,
+    findFileForDownload,
+    readFileChunk,
+    findStorageUsed,
+    addFile,
+    deleteFile
+};

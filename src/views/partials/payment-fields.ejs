@@ -1,4 +1,4 @@
-<%# Fields shared by the add and edit payment forms. Expects values, errors, errorsId. %>
+<%# Fields shared by the add and edit payment forms. Expects values, errors, errorsId, files (the vendor's). %>
 <div class="field">
     <label for="payment-label"><%= t('field.label') %> <span class="optional"><%= t('form.optional') %></span></label>
     <input type="text" id="payment-label" name="label" maxlength="120" value="<%= values.label %>"
@@ -24,3 +24,17 @@
     <label for="payment-note"><%= t('field.note') %> <span class="optional"><%= t('form.optional') %></span></label>
     <input type="text" id="payment-note" name="note" maxlength="500" value="<%= values.note %>" <%- fieldState(errors, 'note', errorsId) %>>
 </div>
+<% if (files.length > 0) { %>
+    <div class="field field--wide">
+        <label for="payment-file"><%= t('payments.receipt') %> <span class="optional"><%= t('form.optional') %></span></label>
+        <select id="payment-file" name="file_id" <%- fieldState(errors, 'file_id', errorsId, 'payment-file-hint') %>>
+            <option value=""><%= t('proposals.noFile') %></option>
+            <% files.forEach((file) => { %>
+                <option value="<%= file.id %>" <%= file.id === values.file_id ? 'selected' : '' %>><%= file.name %></option>
+            <% }); %>
+        </select>
+        <p class="hint" id="payment-file-hint"><%= t('payments.receiptHint') %></p>
+    </div>
+<% } else { %>
+    <p class="hint field--wide"><%= t('payments.receiptUploadFirst') %></p>
+<% } %>

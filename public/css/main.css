@@ -1563,6 +1563,10 @@ input[type='time']::-webkit-datetime-edit-ampm-field:focus {
     font-weight: 500;
 }
 
+.file-vendor-filter {
+    margin-block: var(--space-3);
+}
+
 .vendor-confirm {
     display: flex;
     flex-wrap: wrap;

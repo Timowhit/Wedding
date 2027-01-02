@@ -16,19 +16,30 @@
         <h2 class="section-heading" id="files-heading"><%= t('files.list') %></h2>
         <p class="hint"><%= t('files.used', { used: usedMb, max: maxMb }) %></p>
         <nav class="filter-tabs" aria-label="<%= t('files.filter') %>">
-            <a class="filter-tab" href="/files" <%- activeKind === null ? 'aria-current="page"' : '' %>><%= t('filter.all') %></a>
+            <a class="filter-tab" href="<%= filesUrl({ kind: null }) %>" <%- activeKind === null ? 'aria-current="page"' : '' %>><%= t('filter.all') %></a>
             <% kinds.forEach((kind) => { %>
-                <a class="filter-tab" href="/files?kind=<%= kind %>" <%- activeKind === kind ? 'aria-current="page"' : '' %>><%= t(`fileKindPlural.${kind}`) %></a>
+                <a class="filter-tab" href="<%= filesUrl({ kind }) %>" <%- activeKind === kind ? 'aria-current="page"' : '' %>><%= t(`fileKindPlural.${kind}`) %></a>
             <% }); %>
         </nav>
+        <% if (fileVendors.length > 0) { %>
+            <form method="get" action="/files" class="inline-form inline-form--start file-vendor-filter">
+                <% if (activeKind) { %><input type="hidden" name="kind" value="<%= activeKind %>"><% } %>
+                <label for="files-vendor"><%= t('files.vendor') %></label>
+                <select id="files-vendor" name="vendor">
+                    <option value=""><%= t('filter.all') %></option>
+                    <% fileVendors.forEach((v) => { %><option value="<%= v.id %>" <%= v.id === activeVendor ? 'selected' : '' %>><%= v.name %></option><% }); %>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-small"><%= t('files.showVendor') %></button>
+            </form>
+        <% } %>
         <% if (files.length === 0) { %>
-            <p class="empty-state"><%= t(activeKind ? 'filter.noMatches' : 'files.empty') %></p>
+            <p class="empty-state"><%= t(activeKind || activeVendor ? 'filter.noMatches' : 'files.empty') %></p>
         <% } else { %>
             <%- include('partials/file-list', { files }) %>
             <% if (pages > 1) { %>
                 <nav class="pager" aria-label="<%= t('files.pages') %>">
                     <% for (let p = 1; p <= pages; p += 1) { %>
-                        <a class="filter-tab" href="/files?<%= activeKind ? `kind=${activeKind}&` : '' %>page=<%= p %>" <%- p === page ? 'aria-current="page"' : '' %>><%= p %></a>
+                        <a class="filter-tab" href="<%= filesUrl({ page: p }) %>" <%- p === page ? 'aria-current="page"' : '' %>><%= p %></a>
                     <% } %>
                 </nav>
             <% } %>

@@ -222,7 +222,7 @@ Each line becomes a task in [actions.md](../actions.md) only once approved. Exis
 9. Payment schedules from contracts. Built as REQ-116.
 10. Budget and payments CSV, on the CLD-060 export helper. Built as REQ-117.
 11. Vendor portal additions (confirm times, own tasks, payment requests), after CLD-008. Confirm times built as REQ-118; payment requests are REQ-120; own tasks stay proposed.
-12. Documents linked to vendors and payments; CLD-062.
+12. Documents linked to vendors and payments; CLD-062. Built as REQ-119.
 13. Organization model and agency business rollup (CLD-018). Needs decision D2.
 14. Large-wedding performance check; release and rollback documentation; staging environment (owner).
 15. Editable booked-vendor tasks (CLD-051).

@@ -57,8 +57,10 @@ const WEDDING_TABLES = Object.freeze([
     },
     {
         name: 'vendor-payments',
-        sql: `SELECT p.id, v.name AS vendor, p.label, p.amount, ${day('p.due_date')}, ${day('p.paid_on')}, p.note
+        sql: `SELECT p.id, v.name AS vendor, p.label, p.amount, ${day('p.due_date')}, ${day('p.paid_on')}, p.note,
+                     f.name AS file
               FROM vendor_payments p JOIN vendors v ON v.id = p.vendor_id AND v.wedding_id = p.wedding_id
+              LEFT JOIN wedding_files f ON f.id = p.file_id AND f.wedding_id = p.wedding_id AND f.vendor_id = p.vendor_id
               WHERE p.wedding_id = $1 ORDER BY p.due_date NULLS LAST, p.id`
     },
     {

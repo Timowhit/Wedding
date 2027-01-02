@@ -252,6 +252,7 @@
                                 <% } else if (p.due_date) { %><%= t('payments.dueOn', { date: formatDate(p.due_date) }) %><% if (overdue) { %> · <strong><%= t('payments.overdue') %></strong><% } %>
                                 <% } else { %><%= t('payments.noDueDate') %><% } %>
                             </p>
+                            <% if (p.file_id) { %><p class="item-meta"><a href="/files/<%= p.file_id %>"><%= t('payments.receiptLink', { name: p.file_name }) %></a></p><% } %>
                             <%# The couple's own notes on a payment stay private from the vendor. %>
                             <% if (p.note && !isVendor) { %><p class="item-notes"><%= p.note %></p><% } %>
                         </div>
@@ -287,7 +288,7 @@
                 <%- include('partials/form-errors', { errors: paymentForm.errors, id: 'payment-errors' }) %>
                 <form method="post" action="/vendors/<%= vendor.id %>/payments" class="form-grid">
                     <%- include('partials/csrf-field') %>
-                    <%- include('partials/payment-fields', { values: paymentForm.values, errors: paymentForm.errors, errorsId: 'payment-errors' }) %>
+                    <%- include('partials/payment-fields', { values: paymentForm.values, errors: paymentForm.errors, errorsId: 'payment-errors', files: vendorFiles }) %>
                     <div class="form-actions">
                         <button type="submit" class="btn btn-primary"><%= t('payments.addSubmit') %></button>
                     </div>

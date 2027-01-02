@@ -35,7 +35,7 @@ import { validateContract, validatePayment, validatePaymentPlan } from '../valid
 import { dueDateFrom } from '../validators/templates.js';
 import { validateRating } from '../validators/wrapup.js';
 
-const EMPTY_PAYMENT = { label: '', amount: '', due_date: '', paid_on: '', note: '' };
+const EMPTY_PAYMENT = { label: '', amount: '', due_date: '', paid_on: '', note: '', file_id: '' };
 const EMPTY_PLAN = {
     deposit: '',
     deposit_kind: DEPOSIT_KINDS[0],
@@ -63,8 +63,12 @@ const paymentValues = (payment) => ({
     amount: String(payment.amount),
     due_date: toIsoDate(payment.due_date),
     paid_on: toIsoDate(payment.paid_on),
-    note: payment.note ?? ''
+    note: payment.note ?? '',
+    file_id: payment.file_id ?? ''
 });
+
+/** Ids of a vendor's files, which a payment may point at. */
+const vendorFileIds = async (vendorId, weddingId) => (await findFiles(weddingId, { vendorId })).map((file) => file.id);
 
 /**
  * The vendor page. The upload form comes back with its errors when an upload from here failed.
@@ -184,7 +188,7 @@ const processContract = async (req, res, next) => {
 const processNewPayment = async (req, res, next) => {
     const vendor = await routeVendor(req);
     if (!vendor) return next();
-    const { values, data, errors } = validatePayment(req.body);
+    const { values, data, errors } = validatePayment(req.body, await vendorFileIds(vendor.id, req.wedding.id));
     if (errors.length > 0) return renderVendorPage(req, res, vendor, { status: 400, paymentForm: { values, errors } });
 
     if (!(await createPayment(vendor.id, req.wedding.id, data, actorOf(req)))) return next();
@@ -235,6 +239,7 @@ const renderEditPayment = async (req, res, payment, { status = 200, values, erro
         title: req.t('payments.editTitle'),
         formAction: `/payments/${payment.id}/edit`,
         vendor,
+        files: await findFiles(req.wedding.id, { vendorId: payment.vendor_id }),
         values,
         errors
     });
@@ -249,7 +254,8 @@ const showEditPayment = async (req, res, next) => {
 const processEditPayment = async (req, res, next) => {
     const payment = await routePayment(req);
     if (!payment) return next();
-    const { values, data, errors } = validatePayment(req.body);
+    const fileIds = await vendorFileIds(payment.vendor_id, req.wedding.id);
+    const { values, data, errors } = validatePayment(req.body, fileIds);
     if (errors.length > 0) return renderEditPayment(req, res, payment, { status: 400, values, errors });
 
     await updatePayment(payment.id, req.wedding.id, data, actorOf(req));

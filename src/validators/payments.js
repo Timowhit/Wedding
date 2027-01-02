@@ -1,5 +1,5 @@
 import { DEPOSIT_KINDS, VENDOR_TASK_DAYS_MAX } from '../constants.js';
-import { checkText, collectErrors, isValidDate, parseMoney, readChoice, readText } from './common.js';
+import { checkText, collectErrors, isUuid, isValidDate, parseMoney, readChoice, readText } from './common.js';
 
 /** Longest values kept for a vendor's contract (characters). */
 const CONTRACT_LIMITS = Object.freeze({ url: 2000, includes: 2000, cancellation: 1000 });
@@ -64,15 +64,17 @@ const validateContract = (body = {}) => {
 /**
  * Validates one scheduled payment to a vendor. A paid date means the payment is paid.
  * @param {object} [body] - req.body
- * @returns {{values: {label: string, amount: string, due_date: string, paid_on: string, note: string}, data: {label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
+ * @param {string[]} [fileIds] - The vendor's files, any of which may be its receipt.
+ * @returns {{values: {label: string, amount: string, due_date: string, paid_on: string, note: string, file_id: string}, data: {label: string|null, amount: number, dueDate: string|null, paidOn: string|null, note: string|null, fileId: string|null}, errors: Array<{field: string, key: string, vars?: object}>}}
  */
-const validatePayment = (body = {}) => {
+const validatePayment = (body = {}, fileIds = []) => {
     const values = {
         label: readText(body.label),
         amount: readText(body.amount),
         due_date: readText(body.due_date),
         paid_on: readText(body.paid_on),
-        note: readText(body.note)
+        note: readText(body.note),
+        file_id: readText(body.file_id)
     };
     const { errors, fail } = collectErrors();
 
@@ -82,6 +84,9 @@ const validatePayment = (body = {}) => {
     if (values.due_date !== '' && !isValidDate(values.due_date)) fail('due_date', 'validation.date');
     if (values.paid_on !== '' && !isValidDate(values.paid_on)) fail('paid_on', 'validation.date');
     checkText(fail, 'note', values.note, { max: PAYMENT_LIMITS.note });
+    if (values.file_id !== '' && !(isUuid(values.file_id) && fileIds.includes(values.file_id))) {
+        fail('file_id', 'validation.choice');
+    }
 
     return {
         values,
@@ -90,7 +95,8 @@ const validatePayment = (body = {}) => {
             amount,
             dueDate: orNull(values.due_date),
             paidOn: orNull(values.paid_on),
-            note: orNull(values.note)
+            note: orNull(values.note),
+            fileId: orNull(values.file_id)
         },
         errors
     };
